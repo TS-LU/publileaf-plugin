@@ -1,6 +1,6 @@
 # Roadmap
 
-What PubliLeaf does today and what may come next. There are no dates.
+What PubliLeaf does today and what may come next. There are no dates, and the order can change.
 
 ## 1.0.0, released
 
@@ -14,26 +14,52 @@ What PubliLeaf does today and what may come next. There are no dates.
 
 See the [manual for administrators](MANUAL_ADMIN.md), the [manual for authors](MANUAL_AUTHORS.md) and the [changelog](../CHANGELOG.md).
 
-## Next
+## 1.1.0, next
 
-Not available yet:
+Not released yet:
 
 - A mark in each sold copy that ties it to its order.
 - Limits on how often a purchase can be downloaded.
+- Page previews while choosing the reading sample.
+- A clearer list of your own books.
+- Import of existing WooCommerce products.
+- Small improvements to the sample reader, translations and PDF guidance.
 
 A mark or a limit discourages sharing. Neither is DRM, and neither can prevent copying.
+
+## 1.2.0: publishing and selling made easier
+
+- Upload progress and EPUB 2 files.
+- E-mails about approval or rejection, with a reason.
+- Setting up sales inside the publishing assistant, and help for buyers to get a book onto their device.
+- Faster delivery of covers and samples.
+- A history per book and storage limits per account.
+
+## 1.3.0: reservations and review copies
+
+- Readers can reserve a book before it appears.
+- Personal, time-limited links for review copies and gifts.
+
+## 1.4.0: ready for more websites
+
+- Setup without the command line.
+- Tests on more kinds of hosting.
+- Further accessibility checks.
+- Code cleanup.
 
 ## Later
 
 Ideas in no particular order. None of them is promised; feedback decides.
 
 - The manuals in Luxembourgish, German and French, and further languages.
+- A fixed-layout EPUB made from a PDF, and EPUB made from a manuscript.
 - Downloadable EPUB or PDF sample files.
-- EPUB 2, CBR and CB7.
+- CBR and CB7.
 - Audio previews, MP3 and M4B.
-- More ways of marking orders.
+- Marking sold PDF copies.
 - OPDS or metadata export, and bulk import.
+- Pages for series and authors, and reading bought books in the browser.
 - Other shop systems than WooCommerce.
-- Local accessibility checks, richer fixed-layout support and an accessible carousel.
+- Richer fixed-layout support and an accessible carousel.
 
 Ideas and bug reports are welcome, see [CONTRIBUTING.md](../CONTRIBUTING.md).
