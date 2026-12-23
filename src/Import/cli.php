@@ -7,6 +7,7 @@
 
 namespace PubliLeaf\Import;
 
+defined( 'ABSPATH' ) || exit;
 defined( 'WP_CLI' ) && WP_CLI || exit;
 
 /**

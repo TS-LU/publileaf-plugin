@@ -1,4 +1,5 @@
 === PubliLeaf ===
+Contributors: tslu
 Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
@@ -23,15 +24,25 @@ Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encr
 
 A sample mark discourages copying. It is not DRM and cannot prevent copying.
 
-PubliLeaf uses no external service, account, analytics or advertising. PubliLeaf itself sends requests only to test the private folder, to the addresses your website is configured with.
+PubliLeaf uses no external service, account, analytics or advertising. PubliLeaf itself sends requests only to test the private folder. They go to the addresses your website is configured with, and to an address under which the folder was found open earlier, such as a former domain or another site of a network.
 
 The package contains PDF.js (Apache 2.0) and fonts under their own licenses, listed in NOTICE.txt. Because of PDF.js the package as a whole is distributed under GPL 3 or later.
 
 == Source code ==
 
-PDF files are read in the browser with PDF.js 6.5.438 (Apache 2.0). The package contains its minified build; the readable source is at https://github.com/mozilla/pdf.js (tag v6.5.438). The script bin/vendor-pdfjs.sh in the PubliLeaf source repository rebuilds the bundled copy from the pinned release.
+PubliLeaf: https://github.com/TS-LU/publileaf-plugin
+
+PDF files are read in the browser with PDF.js 6.5.438 (Apache 2.0). The package contains files from its npm release pdfjs-dist 6.5.438, unchanged except for their names:
+
+* The minified PDF.js library and worker. Readable source and build instructions: https://github.com/mozilla/pdf.js/tree/v6.5.438
+* The JPEG 2000 decoder openjpeg_nowasm_fallback.js, compiled from OpenJPEG. Build sources: https://github.com/mozilla/pdf.js.openjpeg
+* The JBIG2 decoder jbig2_nowasm_fallback.js, compiled from PDFium. Build sources: https://github.com/mozilla/pdf.js.jbig2
+
+The script bin/vendor-pdfjs.sh in the PubliLeaf source repository downloads the pinned release and copies these files. It does not compile them.
 
 == Installation ==
+
+PubliLeaf needs the PHP extensions ZIP, DOM and GD with FreeType.
 
 1. Upload the ZIP under Plugins, Add Plugin, Upload Plugin, and activate it.
 2. Create a folder outside the web root and set `PUBLILEAF_PRIVATE_DIR` in `wp-config.php`.
@@ -48,7 +59,16 @@ No. Only the approved sample and cover are public. Buyers download the file thro
 
 = Does uninstalling delete my books? =
 
-No. Drafts and private files stay. Single books can be deleted under My books while the plugin is active.
+No. Drafts, settings and private files stay. Single books can be deleted under My books while the plugin is active.
+
+== Screenshots ==
+
+1. Choose what people may read first.
+2. Decide what becomes public: book page, cover and reading sample.
+3. The catalogue of published books.
+4. A book page.
+5. The reading sample opens over the page.
+6. All your books in one list.
 
 == Upgrade Notice ==
 

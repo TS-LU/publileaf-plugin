@@ -59,12 +59,13 @@ function approve_sample( int $book_id, string $edition_digest, string $expected 
 			}
 			try {
 				if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
 					|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
 					throw new Import\Epub_Error( 'sample_save_failed' );
 				}
 			} finally {
 				if ( is_file( $temp ) ) {
-					unlink( $temp );
+					wp_delete_file( $temp );
 				}
 			}
 

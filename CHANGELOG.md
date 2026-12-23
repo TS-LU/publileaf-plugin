@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `PUBLILEAF_DIRECTORY_BUILD=1 bin/build.sh` builds the ZIP for the WordPress.org plugin directory, without the `Update URI` header.
+- Plugin Check reports no errors for that ZIP. Temporary files are removed with WordPress functions.
+- Icon, banner and screenshots for the directory are in `.wordpress-org/`.
+
 ## 1.0.0 (2026-12-23)
 
 Everything merged since `0.1.0-alpha.20`.

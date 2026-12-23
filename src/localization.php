@@ -27,7 +27,7 @@ function public_language(): string {
 function interface_language(): string {
 	// API requests from the editor carry the same locale preference as WordPress core.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$editor_request = wp_is_json_request() && 'user' === ( $_GET['_locale'] ?? '' );
+	$editor_request = wp_is_json_request() && isset( $_GET['_locale'] ) && 'user' === sanitize_key( wp_unslash( $_GET['_locale'] ) );
 	$public_reader  = doing_action( 'admin_post_publileaf_read_sample' ) || doing_action( 'admin_post_nopriv_publileaf_read_sample' );
 	if ( ! $public_reader && ( is_admin() || $editor_request ) ) {
 		return normalize_language( get_user_option( LANGUAGE_OPTION ) );

@@ -1,4 +1,6 @@
-<h1 align="center">PubliLeaf</h1>
+<h1 align="center">
+  <img src=".wordpress-org/banner-1544x500.png" width="772" alt="PubliLeaf: your book, its own page and a reading sample on your website">
+</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="License: GPL-2.0-or-later"></a>
@@ -20,6 +22,16 @@ downloadable WooCommerce product. Everything runs on your own server.
 > [roadmap](docs/ROADMAP.md).
 
 ![A catalogue page with two books, each with cover, description and a link to the reading sample](docs/images/catalogue.png)
+
+## Screenshots
+
+| | |
+|:---:|:---:|
+| ![The step "Reading sample": the chapters of a book, one of them ticked](.wordpress-org/screenshot-1.png) | ![The last step: preview of the entry with one tick each for page, cover and sample](.wordpress-org/screenshot-2.png) |
+| ![A public book page with cover, author, description and a button to read the sample](.wordpress-org/screenshot-4.png) | ![The reading sample open over the book page](.wordpress-org/screenshot-5.png) |
+| ![The list of all books with their covers and online status](.wordpress-org/screenshot-6.png) | |
+
+All books and names in the pictures are invented.
 
 ## What PubliLeaf adds to WordPress and WooCommerce
 

@@ -31,7 +31,7 @@ Optional:
 
 ## 2. Install the plugin
 
-1. From the latest [release](https://github.com/TS-LU/publileaf-plugin/releases), download `publileaf-<version>.zip` and `SHA256SUMS`.
+1. From the latest [release](https://github.com/TS-LU/publileaf-plugin/releases), download `publileaf-<version>.zip` and `SHA256SUMS`. Every version has this installable ZIP; the source archives GitHub adds to a release are not the plugin package.
 2. Put both files in one folder.
 3. Check the file:
 

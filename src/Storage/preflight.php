@@ -46,7 +46,7 @@ function check_directory( string $configured, string $document_root ): string {
 	}
 
 	$permissions = fileperms( $directory );
-	if ( false === $permissions || ( $permissions & 0777 ) !== 0700 || ! is_writable( $directory ) ) {
+	if ( false === $permissions || ( $permissions & 0777 ) !== 0700 || ! wp_is_writable( $directory ) ) {
 		return 'permissions';
 	}
 

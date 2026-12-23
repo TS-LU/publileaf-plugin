@@ -75,7 +75,9 @@ final class Pdf_Process {
 		if ( $shared && hrtime( true ) >= self::$operation_end ) {
 			throw new Epub_Error( 'pdf_time_limit' );
 		}
-		$pipes   = array();
+		$pipes = array();
+
+		// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found, WordPress.PHP.NoSilencedErrors.Discouraged -- The optional PDF tools run as a separate sandboxed process, without a shell.
 		$process = @proc_open(
 			$command,
 			self::descriptors( $source ),
@@ -99,6 +101,7 @@ final class Pdf_Process {
 				throw new Epub_Error( 'pdf_processing_failed' );
 			}
 			do {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Reads a process pipe, not a file.
 				$chunk = fread( $pipes[1], 8192 );
 				if ( false === $chunk ) {
 					throw new Epub_Error( 'pdf_processing_failed' );

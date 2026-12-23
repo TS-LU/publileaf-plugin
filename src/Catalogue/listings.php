@@ -313,7 +313,7 @@ function catalogue_shortcode( array|string $attributes = array() ): string {
 			?>
 		</div>
 		<?php if ( $previous || $next ) : ?>
-			<nav<?php echo Localization\ui_language_attribute(); ?> aria-label="<?php esc_attr_e( 'Catalogue pages', 'publileaf' ); ?>">
+			<nav<?php echo Localization\ui_language_attribute(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed attribute or nothing. ?> aria-label="<?php esc_attr_e( 'Catalogue pages', 'publileaf' ); ?>">
 				<?php if ( $previous ) : ?>
 					<a href="<?php echo esc_url( $previous ); ?>"><?php esc_html_e( 'Previous page', 'publileaf' ); ?></a>
 				<?php endif; ?>

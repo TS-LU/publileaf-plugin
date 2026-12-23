@@ -219,8 +219,10 @@ jobs:
           checker_zip="$RUNNER_TEMP/plugin-check.2.2.0.zip"
           curl -fsSL --retry 3 https://downloads.wordpress.org/plugin/plugin-check.2.2.0.zip -o "$checker_zip"
           printf '%s  %s\n' c9d26a644c4be2f7eb6223e837b2b38a9780a7873e7db30f49507412d541243b "$checker_zip" | sha256sum --check
-          set -- "$GITHUB_WORKSPACE"/dist/publileaf-*.zip
-          tests/integration/plugin-check.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$checker_zip"
+          # The directory build is what gets submitted to WordPress.org.
+          rm -rf "$RUNNER_TEMP/directory-dist"
+          directory_zip=$(PUBLILEAF_DIRECTORY_BUILD=1 bin/build.sh "$RUNNER_TEMP/directory-dist")
+          tests/integration/plugin-check.sh "$RUNNER_TEMP/publileaf-wordpress" "$directory_zip" "$checker_zip"
 
       - name: Record the tested build and checksum
         working-directory: dist

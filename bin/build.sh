@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Package the runtime files into an installable ZIP.
+# With PUBLILEAF_DIRECTORY_BUILD=1 the ZIP is the one for the WordPress.org plugin directory.
 set -euo pipefail
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -13,6 +14,10 @@ trap 'rm -r -- "$stage"' EXIT
 mkdir "$stage/publileaf"
 cp "$repo_dir/publileaf.php" "$repo_dir/LICENSE" "$repo_dir/LICENSE-GPL-3.0.txt" "$repo_dir/NOTICE.txt" "$repo_dir/readme.txt" "$stage/publileaf/"
 cp -R "$repo_dir/src" "$stage/publileaf/"
+# The directory delivers its own updates and does not allow an Update URI.
+if [[ ${PUBLILEAF_DIRECTORY_BUILD:-} == 1 ]]; then
+    sed -i '/^ \* Update URI: /d' "$stage/publileaf/publileaf.php"
+fi
 mkdir "$stage/publileaf/languages"
 # From copies: WP-CLI 2 takes the script texts out of the files it reads and writes MO files without
 # them, and WP-CLI 3 has no switch against that. The MO files are written from the originals after it.

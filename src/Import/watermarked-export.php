@@ -61,6 +61,7 @@ function watermarked_export( int $book_id, string $expected, string $mark, ?stri
 			}
 			$complete = false;
 			try {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- The copy of a buyer's file must be readable by the server only.
 				if ( dirname( $target ) !== $directory || ! @copy( $source, $target ) || ! chmod( $target, 0600 ) ) {
 					throw new Epub_Error( 'export_failed' );
 				}
@@ -81,7 +82,7 @@ function watermarked_export( int $book_id, string $expected, string $mark, ?stri
 				return $target;
 			} finally {
 				if ( ! $complete && is_file( $target ) ) {
-					unlink( $target );
+					wp_delete_file( $target );
 				}
 			}
 		}
@@ -295,7 +296,7 @@ function replace_export_images( Book_Archive $archive, string $target, string $d
 			$zip->close();
 		}
 		foreach ( $pending as $file ) {
-			unlink( $file );
+			wp_delete_file( $file );
 		}
 	}
 }

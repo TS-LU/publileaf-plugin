@@ -134,7 +134,7 @@ function serve_sample(): never {
 	// Only the standalone reader runs a script; the framed sample stays sandboxed without one.
 	$ancestors = $overlay ? "'self'" : "'none'";
 	header( "Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; " . ( $inline ? "frame-ancestors 'self'" : reader_script_policy() . "; frame-ancestors $ancestors" ) );
-	if ( 'HEAD' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+	if ( 'head' === sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		exit;
 	}
 	// This is a public page served through admin-post, including for signed-in readers.

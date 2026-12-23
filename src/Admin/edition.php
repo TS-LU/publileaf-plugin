@@ -360,9 +360,10 @@ function export_watermarked_edition(): never {
 		ob_end_clean();
 	}
 	try {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Streams a download without loading it into memory.
 		readfile( $file );
 	} finally {
-		unlink( $file );
+		wp_delete_file( $file );
 	}
 	// A web server or browser that has given up shows when the rest is written.
 	flush();

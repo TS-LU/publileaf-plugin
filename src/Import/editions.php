@@ -49,11 +49,12 @@ function edition_directory( int $book_id, bool $create = false ): string {
 
 	$path = $root . '/site-' . get_current_blog_id() . '-book-' . $book_id;
 	if ( $create && ! is_dir( $path ) ) {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- The private folder needs mode 0700; wp_mkdir_p() takes the mode of the parent.
 		@mkdir( $path, 0700 );
 	}
 
 	$permissions = is_dir( $path ) ? fileperms( $path ) : false;
-	if ( is_link( $path ) || false === $permissions || ( $permissions & 0777 ) !== 0700 || ! is_writable( $path ) ) {
+	if ( is_link( $path ) || false === $permissions || ( $permissions & 0777 ) !== 0700 || ! wp_is_writable( $path ) ) {
 		throw new Epub_Error( 'storage_unavailable' );
 	}
 	claim_directory( $book_id, $path, $create );
@@ -183,7 +184,9 @@ function with_edition_lock( int $book_id, callable $work ): mixed {
 		return $work( $directory );
 	}
 	$lock_path = $directory . '/.lock';
-	$lock      = is_link( $lock_path ) ? false : @fopen( $lock_path, 'c' );
+
+	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- File locks need a stream handle.
+	$lock = is_link( $lock_path ) ? false : @fopen( $lock_path, 'c' );
 	if ( false === $lock ) {
 		throw new Epub_Error( 'storage_unavailable' );
 	}
@@ -213,6 +216,7 @@ function with_edition_lock( int $book_id, callable $work ): mixed {
 		unset( $held[ $directory ] );
 		// A process started meanwhile may still hold the file for a moment; closing alone keeps the lock then.
 		flock( $lock, LOCK_UN );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- File locks need a stream handle.
 		fclose( $lock );
 	}
 }
@@ -295,7 +299,7 @@ function receive_upload( string $directory, string $file, int $size ): array {
 
 	$digest = false;
 	// Failures surface as one storage error without leaking private paths.
-	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod, Generic.PHP.ForbiddenFunctions.Found -- The book must stay outside the web root, which wp_handle_upload() cannot do.
 	if ( dirname( $temporary ) === $directory && @move_uploaded_file( $file, $temporary ) && chmod( $temporary, 0600 ) && filesize( $temporary ) === $size ) {
 		$digest = hash_file( 'sha256', $temporary );
 	}
@@ -461,7 +465,7 @@ function import_uploaded_book( int $book_id, array $upload ): void {
 				store_edition( $book_id, $directory, $temporary, $digest, $format );
 			} finally {
 				if ( is_file( $temporary ) ) {
-					unlink( $temporary );
+					wp_delete_file( $temporary );
 				}
 			}
 		}
@@ -899,12 +903,13 @@ function write_sample( int $book_id, string $directory, array $record, array $po
 
 	try {
 		if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
 			|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
 			throw new Epub_Error( 'sample_save_failed' );
 		}
 	} finally {
 		if ( is_file( $temp ) ) {
-			unlink( $temp );
+			wp_delete_file( $temp );
 		}
 	}
 	// The sample lives in a file, so no saved value moves the book's time.
