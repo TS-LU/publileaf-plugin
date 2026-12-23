@@ -1,0 +1,18 @@
+{
+  "apiVersion": 3,
+  "name": "publileaf/catalog",
+  "title": "PubliLeaf Catalogue",
+  "category": "widgets",
+  "icon": "index-card",
+  "textdomain": "publileaf",
+  "attributes": {
+    "view": {"type": "string"},
+    "preset": {"type": "string"},
+    "columns": {"type": "string"},
+    "showDescription": {"type": "boolean", "default": true},
+    "showSample": {"type": "boolean", "default": true}
+  },
+  "supports": {"html": false},
+  "editorScript": "publileaf-block-editor",
+  "editorStyle": "publileaf-appearance"
+}

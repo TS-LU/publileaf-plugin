@@ -1,0 +1,265 @@
+name: PubliLeaf foundation
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # To look up whether a pull request run already tested the same files.
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # After a merge, main often holds exactly the files the pull request run has just tested.
+      # Then the long tests are not repeated; build and standards always run.
+      - name: Look for a pull request run that tested these files
+        id: earlier
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(python3 tests/ci/tested-tree.py "$(git rev-parse 'HEAD^{tree}')") || run=''
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [[ -n "$run" ]]; then
+            echo "::notice::Run $run already tested these files. Skipping the long tests."
+          fi
+
+      - name: Install system packages
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-gd php8.3-xml php8.3-zip gettext zip poppler-utils bubblewrap
+          # Xdebug crashes PHP's built-in server on the oversized upload test.
+          sudo phpdismod -v 8.3 xdebug
+
+      - if: steps.earlier.outputs.run == ''
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install test dependencies
+        run: |
+          test "$(php8.3 -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" = '8.3'
+          mkdir -p "$RUNNER_TEMP/publileaf-tools"
+          curl -fsSL --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/publileaf-tools/wp"
+          printf '%s  %s\n' ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c "$RUNNER_TEMP/publileaf-tools/wp" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/publileaf-tools/wp"
+          ln -s "$(command -v php8.3)" "$RUNNER_TEMP/publileaf-tools/php"
+          echo "$RUNNER_TEMP/publileaf-tools" >> "$GITHUB_PATH"
+
+          # Unpack gettext into the job directory if the image lacks it.
+          if ! command -v msgfmt >/dev/null; then
+            gettext="$RUNNER_TEMP/publileaf-tools/gettext"
+            mkdir -p "$gettext"
+            (cd "$gettext" && apt-get download gettext && dpkg -x gettext_*.deb root)
+            echo "$gettext/root/usr/bin" >> "$GITHUB_PATH"
+            echo "LD_LIBRARY_PATH=$gettext/root/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify the synthetic EPUBs with EPUBCheck 5.3.0
+        if: steps.earlier.outputs.run == ''
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf fixtures epubcheck-5.3.0
+          curl -fsSL --retry 3 https://github.com/w3c/epubcheck/releases/download/v5.3.0/epubcheck-5.3.0.zip -o epubcheck-5.3.0.zip
+          printf '%s  %s\n' 6c07e68584b2e2ce2f89fe06e1246dfead3eb36b46b340e7d93524f29dcff6c5 epubcheck-5.3.0.zip | sha256sum --check
+          unzip -q epubcheck-5.3.0.zip
+          python3 "$GITHUB_WORKSPACE/tests/fixtures/generate-epubs.py" fixtures
+          for fixture in reflowable fixed-layout no-cover export-calibre export-word export-vellum export-indesign; do
+            java -jar epubcheck-5.3.0/epubcheck.jar "fixtures/$fixture.epub"
+          done
+
+      - name: Verify the isolated Linux PDF renderer
+        id: renderer
+        if: steps.earlier.outputs.run == ''
+        run: |
+          # Unprivileged first; the GitHub-hosted fallback needs sudo for user namespaces.
+          # Only a run that really tested the renderer may vouch for these files.
+          probe() { "$@" bwrap --unshare-all --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 /usr/bin/true 2>&1; }
+          if sandbox_probe=$(probe); then
+            php8.3 tests/integration/pdf-sandbox.php "$RUNNER_TEMP/fixtures/book.pdf"
+            echo 'tested=true' >> "$GITHUB_OUTPUT"
+          elif probe sudo -n >/dev/null; then
+            sudo -n php8.3 tests/integration/pdf-sandbox.php "$RUNNER_TEMP/fixtures/book.pdf"
+            echo 'tested=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$sandbox_probe" == *'namespace'* && "$sandbox_probe" == *'Operation not permitted'* ]]; then
+            printf '::warning::Runner namespace restrictions prevent the production-PDF smoke test. The loopback PDF integration tests still run.\n'
+            printf '%s\n' "$sandbox_probe"
+          else
+            printf '%s\n' "$sandbox_probe" >&2
+            exit 1
+          fi
+
+      - name: Start the disposable database
+        run: |
+          # Docker picks the host port, on the loopback interface only. A rootless runner can be
+          # handed a port that another program holds; the start then fails, so try again.
+          name="publileaf-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          # A runner that died mid-job never removed its database. A job takes 15 minutes at
+          # most, so one that is an hour old belongs to nobody.
+          for old in $(docker ps -aq --filter label=publileaf-ci); do
+            created=$(docker inspect -f '{{.Created}}' "$old") || continue
+            if (( $(date +%s) - $(date -d "$created" +%s) > 3600 )); then docker rm -f -v "$old" || true; fi
+          done
+          for attempt in 1 2 3 4 5; do
+            docker rm -f -v "$name" >/dev/null 2>&1 || true
+            if docker run -d --name "$name" --label publileaf-ci -p 127.0.0.1::3306 \
+              -e MARIADB_DATABASE=publileaf_test -e MARIADB_ROOT_PASSWORD=disposable-test-database \
+              --health-cmd 'healthcheck.sh --connect --innodb_initialized' \
+              --health-interval 5s --health-timeout 5s --health-retries 12 \
+              mariadb:10.11.14; then break; fi
+            [[ $attempt -lt 5 ]]
+          done
+          for _ in $(seq 60); do
+            [[ $(docker inspect -f '{{.State.Health.Status}}' "$name") == healthy ]] && break
+            sleep 2
+          done
+          if [[ $(docker inspect -f '{{.State.Health.Status}}' "$name") != healthy ]]; then
+            docker logs --tail 50 "$name"
+            exit 1
+          fi
+          port=$(docker port "$name" 3306/tcp)
+          echo "PUBLILEAF_DB_CONTAINER=$name" >> "$GITHUB_ENV"
+          echo "PUBLILEAF_DB_PORT=${port##*:}" >> "$GITHUB_ENV"
+
+      - name: Install disposable WordPress
+        run: |
+          rm -rf "$RUNNER_TEMP/publileaf-wordpress"
+          mkdir -p "$RUNNER_TEMP/publileaf-wordpress"
+          wp --path="$RUNNER_TEMP/publileaf-wordpress" core download --version=7.2 --locale=de_DE
+          cd "$RUNNER_TEMP/publileaf-wordpress"
+          wp config create --dbname=publileaf_test --dbuser=root --dbpass=disposable-test-database --dbhost="127.0.0.1:$PUBLILEAF_DB_PORT"
+          wp config set WP_ENVIRONMENT_TYPE local
+          wp config set PUBLILEAF_INTEGRATION_TEST true --raw
+          wp config set WP_DEBUG true --raw
+          # Several runners share one machine, so a fixed port would collide.
+          port=$(shuf -i 20000-29999 -n 1)
+          wp core install --url="http://127.0.0.1:$port" --title='PubliLeaf fixture site' --admin_user=setup_admin --admin_email=local@example.invalid --admin_password='disposable-local-setup-only' --locale=de_DE --skip-email
+          wp language core install fr_FR
+
+      - name: Check PHP and verify the packaged plugin
+        run: |
+          find publileaf.php src tests/integration -name '*.php' -print0 | xargs -0 -n 1 php -l
+          node --check src/Embeds/blocks.js
+          node --check src/Assistant/assistant.js
+          node --check src/Catalogue/reader.js
+          bash -n bin/build.sh
+          bash -n tests/integration/run.sh
+          bash -n tests/integration/screens.sh
+          bash -n tests/integration/inspect-epubs.sh
+          bash -n tests/integration/recovery.sh
+          bash -n tests/integration/site-checks.sh
+          bash -n tests/integration/hosts.sh
+          for script in tests/browser/*.sh; do bash -n "$script"; done
+          for script in tests/browser/*.cjs tests/integration/blocks-editor.cjs; do node --check "$script"; done
+          python3 tests/ci/tested-tree-test.py
+
+      - name: Verify the packaged plugin
+        if: steps.earlier.outputs.run == ''
+        run: |
+          PUBLILEAF_PDF_TEST_TOOLS=/usr/bin PUBLILEAF_EPUBCHECK_JAR="$RUNNER_TEMP/epubcheck-5.3.0/epubcheck.jar" tests/integration/run.sh "$RUNNER_TEMP/publileaf-wordpress" "$GITHUB_WORKSPACE/dist"
+
+      - name: Build the package
+        if: steps.earlier.outputs.run != ''
+        run: bin/build.sh "$GITHUB_WORKSPACE/dist"
+
+      - name: Verify that the build is reproducible
+        run: tests/integration/reproducible.sh
+
+      - name: Verify native WooCommerce checkout and protected edition downloads
+        if: steps.earlier.outputs.run == ''
+        run: |
+          woo_zip="$RUNNER_TEMP/woocommerce.11.4.1.zip"
+          curl -fsSL --retry 3 https://downloads.wordpress.org/plugin/woocommerce.11.4.1.zip -o "$woo_zip"
+          printf '%s  %s\n' 6070f03b539574e8f74e1fecbe46f310f8319bdc5b75e67f2c080c1f0834b478 "$woo_zip" | sha256sum --check
+          set -- "$GITHUB_WORKSPACE"/dist/publileaf-*.zip
+          test "$#" -eq 1
+          PUBLILEAF_PDF_TEST_TOOLS=/usr/bin bash tests/integration/commerce.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$woo_zip"
+
+      - name: Verify update, rollback, backup and restore
+        if: steps.earlier.outputs.run == ''
+        run: |
+          # No earlier public release exists yet: this checks backup and restore.
+          set -- "$GITHUB_WORKSPACE"/dist/publileaf-*.zip
+          tests/integration/recovery.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$1" "$RUNNER_TEMP/woocommerce.11.4.1.zip"
+
+      - name: Check coding standards and Plugin Check against the baseline
+        run: |
+          composer_phar="$RUNNER_TEMP/publileaf-tools/composer.phar"
+          curl -fsSL --retry 3 https://getcomposer.org/download/2.10.3/composer.phar -o "$composer_phar"
+          printf '%s  %s\n' 7a2d379d5b8ffdaa028580ef26494c36d2feef4b178d3dd1473a4dbc5e17c8d6 "$composer_phar" | sha256sum --check
+          php8.3 "$composer_phar" install --no-interaction --no-progress
+          vendor/bin/phpcs -q --report-json="$RUNNER_TEMP/phpcs.json" || true
+          python3 bin/quality-gate.py phpcs "$RUNNER_TEMP/phpcs.json"
+
+          checker_zip="$RUNNER_TEMP/plugin-check.2.2.0.zip"
+          curl -fsSL --retry 3 https://downloads.wordpress.org/plugin/plugin-check.2.2.0.zip -o "$checker_zip"
+          printf '%s  %s\n' c9d26a644c4be2f7eb6223e837b2b38a9780a7873e7db30f49507412d541243b "$checker_zip" | sha256sum --check
+          set -- "$GITHUB_WORKSPACE"/dist/publileaf-*.zip
+          tests/integration/plugin-check.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$checker_zip"
+
+      - name: Record the tested build and checksum
+        working-directory: dist
+        env:
+          EARLIER_RUN: ${{ steps.earlier.outputs.run }}
+        run: |
+          zip_name=$(basename publileaf-*.zip)
+          sha256sum "$zip_name" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          printf 'Source commit: %s\nBuild file: %s\n' "$GITHUB_SHA" "$zip_name" > BUILD.txt
+          if [[ -n "$EARLIER_RUN" ]]; then printf 'Rebuilt from sources that pull request run %s tested; this ZIP differs from that run in its timestamps.\n' "$EARLIER_RUN" >> BUILD.txt; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publileaf-tested-build
+          path: |
+            dist/publileaf-*.zip
+            dist/SHA256SUMS
+            dist/BUILD.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      # Reached only when every check above passed.
+      - name: Name the tested file state
+        id: tree
+        if: github.event_name == 'pull_request' && steps.renderer.outputs.tested == 'true'
+        run: |
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          echo "$GITHUB_RUN_ID" > "$RUNNER_TEMP/tested-tree.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.tree.outcome == 'success'
+        with:
+          name: tested-tree-${{ steps.tree.outputs.tree }}
+          path: ${{ runner.temp }}/tested-tree.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+      - name: Remove the disposable database
+        if: always()
+        run: docker rm -f -v "publileaf-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >/dev/null 2>&1 || true

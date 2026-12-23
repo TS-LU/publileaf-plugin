@@ -1,0 +1,666 @@
+<?php
+/**
+ * Optional WooCommerce products and immutable, private edition delivery.
+ *
+ * @package PubliLeaf
+ */
+
+namespace PubliLeaf\Commerce;
+
+use Automattic\WooCommerce\Internal\ProductDownloads\ApprovedDirectories\Register;
+use Automattic\WooCommerce\Utilities\FeaturesUtil;
+use PubliLeaf\Catalogue;
+use PubliLeaf\Import;
+use PubliLeaf\Localization;
+
+defined( 'ABSPATH' ) || exit;
+
+const RELEASE_META = '_publileaf_release';
+const RELEASE_BOOK_META = '_publileaf_release_book';
+const RELEASE_DIGEST_META = '_publileaf_release_digest';
+const CURRENT_PRODUCT_META = '_publileaf_current_product';
+
+function available(): bool {
+	return defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '11.4.1', '>=' )
+		&& function_exists( 'wc_get_container' ) && class_exists( Register::class );
+}
+
+/**
+ * A book's text as the shop gets it. The shop runs shortcodes over it, also after a person has
+ * edited the product, and saving a product turns character references into their characters. So the
+ * brackets become round ones, and a space breaks up whatever could be read as a reference.
+ *
+ * @param string $text Title or summary of the book.
+ */
+function shop_text( string $text ): string {
+	return strtr( preg_replace( '/&(?=#|amp|[a-z][a-z0-9]*;)/i', '& ', $text ), '[]', '()' );
+}
+
+/**
+ * Tell WooCommerce which of its storage and checkout features are covered by the shop tests.
+ */
+function declare_compatibility(): void {
+	if ( class_exists( FeaturesUtil::class ) ) {
+		foreach ( array( 'custom_order_tables', 'cart_checkout_blocks' ) as $feature ) {
+			FeaturesUtil::declare_compatibility( $feature, dirname( __DIR__, 2 ) . '/publileaf.php' );
+		}
+	}
+}
+
+function can_manage(): bool {
+	return available() && current_user_can( 'manage_woocommerce' ) && current_user_can( 'edit_products' );
+}
+
+function linked_product( int $book_id, string $digest ): ?\WC_Product {
+	$ids = get_posts(
+		array(
+			'post_type'              => 'product',
+			'post_status'            => array( 'draft', 'pending', 'publish', 'private', 'future' ),
+			'posts_per_page'         => 2,
+			'fields'                 => 'ids',
+			'update_post_term_cache' => false,
+			'meta_query'             => array(
+				array( 'key' => RELEASE_BOOK_META, 'value' => $book_id ),
+				array( 'key' => RELEASE_DIGEST_META, 'value' => $digest ),
+			),
+		)
+	);
+	if ( count( $ids ) > 1 ) {
+		throw new Import\Epub_Error( 'product_conflict' );
+	}
+	$product = $ids ? wc_get_product( $ids[0] ) : false;
+	return $product instanceof \WC_Product ? $product : null;
+}
+
+/**
+ * The draft of a request that died while it was creating this product, or null.
+ *
+ * WordPress writes the row of a post first and its details one by one after it. The mark is part
+ * of the row itself, so it is there whenever the product is. A finished product has the version
+ * number that WooCommerce writes near the end.
+ *
+ * @param string $mark Value of the guid column.
+ */
+function stopped_product( string $mark ): ?\WC_Product {
+	global $wpdb;
+	// The answer decides whether a second product is created, so it must not be cached.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$id      = (int) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT posts.ID FROM {$wpdb->posts} AS posts
+			LEFT JOIN {$wpdb->postmeta} AS finished ON finished.post_id = posts.ID AND finished.meta_key = '_product_version'
+			WHERE posts.guid = %s AND posts.post_type = 'product' AND posts.post_status = 'draft' AND finished.post_id IS NULL
+			ORDER BY posts.ID LIMIT 1",
+			$mark
+		)
+	);
+	$product = $id ? wc_get_product( $id ) : false;
+	return $product instanceof \WC_Product ? $product : null;
+}
+
+function release_path( array $record, bool $verify_digest ): string {
+	$book_id = $record['book'] ?? null;
+	$digest  = $record['digest'] ?? null;
+	$format  = $record['format'] ?? null;
+	if ( ! is_int( $book_id ) || $book_id < 1 || ! is_string( $digest ) || ! preg_match( '/\A[a-f0-9]{64}\z/', $digest )
+		|| ! in_array( $format, array( 'epub', 'cbz', 'pdf' ), true ) ) {
+		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	$path = Import\edition_directory( $book_id ) . '/' . $digest . '.' . $format;
+	if ( is_link( $path ) || ! is_file( $path ) || ! is_readable( $path ) || realpath( $path ) !== $path
+		|| preg_match( '/[?#%\x00-\x1f\x7f]/', $path )
+		|| ( $verify_digest && $digest !== @hash_file( 'sha256', $path ) ) ) {
+		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	$register = wc_get_container()->get( Register::class );
+	if ( Register::MODE_ENABLED !== $register->get_mode() || ! $register->is_valid_path( $path ) ) {
+		throw new Import\Epub_Error( 'directory_unapproved' );
+	}
+	return $path;
+}
+
+function release_files( array $record ): array {
+	$files = $record['files'] ?? null;
+	if ( null === $files && isset( $record['download'], $record['format'], $record['digest'] ) ) {
+		$files = array( $record['download'] => array( 'format' => $record['format'], 'digest' => $record['digest'] ) );
+	}
+	if ( ! is_array( $files ) || ! $files || count( $files ) > 3 ) {
+		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	$formats = array();
+	foreach ( $files as $id => $file ) {
+		if ( ! is_string( $id ) || ! wp_is_uuid( $id, 4 ) || ! is_array( $file ) || ! isset( $file['format'], $file['digest'] )
+			|| ! in_array( $file['format'], array( 'epub', 'cbz', 'pdf' ), true ) || isset( $formats[ $file['format'] ] ) ) {
+			throw new Import\Epub_Error( 'release_invalid' );
+		}
+		$formats[ $file['format'] ] = true;
+	}
+	return $files;
+}
+
+function format_label( array $files ): string {
+	$formats = strtoupper( implode( ', ', array_column( $files, 'format' ) ) );
+	/* translators: %s: Comma-separated file format names. */
+	return sprintf( __( 'Included formats: %s', 'publileaf' ), $formats );
+}
+
+function checked_downloads( \WC_Product $product, array $record, bool $verify_digest, ?string $requested_id = null ): array {
+	$files     = release_files( $record );
+	$downloads = $product->get_downloads();
+	if ( ! sale_recorded( $product->get_id(), $record ) || ! $product->is_type( 'simple' ) || ! $product->is_virtual() || ! $product->is_downloadable()
+		|| ( null === $requested_id && count( $files ) !== count( $downloads ) )
+		|| ( null !== $requested_id && ! isset( $files[ $requested_id ] ) ) ) {
+		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	if ( null !== $requested_id ) {
+		$files = array( $requested_id => $files[ $requested_id ] );
+	}
+	$paths = array();
+	foreach ( $files as $id => $asset ) {
+		$path = release_path( array( 'book' => $record['book'] ?? null ) + $asset, $verify_digest );
+		$file = $downloads[ $id ] ?? null;
+		if ( ! $file || ! $file->get_enabled() || $file->get_file() !== $path ) {
+			throw new Import\Epub_Error( 'release_invalid' );
+		}
+		$paths[ $id ] = $path;
+	}
+	return $paths;
+}
+
+function selected_release( int $book_id, array $edition, array $additional ): array {
+	$current = Import\edition_format( $edition );
+	$assets  = array( $current => $edition['digest'] );
+	if ( $additional ) {
+		$inventory = Import\edition_inventory( $book_id );
+		foreach ( $additional as $format => $digest ) {
+			if ( '' === $digest ) {
+				continue;
+			}
+			if ( $current === $format || ! is_string( $digest ) || $format !== ( $inventory[ $digest ]['format'] ?? null ) ) {
+				throw new Import\Epub_Error( 'release_invalid' );
+			}
+			$assets[ $format ] = $digest;
+		}
+	}
+	ksort( $assets );
+	return $assets;
+}
+
+/**
+ * Point the downloads of every book product at this host's private directory.
+ *
+ * WooCommerce stores absolute file paths, which go stale when a restored or
+ * moved site uses another private directory. Download IDs stay, so earlier
+ * purchases keep their permissions.
+ *
+ * @param bool $dry_run Report without saving.
+ * @return array<int, string> Product ID to 'current', 'outdated', 'relinked' or a reason code.
+ * @throws Import\Epub_Error When WooCommerce cannot be used.
+ */
+function relink_downloads( bool $dry_run ): array {
+	if ( ! available() ) {
+		throw new Import\Epub_Error( 'woocommerce_unavailable' );
+	}
+	$products = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future', 'trash' ),
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+			// Runs only when an operator asks for it.
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_key'       => RELEASE_META,
+		)
+	);
+	$results = array();
+	foreach ( $products as $id ) {
+		try {
+			$results[ $id ] = relink_product( $id, $dry_run );
+		} catch ( \Exception $error ) {
+			$results[ $id ] = $error->getMessage();
+		}
+	}
+	return $results;
+}
+
+/**
+ * Relink one book product, or leave it untouched.
+ *
+ * @param int  $id      Product ID.
+ * @param bool $dry_run Report without saving.
+ * @return string 'current', 'outdated' or 'relinked'.
+ * @throws Import\Epub_Error When a file is missing, changed, not approved or not the recorded one.
+ */
+function relink_product( int $id, bool $dry_run ): string {
+	$product = wc_get_product( $id );
+	$record  = $product ? $product->get_meta( RELEASE_META ) : null;
+	if ( ! is_array( $record ) ) {
+		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	$downloads = $product->get_downloads();
+	$paths     = array();
+	$outdated  = false;
+	foreach ( release_files( $record ) as $download_id => $asset ) {
+		$path = release_path( array( 'book' => $record['book'] ?? null ) + $asset, true );
+		$file = $downloads[ $download_id ] ?? null;
+		// Only the same immutable file in the same book folder may be relinked.
+		$identity = '/' . basename( dirname( $path ) ) . '/' . basename( $path );
+		if ( ! $file || ! str_ends_with( wp_normalize_path( $file->get_file() ), $identity ) ) {
+			throw new Import\Epub_Error( 'release_invalid' );
+		}
+		$paths[ $download_id ] = $path;
+		if ( $file->get_file() !== $path || ! $file->get_enabled() ) {
+			// WooCommerce only saves downloads that are new objects.
+			$file = clone $file;
+			$file->set_file( $path );
+			$file->set_enabled( true );
+			$file->check_is_valid( false );
+			$downloads[ $download_id ] = $file;
+			$outdated                  = true;
+		}
+	}
+	if ( ! $outdated ) {
+		return 'current';
+	}
+	if ( $dry_run ) {
+		return 'outdated';
+	}
+	$product->set_downloads( $downloads );
+	$product->save();
+
+	// Report success only for what a fresh read confirms.
+	$saved = wc_get_product( $id )->get_downloads();
+	foreach ( $paths as $download_id => $path ) {
+		$file = $saved[ $download_id ] ?? null;
+		if ( ! $file || $file->get_file() !== $path || ! $file->get_enabled() ) {
+			throw new Import\Epub_Error( 'release_not_saved' );
+		}
+	}
+	return 'relinked';
+}
+
+/**
+ * Whether one of the files was not the book's when its catalogue entry was approved.
+ *
+ * @param int   $book_id Book.
+ * @param array $files   Files with their 'format' and 'digest'.
+ */
+function has_unchecked_files( int $book_id, array $files ): bool {
+	foreach ( $files as $file ) {
+		if ( ! Catalogue\file_was_reviewed( $book_id, $file['format'], $file['digest'] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function require_store_settings(): void {
+	if ( 'force' !== get_option( 'woocommerce_file_download_method', 'force' ) ) {
+		throw new Import\Epub_Error( 'force_downloads_required' );
+	}
+}
+
+/**
+ * Create the product draft of the current file, or publish it.
+ *
+ * @param int    $book_id     Book.
+ * @param string $expected    Digest of the current file as the person was shown it.
+ * @param bool   $publish     Publish and link the product.
+ * @param array  $additional  Digests of further files, by format.
+ * @param int    $selected_id Product to publish.
+ * @param bool   $confirmed   The person wants to sell a file that nobody checked.
+ * @throws Import\Epub_Error Among others 'file_unchecked'.
+ */
+function save_product( int $book_id, string $expected, bool $publish, array $additional = array(), int $selected_id = 0, bool $confirmed = false ): int {
+	if ( ! can_manage() ) {
+		throw new Import\Epub_Error( 'forbidden' );
+	}
+	return Import\with_edition_lock(
+		$book_id,
+		static function () use ( $book_id, $expected, $publish, $additional, $selected_id, $confirmed ): int {
+			$edition = Import\edition( $book_id );
+			if ( $expected !== ( $edition['digest'] ?? null ) ) {
+				throw new Import\Epub_Error( 'edition_changed' );
+			}
+			$listing = Catalogue\public_listing( $book_id );
+			if ( ! $listing ) {
+				throw new Import\Epub_Error( 'listing_required' );
+			}
+			require_store_settings();
+			// Before anything is created: a product without a proof could not be sold.
+			sale_key();
+			$assets      = selected_release( $book_id, $edition, $additional );
+			$release_key = count( $assets ) > 1 ? hash( 'sha256', wp_json_encode( $assets ) ) : $expected;
+			$product     = $publish && $selected_id ? wc_get_product( $selected_id ) : linked_product( $book_id, $release_key );
+			// Says nothing about the book or the file to whoever sees it, for example in a feed.
+			$mark    = 'urn:publileaf:' . wp_hash( "release:$book_id:$release_key" );
+			$stopped = $publish ? null : stopped_product( $mark );
+			// A request that stopped while WooCommerce was creating the product leaves a draft without
+			// the version number WooCommerce writes near the end. Every finished product has one, so a
+			// product whose files a person removed later is not mistaken for an interrupted one.
+			$unfinished = ! $publish && $product && 'draft' === $product->get_status()
+				&& ! metadata_exists( 'post', $product->get_id(), '_product_version' ) ? $product : null;
+			// A request that died before all details were written left a product that is not linked yet.
+			$take_stopped = $stopped && ( ! $product || $product->get_id() === $stopped->get_id() );
+			$found        = $take_stopped ? $stopped : $product;
+			if ( $found && ! current_user_can( 'edit_product', $found->get_id() ) ) {
+				throw new Import\Epub_Error( 'forbidden' );
+			}
+			if ( $take_stopped ) {
+				$unfinished = $stopped;
+				$product    = null;
+			}
+			if ( $product ) {
+				$record = $product->get_meta( RELEASE_META );
+				if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null )
+					|| ! in_array( $expected, array_column( release_files( $record ), 'digest' ), true ) ) {
+					throw new Import\Epub_Error( 'product_conflict' );
+				}
+			}
+			if ( $product && ! $unfinished ) {
+				checked_downloads( $product, $record, true );
+				if ( $publish ) {
+					if ( ! current_user_can( 'publish_products' ) || '' === $product->get_price() || (float) $product->get_price() < 0
+						|| ! in_array( $product->get_status(), array( 'draft', 'publish' ), true ) ) {
+						throw new Import\Epub_Error( 'product_not_ready' );
+					}
+					// A product that is on sale already stays as it is; linking it again sells nothing new.
+					if ( ! $confirmed && 'publish' !== $product->get_status() && ! release_marked( ACCEPTED_META, $product->get_id(), $record )
+						&& has_unchecked_files( $book_id, release_files( $record ) ) ) {
+						throw new Import\Epub_Error( 'file_unchecked' );
+					}
+					if ( 'publish' !== $product->get_status() ) {
+						if ( $confirmed && has_unchecked_files( $book_id, release_files( $record ) ) ) {
+							// Noted before the status changes, so that keep_unchecked_draft() lets it through.
+							mark_release( ACCEPTED_META, $book_id, $product->get_id(), release_files( $record ) );
+						}
+						$product->set_status( 'publish' );
+						$product->save();
+					}
+					if ( ! update_post_meta( $book_id, CURRENT_PRODUCT_META, $product->get_id() )
+						&& $product->get_id() !== (int) get_post_meta( $book_id, CURRENT_PRODUCT_META, true ) ) {
+						throw new Import\Epub_Error( 'product_not_ready' );
+					}
+				}
+				return $product->get_id();
+			}
+			if ( $publish ) {
+				throw new Import\Epub_Error( 'product_not_ready' );
+			}
+			$unchecked = false;
+			foreach ( $assets as $format => $digest ) {
+				$unchecked = $unchecked || has_unchecked_files( $book_id, array( compact( 'format', 'digest' ) ) );
+			}
+			if ( $unchecked && ! $confirmed ) {
+				throw new Import\Epub_Error( 'file_unchecked' );
+			}
+
+			$record = array(
+				'book'     => $book_id,
+				'filename' => substr( sanitize_title( $listing['title'] ), 0, 100 ) ?: 'publileaf-book',
+				'files'    => array(),
+			);
+			$downloads = array();
+			foreach ( $assets as $format => $digest ) {
+				$download_id = wp_generate_uuid4();
+				$asset       = array( 'format' => $format, 'digest' => $digest );
+				$file        = new \WC_Product_Download();
+				$file->set_id( $download_id );
+				$file->set_name( shop_text( $listing['title'] ) . ' (' . strtoupper( $format ) . ')' );
+				$file->set_file( release_path( array( 'book' => $book_id ) + $asset, true ) );
+				$file->check_is_valid( false );
+				$downloads[] = $file;
+				$record['files'][ $download_id ] = $asset;
+			}
+			$product = $unfinished ?? new \WC_Product_Simple();
+			if ( $unfinished ) {
+				record_sale( $book_id, $unfinished->get_id(), $record['files'] );
+			}
+			$product->set_name( shop_text( $listing['title'] ) );
+			$product->set_short_description( shop_text( trim( $listing['summary'] . "\n\n" . format_label( $record['files'] ) ) ) );
+			$product->set_virtual( true );
+			$product->set_downloadable( true );
+			$product->set_status( 'draft' );
+			$product->set_downloads( $downloads );
+			$meta = array(
+				RELEASE_META        => $record,
+				RELEASE_BOOK_META   => $book_id,
+				RELEASE_DIGEST_META => $release_key,
+			);
+			// The identity is written right after the post itself, so that a retry finds the product
+			// even when the request stops before WooCommerce has finished.
+			$identify = static function ( array $data ) use ( $meta, $mark, &$identify ): array {
+				// Only for this product, not for one another plugin creates while it is saved.
+				remove_filter( 'woocommerce_new_product_data', $identify );
+				$data['meta_input'] = wp_slash( $meta ) + ( $data['meta_input'] ?? array() );
+				$data['guid']       = $mark;
+				return $data;
+			};
+			// The proof on the book is written as early as the identity, for the same retry.
+			$prove = static function ( int $post_id ) use ( $book_id, $release_key, $record, &$prove ): void {
+				if ( (int) get_post_meta( $post_id, RELEASE_BOOK_META, true ) === $book_id
+					&& get_post_meta( $post_id, RELEASE_DIGEST_META, true ) === $release_key ) {
+					remove_action( 'save_post_product', $prove, 0 );
+					record_sale( $book_id, $post_id, $record['files'] );
+				}
+			};
+			if ( $unfinished ) {
+				foreach ( $meta as $key => $value ) {
+					$product->update_meta_data( $key, $value );
+				}
+			} else {
+				add_filter( 'woocommerce_new_product_data', $identify );
+				add_action( 'save_post_product', $prove, 0 );
+			}
+			try {
+				$id = $product->save();
+			} finally {
+				remove_filter( 'woocommerce_new_product_data', $identify );
+				remove_action( 'save_post_product', $prove, 0 );
+			}
+			if ( ! $id ) {
+				throw new Import\Epub_Error( 'product_not_ready' );
+			}
+			record_sale( $book_id, $id, $record['files'] );
+			if ( $unchecked ) {
+				// The files of a product never change, so publishing it does not ask again.
+				mark_release( ACCEPTED_META, $book_id, $id, $record['files'] );
+			}
+			return $id;
+		}
+	);
+}
+
+/**
+ * A draft can be published in WooCommerce itself. One that was never on sale and whose file was
+ * not noted stays a draft until the file is checked or its sale confirmed: a draft from before
+ * files were noted, or whose approval was withdrawn. What has been on sale goes back as it was.
+ *
+ * @param array $data    Post fields about to be saved.
+ * @param array $postarr Post fields as passed in.
+ */
+function keep_unchecked_draft( array $data, array $postarr ): array {
+	$id = (int) ( $postarr['ID'] ?? 0 );
+	if ( ! $id || 'product' !== ( $data['post_type'] ?? '' ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true )
+		|| in_array( get_post_status( $id ), array( 'publish', 'future' ), true ) ) {
+		return $data;
+	}
+	$record = get_post_meta( $id, RELEASE_META, true );
+	// The book says what was decided; the product's own notes can be rewritten in the shop.
+	if ( is_array( $record ) && ( release_marked( ACCEPTED_META, $id, $record ) || release_marked( LISTED_META, $id, $record ) ) ) {
+		return $data;
+	}
+	// A product that no longer names what it was made for stays a draft, so that putting the
+	// record back later does not leave it on sale without the question.
+	if ( ! release_changed( $id ) ) {
+		if ( ! is_array( $record ) ) {
+			return $data;
+		}
+		try {
+			if ( ! has_unchecked_files( (int) ( $record['book'] ?? 0 ), release_files( $record ) ) ) {
+				return $data;
+			}
+		} catch ( Import\Epub_Error ) {
+			// A product with a damaged record cannot be bought anyway.
+			return $data;
+		}
+	}
+	$data['post_status'] = 'draft';
+	set_transient( held_product_key(), $id, 5 * MINUTE_IN_SECONDS );
+	return $data;
+}
+
+function held_product_key(): string {
+	return 'publileaf_held_' . get_current_user_id();
+}
+
+/**
+ * The product editor would otherwise say "published" for a product that stayed a draft.
+ *
+ * @param string $location Address after saving.
+ * @param int    $post_id  Saved post.
+ */
+function held_product_location( string $location, int $post_id ): string {
+	// 10 is the editor's message for a saved draft.
+	return (int) get_transient( held_product_key() ) === $post_id ? add_query_arg( 'message', 10, $location ) : $location;
+}
+
+/**
+ * Say once why a product stayed a draft.
+ */
+function render_held_product(): void {
+	$id = (int) get_transient( held_product_key() );
+	if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	delete_transient( held_product_key() );
+	$text = release_changed( $id )
+		/* translators: %s: Product name. */
+		? __( 'The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf.', 'publileaf' )
+		/* translators: %s: Product name. */
+		: __( 'The product “%s” stays a draft, because nobody checked its book file. Check that file, make sure the book uses it, and approve the catalogue entry again. Then publish the product.', 'publileaf' );
+	echo '<div class="notice notice-error" data-publileaf-hint="held"><p>' . esc_html( sprintf( $text, get_the_title( $id ) ) ) . '</p></div>';
+}
+
+function downloadable_mimes( array $mimes ): array {
+	return $mimes + array( 'epub' => 'application/epub+zip', 'cbz' => 'application/vnd.comicbook+zip' );
+}
+
+function purchasable( bool $purchasable, \WC_Product $product ): bool {
+	$record = $product->get_meta( RELEASE_META );
+	if ( ! $purchasable || ( ! is_array( $record ) && ! sells_private_files( $product ) ) ) {
+		return $purchasable;
+	}
+	if ( ! available() || ! is_array( $record ) ) {
+		return false;
+	}
+	try {
+		require_store_settings();
+		checked_downloads( $product, $record, false );
+		return 'publish' === $product->get_status();
+	} catch ( \Exception ) {
+		return false;
+	}
+}
+
+function verify_download_path( $path, string $email, $order, \WC_Product $product, \WC_Customer_Download $download ) {
+	$record = $product->get_meta( RELEASE_META );
+	if ( ! is_array( $record ) && ! private_file( (string) $path ) ) {
+		return $path;
+	}
+	try {
+		if ( ! available() || ! is_array( $record ) || ! $order instanceof \WC_Order ) {
+			throw new Import\Epub_Error( 'release_invalid' );
+		}
+		$id        = $download->get_download_id();
+		$canonical = checked_downloads( $product, $record, true, $id )[ $id ];
+		if ( $canonical !== $path ) {
+			throw new Import\Epub_Error( 'release_invalid' );
+		}
+		return $canonical;
+	} catch ( \Exception ) {
+		wp_die( esc_html__( 'This book download is currently unavailable. Please contact the shop.', 'publileaf' ), '', array( 'response' => 404 ) );
+	}
+}
+
+function download_method( string $method, int $product_id ): string {
+	return is_array( get_post_meta( $product_id, RELEASE_META, true ) ) ? 'force' : $method;
+}
+
+function download_filename( string $filename, int $product_id ): string {
+	$record = get_post_meta( $product_id, RELEASE_META, true );
+	if ( is_array( $record ) && isset( $record['filename'] ) ) {
+		$format = pathinfo( $filename, PATHINFO_EXTENSION );
+		if ( in_array( $format, array( 'epub', 'cbz', 'pdf' ), true ) ) {
+			return sanitize_file_name( $record['filename'] . '.' . $format );
+		}
+	}
+	return $filename;
+}
+
+/**
+ * The product readers can buy this book with, if there is one.
+ *
+ * @param int $book_id Book.
+ */
+function current_product( int $book_id ): ?\WC_Product {
+	if ( ! available() ) {
+		return null;
+	}
+	$id      = (int) get_post_meta( $book_id, CURRENT_PRODUCT_META, true );
+	$product = $id ? wc_get_product( $id ) : null;
+	$record  = $product instanceof \WC_Product ? $product->get_meta( RELEASE_META ) : null;
+	if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null ) || 'publish' !== $product->get_status() || ! $product->is_purchasable() ) {
+		return null;
+	}
+	return $product;
+}
+
+/**
+ * The price of that product as plain text, or an empty string.
+ *
+ * @param int $book_id Book.
+ */
+function shop_price( int $book_id ): string {
+	$product = current_product( $book_id );
+	return $product ? html_entity_decode( wp_strip_all_tags( wc_price( $product->get_price() ) ), ENT_QUOTES, 'UTF-8' ) : '';
+}
+
+function purchase_markup( int $book_id ): string {
+	$product = current_product( $book_id );
+	if ( ! $product ) {
+		return '';
+	}
+	$record = $product->get_meta( RELEASE_META );
+	return '<p class="publileaf-book-purchase"><span class="publileaf-book-price">' . wp_kses_post( $product->get_price_html() ) . '</span>'
+		. ' <small class="publileaf-book-formats">' . esc_html( format_label( release_files( $record ) ) ) . '</small>'
+		. ' <a class="wp-element-button"' . Localization\ui_language_attribute() . ' href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View in shop', 'publileaf' ) . '</a></p>';
+}
+
+function validate_cart(): void {
+	if ( ! available() || ! WC()->cart ) {
+		return;
+	}
+	foreach ( WC()->cart->get_cart() as $item ) {
+		$product = $item['data'];
+		$record  = $product->get_meta( RELEASE_META );
+		if ( ! is_array( $record ) && ! sells_private_files( $product ) ) {
+			continue;
+		}
+		try {
+			if ( ! is_array( $record ) ) {
+				throw new Import\Epub_Error( 'release_invalid' );
+			}
+			require_store_settings();
+			checked_downloads( $product, $record, true );
+		} catch ( \Exception ) {
+			$message = __( 'A book in your cart is currently unavailable for download. Remove it from the cart to order the rest.', 'publileaf' );
+			if ( ! wc_has_notice( $message, 'error' ) ) {
+				wc_add_notice( $message, 'error' );
+			}
+			return;
+		}
+	}
+}

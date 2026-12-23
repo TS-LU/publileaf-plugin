@@ -1,0 +1,16 @@
+{
+  "apiVersion": 3,
+  "name": "publileaf/sample",
+  "title": "PubliLeaf Reading Sample",
+  "category": "widgets",
+  "icon": "book-alt",
+  "textdomain": "publileaf",
+  "attributes": {
+    "bookId": {"type": "integer", "default": 0},
+    "view": {"type": "string"},
+    "preset": {"type": "string"}
+  },
+  "supports": {"html": false},
+  "editorScript": "publileaf-block-editor",
+  "editorStyle": "publileaf-appearance"
+}

@@ -1,0 +1,74 @@
+name: Browser checks
+# Real-browser checks take several minutes, so they stay out of the usual pull request run.
+# Start them by hand before a release; pushing a version tag starts them too, and so does a
+# pull request that changes the browser checks themselves.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/browser.yml'
+      - 'tests/browser/**'
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      database:
+        image: mariadb:10.11.14
+        env:
+          MARIADB_ROOT_PASSWORD: disposable-test-database
+          MARIADB_DATABASE: publileaf_browser
+        ports:
+          - 3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-gd php8.3-xml php8.3-zip gettext zip
+
+      - name: Install test tools
+        run: |
+          tools="$RUNNER_TEMP/publileaf-tools"
+          mkdir -p "$tools"
+          curl -fsSL --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$tools/wp"
+          printf '%s  %s\n' ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c "$tools/wp" | sha256sum --check
+          chmod +x "$tools/wp"
+          ln -s "$(command -v php8.3)" "$tools/php"
+          echo "$tools" >> "$GITHUB_PATH"
+          npm install --prefix "$tools/node" --no-save --ignore-scripts playwright@1.64.1
+          "$tools/node/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$tools/node/node_modules" >> "$GITHUB_ENV"
+
+      - name: Build and check in a browser
+        env:
+          PUBLILEAF_DB_HOST: 127.0.0.1:${{ job.services.database.ports['3306'] }}
+          PUBLILEAF_DB_PASSWORD: disposable-test-database
+          PUBLILEAF_DB_NAME: publileaf_browser
+        run: |
+          woo_zip="$RUNNER_TEMP/woocommerce.11.4.1.zip"
+          curl -fsSL --retry 3 https://downloads.wordpress.org/plugin/woocommerce.11.4.1.zip -o "$woo_zip"
+          printf '%s  %s\n' 6070f03b539574e8f74e1fecbe46f310f8319bdc5b75e67f2c080c1f0834b478 "$woo_zip" | sha256sum --check
+          plugin_zip=$(bin/build.sh "$RUNNER_TEMP/dist")
+          tests/browser/run.sh "$RUNNER_TEMP/browser" "$plugin_zip" "$woo_zip"

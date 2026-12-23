@@ -1,0 +1,2849 @@
+# Copyright (C) 2026 Tom Schockmel
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: PubliLeaf 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
+"POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
+"PO-Revision-Date: 2026-12-22 00:00+0000\n"
+"Last-Translator: PubliLeaf contributors\n"
+"Language-Team: Luxembourgish\n"
+"Language: lb_LU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: publileaf\n"
+
+#. Plugin Name of the plugin
+#: publileaf.php
+msgid "PubliLeaf"
+msgstr "PubliLeaf"
+
+#. Plugin URI of the plugin
+#: publileaf.php
+msgid "https://github.com/TS-LU/publileaf-plugin"
+msgstr "https://github.com/TS-LU/publileaf-plugin"
+
+#. Description of the plugin
+#: publileaf.php
+msgid "A WordPress publishing workspace for independent creators."
+msgstr "En Aarbechtsberäich a WordPress fir onofhängeg Kreativer, déi hir Wierker verëffentlechen."
+
+#. Author of the plugin
+#: publileaf.php
+msgid "Tom Schockmel"
+msgstr "Tom Schockmel"
+
+#. translators: %s: Book title.
+#: src/Admin/book-list.php:86
+#, php-format
+msgid "Continue: “%s”"
+msgstr "Weidermaachen: „%s“"
+
+#. translators: 1: Current step number, 2: Number of steps, 3: Name of the step.
+#: src/Admin/book-list.php:99
+#, php-format
+msgid "Step %1$d of %2$d · %3$s"
+msgstr "Schrëtt %1$d vun %2$d · %3$s"
+
+#: src/Admin/book-list.php:103 src/Admin/book-list.php:118
+#: src/Assistant/screens.php:372
+msgid "Continue"
+msgstr "Weidermaachen"
+
+#: src/Admin/book-list.php:116
+msgid "Check"
+msgstr "Iwwerpréiwen"
+
+#: src/Admin/book-list.php:118
+msgid "Change"
+msgstr "Änneren"
+
+#: src/Admin/book-list.php:131 src/Admin/book-list.php:188
+msgid "Online"
+msgstr "Online"
+
+#: src/Admin/book-list.php:131 src/Admin/book-list.php:189
+msgid "Not online yet"
+msgstr "Nach net online"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php:149
+#, php-format
+msgid "%d book waits for your approval."
+msgid_plural "%d books wait for your approval."
+msgstr[0] "%d Buch waart op deng Fräigab."
+msgstr[1] "%d Bicher waarden op deng Fräigab."
+
+#: src/Admin/book-list.php:166
+msgid "Your first book is only a few steps away."
+msgstr "Däi éischt Buch ass nëmmen e puer Schrëtt ewech."
+
+#: src/Admin/book-list.php:167
+msgid "You need the finished book file, for example an EPUB."
+msgstr "Du brauchs déi fäerdeg Buchdatei, zum Beispill en EPUB."
+
+#: src/Admin/book-list.php:187
+msgid "All"
+msgstr "All"
+
+#: src/Admin/book-list.php:192
+msgid "Filter books"
+msgstr "Bicher filteren"
+
+#: src/Admin/book-list.php:198
+msgid "No books here yet."
+msgstr "Hei ass nach kee Buch."
+
+#: src/Admin/book-list.php:213 src/Admin/snippets.php:102
+#: src/Catalogue/listings.php:226
+msgid "Previous page"
+msgstr "Viregt Säit"
+
+#: src/Admin/book-list.php:214 src/Admin/snippets.php:105
+#: src/Catalogue/listings.php:229
+msgid "Next page"
+msgstr "Nächst Säit"
+
+#: src/Admin/book-list.php:217
+msgid "Draft pages"
+msgstr "Säite mat Entwërf"
+
+#: src/Admin/catalogue-page.php:46
+msgid "Books"
+msgstr "Bicher"
+
+#: src/Admin/catalogue-page.php:65
+msgid "The page could not be created. Create a page yourself and add the block “PubliLeaf Catalogue”."
+msgstr "D’Säit konnt net ugeluecht ginn. Lee selwer eng Säit un a setz de Block „PubliLeaf-Katalog“ dran."
+
+#: src/Admin/catalogue-page.php:81
+msgid "PubliLeaf can prepare a page for your books. It stays a draft until you publish it."
+msgstr "PubliLeaf kann eng Säit fir deng Bicher virbereeden. Si bleift en Entworf, bis du se verëffentlechs."
+
+#: src/Admin/catalogue-page.php:85
+msgid "Create the page"
+msgstr "Säit uleeën"
+
+#: src/Admin/catalogue-page.php:91
+msgid "These pages show your books:"
+msgstr "Dës Säite weisen deng Bicher:"
+
+#: src/Admin/catalogue-page.php:95
+msgid "(no title)"
+msgstr "(ouni Titel)"
+
+#: src/Admin/catalogue-page.php:97
+msgid "View page"
+msgstr "Säit kucken"
+
+#: src/Admin/catalogue-page.php:99
+msgid "Visitors cannot see it yet. Open and publish it"
+msgstr "Visiteure gesinn se nach net. Opmaachen a verëffentlechen"
+
+#: src/Admin/commerce.php:24
+msgid "WooCommerce product draft is ready."
+msgstr "Den Entworf vum WooCommerce-Produkt ass prett."
+
+#: src/Admin/commerce.php:25
+msgid "WooCommerce product is published and linked to this book."
+msgstr "D’WooCommerce-Produkt ass verëffentlecht a mat dësem Buch verbonnen."
+
+#: src/Admin/commerce.php:27
+msgid "Select Force Downloads in WooCommerce before offering this edition."
+msgstr "Wiel a WooCommerce den erzwongenen Download, éier s du dës Editioun ubitts."
+
+#: src/Admin/commerce.php:28
+msgid "Check the product price and publication permissions in WooCommerce."
+msgstr "Iwwerpréif de Präis vum Produkt an d’Rechter fir et a WooCommerce ze verëffentlechen."
+
+#: src/Admin/commerce.php:29
+msgid "Approve the catalogue entry before offering this edition."
+msgstr "Gëff d’Katalogfiche fräi, éier s du dës Editioun ubitts."
+
+#: src/Admin/commerce.php:32
+msgid "WooCommerce book sale"
+msgstr "Buchverkaf iwwer WooCommerce"
+
+#: src/Admin/commerce.php:34 src/Admin/commerce.php:63
+msgid "The product could not be updated. Check the edition and store settings."
+msgstr "D’Produkt konnt net aktualiséiert ginn. Iwwerpréif d’Editioun an d’Astellunge vum Shop."
+
+#: src/Admin/commerce.php:37
+msgid "Upload a private book edition and approve its catalogue entry before creating a product."
+msgstr "Importéier eng privat Editioun vum Buch a gëff hir Katalogfiche fräi, éier s du e Produkt ulees."
+
+#: src/Admin/commerce.php:85
+msgid "Each product keeps its file selection. Create a separate product to offer new versions without changing previous purchases."
+msgstr "All Produkt behält seng Dateiauswiel. Lee e separat Produkt un, fir nei Versiounen unzebidden, ouni fréier Akeef ze änneren."
+
+#. translators: %s: The active book file format.
+#: src/Admin/commerce.php:91
+#, php-format
+msgid "Included edition: %s"
+msgstr "Abegraff Editioun: %s"
+
+#: src/Admin/commerce.php:95
+msgid "Create WooCommerce draft"
+msgstr "WooCommerce-Entworf uleeën"
+
+#: src/Admin/commerce.php:99
+msgid "Edit price and download settings in WooCommerce"
+msgstr "Präis an Downloadastellungen a WooCommerce änneren"
+
+#: src/Admin/commerce.php:104
+msgid "Publish and link WooCommerce product"
+msgstr "WooCommerce-Produkt verëffentlechen a verbannen"
+
+#. translators: %s: Additional book file format.
+#: src/Admin/commerce.php:131
+#, php-format
+msgid "Additional %s download"
+msgstr "Zousätzlechen Download am Format %s"
+
+#: src/Admin/commerce.php:135
+msgid "Do not include"
+msgstr "Net dobäisetzen"
+
+#: src/Admin/cover.php:41
+msgid "Public cover"
+msgstr "Ëffentlech Couverture"
+
+#: src/Admin/cover.php:43
+msgid "Cover approved."
+msgstr "Couverture fräiginn."
+
+#: src/Admin/cover.php:43
+msgid "Cover withdrawn."
+msgstr "Couverture zeréckgezunn."
+
+#: src/Admin/cover.php:48
+msgid "Use this shortcode to place the approved cover on a page."
+msgstr "Setz dëse Shortcode op eng Säit, fir d’Couverture ze weisen, déi fräiginn ass."
+
+#: src/Admin/cover.php:50
+msgid "The approved cover is from the previous edition."
+msgstr "D’Couverture, déi fräiginn ass, staamt aus der viregter Editioun."
+
+#: src/Admin/cover.php:54 src/Admin/messages.php:60
+msgid "This PDF could not be prepared. Keep JavaScript switched on and upload the PDF file again for this book."
+msgstr "Dës PDF konnt net virbereet ginn. Looss JavaScript ugeschalt a luet d’PDF-Datei fir dëst Buch nach eng Kéier erop."
+
+#: src/Admin/cover.php:60
+msgid "PDF page as cover"
+msgstr "PDF-Säit als Couverture"
+
+#: src/Admin/cover.php:60
+msgid "Comic page as cover"
+msgstr "Comic-Säit als Couverture"
+
+#: src/Admin/cover.php:62
+msgid "Select cover page"
+msgstr "Säit fir d’Couverture auswielen"
+
+#: src/Admin/cover.php:76
+msgid "Preview the cover privately"
+msgstr "Privat Virschau vun der Couverture"
+
+#: src/Admin/cover.php:77
+msgid "This approval makes only the cover image publicly accessible."
+msgstr "Mat dëser Fräigab gëtt just d’Bild vun der Couverture ëffentlech."
+
+#: src/Admin/cover.php:78 src/Assistant/screens.php:788
+msgid "Cover alternative text"
+msgstr "Alternativtext vun der Couverture"
+
+#: src/Admin/cover.php:80
+msgid "Approve public cover"
+msgstr "Ëffentlech Couverture fräiginn"
+
+#: src/Admin/cover.php:83
+msgid "Withdraw public cover"
+msgstr "Ëffentlech Couverture zeréckzéien"
+
+#: src/Admin/delete-book.php:34
+msgid "Delete this book…"
+msgstr "Dëst Buch läschen…"
+
+#: src/Admin/delete-book.php:45
+msgid "This book has been ordered in the shop. Buyers keep their downloads, so it cannot be deleted. You can take it offline instead."
+msgstr "Dëst Buch gouf am Shop bestallt. D’Keefer behalen hir Downloaden, dofir kann et net geläscht ginn. Du kanns et amplaz offline huelen."
+
+#: src/Admin/delete-book.php:46
+msgid "A shop product belongs to this book. Activate WooCommerce so that PubliLeaf can check for purchases."
+msgstr "Zu dësem Buch gehéiert e Shopprodukt. Aktivéier WooCommerce, fir datt PubliLeaf no Akeef kucke kann."
+
+#: src/Admin/delete-book.php:47
+msgid "A shop product that PubliLeaf did not create delivers a file of this book. Remove the file from that product first."
+msgstr "E Shopprodukt, dat PubliLeaf net ugeluecht huet, liwwert eng Datei vun dësem Buch. Huel d’Datei fir d’éischt aus dësem Produkt."
+
+#: src/Admin/delete-book.php:48
+msgid "A shop product of this book is on sale. Take the book offline first."
+msgstr "E Shopprodukt vun dësem Buch gëtt verkaaft. Huel d’Buch fir d’éischt offline."
+
+#: src/Admin/delete-book.php:49
+msgid "This book was on sale less than an hour ago. Try again later, so that nobody who is just paying loses the download."
+msgstr "Dëst Buch gouf virun manner wéi enger Stonn nach verkaaft. Probéier méi spéit nach eng Kéier, fir datt keen, deen elo grad bezilt, säin Download verléiert."
+
+#: src/Admin/delete-book.php:50
+msgid "The book is no longer on the website, but a shop product still sells one of its files. Take that product off sale in WooCommerce."
+msgstr "D’Buch ass net méi um Site, mee e Shopprodukt verkeeft nach eng vu sengen Dateien. Huel dat Produkt a WooCommerce aus dem Verkaf."
+
+#: src/Admin/delete-book.php:51
+msgid "The book is no longer on the website, but its sale could not be stopped. Try again in a moment."
+msgstr "D’Buch ass net méi um Site, mee de Verkaf konnt net gestoppt ginn. Probéier gläich nach eng Kéier."
+
+#: src/Admin/delete-book.php:53
+msgid "A shop product belongs to this book. Ask the person who manages the shop."
+msgstr "Zu dësem Buch gehéiert e Shopprodukt. Fro déi Persoun, déi de Shop geréiert."
+
+#: src/Admin/delete-book.php:54
+msgid "This book is online. Ask someone who may publish books."
+msgstr "Dëst Buch ass online. Fro een, deen Bicher verëffentlechen däerf."
+
+#: src/Admin/delete-book.php:55
+msgid "Another action is working on this book. Try again in a moment."
+msgstr "Un dësem Buch leeft grad eng aner Aktioun. Probéier et gläich nach eng Kéier."
+
+#: src/Admin/delete-book.php:56
+msgid "Private storage is not ready, so the files cannot be removed."
+msgstr "De private Späicher ass net prett, dofir kënnen d’Dateien net ewechgeholl ginn."
+
+#: src/Admin/delete-book.php:57
+msgid "Some private files could not be removed. The book is offline and still listed; try again or ask the person who manages the site."
+msgstr "E puer privat Dateie konnten net ewechgeholl ginn. D’Buch ass offline an nach an denger Lëscht. Probéier nach eng Kéier oder fro déi Persoun, déi de Site geréiert."
+
+#: src/Admin/delete-book.php:58
+msgid "The book could not be deleted. Nothing public was added; try again."
+msgstr "D’Buch konnt net geläscht ginn. Ëffentlech ass näischt derbäikomm. Probéier nach eng Kéier."
+
+#. translators: %s: Book title.
+#: src/Admin/delete-book.php:78
+#, php-format
+msgid "Delete “%s”?"
+msgstr "„%s“ läschen?"
+
+#: src/Admin/delete-book.php:87
+msgid "Taking the book offline removes the catalogue entry, the cover and the reading sample from the website and stops the sale. Your files and earlier purchases stay."
+msgstr "Wann s du d’Buch offline hëls, verschwannen d’Katalogfiche, d’Couverture an d’Liesprouf vum Site, an de Verkaf hält op. Deng Dateien a fréier Akeef bleiwen."
+
+#: src/Admin/delete-book.php:92
+msgid "Take offline"
+msgstr "Offline huelen"
+
+#: src/Admin/delete-book.php:96
+msgid "This removes for good:"
+msgstr "Fir ëmmer ewechgeholl ginn:"
+
+#: src/Admin/delete-book.php:98
+msgid "the draft with its title and book details"
+msgstr "den Entworf mat Titel an Informatiounen zum Buch"
+
+#. translators: %d: Number of stored book files.
+#: src/Admin/delete-book.php:103
+#, php-format
+msgid "%d stored book file, with its samples, covers and marked images"
+msgid_plural "%d stored book files, with their samples, covers and marked images"
+msgstr[0] "%d gespäichert Buchdatei mat hire Liesprouwen, Couverturen a markéierte Biller"
+msgstr[1] "%d gespäichert Buchdateie mat hire Liesprouwen, Couverturen a markéierte Biller"
+
+#. translators: %s: Product name.
+#: src/Admin/delete-book.php:114
+#, php-format
+msgid "the shop product “%s”, which nobody has ordered"
+msgstr "d’Shopprodukt „%s“, dat kee bestallt huet"
+
+#: src/Admin/delete-book.php:119
+msgid "This cannot be undone."
+msgstr "Dat kann een net réckgängeg maachen."
+
+#: src/Admin/delete-book.php:119
+msgid "Copies in backups of the website remain until those backups are removed."
+msgstr "Kopien an de Sécherunge vum Site bleiwen, bis dës Sécherunge geläscht ginn."
+
+#: src/Admin/delete-book.php:120
+msgid "A book that has been bought or ordered cannot be deleted. Take it offline instead: it leaves the website and the sale stops, and buyers keep their downloads."
+msgstr "E kaaft oder bestallt Buch kann net geläscht ginn. Huel et amplaz offline: Et verschwënnt vum Site a gëtt net méi verkaaft, an d’Keefer behalen hir Downloaden."
+
+#: src/Admin/delete-book.php:125
+msgid "I have my own copy of the files, or I no longer need them."
+msgstr "Ech hunn d’Dateie selwer nach, oder ech brauch se net méi."
+
+#: src/Admin/delete-book.php:126
+msgid "Delete for good"
+msgstr "Fir ëmmer läschen"
+
+#: src/Admin/delete-book.php:129
+msgid "Cancel"
+msgstr "Ofbriechen"
+
+#: src/Admin/edition-history.php:23
+msgid "Previous book editions"
+msgstr "Fréier Editioune vum Buch"
+
+#: src/Admin/edition-history.php:29
+msgid "Choose a previous private edition"
+msgstr "Eng fréier privat Editioun auswielen"
+
+#: src/Admin/edition-history.php:31
+msgid "Select edition"
+msgstr "Editioun auswielen"
+
+#. translators: %1$s: Import date and time. %2$s: Short file fingerprint.
+#: src/Admin/edition-history.php:36
+#, php-format
+msgid "%1$s · %2$s"
+msgstr "%1$s · %2$s"
+
+#: src/Admin/edition-history.php:42
+msgid "Select edition for this draft"
+msgstr "Editioun fir dësen Entworf auswielen"
+
+#: src/Admin/edition.php:29
+msgid "Book edition"
+msgstr "Editioun vum Buch"
+
+#: src/Admin/edition.php:31
+msgid "Book file saved privately."
+msgstr "D’Buchdatei gouf privat gespäichert."
+
+#: src/Admin/edition.php:33
+msgid "Previous edition selected for this draft."
+msgstr "Déi fréier Editioun gouf fir dësen Entworf ausgewielt."
+
+#: src/Admin/edition.php:35
+msgid "Your earlier file and previews are unchanged."
+msgstr "Deng bisheg Datei an d’Virschaue bleiwen onverännert."
+
+#: src/Admin/edition.php:61
+msgid "Save replacement edition"
+msgstr "Ersatzeditioun späicheren"
+
+#: src/Admin/edition.php:61
+msgid "Import book file"
+msgstr "Buchdatei importéieren"
+
+#: src/Admin/edition.php:82
+msgid "Select an EPUB, CBZ or PDF file"
+msgstr "Wiel eng EPUB-, CBZ- oder PDF-Datei"
+
+#. translators: %s: Maximum book file size.
+#: src/Admin/edition.php:88
+#, php-format
+msgid "Maximum file size: %s."
+msgstr "Maximal Dateigréisst: %s."
+
+#: src/Admin/edition.php:95
+msgid "Not supplied"
+msgstr "Net uginn"
+
+#: src/Admin/edition.php:99
+msgid "Title from file"
+msgstr "Titel aus der Datei"
+
+#: src/Admin/edition.php:101
+msgid "Authors"
+msgstr "Auteuren"
+
+#: src/Admin/edition.php:103 src/Admin/help.php:69 src/Admin/listing.php:340
+#: src/Catalogue/book-details.php:185 src/Catalogue/catalogue-search.php:165
+msgid "Language"
+msgstr "Sprooch"
+
+#: src/Admin/edition.php:105 src/Admin/snippets.php:70
+#: src/Admin/snippets.php:144 src/Embeds/blocks.js:27
+msgid "Layout"
+msgstr "Layout"
+
+#: src/Admin/edition.php:109
+msgid "Comic archive (CBZ)"
+msgstr "Comic-Archiv (CBZ)"
+
+#: src/Admin/edition.php:110
+msgid "Page document (PDF)"
+msgstr "Dokument mat Säiten (PDF)"
+
+#: src/Admin/edition.php:111
+msgid "Fixed layout"
+msgstr "Feste Layout"
+
+#: src/Admin/edition.php:112
+msgid "Reflowable text"
+msgstr "Flexibelen Text"
+
+#: src/Admin/edition.php:116 src/Assistant/progress.php:331
+#: src/Assistant/screens.php:470
+msgid "Cover"
+msgstr "Couverture"
+
+#: src/Admin/edition.php:118
+msgid "First comic page"
+msgstr "Éischt Comic-Säit"
+
+#: src/Admin/edition.php:119
+msgid "First PDF page suggested"
+msgstr "Éischt PDF-Säit als Virschlag"
+
+#: src/Admin/edition.php:120
+msgid "Declared in the EPUB"
+msgstr "Am EPUB uginn"
+
+#: src/Admin/edition.php:167
+msgid "Private reading sample"
+msgstr "Privat Liesprouf"
+
+#: src/Admin/edition.php:169
+msgid "Reading sample saved privately."
+msgstr "D’Liesprouf gouf privat gespäichert."
+
+#: src/Admin/edition.php:173
+msgid "PDF samples show images of the selected pages. The image descriptions identify the page numbers."
+msgstr "PDF-Liesprouwe weisen déi ausgewielte Säiten als Biller. Hir Beschreiwungen nennen d’Säitennummeren."
+
+#: src/Admin/edition.php:176 src/Assistant/screens.php:538
+msgid "This edition has too few sections for a limited sample."
+msgstr "Dës Editioun huet ze wéineg Abschnitter fir eng limitéiert Liesprouf."
+
+msgid "This edition has too few pages for a limited sample."
+msgstr "Dës Editioun huet ze wéineg Säite fir eng limitéiert Liesprouf."
+
+#. translators: 1: Number of sections or pages in the edition, 2: Most that a sample may contain.
+#: src/Admin/edition.php:182
+#, php-format
+msgid "This edition contains %1$d sections or pages in reading order. A sample can include up to %2$d of them."
+msgstr "Dës Editioun huet %1$d Abschnitter oder Säiten an der Liesreiefolleg. Eng Liesprouf kann der bis zu %2$d enthalen."
+
+#: src/Admin/edition.php:201
+msgid "Sections or pages to include"
+msgstr "Abschnitter oder Säite fir an d’Liesprouf"
+
+#: src/Admin/edition.php:203
+msgid "Use numbers and ranges separated by commas, for example 1-4, 7."
+msgstr "Trenn Nummeren a Beräicher mat Kommaen, zum Beispill 1-4, 7."
+
+#: src/Admin/edition.php:205
+msgid "Save private sample"
+msgstr "Privat Liesprouf späicheren"
+
+#. translators: %d: Position in reading order.
+#: src/Admin/edition.php:217
+#, php-format
+msgid "Reading sample · section %d"
+msgstr "Liesprouf · Abschnitt %d"
+
+#, php-format
+msgid "Reading sample · page %d"
+msgstr "Liesprouf · Säit %d"
+
+#: src/Admin/edition.php:266
+msgid "Watermarked CBZ copy"
+msgstr "CBZ-Kopie mat Waasserzeechen"
+
+#: src/Admin/edition.php:266
+msgid "Watermarked EPUB copy"
+msgstr "EPUB-Kopie mat Waasserzeechen"
+
+#: src/Admin/edition.php:272
+msgid "Download a private copy with a translucent diagonal mark on every image. The original stays in your draft."
+msgstr "Luet eng privat Kopie mat engem liicht transparenten diagonale Waasserzeechen op all Bild erof. D’Original bleift an dengem Entworf."
+
+#: src/Admin/edition.php:273
+msgid "Watermark text"
+msgstr "Text vum Waasserzeechen"
+
+#: src/Admin/edition.php:275
+msgid "Download watermarked CBZ"
+msgstr "CBZ mat Waasserzeechen eroflueden"
+
+#: src/Admin/edition.php:275
+msgid "Download watermarked EPUB"
+msgstr "EPUB mat Waasserzeechen eroflueden"
+
+#: src/Admin/help.php:28 src/Admin/library.php:30 src/Admin/library.php:31
+msgid "Help"
+msgstr "Hëllef"
+
+#: src/Admin/help.php:30 src/Admin/help.php:38 src/Admin/library.php:246
+#: src/Admin/setup.php:528
+msgid "Add a book"
+msgstr "E Buch dobäisetzen"
+
+#: src/Admin/help.php:32
+msgid "Choose the finished file of your book: EPUB, CBZ or PDF, without copy protection."
+msgstr "Wiel déi fäerdeg Datei vun dengem Buch: EPUB, CBZ oder PDF, ouni Kopéierschutz."
+
+#: src/Admin/help.php:33
+msgid "Check title, author and description. They are taken from the file where possible."
+msgstr "Iwwerpréif Titel, Auteur a Beschreiwung. Si ginn, wa méiglech, aus der Datei iwwerholl."
+
+#: src/Admin/help.php:34
+msgid "Choose what readers may see as a reading sample, or go on without one."
+msgstr "Lee fest, wat d’Lieser als Liesprouf däerfe gesinn, oder maach ouni Liesprouf weider."
+
+#: src/Admin/help.php:35
+msgid "Review everything and publish the book."
+msgstr "Kuck dir alles un a verëffentlech d’Buch."
+
+#: src/Admin/help.php:35
+msgid "Review everything and save the book for approval. An administrator publishes it."
+msgstr "Kuck dir alles un a späicher d’Buch fir d’Fräigab. En Administrateur verëffentlecht et."
+
+#: src/Admin/help.php:37
+msgid "Your work is saved after every step, so you can stop and continue later."
+msgstr "Deng Aarbecht gëtt no all Schrëtt gespäichert. Du kanns ophalen a méi spéit weidermaachen."
+
+#: src/Admin/help.php:40
+msgid "Show books on your website"
+msgstr "Bicher op denger Websäit weisen"
+
+#. translators: 1: Name of the catalogue block, 2: name of the single book block.
+#: src/Admin/help.php:46
+#, php-format
+msgid "Edit a page, press the plus button and search for “PubliLeaf”. The block “%1$s” shows all published books, “%2$s” shows one."
+msgstr "Änner eng Säit, klick op de Plus a sich no „PubliLeaf“. De Block „%1$s“ weist all verëffentlecht Bicher, „%2$s“ weist een eenzelt."
+
+#. translators: 1: Name of the catalogue block, 2: name of the single book block.
+#: src/Admin/help.php:46 src/Embeds/catalog/block.json
+msgctxt "block title"
+msgid "PubliLeaf Catalogue"
+msgstr "PubliLeaf-Katalog"
+
+#. translators: 1: Name of the catalogue block, 2: name of the single book block.
+#: src/Admin/help.php:46 src/Embeds/book/block.json
+msgctxt "block title"
+msgid "PubliLeaf Book"
+msgstr "PubliLeaf-Buchkaart"
+
+#: src/Admin/help.php:49
+msgid "If your editor has no blocks, put this text into the page:"
+msgstr "Wann däin Editor keng Bléck kennt, setz dësen Text an d’Säit:"
+
+#: src/Admin/help.php:51
+msgid "The person who manages the website can put your books on a page."
+msgstr "D’Persoun, déi d’Websäit geréiert, kann deng Bicher op enger Säit weisen."
+
+#: src/Admin/help.php:54
+msgid "What visitors can see"
+msgstr "Wat d’Visiteure gesi kënnen"
+
+#: src/Admin/help.php:55
+msgid "Your original files stay private. Visitors see only what has been approved: the catalogue entry, the cover and the reading sample. Each of them can be withdrawn again."
+msgstr "Deng Originaldateie bleiwe privat. Visiteure gesinn nëmmen dat, wat fräigi gouf: d’Katalogfiche, d’Couverture an d’Liesprouf. All Fräigab kann zeréckgezu ginn."
+
+#: src/Admin/help.php:57
+msgid "If an upload does not work"
+msgstr "Wann en Upload net geet"
+
+#: src/Admin/help.php:59
+msgid "Check the file type and that the file has no copy protection (DRM)."
+msgstr "Iwwerpréif den Dateityp an datt d’Datei kee Kopéierschutz (DRM) huet."
+
+#. translators: %s: A file size.
+#: src/Admin/help.php:63
+#, php-format
+msgid "The file must not be larger than %s."
+msgstr "D’Datei däerf net méi grouss ewéi %s sinn."
+
+#: src/Admin/help.php:66
+msgid "Export the book again from your writing program and try the new file."
+msgstr "Exportéier d’Buch nach eng Kéier aus dengem Schreifprogramm a probéier déi nei Datei."
+
+#: src/Admin/help.php:70
+msgid "Choose your own language in your profile"
+msgstr "Deng eege Sprooch am Profil wielen"
+
+#: src/Admin/help.php:72
+msgid "Choose the language visitors see under Settings → General"
+msgstr "D’Sprooch fir d’Visiteuren ënner „Astellungen → Allgemeng“ wielen"
+
+#: src/Admin/help.php:75 src/Admin/library.php:38 src/Admin/library.php:39
+#: src/Admin/setup.php:525 src/Admin/setup.php:656
+msgid "Setup"
+msgstr "Ariichtung"
+
+#: src/Admin/help.php:76 src/Admin/setup.php:453
+msgid "See whether the server and the shop are ready"
+msgstr "Kucken, ob de Server an de Shop prett sinn"
+
+#: src/Admin/library.php:17 src/Admin/library.php:26 src/Admin/library.php:245
+#: src/Catalogue/books.php:49
+msgid "My books"
+msgstr "Meng Bicher"
+
+#: src/Admin/library.php:27 src/Assistant/screens.php:205
+msgid "New book"
+msgstr "Neit Buch"
+
+#: src/Admin/library.php:46 src/Admin/library.php:47 src/Admin/snippets.php:35
+msgid "Embed templates"
+msgstr "Virlage fir anzebannen"
+
+#: src/Admin/library.php:199
+msgid "Edit book draft"
+msgstr "Buchentworf beaarbechten"
+
+#: src/Admin/library.php:201 src/Assistant/screens.php:209
+msgid "Back to my books"
+msgstr "Zeréck bei meng Bicher"
+
+#: src/Admin/library.php:202
+msgid "Continue with the publishing assistant"
+msgstr "Mam Publikatiounsassistent virufueren"
+
+#: src/Admin/library.php:222
+msgid "Draft saved."
+msgstr "Entworf gespäichert."
+
+#: src/Admin/library.php:227
+msgid "Enter a book title of up to 200 characters."
+msgstr "Gëff e Buchtitel mat héchstens 200 Zeechen an."
+
+#: src/Admin/library.php:228
+msgid "The draft could not be saved. Try again."
+msgstr "Den Entworf konnt net gespäichert ginn. Probéier et nach eng Kéier."
+
+#: src/Admin/library.php:250
+msgid "The book and its files were deleted."
+msgstr "D’Buch a seng Dateie goufe geläscht."
+
+#: src/Admin/library.php:253
+msgid "Your files stay private. Readers only see what has been approved."
+msgstr "Deng Dateie bleiwe privat. Ëffentlech gëtt nëmmen, wat fräiginn ass."
+
+#: src/Admin/library.php:255
+msgid "Create a draft without a file"
+msgstr "En Entworf ouni Datei uleeën"
+
+#: src/Admin/library.php:274
+msgid "Book title"
+msgstr "Buchtitel"
+
+#: src/Admin/library.php:276
+msgid "Save draft"
+msgstr "Entworf späicheren"
+
+#: src/Admin/library.php:319 src/Assistant/request.php:55
+#: src/Assistant/request.php:228 src/Assistant/screens.php:81
+msgid "This page or draft is unavailable."
+msgstr "Dës Säit oder dësen Entworf ass net verfügbar."
+
+#: src/Admin/listing.php:31
+msgid "Public catalogue entry"
+msgstr "Ëffentlech Katalogfiche"
+
+#: src/Admin/listing.php:33
+msgid "Catalogue entry approved."
+msgstr "Katalogfiche fräiginn."
+
+#: src/Admin/listing.php:33
+msgid "Catalogue entry withdrawn."
+msgstr "Katalogfiche zeréckgezunn."
+
+#: src/Admin/listing.php:35
+msgid "This book is being saved right now. Your entries are still in the fields. Send the form again in a moment."
+msgstr "Dëst Buch gëtt grad gespäichert. Deng Angabe stinn nach an de Felder. Schéck de Formulaire gläich nach eng Kéier."
+
+#: src/Admin/listing.php:37
+msgid "The entry was not saved. Check the ISBN, the volume number, the categories and the shop links."
+msgstr "D’Angabe goufen net gespäichert. Kontrolléiert d’ISBN, d’Bandnummer, d’Kategorien an d’Buttek-Linken."
+
+#: src/Admin/listing.php:39
+msgid "This draft changed. Your entries are still in the fields. Compare them with the current ones and send the form again."
+msgstr "Dësen Entworf gouf geännert. Deng Angabe stinn nach an de Felder. Vergläich se mat den aktuellen a schéck de Formulaire nach eng Kéier."
+
+#: src/Admin/listing.php:39 src/Assistant/screens.php:286
+msgid "This draft changed. Review the current version and try again."
+msgstr "Dësen Entworf gouf geännert. Iwwerpréif déi aktuell Versioun a probéier et nach eng Kéier."
+
+#: src/Admin/listing.php:44
+msgid "Open book page"
+msgstr "Buchsäit opmaachen"
+
+#: src/Admin/listing.php:45
+msgid "Shortcode for this book"
+msgstr "Shortcode fir dëst Buch"
+
+#: src/Admin/listing.php:47
+msgid "Only the fields below are used in the public catalogue entry."
+msgstr "Nëmmen dës Felder erschéngen an der ëffentlecher Katalogfiche."
+
+#: src/Admin/listing.php:54
+msgid "Public title"
+msgstr "Ëffentlechen Titel"
+
+#: src/Admin/listing.php:56
+msgid "Public author credit"
+msgstr "Ëffentlech Angab vun den Auteuren"
+
+#: src/Admin/listing.php:58
+msgid "Public summary"
+msgstr "Ëffentlech Zesummefaassung"
+
+#: src/Admin/listing.php:61
+msgid "Approve catalogue entry"
+msgstr "Katalogfiche fräiginn"
+
+#: src/Admin/listing.php:63
+msgid "Withdraw catalogue entry"
+msgstr "Katalogfiche zeréckzéien"
+
+#: src/Admin/listing.php:83
+msgid "In the assistant:"
+msgstr "Am Assistent:"
+
+#: src/Admin/listing.php:86 src/Admin/listing.php:93
+msgid "These entries come from the assistant and may be older than the entry that was withdrawn. Check them before approving."
+msgstr "Dës Angabe kommen aus dem Assistent a kënne méi al si wéi d’Katalogfiche, déi zeréckgezu gouf. Iwwerpréif se virun der Fräigab."
+
+#: src/Admin/listing.php:89
+msgid "The entries in the assistant may be older than the public ones."
+msgstr "D’Angaben am Assistent kënne méi al si wéi déi ëffentlech."
+
+#: src/Admin/listing.php:95
+msgid "These fields hold changes from the assistant that are not public yet. Approving publishes them."
+msgstr "An dëse Felder stinn Ännerungen aus dem Assistent, déi nach net ëffentlech sinn. Mat der Fräigab gi se verëffentlecht."
+
+#: src/Admin/listing.php:98
+msgid "The assistant holds other entries for this book. They may be older than the public ones shown in the fields. Approving replaces them with what is in the fields."
+msgstr "Am Assistent stinn aner Angabe fir dëst Buch. Si kënne méi al si wéi déi ëffentlech an de Felder. Mat der Fräigab ginn se duerch dat ersat, wat an de Felder steet."
+
+#: src/Admin/listing.php:103
+msgid "Public now:"
+msgstr "Elo ëffentlech:"
+
+#: src/Admin/listing.php:109 src/Assistant/screens.php:460
+#: src/Catalogue/catalogue-search.php:171
+msgid "Title"
+msgstr "Titel"
+
+#: src/Admin/listing.php:110 src/Assistant/screens.php:462
+msgid "Who is the book by?"
+msgstr "Vu weem ass d’Buch?"
+
+#: src/Admin/listing.php:111 src/Assistant/screens.php:464
+msgid "What is it about?"
+msgstr "Ëm wat geet et?"
+
+#: src/Admin/listing.php:333
+msgid "Book details (optional)"
+msgstr "Detailer zum Buch (fakultativ)"
+
+#: src/Admin/listing.php:336 src/Catalogue/book-details.php:178
+#: src/Catalogue/catalogue-search.php:166
+msgid "Series"
+msgstr "Serie"
+
+#: src/Admin/listing.php:338
+msgid "Volume number"
+msgstr "Bandnummer"
+
+#: src/Admin/listing.php:342
+msgid "Not specified"
+msgstr "Net uginn"
+
+#: src/Admin/listing.php:347
+msgid "Categories, separated by commas"
+msgstr "Kategorien, mat Komma getrennt"
+
+#: src/Admin/listing.php:350
+msgid "Shops that sell this book (name and web address)"
+msgstr "Butteker, déi dëst Buch verkafen (Numm a Webadress)"
+
+#. translators: %d: row number.
+#: src/Admin/listing.php:353
+#, php-format
+msgid "Shop name %d"
+msgstr "Numm vum Buttek %d"
+
+#. translators: %d: row number.
+#: src/Admin/listing.php:354
+#, php-format
+msgid "Web address %d"
+msgstr "Webadress %d"
+
+#. translators: %s: Largest file size that can be uploaded.
+#: src/Admin/messages.php:22
+#, php-format
+msgid "This file is too large. At most %s can be uploaded. Make it smaller, for example with smaller pictures, or ask the person who manages this website to raise the limit."
+msgstr "Dës Datei ass ze grouss. Du kanns héchstens %s eroplueden. Maach se méi kleng, zum Beispill mat méi klenge Biller, oder fro d’Persoun, déi d’Websäit geréiert, d’Limitt unzehiewen."
+
+#. translators: %s: Largest file size that can be uploaded.
+#: src/Admin/messages.php:24
+#, php-format
+msgid "This file is too large. At most %s can be uploaded. Make it smaller, for example with smaller pictures."
+msgstr "Dës Datei ass ze grouss. Du kanns héchstens %s eroplueden. Maach se méi kleng, zum Beispill mat méi klenge Biller."
+
+#. translators: %s: A reason code.
+#: src/Admin/messages.php:35
+#, php-format
+msgid "That did not work. Check the file and try again. If it keeps happening, tell the person who manages this website this code: %s"
+msgstr "Dat huet net geklappt. Iwwerpréif d’Datei a probéier nach eng Kéier. Wann et erëm geschitt, so der Persoun, déi dës Websäit geréiert, dëse Code: %s"
+
+#: src/Admin/messages.php:47
+msgid "The file is damaged or incomplete. Export the book again from your writing program and upload the new file."
+msgstr "D’Datei ass beschiedegt oder net komplett. Exportéier d’Buch nach eng Kéier aus dengem Schreifprogramm a luet déi nei Datei erop."
+
+#: src/Admin/messages.php:48
+msgid "The server is missing a function needed for this. Ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "Dem Server feelt eng Funktioun, déi dofir néideg ass. Fro déi Persoun, déi dës Websäit geréiert, ënner „PubliLeaf → Ariichtung“ nozekucken."
+
+#: src/Admin/messages.php:50
+msgid "The file is damaged or incomplete. Export a book again from your writing program, or pack a comic again, then upload the new file."
+msgstr "D’Datei ass beschiedegt oder net komplett. Exportéier e Buch nach eng Kéier aus dengem Schreifprogramm oder pak e Comic nei a luet dann déi nei Datei erop."
+
+#: src/Admin/messages.php:51
+msgid "Saving did not work. Try again. If it happens again, ask the person who manages this website to check the free disk space."
+msgstr "D’Späicheren huet net geklappt. Probéier nach eng Kéier. Wann et erëm geschitt, fro déi Persoun, déi dës Websäit geréiert, déi fräi Späicherplaz ze kontrolléieren."
+
+#: src/Admin/messages.php:52
+msgid "The book was changed in the meantime. Reload the page and try again."
+msgstr "D’Buch gouf an der Tëschenzäit geännert. Luet d’Säit nei a probéier nach eng Kéier."
+
+#: src/Admin/messages.php:53
+msgid "The stored book file is missing or damaged. Upload the book file again. If that does not work, ask the person who manages this website to restore it from a backup."
+msgstr "Déi gespäichert Buchdatei feelt oder ass beschiedegt. Luet d’Buchdatei nach eng Kéier erop. Klappt dat net, fro d’Persoun, déi d’Websäit geréiert, se aus enger Sécherung zeréckzehuelen."
+
+#: src/Admin/messages.php:54
+msgid "The marked copy could not be created. Try again."
+msgstr "D’Kopie mat Waasserzeeche konnt net erstallt ginn. Probéier nach eng Kéier."
+
+#: src/Admin/messages.php:56
+msgid "PubliLeaf cannot read part of this file. It may be damaged, or made in a way PubliLeaf does not support yet. Export a book again from your writing program, or pack a comic again, then upload the new file."
+msgstr "PubliLeaf kann en Deel vun dëser Datei net liesen. Vläicht ass se beschiedegt oder esou opgebaut, datt PubliLeaf dat nach net ënnerstëtzt. Exportéier e Buch nach eng Kéier aus dengem Schreifprogramm oder pak e Comic nei a luet dann déi nei Datei erop."
+
+#: src/Admin/messages.php:57
+msgid "This file type is not supported. Use EPUB, CBZ or PDF."
+msgstr "Dësen Dateityp gëtt net ënnerstëtzt. Benotz EPUB, CBZ oder PDF."
+
+#. translators: %s: A file size.
+#: src/Admin/messages.php:65
+#, php-format
+msgid "The file is too large or has too many pages or parts. It may be at most %s. Make the pictures smaller and export the book again."
+msgstr "D’Datei ass ze grouss oder huet ze vill Säiten oder Deeler. Si däerf héchstens %s grouss sinn. Maach d’Biller méi kleng an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:66
+msgid "A picture in the book is too large. Make the pictures smaller and export the book again."
+msgstr "E Bild am Buch ass ze grouss. Maach d’Biller méi kleng an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:67
+msgid "A chapter is too large. Split long chapters and export the book again."
+msgstr "E Kapitel ass ze grouss. Deel laang Kapitelen op an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:68
+msgid "The title, the author names or the language in the file are too long, or there are too many of them. Shorten them and export the book again."
+msgstr "Titel, Auteursnimm oder Sproochugab an der Datei sinn ze laang oder ze vill. Maach se méi kuerz an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:69
+msgid "A PDF may have up to 400 pages. Split this one or upload an EPUB."
+msgstr "Eng PDF-Datei däerf héchstens 400 Säiten hunn. Deel se op oder luet eng EPUB-Datei erop."
+
+#: src/Admin/messages.php:79
+msgid "The book refers to a picture or chapter that is not in the file. Export the book again from your writing program."
+msgstr "D’Buch weist op e Bild oder Kapitel, dat net an der Datei ass. Exportéier d’Buch nach eng Kéier aus dengem Schreifprogramm."
+
+#: src/Admin/messages.php:80 src/Admin/messages.php:81
+msgid "The book links to something outside the file, such as a web address. Remove such links and outside pictures and export the book again."
+msgstr "D’Buch weist op eppes baussent der Datei, zum Beispill eng Webadress. Huel sou Linken an extern Biller eraus an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:82
+msgid "A picture cannot be used. Pictures must be JPG, PNG or WebP, with 32 to 5000 pixels per side and at most 10 megapixels."
+msgstr "E Bild kann net benotzt ginn. Biller musse JPG, PNG oder WebP sinn, mat 32 bis 5000 Pixel pro Säit an héchstens 10 Megapixel."
+
+#: src/Admin/messages.php:83
+msgid "The cover in the file cannot be used. Set one JPG, PNG or WebP picture as the cover and export the book again."
+msgstr "D’Couverture an der Datei kann net benotzt ginn. Lee e JPG-, PNG- oder WebP-Bild als Couverture fest an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:84
+msgid "This file has no cover picture."
+msgstr "Dës Datei huet keng Couverture."
+
+#: src/Admin/messages.php
+msgid "This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
+msgstr "Dat ass eng méi al EPUB-2-Datei, a PubliLeaf brauch EPUB 3. Exportéier a LibreOffice iwwer de Menü „Fichier“ als EPUB a looss d’Versioun 3.0. Konvertéier a Calibre d’Buch an EPUB a stell d’EPUB-Versioun op 3."
+
+#: src/Admin/messages.php:87
+msgid "The file contains something PubliLeaf cannot use yet, for example style files, fonts, scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content."
+msgstr "D’Datei enthält eppes, wat PubliLeaf nach net benotze kann, zum Beispill Stildateien, Schrëften, Skripten, SVG-Grafiken, Toun oder Video. E Comic däerf nëmme JPG-, PNG- oder WebP-Biller enthalen. Exportéier d’Buch ouni aner Inhalter."
+
+#: src/Admin/messages.php:88
+msgid "A page of the book uses something PubliLeaf cannot use yet, for example its own styling, scripts, forms or media. Export the book as simply as possible."
+msgstr "Eng Säit vum Buch benotzt eppes, wat PubliLeaf nach net benotze kann, zum Beispill eege Gestaltung, Skripten, Formulairen oder Medien. Exportéier d’Buch sou einfach wéi méiglech."
+
+#: src/Admin/messages.php:89
+msgid "The page layout of this book is not supported yet. Export it as a normal flowing book or with one fixed layout for all pages."
+msgstr "D’Säitelayout vun dësem Buch gëtt nach net ënnerstëtzt. Exportéier et als normaalt Fléisstextbuch oder mat engem feste Layout fir all Säiten."
+
+#: src/Admin/messages.php:90
+msgid "In a fixed-layout book, every page needs a page size and must be exactly one picture without text. Export the book again with these settings."
+msgstr "An engem Buch mat festem Layout brauch all Säit eng Säitegréisst a muss genee ee Bild ouni Text sinn. Exportéier d’Buch nach eng Kéier mat dësen Astellungen."
+
+#: src/Admin/messages.php:91
+msgid "A picture does not have the same shape as its page. Correct the page size in your program and export the book again."
+msgstr "E Bild huet net déi selwecht Form wéi seng Säit. Korrigéier d’Säiteformat an dengem Programm an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/messages.php:92
+msgid "The file is copy protected (DRM). Upload a version without copy protection."
+msgstr "D’Datei ass kopéiergeschützt (DRM). Luet eng Versioun ouni Kopéierschutz erop."
+
+#: src/Admin/messages.php:93
+msgid "This PDF is protected. Save it without a password or restrictions and upload it again."
+msgstr "Dës PDF-Datei ass geschützt. Späicher se ouni Passwuert an ouni Aschränkungen a luet se nach eng Kéier erop."
+
+#: src/Admin/messages.php:94
+msgid "This PDF is damaged or is not a PDF. Save it as a PDF again."
+msgstr "Dës PDF-Datei ass beschiedegt oder keng PDF-Datei. Späicher se nach eng Kéier als PDF."
+
+#: src/Admin/messages.php:95 src/Assistant/screens.php:288
+msgid "These pages are too large for this server. Choose fewer pages."
+msgstr "Dës Säite si fir dëse Server ze grouss. Wiel manner Säiten."
+
+#: src/Admin/messages.php:98
+msgid "The PDF could not be processed. If it asks for a password when you open it, save it without one. Otherwise save it again, with smaller pictures if it is large."
+msgstr "D’PDF-Datei konnt net verschafft ginn. Freet se beim Opmaachen no engem Passwuert, späicher se ouni. Soss späicher se nach eng Kéier, bei groussen Dateie mat méi klenge Biller."
+
+#: src/Admin/messages.php:99
+msgid "The PDF could not be processed. Save it again, with smaller pictures if it is large."
+msgstr "D’PDF-Datei konnt net verschafft ginn. Späicher se nach eng Kéier, bei groussen Dateie mat méi klenge Biller."
+
+#. translators: %s: A file size.
+#: src/Admin/messages.php:101 src/Admin/messages.php:103
+#, php-format
+msgid "No complete file arrived. It may be at most %s. Choose the file again."
+msgstr "Et ass keng komplett Datei ukomm. Si däerf héchstens %s grouss sinn. Wiel d’Datei nach eng Kéier aus."
+
+#: src/Admin/messages.php:104
+msgid "This book is being processed right now. Wait a moment and try again."
+msgstr "Dëst Buch gëtt elo grad verschafft. Waart e Moment a probéier nach eng Kéier."
+
+#: src/Admin/messages.php:108
+msgid "The private folder cannot be used at the moment. Ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "De privaten Dossier kann am Moment net benotzt ginn. Fro déi Persoun, déi dës Websäit geréiert, ënner „PubliLeaf → Ariichtung“ nozekucken."
+
+#: src/Admin/messages.php:117
+msgid "The chosen sections contain no text. Choose sections with text."
+msgstr "Déi gewielt Abschnitter hu keen Text. Wiel Abschnitter mat Text."
+
+#: src/Admin/messages.php:119 src/Assistant/screens.php:293
+msgid "This selection shows too much of the book. Choose fewer or shorter sections."
+msgstr "Dës Auswiel weist ze vill vum Buch. Wiel manner oder méi kuerz Abschnitter."
+
+msgid "This selection shows too much of the book. Choose fewer pages."
+msgstr "Dës Auswiel weist ze vill vum Buch. Wiel manner Säiten."
+
+#: src/Admin/messages.php:120
+msgid "The watermark text may have up to 60 characters: letters, digits, spaces and . · @ _ -"
+msgstr "Den Text vum Waasserzeechen däerf héchstens 60 Zeechen hunn: Buschtawen, Zifferen, Espacen an . · @ _ -"
+
+#: src/Admin/messages.php:123
+msgid "A marked copy needs pictures and works for up to 200 pictures in an EPUB."
+msgstr "Fir eng Kopie mat Waasserzeeche brauch d’Buch Biller, bei EPUB héchstens 200."
+
+#: src/Admin/messages.php:124
+msgid "A marked copy can only be made from comics and books with a fixed layout."
+msgstr "Eng Kopie mat Waasserzeechen ass nëmme bei Comics a Bicher mat festem Layout méiglech."
+
+#: src/Admin/messages.php:125
+msgid "You are not allowed to do this."
+msgstr "Dofir feelt dir d’Berechtegung."
+
+#: src/Admin/pdf-upload.php:43
+msgid "Preparing the PDF pages in your browser. This can take a moment."
+msgstr "D’PDF-Säite ginn an dengem Browser virbereet. Dat kann e Moment daueren."
+
+#: src/Admin/pdf-upload.php:47
+msgid "Protected PDFs cannot be used to generate reading samples."
+msgstr "Aus geschützte PDF-Dateie kënne keng Liesprouwen erstallt ginn."
+
+#: src/Admin/pdf-upload.php:48
+msgid "This PDF has too many pages. The limit is 400."
+msgstr "Dëst PDF huet ze vill Säiten. D’Limitt ass 400."
+
+#: src/Admin/pdf-upload.php:49
+msgid "This PDF cannot be read."
+msgstr "Dëst PDF kann net gelies ginn."
+
+#: src/Admin/pdf-upload.php:50
+msgid "The PDF pages could not be prepared in this browser."
+msgstr "D’PDF-Säite konnten an dësem Browser net virbereet ginn."
+
+#: src/Admin/sample-publication.php:29
+msgid "Public reading sample"
+msgstr "Ëffentlech Liesprouf"
+
+#: src/Admin/sample-publication.php:31
+msgid "Reading sample approved."
+msgstr "Liesprouf fräiginn."
+
+#: src/Admin/sample-publication.php:31
+msgid "Reading sample withdrawn."
+msgstr "Liesprouf zeréckgezunn."
+
+#: src/Admin/sample-publication.php:33
+msgid "The sample could not be updated. Review the current private sample and try again."
+msgstr "D’Liesprouf konnt net aktualiséiert ginn. Iwwerpréif déi aktuell privat Liesprouf a probéier et nach eng Kéier."
+
+#: src/Admin/sample-publication.php:39
+msgid "Open the public sample"
+msgstr "Ëffentlech Liesprouf opmaachen"
+
+#: src/Admin/sample-publication.php:42
+msgid "The public sample differs from the current private preview."
+msgstr "Déi ëffentlech Liesprouf ënnerscheet sech vun der aktueller privater Virschau."
+
+#: src/Admin/sample-publication.php:53
+msgid "Approval publishes the exact excerpt shown in the private preview above."
+msgstr "D’Fräigab verëffentlecht genee den Ausschnëtt, deen an der privater Virschau uewe gewise gëtt."
+
+#: src/Admin/sample-publication.php:54
+msgid "Approve public sample"
+msgstr "Ëffentlech Liesprouf fräiginn"
+
+#: src/Admin/sample-publication.php:57
+msgid "Withdraw public sample"
+msgstr "Ëffentlech Liesprouf zeréckzéien"
+
+#: src/Admin/setup.php:50
+msgid "Your original book files are stored privately."
+msgstr "D’Originaldateie vun denge Bicher gi privat gespäichert."
+
+#: src/Admin/setup.php:51
+msgid "There is no private folder yet. PubliLeaf needs one to keep your original book files."
+msgstr "Et gëtt nach kee privaten Dossier. PubliLeaf brauch een, fir d’Originaldateie vun denge Bicher ze versuergen."
+
+#: src/Admin/setup.php:52
+msgid "The folder named in wp-config.php was not found, is not a full path or is only a link to another folder."
+msgstr "Den Dossier aus wp-config.php gouf net fonnt, ass kee komplette Pad oder just e Link op en aneren Dossier."
+
+#: src/Admin/setup.php:53
+msgid "The folder is inside the website, so visitors might be able to open your files. Choose a folder outside it."
+msgstr "Den Dossier läit an der Websäit. Visiteure kéinten deng Dateien opmaachen. Wiel en Dossier dobaussen."
+
+#: src/Admin/setup.php:54
+msgid "The folder is not protected correctly. WordPress must be able to write to it, and nobody else may read it."
+msgstr "Den Dossier ass net richteg geschützt. WordPress muss dra schreiwe kënnen, a soss däerf keen en liesen."
+
+#: src/Admin/setup.php:55
+msgid "The folder is set up. One check remains that only you can make: no web address may open it."
+msgstr "Den Dossier ass ageriicht. Eng Kontroll feelt nach, déi nëmmen du maache kanns: Keng Webadress däerf en opmaachen."
+
+#: src/Admin/setup.php:220
+msgid "Create a folder for this WordPress installation alone. It must not lie inside any website on this server, and nothing else may use it, so never a shared one such as /tmp. Only the account that runs WordPress may read and write it (permissions 0700). On a server with a command line:"
+msgstr "Maach en Dossier nëmme fir dës WordPress-Installatioun. En däerf a kenger Websäit op dësem Server leien an näischt anescht däerf e benotzen, also ni e gemeinsame wéi /tmp. Nëmmen de Kont, ënner deem WordPress leeft, däerf dra liesen a schreiwen (Rechter 0700). Op engem Server mat Kommandozeil:"
+
+#: src/Admin/setup.php:225
+msgid "Open wp-config.php and add this line above the line that loads wp-settings.php. If the line is already there, replace it."
+msgstr "Maach wp-config.php op a setz dës Zeil iwwer déi Zeil, déi wp-settings.php luet. Wann d’Zeil schonn do ass, ersetz se."
+
+#: src/Admin/setup.php:230
+msgid "Check that no web address opens the folder: put harmless test files into it, named like your books, for example test.epub and test.jpg, and try to open them in a browser while signed out. Also check that no other website or redirect points to the folder. Then delete the test files."
+msgstr "Kontrolléier, datt keng Webadress den Dossier opmécht: Lee harmlos Testdateien dran, mat Nimm wéi deng Bicher, zum Beispill test.epub an test.jpg, a probéier, se ofgemellt am Browser opzemaachen. Kontrolléier och, datt keng aner Websäit oder Viruleedung op den Dossier weist. Läsch duerno d’Testdateien."
+
+#: src/Admin/setup.php:235
+msgid "Only if none of the test files could be opened, add this second line. If it is already there, replace it:"
+msgstr "Nëmme wann sech keng vun den Testdateien opmaache gelooss huet, setz dës zweet Zeil derbäi. Ass se schonn do, ersetz se:"
+
+#: src/Admin/setup.php:240
+msgid "Then open PubliLeaf → Setup in WordPress and choose “Check again”."
+msgstr "Maach duerno a WordPress „PubliLeaf → Ariichtung“ op a wiel „Nach eng Kéier kontrolléieren“."
+
+#: src/Admin/setup.php:257
+msgid "Other things may be using this folder, so choose a new one for PubliLeaf."
+msgstr "Vläicht gëtt dësen Dossier och fir anert benotzt. Wiel en neie fir PubliLeaf."
+
+#: src/Admin/setup.php:258
+msgid "WordPress cannot look into this folder. If your books are already in it, give it back to the account that runs WordPress. Otherwise choose a new folder."
+msgstr "WordPress kann net an dësen Dossier kucken. Leien deng Bicher schonn dran, da gëff en dem Kont zeréck, ënner deem WordPress leeft. Soss wiel en neien Dossier."
+
+#: src/Admin/setup.php:269
+msgid "Private storage for the WordPress plugin PubliLeaf has to be set up on this website. These are the steps:"
+msgstr "Op dëser Websäit muss de private Späicher fir de WordPress-Plugin PubliLeaf ageriicht ginn. Sou geet et:"
+
+#. translators: %s: Folder path.
+#: src/Admin/setup.php:276
+#, php-format
+msgid "Folder named in wp-config.php now: %s"
+msgstr "Aktuell an der wp-config.php agedroenen Dossier: %s"
+
+#: src/Admin/setup.php:313
+msgid "Only needed if you want to sell books. It works with WooCommerce."
+msgstr "Nëmmen néideg, wann s du Bicher verkafe wëlls. De Verkaf leeft iwwer WooCommerce."
+
+#: src/Admin/setup.php:317
+msgid "Choose “Force downloads” as the file download method."
+msgstr "Wiel als Download-Method den erzwongenen Download."
+
+#. translators: %s: A folder path.
+#: src/Admin/setup.php:324
+#, php-format
+msgid "Turn on approved download directories and add your private folder: %s"
+msgstr "Aktivéier déi fräiginn Download-Verzeechnesser a setz däi privaten Dossier derbäi: %s"
+
+#: src/Admin/setup.php:331
+msgid "Set up the private storage first."
+msgstr "Riicht als éischt de private Späicher an."
+
+#: src/Admin/setup.php:333
+msgid "WooCommerce is set up for book downloads. Make a test purchase before your first real sale."
+msgstr "WooCommerce ass fir Buch-Downloads ageriicht. Maach virum éischte richtege Verkaf en Testkaf."
+
+#: src/Admin/setup.php:345
+msgid "Ready"
+msgstr "Prett"
+
+#: src/Admin/setup.php:346
+msgid "Needs attention"
+msgstr "Nach ze maachen"
+
+#: src/Admin/setup.php:347
+msgid "Optional"
+msgstr "Fakultativ"
+
+#: src/Admin/setup.php:348
+msgid "Not checked"
+msgstr "Net kontrolléiert"
+
+#: src/Admin/setup.php:389
+msgid "PubliLeaf could not open a test file from this folder through the addresses of this website. It cannot try other domains, aliases or redirects on the server."
+msgstr "PubliLeaf konnt iwwer d’Adresse vun dëser Websäit keng Testdatei aus dem Dossier opmaachen. Aner Domainen, Aliasen oder Viruleedungen um Server kann et net ausprobéieren."
+
+#: src/Admin/setup.php:390
+msgid "PubliLeaf could not try all addresses of this website, so only your own check counts here."
+msgstr "PubliLeaf konnt net all d’Adresse vun dëser Websäit probéieren. Hei zielt dofir just deng eege Kontroll."
+
+#: src/Admin/setup.php:401
+msgid "Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Change the path in both PubliLeaf lines of wp-config.php, then choose “Check again”. Until then PubliLeaf accepts no new book files."
+msgstr "Réckel den Dossier op eng Plaz, déi keng Websäit op dësem Server ausliwwert, oder fro d’Persoun, déi d’Websäit geréiert, dat ze maachen. Änner de Pad an deenen zwou PubliLeaf-Zeile vun der wp-config.php a wiel dann „Nach eng Kéier kontrolléieren“. Bis dohi hëlt PubliLeaf keng nei Buchdateien un."
+
+#: src/Admin/setup.php:403
+msgid "If you sell books, also approve the new folder in WooCommerce and then run “wp publileaf relink-downloads”. Until then those books cannot be bought."
+msgstr "Wann s du Bicher verkeefs, gëff och den neien Dossier a WooCommerce fräi a féier duerno „wp publileaf relink-downloads“ aus. Bis dohi kënnen dës Bicher net kaaft ginn."
+
+#: src/Admin/setup.php:405 src/Admin/setup.php:436 src/Admin/setup.php:503
+msgid "Check again"
+msgstr "Nach eng Kéier kontrolléieren"
+
+#. translators: %s: A web address.
+#: src/Admin/setup.php:416
+#, php-format
+msgid "Warning: files in your private folder can be opened on the web, at addresses that start with %s. Anyone could download your books."
+msgstr "Opgepasst: Dateien an dengem privaten Dossier kënnen um Web opgemaach ginn, ënner Adressen, déi mat %s ufänken. Jidderee kéint deng Bicher eroflueden."
+
+#: src/Admin/setup.php:435
+msgid "PubliLeaf accepts no new book files until the folder has been moved."
+msgstr "PubliLeaf hëlt keng nei Buchdateien un, bis den Dossier geréckelt ass."
+
+#: src/Admin/setup.php:452
+msgid "The private folder or the website address has changed since the folder was checked. Check again that no web address opens it."
+msgstr "De privaten Dossier oder d’Adress vun der Websäit huet sech zanter der Kontroll geännert. Kontrolléier nach eng Kéier, datt keng Webadress en opmécht."
+
+#: src/Admin/setup.php:457
+msgid "I have checked it"
+msgstr "Ech hunn et kontrolléiert"
+
+#: src/Admin/setup.php:487
+msgid "These steps need access to your server."
+msgstr "Fir dës Schrëtt brauchs du Zougang zu dengem Server."
+
+#: src/Admin/setup.php:493
+msgid "Done."
+msgstr "Erleedegt."
+
+#: src/Admin/setup.php:501
+msgid "The folder path is only an example. Your hosting provider may require another place."
+msgstr "De Pad ass nëmmen e Beispill. Däin Hosting-Ubidder verlaangt vläicht eng aner Plaz."
+
+#: src/Admin/setup.php:504
+msgid "No access to your server?"
+msgstr "Kee Zougang zu dengem Server?"
+
+#: src/Admin/setup.php:505
+msgid "Copy this text and send it to your hosting provider or to the person who manages your website."
+msgstr "Kopéier dësen Text a schéck en un däin Hosting-Ubidder oder un déi Persoun, déi deng Websäit geréiert."
+
+#: src/Admin/setup.php:526
+msgid "Here you see whether this website is ready for your books, and what to do if it is not."
+msgstr "Hei gesäis du, ob dës Websäit fir deng Bicher prett ass, a soss, wat nach ze maachen ass."
+
+#: src/Admin/setup.php:531
+msgid "Private storage"
+msgstr "Private Späicher"
+
+#: src/Admin/setup.php:545
+msgid "Server requirements"
+msgstr "Ufuerderungen un de Server"
+
+#. translators: %s: Names of PHP extensions.
+#: src/Admin/setup.php:549
+#, php-format
+msgid "Missing in PHP: %s. Ask your hosting provider to turn this on."
+msgstr "Am PHP feelt: %s. Fro däin Hosting-Ubidder, dat unzeschalten."
+
+#. translators: %s: A file size.
+#: src/Admin/setup.php:552
+#, php-format
+msgid "PHP has what PubliLeaf needs. The largest book file you can upload is %s."
+msgstr "PHP huet alles, wat PubliLeaf brauch. Déi gréisst Buchdatei, déi s du eropluede kanns, ass %s."
+
+#. translators: %s: A file size.
+#: src/Admin/setup.php:555
+#, php-format
+msgid "Your hosting provider can raise this limit to %s."
+msgstr "Däin Hosting-Ubidder kann dës Limitt op %s erhéijen."
+
+#: src/Admin/setup.php:561
+msgid "PDF books"
+msgstr "PDF-Bicher"
+
+#: src/Admin/setup.php:564
+msgid "You can upload PDF files, and reading samples are made automatically."
+msgstr "Du kanns PDF-Dateien eroplueden, Liesproufe ginn automatesch erstallt."
+
+#: src/Admin/setup.php:566
+msgid "PDF books work: the pages are prepared in the browser of the person uploading. With the programs Poppler and Bubblewrap and the setting PUBLILEAF_PDF_TOOLS_DIR the server does this itself."
+msgstr "PDF-Bicher funktionéieren: D’Säite ginn am Browser vun der Persoun virbereet, déi eropluet. Mat de Programmer Poppler a Bubblewrap an der Astellung PUBLILEAF_PDF_TOOLS_DIR mécht dat de Server selwer."
+
+#: src/Admin/setup.php:570
+msgid "Selling books"
+msgstr "Bicher verkafen"
+
+#: src/Admin/setup.php:576
+msgid "Open the download settings"
+msgstr "Downloadastellungen opmaachen"
+
+#: src/Admin/setup.php:577
+msgid "Open approved download directories"
+msgstr "Fräiginn Download-Verzeechnesser opmaachen"
+
+#: src/Admin/setup.php:588
+msgid "Your private folder can be opened on the web, so PubliLeaf accepts no new book files for now."
+msgstr "Däi privaten Dossier kann um Web opgemaach ginn. PubliLeaf hëlt fir de Moment keng nei Buchdateien un."
+
+#: src/Admin/setup.php:589
+msgid "Before you can upload books, PubliLeaf needs a private folder for your files."
+msgstr "Éier s du Bicher eropluets, brauch PubliLeaf e privaten Dossier fir deng Dateien."
+
+#: src/Admin/setup.php:597 src/Assistant/screens.php:338
+msgid "Books cannot be uploaded yet. Please ask the person who manages this website to finish the PubliLeaf setup."
+msgstr "Bicher kënnen nach net eropgeluede ginn. Fro déi Persoun, déi dës Websäit geréiert, d’Ariichtung vu PubliLeaf fäerdegzemaachen."
+
+#: src/Admin/setup.php:601 src/Assistant/screens.php:342
+msgid "Set up now"
+msgstr "Elo ariichten"
+
+#: src/Admin/setup.php:629
+msgid "Hide this hint"
+msgstr "Dësen Hiwäis verstoppen"
+
+#: src/Admin/snippets.php:37
+msgid "Template updated."
+msgstr "Virlag aktualiséiert."
+
+#: src/Admin/snippets.php:39
+msgid "This template changed. Review the current version and try again."
+msgstr "Dës Virlag gouf geännert. Iwwerpréif déi aktuell Versioun a probéier et nach eng Kéier."
+
+#: src/Admin/snippets.php:39
+msgid "The template could not be updated. Check the name and source."
+msgstr "D’Virlag konnt net aktualiséiert ginn. Iwwerpréif den Numm an d’Quell."
+
+#: src/Admin/snippets.php:56
+msgid "Create a template to use the same settings on several pages."
+msgstr "Lee eng Virlag un, fir déi selwecht Astellungen op e puer Säiten ze benotzen."
+
+#: src/Admin/snippets.php:63
+msgid "You have no templates yet. Use one of the buttons above to make the first one."
+msgstr "Du hues nach keng Virlagen. Lee déi éischt mat engem vun de Knäppercher uewen un."
+
+#: src/Admin/snippets.php:65
+msgid "No templates on this page."
+msgstr "Keng Virlagen op dëser Säit."
+
+#: src/Admin/snippets.php:69 src/Admin/snippets.php:135
+msgid "Template name"
+msgstr "Numm vun der Virlag"
+
+#: src/Admin/snippets.php:71 src/Admin/snippets.php:145 src/Embeds/blocks.js:28
+msgid "Style"
+msgstr "Stil"
+
+#: src/Admin/snippets.php:72
+msgid "Status"
+msgstr "Status"
+
+#: src/Admin/snippets.php:73
+msgid "Last edited"
+msgstr "Fir d’lescht geännert"
+
+#: src/Admin/snippets.php:84
+msgid "Archived"
+msgstr "Archivéiert"
+
+#: src/Admin/snippets.php:84
+msgid "Draft"
+msgstr "Entworf"
+
+#: src/Admin/snippets.php:86
+msgid "Active"
+msgstr "Aktiv"
+
+#: src/Admin/snippets.php:86
+msgid "Active with draft changes"
+msgstr "Aktiv mat Ännerungen am Entworf"
+
+#: src/Admin/snippets.php:120
+msgid "Back to templates"
+msgstr "Zeréck bei d’Virlagen"
+
+#: src/Admin/snippets.php:127 src/Embeds/blocks.js:20
+msgid "Find an approved book by title"
+msgstr "E Buch, dat fräiginn ass, nom Titel sichen"
+
+#: src/Admin/snippets.php:129 src/Catalogue/catalogue-search.php:184
+msgid "Search books"
+msgstr "Bicher sichen"
+
+#: src/Admin/snippets.php:140 src/Embeds/blocks.js:21
+msgid "Choose book"
+msgstr "Buch auswielen"
+
+#: src/Admin/snippets.php:140 src/Embeds/blocks.js:22
+msgid "No book selected"
+msgstr "Kee Buch ausgewielt"
+
+#: src/Admin/snippets.php:147 src/Embeds/blocks.js:29
+msgid "Maximum columns"
+msgstr "Maximal Unzuel u Kolonnen"
+
+#: src/Admin/snippets.php:151 src/Embeds/blocks.js:30
+msgid "Show description"
+msgstr "Beschreiwung weisen"
+
+#: src/Admin/snippets.php:152 src/Embeds/blocks.js:31
+msgid "Show reading sample link"
+msgstr "Link zur Liesprouf weisen"
+
+#: src/Admin/snippets.php:154
+msgid "Save template draft"
+msgstr "Virlag als Entworf späicheren"
+
+#: src/Admin/snippets.php:162
+msgid "Saved draft preview"
+msgstr "Virschau vum gespäicherten Entworf"
+
+#: src/Admin/snippets.php:166
+msgid "There is nothing to show yet. As soon as a book is online, it appears here."
+msgstr "Et gëtt nach näischt ze weisen. Soubal e Buch online ass, erschéngt et hei."
+
+#: src/Admin/snippets.php:166
+msgid "There is nothing to show yet. Choose a book above that has a public reading sample, then save the template."
+msgstr "Et gëtt nach näischt ze weisen. Wiel uewen e Buch mat ëffentlecher Liesprouf a späicher dann d’Virlag."
+
+#: src/Admin/snippets.php:166
+msgid "There is nothing to show yet. Choose a book above that is online, then save the template."
+msgstr "Et gëtt nach näischt ze weisen. Wiel uewen e Buch, dat online ass, a späicher dann d’Virlag."
+
+#: src/Admin/snippets.php:173
+msgid "Use this template"
+msgstr "Dës Virlag benotzen"
+
+#: src/Admin/snippets.php:174
+msgid "Paste the shortcode into a Shortcode block or field. Activating a draft updates all placements of this template. Archiving hides them."
+msgstr "Setz de Shortcode an e Shortcode-Block oder an dat dofir virgesi Feld. Wann s du den Entworf aktivéiers, gëtt d’Virlag iwwerall aktualiséiert. Duerch d’Archivéieren ass se net méi ze gesinn."
+
+#: src/Admin/snippets.php:175
+msgid "Template shortcode"
+msgstr "Shortcode vun der Virlag"
+
+#: src/Admin/snippets.php:177
+msgid "Copy shortcode"
+msgstr "Shortcode kopéieren"
+
+#: src/Admin/snippets.php:178
+msgid "Shortcode copied."
+msgstr "Shortcode kopéiert."
+
+#: src/Admin/snippets.php:178
+msgid "The shortcode is selected. Copy it using your keyboard or browser menu."
+msgstr "De Shortcode ass markéiert. Kopéier en iwwer d’Tastatur oder de Menü vum Browser."
+
+#: src/Admin/snippets.php:181
+msgid "Activate saved draft"
+msgstr "Gespäicherten Entworf aktivéieren"
+
+#: src/Admin/snippets.php:182
+msgid "Duplicate as draft"
+msgstr "Als Entworf kopéieren"
+
+#: src/Admin/snippets.php:184
+msgid "Archive template"
+msgstr "Virlag archivéieren"
+
+#. translators: %s: Template name.
+#: src/Admin/snippets.php:265
+#, php-format
+msgid "Copy of %s"
+msgstr "Kopie vu %s"
+
+#. translators: %s: Name of the account that owns the draft.
+#: src/Assistant/books.php
+#, php-format
+msgid "Draft by %s, not submitted for approval"
+msgstr "Entworf vu(n) %s, net fir d’Fräigab eragereecht"
+
+#. translators: %s: Name of the account that saved the book for approval.
+#: src/Assistant/books.php
+#, php-format
+msgid "Submitted by %s, waiting for your approval"
+msgstr "Vu(n) %s eragereecht, waart op deng Fräigab"
+
+#: src/Assistant/books.php:68 src/Assistant/books.php:163
+#: src/Assistant/books.php:186
+msgid "Waiting for approval"
+msgstr "Waart op d’Fräigab"
+
+#: src/Assistant/books.php:139
+msgid "No reading sample"
+msgstr "Keng Liesprouf"
+
+#. translators: %d: Number of sections.
+#: src/Assistant/books.php:142
+#, php-format
+msgid "Reading sample: %d section"
+msgid_plural "Reading sample: %d sections"
+msgstr[0] "Liesprouf: %d Abschnitt"
+msgstr[1] "Liesprouf: %d Abschnitter"
+
+#. translators: %d: Number of pages.
+#: src/Assistant/books.php:145
+#, php-format
+msgid "Reading sample: %d page"
+msgid_plural "Reading sample: %d pages"
+msgstr[0] "Liesprouf: %d Säit"
+msgstr[1] "Liesprouf: %d Säiten"
+
+#. translators: %s: Price of the book in the shop.
+#: src/Assistant/books.php:150
+#, php-format
+msgid "in the shop: %s"
+msgstr "am Shop: %s"
+
+#: src/Assistant/books.php:167
+msgid "Almost done: only publishing is left"
+msgstr "Bal fäerdeg: just nach verëffentlechen"
+
+#: src/Assistant/books.php:168
+msgid "Almost done: save it for approval"
+msgstr "Bal fäerdeg: fir d’Fräigab späicheren"
+
+#: src/Assistant/books.php:171
+msgid "Next: choose the book file"
+msgstr "Als Nächst: d’Buchdatei auswielen"
+
+#: src/Assistant/books.php:172
+msgid "Next: check the book details"
+msgstr "Als Nächst: d’Informatiounen iwwerpréiwen"
+
+#: src/Assistant/books.php:173
+msgid "Next: choose the reading sample"
+msgstr "Als Nächst: d’Liesprouf auswielen"
+
+#: src/Assistant/books.php:189
+msgid "Next you choose the book file. That takes about 1 minute."
+msgstr "Als Nächst wiels du d’Buchdatei aus. Dat dauert ongeféier 1 Minutt."
+
+#: src/Assistant/books.php:190
+msgid "Next you check the title and description. That takes about 2 minutes."
+msgstr "Als Nächst kontrolléiers du den Titel an d’Beschreiwung. Dat dauert ongeféier 2 Minutten."
+
+#: src/Assistant/books.php:191
+msgid "Next you choose the reading sample. That takes about 2 minutes."
+msgstr "Als Nächst wiels du d’Liesprouf aus. Dat dauert ongeféier 2 Minutten."
+
+#: src/Assistant/books.php:193
+msgid "Only publishing is left. That takes about 1 minute."
+msgstr "Et feelt just nach d’Verëffentlechen. Dat dauert ongeféier 1 Minutt."
+
+#: src/Assistant/books.php:194
+msgid "Only saving it for approval is left. That takes about 1 minute."
+msgstr "Et feelt just nach d’Späichere fir d’Fräigab. Dat dauert ongeféier 1 Minutt."
+
+#: src/Assistant/progress.php:330
+msgid "Book page"
+msgstr "Buchsäit"
+
+#. translators: %s: Approved book title.
+#: src/Assistant/progress.php:332 src/Assistant/screens.php:168
+#: src/Catalogue/sample-reader.php:84 src/Catalogue/samples.php:155
+#: src/Embeds/snippets.php:47
+msgid "Reading sample"
+msgstr "Liesprouf"
+
+#. translators: %s: Book title.
+#: src/Assistant/progress.php:518 src/Assistant/screens.php:790
+#, php-format
+msgid "Cover of “%s”"
+msgstr "Couverture vun „%s“"
+
+#: src/Assistant/screens.php:114
+msgid "More settings"
+msgstr "Méi Astellungen"
+
+#: src/Assistant/screens.php:154 src/Assistant/screens.php:824
+msgid "Your book is online"
+msgstr "Däi Buch ass online"
+
+msgid "The book is online"
+msgstr "D’Buch ass online"
+
+#: src/Assistant/screens.php:155 src/Assistant/screens.php:828
+msgid "Your book page is not online"
+msgstr "Deng Buchsäit ass net online"
+
+msgid "The book page is not online"
+msgstr "D’Buchsäit ass net online"
+
+#. translators: 1: Current step number, 2: Number of steps, 3: Name of the step.
+#: src/Assistant/screens.php:158 src/Assistant/screens.php:250
+#, php-format
+msgid "Step %1$d of %2$d: %3$s"
+msgstr "Schrëtt %1$d vun %2$d: %3$s"
+
+#: src/Assistant/screens.php:166
+msgid "File"
+msgstr "Fichier"
+
+#: src/Assistant/screens.php:167
+msgid "Details"
+msgstr "Informatiounen"
+
+#: src/Assistant/screens.php:169
+msgid "Publish"
+msgstr "Verëffentlechen"
+
+#: src/Assistant/screens.php:207
+msgid "Save and continue later"
+msgstr "Späicheren a méi spéit weidermaachen"
+
+#: src/Assistant/screens.php:225
+msgid "Publishing steps"
+msgstr "Schrëtt fir d’Publikatioun"
+
+#: src/Assistant/screens.php:240
+msgid "done"
+msgstr "fäerdeg"
+
+#: src/Assistant/screens.php:267
+msgid "You already uploaded this file. Continue with its existing draft."
+msgstr "Du hues dës Datei schonn eropgelueden. Maach mat dem bestoenden Entworf weider."
+
+#: src/Assistant/screens.php:268
+msgid "Draft saved for approval."
+msgstr "Entworf fir d’Fräigab gespäichert."
+
+#: src/Assistant/screens.php:290
+msgid "Enter a title. The title and the name can have up to 200 characters, the description up to 1000."
+msgstr "Gëff en Titel an. Titel an Numm däerfe bis zu 200 Zeeche laang sinn, d’Beschreiwung bis zu 1000."
+
+#. translators: %d: Most sections a reading sample may contain.
+#: src/Assistant/screens.php:292
+#, php-format
+msgid "Choose at least one section and at most %d, so that part of the book stays private."
+msgstr "Wiel op d’mannst een an héchstens %d Abschnitter, fir datt en Deel vum Buch privat bleift."
+
+#, php-format
+msgid "Choose at least one page and at most %d, so that part of the book stays private."
+msgstr "Wiel op d’mannst eng an héchstens %d Säiten, fir datt en Deel vum Buch privat bleift."
+
+#: src/Assistant/screens.php:294
+msgid "Not everything could be published. Check the ticks below and try again."
+msgstr "Net alles konnt verëffentlecht ginn. Kontrolléier d’Kreepercher ënnen a probéier nach eng Kéier."
+
+#: src/Assistant/screens.php:298
+msgid "This step could not be saved. Check your choices and try again."
+msgstr "Dëse Schrëtt konnt net gespäichert ginn. Iwwerpréif deng Auswiel a probéier et nach eng Kéier."
+
+#. translators: %s: Names of the parts, such as the book page and the cover.
+#: src/Assistant/screens.php:306
+#, php-format
+msgid "Online now: %s."
+msgstr "Elo online: %s."
+
+#: src/Assistant/screens.php:367
+msgid "The finished file, as you saved it from your writing or drawing program."
+msgstr "Déi fäerdeg Datei, esou wéi s du se aus dengem Schreif- oder Zeecheprogramm gespäichert hues."
+
+#: src/Assistant/screens.php:371
+msgid "Your file is saved and private. Choose another file only to replace it."
+msgstr "Deng Datei ass gespäichert a bleift privat. Wiel nëmmen eng aner, wann s du se ersetze wëlls."
+
+#: src/Assistant/screens.php:386
+msgid "Drag the file here or tap"
+msgstr "D’Datei heihinner zéien oder antippen"
+
+#. translators: %s: Largest file size that can be uploaded.
+#: src/Assistant/screens.php:392
+#, php-format
+msgid "EPUB (novels, text), CBZ (comics) or PDF, at most %s"
+msgstr "EPUB (Romaner, Texter), CBZ (Comics) oder PDF, héchstens %s"
+
+#. translators: %s: Largest file size that can be uploaded.
+#: src/Assistant/screens.php:394
+#, php-format
+msgid "EPUB (novels, text) or CBZ (comics), at most %s"
+msgstr "EPUB (Romaner, Texter) oder CBZ (Comics), héchstens %s"
+
+#: src/Assistant/screens.php:185
+msgid "Please wait …"
+msgstr "Waart w.e.g. …"
+
+#: src/Assistant/screens.php:400
+msgid "Uploading your file. Please keep this page open."
+msgstr "Deng Datei gëtt eropgelueden. Looss dës Säit w.e.g. op."
+
+#: src/Assistant/screens.php:403
+msgid "Upload file"
+msgstr "Datei eroplueden"
+
+#: src/Assistant/screens.php:405
+msgid "Only you see this file."
+msgstr "Just du gesäis dës Datei."
+
+#: src/Assistant/screens.php:406
+msgid "Nothing is published before you allow it in the last step."
+msgstr "Näischt gëtt verëffentlecht, éier s du et am leschte Schrëtt ausdrécklech fräigëss."
+
+#: src/Assistant/screens.php:409
+msgid "I do not know which file to take"
+msgstr "Ech weess net, wéi eng Datei ech huele soll"
+
+#: src/Assistant/screens.php
+msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3."
+msgstr "Huel déi Datei, déi s du och de Lieser géifs ginn. Word-Dateie ginn net direkt: Späicher d’Buch fir d’éischt als EPUB 3. LibreOffice exportéiert et iwwer de Menü „Fichier“, a Pages kann och EPUB exportéieren. A Calibre stells du d’EPUB-Versioun op 3."
+
+#: src/Assistant/screens.php:412
+msgid "Create a separate draft even if I already uploaded this file"
+msgstr "E separaten Entworf uleeën, och wann ech dës Datei schonn eropgelueden hunn"
+
+#. translators: 1: Characters used, 2: Most characters.
+#: src/Assistant/screens.php:447
+#, php-format
+msgid "%1$d of %2$d characters"
+msgstr "%1$d vun %2$d Zeechen"
+
+#: src/Assistant/screens.php:451 src/Assistant/screens.php:481
+msgid "Save and continue"
+msgstr "Späicheren a weider"
+
+#: src/Assistant/screens.php:454
+msgid "Are these details right?"
+msgstr "Stëmmen dës Informatiounen?"
+
+#: src/Assistant/screens.php:455
+msgid "We read them from your file. This is exactly what people will see on the website."
+msgstr "Mir hunn se aus denger Datei gelies. Genee esou gesinn d’Leit se spéider um Site."
+
+#: src/Assistant/screens.php:465
+msgid "(2 to 3 sentences)"
+msgstr "(2 bis 3 Sätz)"
+
+#: src/Assistant/screens.php:473
+msgid "Taken from your file"
+msgstr "Aus denger Datei iwwerholl"
+
+#: src/Assistant/screens.php:475
+msgid "Your file has no cover picture."
+msgstr "Deng Datei huet keng Couverture."
+
+#: src/Assistant/screens.php:480 src/Assistant/screens.php:535
+#: src/Assistant/screens.php:753
+msgid "Back"
+msgstr "Zréck"
+
+#. translators: %d: Position in reading order.
+#: src/Assistant/screens.php:499
+#, php-format
+msgid "Page %d"
+msgstr "Säit %d"
+
+#: src/Assistant/screens.php:517
+msgid "Continue without a sample"
+msgstr "Ouni Liesprouf virufueren"
+
+#: src/Assistant/screens.php:525 src/Assistant/screens.php:621
+msgid "Save sample and continue"
+msgstr "Liesprouf späicheren a weider"
+
+#: src/Assistant/screens.php:528
+msgid "What may people read first?"
+msgstr "Wat däerf ee virdru liesen?"
+
+#: src/Assistant/screens.php:529
+msgid "Tap the sections that everyone may read for free. The rest stays private."
+msgstr "Tipp d’Abschnitter un, déi jidderee gratis liesen däerf. De Rescht bleift privat."
+
+msgid "Tap the pages that everyone may read for free. The rest stays private."
+msgstr "Tipp d’Säiten un, déi jidderee gratis liesen däerf. De Rescht bleift privat."
+
+#. translators: 1: Sections selected, 2: How full the sample is, in percent.
+#: src/Assistant/screens.php:565
+#, php-format
+msgid "Selected: %1$d. The sample is %2$d percent full."
+msgstr "Ausgewielt: %1$d. D’Liesprouf ass zu %2$d Prozent voll."
+
+#. translators: 1: Sections selected, 2: Most that a sample may contain.
+#: src/Assistant/screens.php:569
+#, php-format
+msgid "%1$d of %2$d possible selected"
+msgstr "%1$d vu(n) %2$d méigleche gewielt"
+
+#: src/Assistant/screens.php:572
+msgid "That would show too much of the text. Remove a section first or choose a shorter one."
+msgstr "Domat wär ze vill Text ze gesinn. Huel als éischt en Abschnitt ewech oder wiel e méi kuerzen."
+
+#. translators: 1: Most sections or pages a reading sample may contain, 2: How many the book has.
+#: src/Assistant/screens.php:574
+#, php-format
+msgid "The reading sample may have at most %1$d of the %2$d sections. Remove one first."
+msgstr "D’Liesprouf däerf héchstens %1$d vun %2$d Abschnitter hunn. Huel fir d’éischt ee ewech."
+
+#, php-format
+msgid "The reading sample may have at most %1$d of the %2$d pages. Remove one first."
+msgstr "D’Liesprouf däerf héchstens %1$d vun %2$d Säiten hunn. Huel fir d’éischt eng ewech."
+
+#: src/Assistant/screens.php:577
+msgid "That is more than half of your book. You can still continue."
+msgstr "Dat ass méi wéi d’Halschent vun dengem Buch. Du kanns trotzdem weidermaachen."
+
+#: src/Assistant/screens.php:579
+msgid "Take our suggestion"
+msgstr "Eis Propos huelen"
+
+#. translators: %d: Number of sections or pages.
+#: src/Assistant/screens.php:598
+#, php-format
+msgid "Show all %d"
+msgstr "All %d weisen"
+
+#: src/Assistant/screens.php:618
+msgid "Keep the current sample"
+msgstr "Déi aktuell Liesprouf behalen"
+
+#: src/Assistant/screens.php:657 src/Catalogue/samples.php:144
+msgid "Read the sample"
+msgstr "Liesprouf liesen"
+
+#: src/Assistant/screens.php:713
+msgid "Your book is waiting for approval"
+msgstr "Däi Buch waart op d’Fräigab"
+
+#: src/Assistant/screens.php:714
+msgid "You do not have to do anything. An administrator checks it and puts it online."
+msgstr "Du muss näischt méi maachen. En Administrateur kontrolléiert et a stellt et online."
+
+#: src/Assistant/screens.php:718
+msgid "All correct? Then ask for approval"
+msgstr "Alles richteg? Dann looss et fräiginn"
+
+#: src/Assistant/screens.php:719
+msgid "An administrator checks your book and puts it online."
+msgstr "En Administrateur kontrolléiert däi Buch a stellt et online."
+
+#: src/Assistant/screens.php:725
+msgid "What is online now stays until you save your changes."
+msgstr "Wat elo online ass, bleift esou, bis s du deng Ännerunge späichers."
+
+#: src/Assistant/screens.php:726
+msgid "What is online now stays until an administrator approves your changes."
+msgstr "Wat elo online ass, bleift esou, bis en Administrateur deng Ännerunge fräigëtt."
+
+#: src/Assistant/screens.php:732
+msgid "This is what others see"
+msgstr "Esou gesinn déi aner et"
+
+#: src/Assistant/screens.php:749
+msgid "The whole book file is not published. It stays private."
+msgstr "Dat ganzt Buch als Datei gëtt net verëffentlecht. Et bleift privat."
+
+#: src/Assistant/screens.php:755
+msgid "Save changes"
+msgstr "Ännerunge späicheren"
+
+#: src/Assistant/screens.php:755
+msgid "Publish now"
+msgstr "Elo verëffentlechen"
+
+#: src/Assistant/screens.php:757 src/Assistant/screens.php:841
+msgid "To my books"
+msgstr "Bei meng Bicher"
+
+#: src/Assistant/screens.php:759
+msgid "Save for approval"
+msgstr "Fir d’Fräigab späicheren"
+
+#: src/Assistant/screens.php:775
+msgid "Show the book page"
+msgstr "D’Buchsäit weisen"
+
+#: src/Assistant/screens.php:775
+msgid "Title, name and short text"
+msgstr "Titel, Numm a kuerzen Text"
+
+#: src/Assistant/screens.php:779
+msgid "The picture from the book file"
+msgstr "D’Bild aus der Buchdatei"
+
+#: src/Assistant/screens.php:779
+msgid "The picture that is online now"
+msgstr "D’Bild, dat grad online ass"
+
+#: src/Assistant/screens.php:780
+msgid "Show the cover"
+msgstr "D’Couverture weisen"
+
+#: src/Assistant/screens.php:787
+msgid "Describe the cover for people who cannot see it"
+msgstr "D’Couverture fir Leit beschreiwen, déi se net gesinn"
+
+#: src/Assistant/screens.php:795
+msgid "The cover picture in the book file cannot be used. It may be too large or damaged. The book can be published without it."
+msgstr "D’Couvertursbild aus der Buchdatei kann net benotzt ginn. Vläicht ass et ze grouss oder futti. D’Buch kann ouni dat Bild publizéiert ginn."
+
+#: src/Assistant/screens.php:804
+msgid "Allow the reading sample"
+msgstr "D’Liesprouf fräiginn"
+
+#. translators: %s: List of sections or pages.
+#: src/Assistant/screens.php:806
+#, php-format
+msgid "%s, each page marked “Reading sample”"
+msgstr "%s, mat der Mentioun „Liesprouf“ op all Säit"
+
+#. translators: %s: List of sections or pages.
+#: src/Assistant/screens.php:806
+msgid "The sample that is online now"
+msgstr "D’Liesprouf, déi elo online ass"
+
+#. translators: %s: Book title.
+#: src/Assistant/screens.php:826
+#, php-format
+msgid "“%s” is now visible to everyone."
+msgstr "„%s“ ass elo fir jiddereen ze gesinn."
+
+#. translators: %s: Book title.
+#: src/Assistant/screens.php:830
+#, php-format
+msgid "“%s” is saved. You can publish it again at any time."
+msgstr "„%s“ ass gespäichert. Du kanns et zu all Moment erëm verëffentlechen."
+
+#. translators: %s: Names of the parts, such as the cover and the reading sample.
+#: src/Assistant/screens.php:834
+#, php-format
+msgid "Still public without the page: %s. Remove these ticks too if nothing should be visible."
+msgstr "Och ouni Buchsäit nach ëffentlech: %s. Huel och dës Kreepercher ewech, wann näischt méi ze gesi soll sinn."
+
+#: src/Assistant/screens.php:839
+msgid "View the book on the website"
+msgstr "D’Buch um Site kucken"
+
+#: src/Assistant/screens.php:866
+msgid "show it on a page"
+msgstr "et op enger Säit weisen"
+
+#: src/Assistant/screens.php:870
+msgid "sell it in the shop"
+msgstr "et am Shop verkafen"
+
+#: src/Assistant/screens.php:874
+msgid "Next you can:"
+msgstr "Als Nächst kanns du:"
+
+#: src/Catalogue/book-details.php:20
+msgid "German"
+msgstr "Däitsch"
+
+#: src/Catalogue/book-details.php:21
+msgid "French"
+msgstr "Franséisch"
+
+#: src/Catalogue/book-details.php:22
+msgid "Luxembourgish"
+msgstr "Lëtzebuergesch"
+
+#: src/Catalogue/book-details.php:23
+msgid "English"
+msgstr "Englesch"
+
+#: src/Catalogue/book-details.php:24
+msgid "Dutch"
+msgstr "Hollännesch"
+
+#: src/Catalogue/book-details.php:25
+msgid "Italian"
+msgstr "Italieenesch"
+
+#: src/Catalogue/book-details.php:26
+msgid "Spanish"
+msgstr "Spuenesch"
+
+#: src/Catalogue/book-details.php:27
+msgid "Portuguese"
+msgstr "Portugisesch"
+
+#: src/Catalogue/book-details.php:28
+msgid "Polish"
+msgstr "Polnesch"
+
+#: src/Catalogue/book-details.php:167
+msgid "Available from"
+msgstr "Erhältlech bei"
+
+#. translators: 1: series name, 2: volume number.
+#: src/Catalogue/book-details.php:181
+#, php-format
+msgid "%1$s, volume %2$d"
+msgstr "%1$s, Band %2$d"
+
+#: src/Catalogue/book-details.php:191
+msgid "Categories"
+msgstr "Kategorien"
+
+#: src/Catalogue/books.php:19
+msgid "Activate PubliLeaf separately on each site."
+msgstr "Aktivéier PubliLeaf op all Site eenzel."
+
+#: src/Catalogue/books.php:22
+msgid "PubliLeaf creator"
+msgstr "PubliLeaf-Redaktioun"
+
+#: src/Catalogue/catalogue-search.php:165
+msgid "All languages"
+msgstr "All Sproochen"
+
+#: src/Catalogue/catalogue-search.php:166
+msgid "All series"
+msgstr "All Serien"
+
+#: src/Catalogue/catalogue-search.php:167
+msgid "Category"
+msgstr "Kategorie"
+
+#: src/Catalogue/catalogue-search.php:167
+msgid "All categories"
+msgstr "All Kategorien"
+
+#: src/Catalogue/catalogue-search.php:169
+msgid "Sort by"
+msgstr "Sortéieren no"
+
+#: src/Catalogue/catalogue-search.php:170
+msgid "Newest"
+msgstr "Déi neiste"
+
+#: src/Catalogue/catalogue-search.php:171
+msgid "Series and volume"
+msgstr "Serie a Band"
+
+#: src/Catalogue/catalogue-search.php:200
+msgid "Show books"
+msgstr "Bicher weisen"
+
+#: src/Catalogue/catalogue-search.php:202
+msgid "Show all books"
+msgstr "All Bicher weisen"
+
+#: src/Catalogue/listings.php:214
+msgid "No books match your search."
+msgstr "Kee Buch passt zu dëser Sich."
+
+#: src/Catalogue/listings.php:224
+msgid "Catalogue pages"
+msgstr "Katalogsäiten"
+
+#: src/Catalogue/reader-settings.php:47
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/Catalogue/reader-settings.php:47
+msgid "Text size"
+msgstr "Schrëftgréisst"
+
+#: src/Catalogue/reader-settings.php:48
+msgid "Smaller"
+msgstr "Méi kleng"
+
+#: src/Catalogue/reader-settings.php:50
+msgid "Larger"
+msgstr "Méi grouss"
+
+#: src/Catalogue/reader-settings.php:51
+msgid "Standard size"
+msgstr "Normal Gréisst"
+
+#: src/Catalogue/reader-settings.php:54
+msgid "Colors"
+msgstr "Faarwen"
+
+#: src/Catalogue/reader-settings.php:56 src/Embeds/appearance.php:36
+msgid "Automatic"
+msgstr "Automatesch"
+
+#: src/Catalogue/reader-settings.php:57
+msgid "Light"
+msgstr "Hell"
+
+#: src/Catalogue/reader-settings.php:58
+msgid "Sepia"
+msgstr "Sepia"
+
+#: src/Catalogue/reader-settings.php:59
+msgid "Dark"
+msgstr "Däischter"
+
+#: src/Catalogue/reader-settings.php:62
+msgid "Remember my place on this device"
+msgstr "Meng Plaz op dësem Apparat verhalen"
+
+#. translators: %d: Position in reading order.
+#: src/Catalogue/reader-settings.php:64
+#, php-format
+msgid "Continue at section %d"
+msgstr "Beim Abschnitt %d weiderliesen"
+
+#, php-format
+msgid "Continue at page %d"
+msgstr "Bei der Säit %d weiderliesen"
+
+#: src/Catalogue/sample-reader.php:114
+msgid "Back to the book"
+msgstr "Zréck bei d’Buch"
+
+#: src/Catalogue/sample-reader.php:126
+msgid "Sample sections"
+msgstr "Abschnitter vun der Liesprouf"
+
+msgid "Sample pages"
+msgstr "Säite vun der Liesprouf"
+
+#: src/Catalogue/sample-reader.php:128
+msgid "Previous section"
+msgstr "Viregten Abschnitt"
+
+#: src/Catalogue/sample-reader.php:131
+msgid "Next section"
+msgstr "Nächsten Abschnitt"
+
+#: src/Catalogue/samples.php:144
+msgid "Open the full sample reader"
+msgstr "Déi ganz Liesprouf opmaachen"
+
+#. translators: %s: Approved book title.
+#: src/Catalogue/samples.php:155
+#, php-format
+msgid "Reading sample for %s"
+msgstr "Liesprouf fir %s"
+
+#. translators: %s: A machine-readable reason code.
+msgid "The sale could not be recorded (%s)."
+msgstr "De Verkaf konnt net festgehale ginn (%s)."
+
+msgid "PubliLeaf has no note that all of these files were approved in the catalogue. Check in the orders that exactly these files were sold."
+msgstr "PubliLeaf huet net notéiert, datt all dës Fichieren am Katalog fräiginn goufen. Kontrolléier an de Bestellungen, datt genee dës Fichiere verkaaft goufen."
+
+msgid "Every book product is recorded."
+msgstr "All Buchprodukter si festgehalen."
+
+msgid "Give a product ID, or --list."
+msgstr "Gëff eng Produkt-ID oder --list un."
+
+#. translators: %s: Comma-separated machine-readable reason codes.
+#: src/Commerce/cli.php:51
+#, php-format
+msgid "Download paths could not be relinked (%s)."
+msgstr "D’Download-Weeër konnten net nei verlinkt ginn (%s)."
+
+#: src/Commerce/consent.php:32
+msgid "I want the download to start immediately and know that I lose my right of withdrawal once it starts."
+msgstr "Ech wëll, datt den Download direkt ufänkt, a weess, datt ech domat mäi Widderrufsrecht verléieren."
+
+#: src/Commerce/consent.php:39
+msgid "Please consent to the immediate download to order this book."
+msgstr "Stëmm w.e.g. dem direkten Download zou, fir dëst Buch ze bestellen."
+
+#: src/Commerce/consent.php:60
+msgid "PubliLeaf download consent"
+msgstr "PubliLeaf-Zoustëmmung zum Download"
+
+#: src/Commerce/consent.php:66
+msgid "Require consent to an immediate download at checkout"
+msgstr "Bei der Keess d’Zoustëmmung zum direkten Download verlaangen"
+
+#: src/Commerce/consent.php:68
+msgid "Have the wording checked for your shop before you sell. PubliLeaf does not decide whether it meets your legal duties."
+msgstr "Looss den Text fir däi Shop iwwerpréiwen, éier s de verkeefs. PubliLeaf beurteelt net, ob en deng gesetzlech Flichten erfëllt."
+
+#: src/Commerce/consent.php:205
+msgid "You asked for the download to start immediately and confirmed that you lose your right of withdrawal once it starts."
+msgstr "Du hues verlaangt, datt den Download direkt ufänkt, a confirméiert, datt s de domat däi Widderrufsrecht verléiers."
+
+#: src/Commerce/consent.php:216
+msgid "The buyer consented to the immediate download."
+msgstr "De Keefer huet dem direkten Download zougestëmmt."
+
+#. translators: %s: Comma-separated file format names.
+#: src/Commerce/woocommerce.php:107
+#, php-format
+msgid "Included formats: %s"
+msgstr "Abegraff Formater: %s"
+
+#: src/Commerce/woocommerce.php:430
+msgid "View in shop"
+msgstr "Am Shop ukucken"
+
+#: src/Embeds/appearance.php:15
+msgid "Book card"
+msgstr "Buchkaart"
+
+#: src/Embeds/appearance.php:16
+msgid "Featured book"
+msgstr "Buch am Fokus"
+
+#: src/Embeds/appearance.php:17
+msgid "Book details"
+msgstr "Buchdetailer"
+
+#: src/Embeds/appearance.php:20
+msgid "Book grid"
+msgstr "Bichergitter"
+
+#: src/Embeds/appearance.php:21
+msgid "Book list"
+msgstr "Bicherlëscht"
+
+#: src/Embeds/appearance.php:22
+msgid "Cover gallery"
+msgstr "Galerie vun de Couverturen"
+
+#: src/Embeds/appearance.php:25
+msgid "Sample link"
+msgstr "Link zur Liesprouf"
+
+#: src/Embeds/appearance.php:26
+msgid "Inline reader"
+msgstr "Agebaut Liesfënster"
+
+#: src/Embeds/appearance.php:29
+msgid "Website style"
+msgstr "Stil vum Site"
+
+#: src/Embeds/appearance.php:30
+msgid "Classic"
+msgstr "Klassesch"
+
+#: src/Embeds/appearance.php:31
+msgid "Modern"
+msgstr "Modern"
+
+#: src/Embeds/appearance.php:32
+msgid "Editorial"
+msgstr "Redaktionell"
+
+#: src/Embeds/appearance.php:33
+msgid "Illustrated"
+msgstr "Illustréiert"
+
+#: src/Embeds/snippets.php:45
+msgid "Single book"
+msgstr "Eenzelt Buch"
+
+#: src/Embeds/snippets.php:46
+msgid "Catalogue"
+msgstr "Katalog"
+
+#. translators: %s: A machine-readable reason code.
+#: src/Import/cli.php:25
+#, php-format
+msgid "EPUB inspection failed (%s)."
+msgstr "D’EPUB-Datei konnt net iwwerpréift ginn (%s)."
+
+#. translators: %s: A machine-readable reason code.
+#: src/Import/cli.php:44
+#, php-format
+msgid "CBZ inspection failed (%s)."
+msgstr "D’CBZ-Datei konnt net iwwerpréift ginn (%s)."
+
+#. translators: %s: A machine-readable reason code.
+#: src/Import/cli.php:63
+#, php-format
+msgid "PDF inspection failed (%s)."
+msgstr "D’PDF-Datei konnt net iwwerpréift ginn (%s)."
+
+#: src/Import/editions.php:377
+msgid "Untitled book"
+msgstr "Buch ouni Titel"
+
+#. translators: %d: Position of a page in the comic.
+#: src/Import/sample-image.php:15
+#, php-format
+msgid "Comic page %d"
+msgstr "Comic-Säit %d"
+
+#. translators: %d: Original page number in the PDF.
+#: src/Import/sample-image.php:17
+#, php-format
+msgid "PDF page %d"
+msgstr "PDF-Säit %d"
+
+#. translators: %d: Position in reading order.
+#: src/Import/section-names.php:27
+#, php-format
+msgid "Section %d"
+msgstr "Abschnitt %d"
+
+#: src/localization.php:86
+msgid "Public PubliLeaf language"
+msgstr "Ëffentlech Sprooch vu PubliLeaf"
+
+#: src/localization.php:89
+msgid "Applies to public PubliLeaf listings and readers on this site."
+msgstr "Gëllt fir déi ëffentlech PubliLeaf-Katalogfichen a -Liesfënsteren op dësem Site."
+
+#: src/localization.php:102
+msgid "PubliLeaf language"
+msgstr "Sprooch vu PubliLeaf"
+
+#: src/localization.php:105
+msgid "Applies to your PubliLeaf screens and blocks on this site."
+msgstr "Gëllt fir deng PubliLeaf-Säiten a -Bléck op dësem Site."
+
+#: src/localization.php:124
+msgid "Use WordPress language"
+msgstr "WordPress-Sprooch benotzen"
+
+#: src/Embeds/blocks.js:10
+msgid "PubliLeaf Book"
+msgstr "PubliLeaf-Buchkaart"
+
+#: src/Embeds/blocks.js:11
+msgid "PubliLeaf Catalogue"
+msgstr "PubliLeaf-Katalog"
+
+#: src/Embeds/blocks.js:12
+msgid "PubliLeaf Reading Sample"
+msgstr "PubliLeaf-Liesprouf"
+
+#: src/Embeds/blocks.js:13
+msgid "PubliLeaf Embed Template"
+msgstr "PubliLeaf-Virlag"
+
+#: src/Embeds/blocks.js:14
+msgid "Choose active template"
+msgstr "Aktiv Virlag auswielen"
+
+#: src/Embeds/blocks.js:15
+msgid "No template selected"
+msgstr "Keng Virlag ausgewielt"
+
+#: src/Embeds/blocks.js:16
+msgid "Loading active templates…"
+msgstr "Aktiv Virlage gi gelueden…"
+
+#: src/Embeds/blocks.js:17
+msgid "Active templates could not be loaded."
+msgstr "Déi aktiv Virlage konnten net geluede ginn."
+
+#: src/Embeds/blocks.js:18
+msgid "More templates"
+msgstr "Méi Virlagen"
+
+#: src/Embeds/blocks.js:19
+msgid "Edit template settings"
+msgstr "Astellunge vun der Virlag änneren"
+
+#: src/Embeds/blocks.js:23
+msgid "Loading approved titles…"
+msgstr "Fräiginn Titele gi gelueden…"
+
+#: src/Embeds/blocks.js:24
+msgid "Approved titles could not be loaded."
+msgstr "Déi fräiginn Titele konnten net geluede ginn."
+
+#: src/Embeds/blocks.js:25
+msgid "No approved books in the catalogue."
+msgstr "Nach kee Buch am Katalog fräiginn."
+
+#: src/Embeds/blocks.js:26
+msgid "This book has no approved content for this block."
+msgstr "Vun dësem Buch ass fir dëse Block näischt fräiginn."
+
+#: src/Embeds/sample/block.json
+msgctxt "block title"
+msgid "PubliLeaf Reading Sample"
+msgstr "PubliLeaf-Liesprouf"
+
+#: src/Embeds/snippet/block.json
+msgctxt "block title"
+msgid "PubliLeaf Embed Template"
+msgstr "PubliLeaf-Virlag"
+
+msgid "This reading sample is not available."
+msgstr "Dës Liesprouf ass net disponibel."
+
+msgid "Go to the website"
+msgstr "Op de Site goen"
+
+msgid "Some pages could not be loaded."
+msgstr "E puer Säite konnten net geluede ginn."
+
+msgid "Reload the sample"
+msgstr "Liesprouf nei lueden"
+
+msgid "Support report"
+msgstr "Supportbericht"
+
+msgid "A short text file with versions and check results, to attach to a support request. It contains no book text, titles, passwords, buyer data or folder names. Nothing is sent anywhere."
+msgstr "Eng kuerz Textdatei mat Versiounen a Resultater vun de Kontrollen, fir bei eng Supportufro derbäizeleeën. Dran ass keen Text aus Bicher, keng Titelen, keng Passwierder, keng Donnéeë vu Keefer a keng Dossiernimm. Et gëtt näischt verschéckt."
+
+msgid "Download support report"
+msgstr "Supportbericht eroflueden"
+
+msgid "The book was taken off the website, but another action is still working on it and may put it back. Use “Take offline” again in a moment."
+msgstr "D’Buch gouf vum Site geholl, mee eng aner Aktioun schafft nach drun a kann et nees verëffentlechen. Klick gläich nach eng Kéier op „Offline huelen“."
+
+msgid "Archive"
+msgstr "Archivéieren"
+
+msgid "Bring back"
+msgstr "Zeréckhuelen"
+
+msgid "Undo"
+msgstr "Réckgängeg maachen"
+
+msgid "Title or author"
+msgstr "Titel oder Auteur"
+
+msgid "Search"
+msgstr "Sichen"
+
+msgid "Clear search"
+msgstr "Sich läschen"
+
+msgid "A book that readers can see cannot be archived. Take it offline first."
+msgstr "E Buch, dat d’Lieser gesinn, kann net archivéiert ginn. Huel et fir d’éischt offline."
+
+msgid "This book is still on sale in the shop and cannot be archived. Take it off sale first."
+msgstr "Dëst Buch ass nach am Shop ze kafen a kann net archivéiert ginn. Huel et fir d’éischt aus dem Verkaf."
+
+#, php-format
+msgid "“%s” is archived. Nothing was deleted."
+msgstr "„%s“ ass archivéiert. Näischt gouf geläscht."
+
+#, php-format
+msgid "“%s” is back in your books."
+msgstr "„%s“ ass erëm bei denge Bicher."
+
+msgid "The book was taken off the website, but a shop product still sells one of its files, and another action is still working on the book and may put it back. Use “Take offline” again in a moment."
+msgstr "D’Buch gouf vum Site geholl, mee e Shopprodukt verkeeft nach eng vu sengen Dateien, an eng aner Aktioun schafft nach um Buch a kann et nees verëffentlechen. Klick gläich nach eng Kéier op „Offline huelen“."
+
+msgid "Building the reading sample stopped before it finished."
+msgstr "D’Erstelle vun der Liesprouf ass ofgebrach ginn, éier et fäerdeg war."
+
+msgid "Processing your file stopped before it finished. Upload the file again."
+msgstr "D’Verschaffe vun dengem Fichier ass ofgebrach ginn, éier et fäerdeg war. Lued de Fichier nach eng Kéier erop."
+
+msgid "This server gives such a step %d seconds. If it stops again, the book may need more time or memory than the server allows; ask your host to raise the limits."
+msgstr "Dëse Server gëtt sou engem Schratt %d Sekonnen. Brécht en nees of, brauch d’Buch vläicht méi Zäit oder Späicher, wéi de Server erlaabt; fro däin Hébergeur, d’Limitten z’erhéijen."
+
+msgid "Discard"
+msgstr "Verwerfen"
+
+msgid "Try again"
+msgstr "Nach eng Kéier probéieren"
+
+#: src/Admin/commerce.php:26
+msgid "Approve the private folder in WooCommerce before offering this edition. PubliLeaf → Setup shows how."
+msgstr "Gëff de privaten Dossier a WooCommerce fräi, éier s du dës Editioun ubitts. Ënner PubliLeaf → Ariichtung steet, wéi dat geet."
+
+#: src/Admin/cover.php:45
+msgid "The cover could not be updated. Check that the alternative text is filled in, reload the page and try again."
+msgstr "D’Couverture konnt net aktualiséiert ginn. Kuck, ob den Alternativtext ausgefëllt ass, luet d’Säit nei a probéier nach eng Kéier."
+
+#: src/Admin/listing.php:41
+msgid "The entry could not be saved. Enter a public title and check that no text is too long: title and name up to 200 characters, the short text up to 1000."
+msgstr "D’Katalogfiche konnt net gespäichert ginn. Gëff en ëffentlechen Titel an a kuck, datt keen Text ze laang ass: Titel an Numm héchstens 200 Zeechen, de kuerzen Text héchstens 1000."
+
+#: src/Admin/messages.php:118
+msgid "This selection does not work. Choose only numbers that exist in the book and leave part of the book out of the sample."
+msgstr "Dës Auswiel geet net. Wiel nëmmen Nummeren, déi et am Buch gëtt, a looss en Deel vum Buch aus der Liesprouf eraus."
+
+#: src/Commerce/woocommerce.php:376
+msgid "This book download is currently unavailable. Please contact the shop."
+msgstr "Dëst Buch kann de Moment net erofgeluede ginn. Mell dech w.e.g. beim Shop."
+
+#: src/Commerce/woocommerce.php:447
+msgid "A book in your cart is currently unavailable for download. Remove it from the cart to order the rest."
+msgstr "E Buch an dengem Wuerekuerf kann de Moment net erofgeluede ginn. Huel et aus dem Wuerekuerf, fir de Rescht ze bestellen."
+
+msgid "The last check could not try all addresses of this website, so this warning stays."
+msgstr "Déi lescht Kontroll konnt net all Adresse vun dëser Websäit probéieren. Dofir bleift dës Warnung stoen."
+
+msgid "Payment providers charge their own fees for each sale. PubliLeaf adds none."
+msgstr "D’Bezuelservicer huele fir all Verkaf eege Käschten. PubliLeaf setzt näischt drop."
+
+msgid "Nothing was saved this time, because you signed in again or this page was open too long. Everything you saved before is still there."
+msgstr "Dës Kéier gouf näischt gespäichert, well s du dech nei ugemellt hues oder d’Säit ze laang op war. Alles, wat s du virdru gespäichert hues, ass nach do."
+
+msgid "Go back, reload the page and send it again."
+msgstr "Géi zeréck, luet d’Säit nei a schéck et nach eng Kéier."
+
+msgid "If your text is gone there, you can copy it from here:"
+msgstr "Wann däin Text do feelt, kanns du en hei kopéieren:"
+
+msgid "Please send this again"
+msgstr "Schéck dat w.e.g. nach eng Kéier"
+
+msgid "The private folder of this book holds files that PubliLeaf cannot match to it. Ask the person who manages this website to look at the folder before you delete or upload anything."
+msgstr "Am privaten Dossier vun dësem Buch leie Fichieren, déi PubliLeaf him net zouuerdne kann. Fro déi Persoun, déi dëse Site geréiert, den Dossier unzekucken, éier s du eppes läschs oder eropluets."
+
+#: src/Admin/pdf-upload.php
+msgid "The PDF could not be loaded from this website. Reload the page and try again."
+msgstr "De PDF konnt net vun dësem Site geluede ginn. Lued d’Säit nei a probéier nach eng Kéier."
+
+#: src/Admin/messages.php:112
+msgid "This book already has a file with exactly this content under another file type. Upload it with the file type it had before."
+msgstr "Dëst Buch huet scho e Fichier mat genee dësem Inhalt ënner engem anere Fichierstyp. Lued e mat dem Fichierstyp erop, deen e virdrun hat."
+
+#: src/Admin/commerce.php:30
+msgid "Nothing was changed, because a file was not checked when the catalogue entry was approved. Check it and approve the entry again, or tick the box to sell it anyway."
+msgstr "Et gouf näischt geännert, well e Fichier net kontrolléiert gouf, wéi de Katalogandrag fräigi gouf. Kontrolléier en a gëff den Andrag nach eng Kéier fräi, oder setz e Kräizchen, fir en trotzdeem ze verkafen."
+
+#: src/Admin/commerce.php:145
+msgid "This is not the file that was checked when the catalogue entry was approved. Check it and approve the entry again before you sell it."
+msgstr "Dat ass net de Fichier, dee kontrolléiert gouf, wéi de Katalogandrag fräigi gouf. Kontrolléier en a gëff den Andrag nach eng Kéier fräi, éier s du e verkeefs."
+
+#: src/Admin/commerce.php:146
+msgid "PubliLeaf has no note of which file was checked when the catalogue entry was approved. Check the file and approve the entry again before you sell it."
+msgstr "PubliLeaf huet net notéiert, wéi ee Fichier kontrolléiert gouf, wéi de Katalogandrag fräigi gouf. Kontrolléier de Fichier a gëff den Andrag nach eng Kéier fräi, éier s du e verkeefs."
+
+#: src/Admin/commerce.php:156
+msgid "Sell it although a file was not checked."
+msgstr "Verkafen, obwuel e Fichier net kontrolléiert gouf."
+
+#: src/Admin/commerce.php:197
+msgid "not checked"
+msgstr "net kontrolléiert"
+
+#: src/Admin/commerce.php:30
+msgid "The private folder belongs to another website or an earlier address of this one, so nothing was changed. Ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "De privaten Dossier gehéiert zu enger anerer Websäit oder zu enger fréierer Adress vun dëser, dofir gouf näischt geännert. Fro déi Persoun, déi dës Websäit betreit, ënner „PubliLeaf → Ariichtung“ nozekucken."
+
+#: src/Admin/delete-book.php:58
+msgid "The private folder belongs to another website or an earlier address of this one, so its files cannot be removed. The setup screen says what to do."
+msgstr "De privaten Dossier gehéiert zu enger anerer Websäit oder zu enger fréierer Adress vun dëser, dofir kënne seng Fichieren net ewechgeholl ginn. D’Ariichtung seet, wat ze maachen ass."
+
+#: src/Admin/messages.php:109
+msgid "The private folder belongs to another website or an earlier address of this one, so nothing in it was changed. Ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "De privaten Dossier gehéiert zu enger anerer Websäit oder zu enger fréierer Adress vun dëser, dofir gouf näischt dra geännert. Fro déi Persoun, déi dës Websäit betreit, ënner „PubliLeaf → Ariichtung“ nozekucken."
+
+#: src/Admin/setup.php:55
+msgid "The private folder belongs to another website, or to this one under an earlier address. Until you decide, PubliLeaf changes and deletes nothing in it. Downloads and reading samples keep working."
+msgstr "De privaten Dossier gehéiert zu enger anerer Websäit, oder zu dëser ënner enger fréierer Adress. Bis du entscheet hues, ännert a läscht PubliLeaf näischt dran. Downloads a Liesprouwe funktionéiere weider."
+
+#: src/Admin/setup.php:450
+msgid "Decide in the setup"
+msgstr "An der Ariichtung entscheeden"
+
+#. translators: %s: A website address without http.
+#: src/Admin/setup.php:517
+#, php-format
+msgid "Address noted in the folder: %s"
+msgstr "Am Dossier notéiert Adress: %s"
+
+#: src/Admin/setup.php:520
+msgid "This website has moved"
+msgstr "Dës Websäit ass geplënnert"
+
+#: src/Admin/setup.php:521
+msgid "Choose this after a new address, a new server or a new database, if no other website uses the folder."
+msgstr "Wiel dat no enger neier Adress, engem neie Server oder enger neier Datebank, wann keng aner Websäit den Dossier benotzt."
+
+#: src/Admin/setup.php:525
+msgid "No other website uses this folder."
+msgstr "Keng aner Websäit benotzt dësen Dossier."
+
+#: src/Admin/setup.php:526
+msgid "Use the folder for this website"
+msgstr "Den Dossier fir dës Websäit benotzen"
+
+#: src/Admin/setup.php:528
+msgid "This website is a copy"
+msgstr "Dës Websäit ass eng Kopie"
+
+#: src/Admin/setup.php:529
+msgid "Give the copy a folder of its own, so that nothing done here can remove a file of the original. If the copy is to keep the books, copy everything in the old folder into the new one and then confirm above that no other website uses it."
+msgstr "Gëff der Kopie en eegenen Dossier, fir datt näischt, wat hei geschitt, e Fichier vum Original ewechhuele kann. Wann d’Kopie d’Bicher behale soll, kopéier alles aus dem alen Dossier an deen neien a bestäteg duerno uewen, datt keng aner Websäit e benotzt."
+
+#: src/Admin/setup.php:655
+msgid "The private folder belongs to another website or an earlier address of this one, so PubliLeaf accepts no new book files for now."
+msgstr "De privaten Dossier gehéiert zu enger anerer Websäit oder zu enger fréierer Adress vun dëser. PubliLeaf hëlt fir de Moment keng nei Buchdateien un."
+
+#: src/Admin/delete-book.php:59
+msgid "Book files are removed only after someone who manages this website has confirmed under PubliLeaf → Setup that no other website uses the private folder."
+msgstr "Buchdateie ginn eréischt ewechgeholl, wann déi Persoun, déi dës Websäit betreit, ënner „PubliLeaf → Ariichtung“ bestätegt huet, datt keng aner Websäit de privaten Dossier benotzt."
+
+#: src/Admin/setup.php:457
+msgid "PubliLeaf removes no book files until you have confirmed that no other website uses the private folder."
+msgstr "PubliLeaf hëlt keng Buchdateien ewech, bis du bestätegt hues, datt keng aner Websäit de privaten Dossier benotzt."
+
+#: src/Admin/setup.php:541
+msgid "Is the folder used by this website alone?"
+msgstr "Benotzt nëmmen dës Websäit den Dossier?"
+
+#: src/Admin/setup.php:542
+msgid "The folder held books before PubliLeaf began to note which website it belongs to. A copy of this website, for example for testing, may use the same folder. Until you confirm, PubliLeaf removes no book files. If this website is such a copy, do not confirm, but give it a folder of its own."
+msgstr "Am Dossier louche scho Bicher, éier PubliLeaf notéiert huet, zu wéi enger Websäit e gehéiert. Eng Kopie vun dëser Websäit, zum Beispill fir ze testen, kéint deeselwechten Dossier benotzen. Bis du bestätegs, hëlt PubliLeaf keng Buchdateien ewech. Wann dës Websäit esou eng Kopie ass, bestäteg net, mee gëff hir en eegenen Dossier."
+
+#. translators: %s: Product name.
+#: src/Commerce/woocommerce.php:472
+#, php-format
+msgid "The product “%s” stays a draft, because nobody checked its book file. Check that file, make sure the book uses it, and approve the catalogue entry again. Then publish the product."
+msgstr "De Produit „%s“ bleift en Entworf, well kee säi Buchfichier kontrolléiert huet. Kontrolléier dëse Fichier, kuck, datt d’Buch e benotzt, a gëff de Katalogandrag nach eng Kéier fräi. Verëffentlech duerno de Produit."
+
+#: src/Admin/listing.php:52
+#: src/Catalogue/listings.php:66
+msgid "The book file has changed since the last approval. Check it before you confirm."
+msgstr "De Buchfichier gouf zanter der leschter Fräigab geännert. Kontrolléier en, éier s du bestätegs."
+
+#: src/Admin/setup.php:566
+msgid "A copy of this website with an older version of PubliLeaf ignores which website the folder belongs to and can delete the original files. Give every copy a folder of its own."
+msgstr "Eng Kopie vun dëser Websäit mat enger méi aler Versioun vu PubliLeaf passt net op, zu wéi enger Websäit den Dossier gehéiert, a kann d’Originaldateie läschen. Gëff all Kopie en eegenen Dossier."
+
+#. translators: 1: Label of a checkbox. 2: Name of the folded part of the upload screen that holds it.
+#: src/Admin/messages.php:114
+#, php-format
+msgid "This book holds this content under two file types, so PubliLeaf cannot tell which one was checked and does not switch to it. To use the file, upload it as a new book and tick “%1$s” under “%2$s”."
+msgstr "Dëst Buch huet dee selwechten Inhalt ënner zwee Dateitypen. PubliLeaf kann net erkennen, wéi een dovu kontrolléiert gouf, a wiesselt dofir net dohin. Fir d’Datei ze benotzen, lued se als neit Buch erop a setz ënner „%2$s“ e Kräizche bei „%1$s“."
+
+#: src/Admin/setup.php:635
+msgid "If this website is a copy of another one, do not move the folder, because the original uses it. Give the copy a folder of its own."
+msgstr "Wann dës Websäit eng Kopie vun enger anerer ass, da réckel den Dossier net, well d’Original e benotzt. Gëff der Kopie en eegenen Dossier."
+
+#: src/Catalogue/listings.php:64
+msgid "PubliLeaf has no note of which book file was there at the last approval. Check the file before you confirm."
+msgstr "PubliLeaf huet net notéiert, wéi ee Buchfichier bei der leschter Fräigab do war. Kontrolléier de Fichier, éier s du bestätegs."
+
+#: src/Admin/wizard.php
+msgid "This file uses styles that cannot be checked safely or that point outside the book. Change them and export the book again."
+msgstr "Dës Datei benotzt Formatvirlagen, déi net sécher ze préiwe sinn oder op eppes baussent dem Buch verweisen. Änner se an exportéier d’Buch nach eng Kéier."
+
+#: src/Admin/wizard.php
+msgid "it loads the web address %s"
+msgstr "se luet d’Webadress %s"
+
+#: src/Admin/wizard.php
+msgid "it loads %s, which is not part of the book"
+msgstr "se luet %s, wat net zum Buch gehéiert"
+
+#: src/Admin/wizard.php
+msgid "it uses @import"
+msgstr "se benotzt @import"
+
+#: src/Admin/wizard.php
+msgid "the CSS function %s() is not supported"
+msgstr "d’CSS-Funktioun %s() gëtt net ënnerstëtzt"
+
+#: src/Admin/wizard.php
+msgid "the CSS rule %s is not supported"
+msgstr "d’CSS-Reegel %s gëtt net ënnerstëtzt"
+
+#: src/Admin/messages.php
+msgid "the styles are incomplete or damaged"
+msgstr "d’Formatvirlage sinn net komplett oder futti"
+
+#: src/Admin/wizard.php
+msgid "File %1$s: %2$s."
+msgstr "Datei %1$s: %2$s."
+
+#: src/Admin/messages.php
+msgid "the styles are declared in another encoding than UTF-8"
+msgstr "d’Formatvirlage sinn an enger anerer Kodéierung wéi UTF-8 uginn"
+
+#: src/Admin/messages.php
+msgid "the styles are too large"
+msgstr "d’Formatvirlage sinn ze grouss"
+
+#: src/Admin/messages.php
+msgid "The file contains something PubliLeaf cannot use yet, for example scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content."
+msgstr "D’Datei enthält eppes, wat PubliLeaf nach net benotze kann, zum Beispill Skripten, SVG-Grafiken, Toun oder Video. E Comic däerf nëmme JPG-, PNG- oder WebP-Biller enthalen. Exportéier d’Buch ouni aner Inhalter."
+
+#: src/Admin/messages.php
+msgid "A page of the book uses something PubliLeaf cannot use yet, for example scripts, forms or media. Export the book as simply as possible."
+msgstr "Eng Säit vum Buch benotzt eppes, wat PubliLeaf nach net benotze kann, zum Beispill Skripten, Formulairen oder Medien. Exportéier d’Buch esou einfach wéi méiglech."
+
+#: src/Admin/messages.php
+msgid "Checking the file took too long, so it was stopped. Simplify the book, for example with fewer files and less formatting, export it again and upload it."
+msgstr "D’Iwwerpréiwe vum Fichier huet ze laang gedauert a gouf ofgebrach. Maach d’Buch méi einfach, zum Beispill mat manner Fichieren a manner Formatéierung, exportéier et nach eng Kéier a lued et erop."
+
+#. translators: %s: Text alternative of a picture.
+#: src/Admin/edition.php
+#, php-format
+msgid "Image description: %s"
+msgstr "Bildbeschreiwung: %s"
+
+#: src/Admin/delete-book.php:52
+msgid "Part of this book is still on the website. Try again or ask the person who manages the site."
+msgstr "Vun dësem Buch ass nach eppes um Site. Probéier nach eng Kéier oder fro déi Persoun, déi de Site geréiert."
+
+#: src/Admin/delete-book.php:108
+msgid "everything this book has online: book page, catalogue entry, cover and reading sample"
+msgstr "alles, wat vun dësem Buch online ass: Buchsäit, Katalogfiche, Couverture a Liesprouf"
+
+#: src/Assistant/screens.php:366
+msgid "Choose your book file"
+msgstr "Wiel d’Datei vun dengem Buch"
+
+#: src/Assistant/screens.php:533
+msgid "For a text-based book, the sample may show at most 40 percent of the text."
+msgstr "Bei Textbicher däerf d’Liesprouf héchstens 40 Prozent vum Text weisen."
+
+#: src/Assistant/screens.php:708
+msgid "All correct? Then put it on the website"
+msgstr "Alles richteg? Dann op de Site"
+
+#: src/Assistant/screens.php:709
+msgid "Unticked means it stays private. You can change or withdraw everything later."
+msgstr "Kreepche fort heescht: bleift privat. Du kanns alles spéider änneren oder erëm zeréckzéien."
+
+#: src/Admin/messages.php:100
+msgid "Preparing the PDF took too long and was stopped. Try again in a moment. If it happens again, choose fewer pages or save the PDF with smaller pictures."
+msgstr "D’Virbereede vun der PDF-Datei huet ze laang gedauert a gouf ofgebrach. Probéier gläich nach eng Kéier. Wann et erëm geschitt, wiel manner Säiten oder späicher d’PDF-Datei mat méi klenge Biller."
+
+msgid "PubliLeaf could not check whether your private folder can be opened on the web. Uploading works, but please check the folder yourself."
+msgstr "PubliLeaf konnt net préiwen, ob däi privaten Dossier um Web opgemaach ka ginn. Eroplueden geet trotzdeem, mee préif den Dossier w.e.g. selwer."
+
+msgid "Open the setup"
+msgstr "Ariichtung opmaachen"
+
+msgid "PubliLeaf could not check whether book files stay private on this website. Uploading works. Please tell the person who manages this website."
+msgstr "PubliLeaf konnt net préiwen, ob d’Buchdateien op dëser Websäit privat bleiwen. Eroplueden geet trotzdeem. So w.e.g. der Persoun Bescheed, déi dës Websäit betreit."
+
+msgid "PubliLeaf could not read its own test file in your uploads folder through this website, so only your own check counts here."
+msgstr "PubliLeaf konnt seng eegen Testdatei am Dossier vun den Uploads net iwwer dës Websäit liesen. Hei zielt dofir just deng eege Kontroll."
+
+msgid "This time no address opened the folder. PubliLeaf cannot take the warning back by itself, because it also cannot read its own test file in your uploads folder. The server may protect the uploads, a firewall may refuse the server’s requests to itself, or the address of this website may still lead to another server."
+msgstr "Dës Kéier huet keng Adress den Dossier opgemaach. PubliLeaf kann d’Warnung awer net selwer zréckhuelen, well et och seng eegen Testdatei am Dossier vun den Uploads net liese kann. Vläicht schützt de Server d’Uploads, eng Firewall weist d’Ufroe vum Server u sech selwer of, oder d’Adress vun dëser Websäit féiert nach op en anere Server."
+
+msgid "Wait until the address of this website leads to this server. Then copy one book file into the private folder as test.jpg, test.pdf, test.epub, test.cbz, test.json and test (without an ending), with the same owner and permissions as the book files. Open each on another device, under the address in the warning above. If one of them appears or downloads, the folder is still open. Remove the copies afterwards, or ask your hosting provider to check. Only then choose “I have checked it”."
+msgstr "Waart, bis d’Adress vun dëser Websäit op dëse Server féiert. Kopéier dann eng Buchdatei an de privaten Dossier, als test.jpg, test.pdf, test.epub, test.cbz, test.json an test (ouni Endung), mat deemselwechte Besëtzer an deene selwechte Rechter wéi d’Buchdateien. Maach all eenzel op engem aneren Apparat op, ënner der Adress aus der Warnung uewen. Erschéngt eng dovun oder gëtt se erofgelueden, ass den Dossier nach op. Läsch d’Kopien duerno erëm, oder loss däin Hosting-Ubidder kontrolléieren. Wiel eréischt duerno „Ech hunn et kontrolléiert“."
+
+#: src/Admin/edition.php:40
+msgid "The last watermarked copy did not arrive completely. Your draft is unchanged. If the download was not cancelled, the server probably stopped too early: ask your hosting provider to allow at least 5 minutes for a request."
+msgstr "Déi lescht Kopie mat Waasserzeechen ass net ganz ukomm. Däin Entworf ass onverännert. Wann keen den Download ofgebrach huet, huet de Server wahrscheinlech ze fréi ofgebrach: Fro däin Hosting-Ubidder, fir eng Ufro mindestens 5 Minutten ze erlaben."
+
+#: src/Admin/edition.php:42
+msgid "The last watermarked copy was not made."
+msgstr "Déi lescht Kopie mat Waasserzeechen gouf net gemaach."
+
+#: src/Admin/edition.php:307
+msgid "Making the copy can take several minutes. Keep this page open until the download starts."
+msgstr "D’Kopie ze maachen ka puer Minutten daueren. Looss dës Säit op, bis den Download ufänkt."
+
+msgid "Check that no web address opens the private folder, and wait until the address of this website leads to this server. Only then choose “I have checked it”."
+msgstr "Kontrolléier, datt keng Webadress de privaten Dossier opmécht, a waart, bis d’Adress vun dëser Websäit op dëse Server féiert. Wiel eréischt dann „Ech hunn et kontrolléiert“."
+
+msgid "The sample leaves out very large and very small pictures, drawings and any picture after the twelfth."
+msgstr "D’Liesprouf léisst ganz grouss a ganz kleng Biller, Zeechnungen an all Bild nom zwieleften ewech."
+
+#: src/Assistant/screens.php
+msgid "No text"
+msgstr "Ouni Text"
+
+#: src/Assistant/screens.php
+msgid "The sample shows your text without your own design, such as fonts and colours. Whoever buys the book gets your file unchanged."
+msgstr "D’Liesprouf weist däin Text ouni deng eege Gestaltung, wéi Schrëften a Faarwen. Wien d’Buch keeft, kritt deng Datei onverännert."
+
+#: src/Assistant/screens.php
+msgid "Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again."
+msgstr "De gréissten Deel vun dengem Text steet an Abschnitten, déi méi laang sinn, wéi eng Liesprouf dierf sinn. Deel däi Buch a méi kuerz Kapitelen a lued et nach eng Kéier erop."
+
+#: src/Assistant/screens.php
+msgid "To add one, give the book a cover picture in your writing program, export it again and upload the new file one step back."
+msgstr "Fir eng derbäizesetzen, gëff dem Buch an dengem Schreifprogramm eng Couverture, exportéier et nach eng Kéier a lued déi nei Datei ee Schrëtt zréck erop."
+
+#: src/Admin/messages.php
+msgid "This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file."
+msgstr "Dëst Buch huet e feste Layout mat enger Stildatei oder Schrëften, déi PubliLeaf nach net benotze kann. Exportéier et als normaalt Buch mat fléissendem Text oder lued d’Säite vun engem Billerbuch als CBZ-Datei erop."
+
+#: src/Assistant/screens.php
+msgid "Keep the sample that is online"
+msgstr "Déi verëffentlecht Liesprouf behalen"
+
+#: src/Admin/privacy.php:18
+msgid "When an account that created books is removed from this website, the books stay with their files and everything published about them. When an account that still belongs to this website is deleted from the whole network, its books are deleted from this website, but their files stay on the server. Ask us if you want them removed."
+msgstr "Gëtt e Kont, dee Bicher ugeluecht huet, vun dëser Websäit ewechgeholl, bleiwen d’Bicher mat hire Fichieren an allem, wat iwwer si verëffentlecht gouf. Gëtt e Kont, dee nach zu dëser Websäit gehéiert, aus dem ganzen Netzwierk geläscht, ginn seng Bicher vun dëser Websäit geläscht, hir Fichiere bleiwen awer um Server. Mell dech bei eis, wann s du wëlls, datt se ewechgeholl ginn."
+
+#: src/Admin/privacy.php:19
+msgid "When an account that created books is deleted, the books stay on this website with their files and everything published about them, even if the content of the account is deleted with it. Ask us if you want them removed."
+msgstr "Gëtt e Kont geläscht, dee Bicher ugeluecht huet, bleiwen d’Bicher mat hire Fichieren an allem, wat iwwer si verëffentlecht gouf, op dëser Websäit, och wann d’Inhalter vum Kont mat geläscht ginn. Mell dech bei eis, wann s du wëlls, datt se ewechgeholl ginn."
+
+#: src/Admin/privacy.php:22
+msgid "People who publish books on this website upload book files and enter details such as the title and the name of the author. The files are kept in a private folder on the web server. Visitors see only what was approved for publication, such as a cover, a description and a reading sample."
+msgstr "Wien op dëser Websäit Bicher verëffentlecht, luet Buchfichieren erop a gëtt Detailer wéi den Titel an den Numm vum Auteur un. D’Fichiere leien an engem privaten Dossier um Webserver. Visiteure gesinn nëmmen, wat fir d’Verëffentlechung fräiginn gouf, zum Beispill eng Couverture, eng Beschreiwung an eng Liesprouf."
+
+#: src/Admin/privacy.php:23
+msgid "If you change the text size or the colours while reading a sample, or ask to keep your place in a book, your browser stores this. This website does not receive it and sets no cookie for it."
+msgstr "Wann s du beim Liese vun enger Liesprouf d’Schrëftgréisst oder d’Faarwen änners oder deng Plaz an engem Buch verhale léiss, späichert däi Browser dat. Dës Websäit kritt dës Ugaben net a setzt dofir kee Cookie."
+
+#: src/Admin/privacy.php:24
+msgid "If you are asked at checkout to consent to an immediate download, your order records that you did, in some checkouts with the time. This is part of an export of your personal data and stays with the order, also when the order is anonymised."
+msgstr "Wann s du beim Bezuele gefrot gëss, engem direkten Download zouzestëmmen, hält deng Bestellung fest, datt s du dat gemaach hues, bei verschiddene Keesen mat der Zäit. Dat gehéiert zum Export vun denge perséinlechen Donnéeën a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt."
+
+#: src/Admin/privacy.php:26
+msgid "The book software of this website, PubliLeaf, sends none of this to other services."
+msgstr "D’Buchsoftware vun dëser Websäit, PubliLeaf, gëtt näischt dovun un aner Servicer weider."
+
+#: src/Admin/privacy.php:29
+msgid "Suggested text about what PubliLeaf stores. Check it against how you use PubliLeaf and your shop. It is no legal advice."
+msgstr "Textvirschlag iwwer dat, wat PubliLeaf späichert. Kontrolléier en dono, wéi s du PubliLeaf an däi Buttek benotz. Et ass keng Rechtsberodung."
+
+#. translators: %s: Date and time.
+#: src/Commerce/consent.php:208
+#, php-format
+msgid "Consented to the immediate download on %s."
+msgstr "Dem direkten Download zougestëmmt: %s."
+
+#: src/Commerce/consent.php:209
+msgid "Consented to the immediate download with the order."
+msgstr "Dem direkten Download mat der Bestellung zougestëmmt."
+
+#. translators: %s: Product name.
+#: src/Commerce/woocommerce.php:541
+#, php-format
+msgid "The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf."
+msgstr "De Produit „%s“ bleift en Entworf, well en net méi bei de Buchfichier passt, fir deen en ugeluecht gouf, an PubliLeaf kann en esou net verkafen. Geheit en an d’Dreckskëscht a maach a PubliLeaf vum Buch aus en neien."
+
+msgid "Close"
+msgstr "Zoumaachen"
+
+#: src/Assistant/screens.php:113
+msgid "More settings (series, shop links)"
+msgstr "Méi Astellungen (Serie, Buttek-Linken)"
+
+#: src/Assistant/screens.php:870
+msgid "add series and shop links"
+msgstr "Serie a Buttek-Linken derbäisetzen"
+
+#: src/Assistant/screens.php
+msgid "(if your book has one)"
+msgstr "(wann däi Buch eng huet)"
+
+#: src/Assistant/screens.php src/Admin/listing.php
+msgid "This ISBN does not fit. Copy all 10 or 13 digits exactly as you got them, or leave the field empty."
+msgstr "Dës ISBN stëmmt net. Schreif all 10 oder 13 Ziffere genee esou of, wéi s du se kritt hues, oder looss d’Feld eidel."
+
+#. translators: %s: ISBN.
+#: src/Assistant/screens.php
+#, php-format
+msgid "Your changes take the ISBN %s off the book page."
+msgstr "Mat dengen Ännerungen verschwënnt d’ISBN %s vun der Buchsäit."

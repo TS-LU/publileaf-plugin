@@ -1,0 +1,17 @@
+PubliLeaf - Copyright Tom Schockmel and contributors
+
+PubliLeaf's own code is licensed under GPL-2.0-or-later, see LICENSE.
+
+This package also contains PDF.js, which is licensed under the Apache License 2.0.
+Apache-2.0 is compatible with version 3 of the GPL but not with version 2, so this
+package as a whole is distributed under GPL-3.0-or-later, see LICENSE-GPL-3.0.txt.
+
+Bundled third-party files and their license texts:
+
+- PDF.js 6.5.438 (Apache-2.0): src/Pdf/vendor/pdfjs/LICENSE
+- core-js, compiled into PDF.js (MIT): src/Pdf/vendor/pdfjs/LICENSE_CORE_JS
+- Adobe character maps (BSD-3-Clause): src/Pdf/vendor/pdfjs/cmaps/LICENSE
+- Foxit fonts (BSD-3-Clause): src/Pdf/vendor/pdfjs/standard_fonts/LICENSE_FOXIT
+- Liberation Sans 2.1.5 (OFL-1.1): src/Pdf/vendor/pdfjs/standard_fonts/LICENSE_LIBERATION
+- JBIG2 and OpenJPEG decoders (BSD and Apache-2.0): src/Pdf/vendor/pdfjs/wasm/
+- DM Sans Bold (OFL-1.1): src/Import/fonts/OFL.txt

@@ -1,0 +1,206 @@
+<?php
+/**
+ * Plugin Name: PubliLeaf
+ * Plugin URI: https://github.com/TS-LU/publileaf-plugin
+ * Description: A WordPress publishing workspace for independent creators.
+ * Version: 1.0.0
+ * Requires at least: 7.2
+ * Requires PHP: 8.3
+ * Author: Tom Schockmel
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * Text Domain: publileaf
+ * Domain Path: /languages
+ * Update URI: https://github.com/TS-LU/publileaf-plugin
+ *
+ * @package PubliLeaf
+ */
+
+namespace PubliLeaf;
+
+defined( 'ABSPATH' ) || exit;
+
+const VERSION = '1.0.0';
+
+require_once __DIR__ . '/src/localization.php';
+require_once __DIR__ . '/src/Catalogue/books.php';
+require_once __DIR__ . '/src/Storage/preflight.php';
+require_once __DIR__ . '/src/Storage/temporary.php';
+require_once __DIR__ . '/src/Storage/probe.php';
+require_once __DIR__ . '/src/Storage/owner.php';
+require_once __DIR__ . '/src/Import/book-archive.php';
+require_once __DIR__ . '/src/Import/epub-inspector.php';
+require_once __DIR__ . '/src/Import/class-style-check.php';
+require_once __DIR__ . '/src/Import/cbz-inspector.php';
+require_once __DIR__ . '/src/Import/pdf-process.php';
+require_once __DIR__ . '/src/Import/pdf-inspector.php';
+require_once __DIR__ . '/src/Import/class-browser-pdf.php';
+require_once __DIR__ . '/src/Import/editions.php';
+require_once __DIR__ . '/src/Import/jobs.php';
+require_once __DIR__ . '/src/Import/watermark.php';
+require_once __DIR__ . '/src/Import/watermarked-export.php';
+require_once __DIR__ . '/src/Import/sample-image.php';
+require_once __DIR__ . '/src/Admin/pdf-upload.php';
+require_once __DIR__ . '/src/Assistant/progress.php';
+require_once __DIR__ . '/src/Assistant/books.php';
+require_once __DIR__ . '/src/Import/section-names.php';
+require_once __DIR__ . '/src/Assistant/screens.php';
+require_once __DIR__ . '/src/Assistant/request.php';
+require_once __DIR__ . '/src/Admin/edition.php';
+require_once __DIR__ . '/src/Admin/edition-history.php';
+require_once __DIR__ . '/src/Admin/library.php';
+require_once __DIR__ . '/src/Admin/messages.php';
+require_once __DIR__ . '/src/Admin/book-list.php';
+require_once __DIR__ . '/src/Admin/archive.php';
+require_once __DIR__ . '/src/Admin/setup.php';
+require_once __DIR__ . '/src/Admin/support-report.php';
+require_once __DIR__ . '/src/Admin/help.php';
+require_once __DIR__ . '/src/Admin/privacy.php';
+require_once __DIR__ . '/src/Admin/catalogue-page.php';
+require_once __DIR__ . '/src/Catalogue/covers.php';
+require_once __DIR__ . '/src/Admin/cover.php';
+require_once __DIR__ . '/src/Catalogue/samples.php';
+require_once __DIR__ . '/src/Catalogue/sample-reader.php';
+require_once __DIR__ . '/src/Admin/sample-publication.php';
+require_once __DIR__ . '/src/Embeds/appearance.php';
+require_once __DIR__ . '/src/Embeds/snippets.php';
+require_once __DIR__ . '/src/Admin/snippets.php';
+require_once __DIR__ . '/src/Catalogue/listings.php';
+require_once __DIR__ . '/src/Catalogue/catalogue-search.php';
+require_once __DIR__ . '/src/Admin/listing.php';
+require_once __DIR__ . '/src/Catalogue/book-page.php';
+require_once __DIR__ . '/src/Catalogue/book-details.php';
+require_once __DIR__ . '/src/Catalogue/book-discovery.php';
+require_once __DIR__ . '/src/Embeds/blocks.php';
+require_once __DIR__ . '/src/Commerce/woocommerce.php';
+require_once __DIR__ . '/src/Commerce/private-files.php';
+require_once __DIR__ . '/src/Admin/commerce.php';
+require_once __DIR__ . '/src/Commerce/consent.php';
+require_once __DIR__ . '/src/Commerce/admin-access.php';
+require_once __DIR__ . '/src/Catalogue/delete-book.php';
+require_once __DIR__ . '/src/Admin/delete-book.php';
+add_filter( 'gettext_with_context_default', __NAMESPACE__ . '\\Catalogue\\translate_role_name', 10, 3 );
+add_action( 'transition_post_status', __NAMESPACE__ . '\\Catalogue\\note_off_sale', 10, 3 );
+add_action( 'transition_post_status', __NAMESPACE__ . '\\Catalogue\\note_on_sale', 10, 3 );
+add_action( 'woocommerce_after_product_object_save', __NAMESPACE__ . '\\Catalogue\\note_saved_product' );
+add_action( 'woocommerce_product_duplicate_before_save', __NAMESPACE__ . '\\Catalogue\\forget_book_on_copy' );
+add_action( 'admin_post_publileaf_archive_book', __NAMESPACE__ . '\\Admin\\handle_archive_book' );
+add_action( 'added_post_meta', __NAMESPACE__ . '\\Catalogue\\restore_worked_book', 10, 3 );
+add_action( 'updated_post_meta', __NAMESPACE__ . '\\Catalogue\\restore_worked_book', 10, 3 );
+add_action( 'admin_post_publileaf_delete_book', __NAMESPACE__ . '\\Admin\\handle_delete_book' );
+add_action( 'admin_post_publileaf_take_offline', __NAMESPACE__ . '\\Admin\\handle_take_offline' );
+
+register_activation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\activate' );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\deactivate' );
+Catalogue\register_book_page_hooks();
+Catalogue\register_book_discovery_hooks();
+
+add_action(
+	'init',
+	static function (): void {
+		load_plugin_textdomain( 'publileaf', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		Localization\register_translation_hooks();
+		Catalogue\register_book_type();
+		Embeds\register_snippet_type();
+		Embeds\register_appearance_style();
+		Embeds\register_blocks();
+	}
+);
+add_filter( 'wp_insert_post_data', __NAMESPACE__ . '\\Catalogue\\keep_draft_status' );
+add_filter( 'map_meta_cap', __NAMESPACE__ . '\\Catalogue\\map_book_access', 10, 4 );
+add_filter( 'user_has_cap', __NAMESPACE__ . '\\Catalogue\\grant_publishing_to_administrators' );
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once __DIR__ . '/src/Import/cli.php';
+	require_once __DIR__ . '/src/Commerce/cli.php';
+}
+
+add_action( 'admin_menu', __NAMESPACE__ . '\\Admin\\register_menu' );
+add_filter( 'submenu_file', __NAMESPACE__ . '\\Admin\\current_submenu', 10, 2 );
+add_action( 'added_post_meta', __NAMESPACE__ . '\\Admin\\touch_edited_book', 10, 3 );
+add_action( 'updated_post_meta', __NAMESPACE__ . '\\Admin\\touch_edited_book', 10, 3 );
+add_action( 'deleted_post_meta', __NAMESPACE__ . '\\Admin\\touch_edited_book', 10, 3 );
+add_action( 'admin_notices', __NAMESPACE__ . '\\Admin\\render_setup_hint' );
+add_action( 'admin_post_publileaf_support_report', __NAMESPACE__ . '\\Admin\\download_support_report' );
+add_action( 'admin_post_publileaf_hide_setup_hint', __NAMESPACE__ . '\\Admin\\hide_setup_hint' );
+add_action( 'admin_post_publileaf_create_catalogue_page', __NAMESPACE__ . '\\Admin\\create_catalogue_page' );
+add_action( 'admin_notices', __NAMESPACE__ . '\\Admin\\render_storage_warning' );
+add_action( 'admin_post_publileaf_confirm_storage', __NAMESPACE__ . '\\Admin\\confirm_storage' );
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), __NAMESPACE__ . '\\Admin\\plugin_links' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Localization\\register_site_setting' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Storage\\claim_storage' );
+add_action( 'admin_post_publileaf_claim_storage', __NAMESPACE__ . '\\Admin\\take_over_storage' );
+add_action( 'show_user_profile', __NAMESPACE__ . '\\Localization\\profile_field' );
+add_action( 'personal_options_update', __NAMESPACE__ . '\\Localization\\save_profile_language' );
+add_action( 'admin_post_publileaf_save_book', __NAMESPACE__ . '\\Admin\\save_book' );
+add_action( 'admin_post_publileaf_sample_image', __NAMESPACE__ . '\\Assistant\\serve_sample_image' );
+add_filter( 'wp_refresh_nonces', __NAMESPACE__ . '\\Assistant\\refresh_form_nonce', 10, 2 );
+add_filter( 'heartbeat_received', __NAMESPACE__ . '\\Assistant\\refresh_form_nonce', 10, 2 );
+
+add_action( 'admin_post_publileaf_import_epub', __NAMESPACE__ . '\\Admin\\import_epub' );
+add_action( 'admin_post_publileaf_make_sample', __NAMESPACE__ . '\\Admin\\make_sample' );
+add_action( 'admin_post_publileaf_restore_edition', __NAMESPACE__ . '\\Admin\\restore_edition' );
+
+add_shortcode( 'publileaf_cover', __NAMESPACE__ . '\\Catalogue\\cover_shortcode' );
+add_action( 'admin_post_publileaf_cover_image', __NAMESPACE__ . '\\Catalogue\\serve_cover' );
+add_action( 'admin_post_nopriv_publileaf_cover_image', __NAMESPACE__ . '\\Catalogue\\serve_cover' );
+add_action( 'admin_post_publileaf_save_cover', __NAMESPACE__ . '\\Admin\\save_public_cover' );
+add_action( 'admin_post_publileaf_preview_cover', __NAMESPACE__ . '\\Admin\\preview_cover' );
+add_action( 'admin_post_publileaf_pdf_source', __NAMESPACE__ . '\\Admin\\send_pdf_source' );
+
+add_shortcode( 'publileaf_sample', __NAMESPACE__ . '\\Catalogue\\sample_shortcode' );
+add_action( 'admin_post_publileaf_read_sample', __NAMESPACE__ . '\\Catalogue\\serve_sample' );
+add_action( 'admin_post_nopriv_publileaf_read_sample', __NAMESPACE__ . '\\Catalogue\\serve_sample' );
+add_action( 'admin_post_publileaf_publish_sample', __NAMESPACE__ . '\\Admin\\save_public_sample' );
+
+add_shortcode( 'publileaf_book', __NAMESPACE__ . '\\Catalogue\\book_shortcode' );
+add_shortcode( 'publileaf_catalogue', __NAMESPACE__ . '\\Catalogue\\catalogue_shortcode' );
+add_shortcode( 'publileaf_catalog', __NAMESPACE__ . '\\Catalogue\\catalogue_shortcode' );
+add_shortcode( 'publileaf_snippet', __NAMESPACE__ . '\\Embeds\\snippet_shortcode' );
+add_action( 'admin_post_publileaf_save_snippet', __NAMESPACE__ . '\\Admin\\save_snippet' );
+add_action( 'admin_post_publileaf_save_listing', __NAMESPACE__ . '\\Admin\\save_public_listing' );
+add_action( 'template_redirect', __NAMESPACE__ . '\\Catalogue\\catalogue_cache_headers' );
+add_action( 'rest_api_init', __NAMESPACE__ . '\\Embeds\\register_book_picker' );
+add_action( 'admin_post_publileaf_export_watermarked', __NAMESPACE__ . '\\Admin\\export_watermarked_edition' );
+
+add_action( 'before_woocommerce_init', __NAMESPACE__ . '\\Commerce\\declare_compatibility' );
+add_filter( 'login_redirect', __NAMESPACE__ . '\\Admin\\login_destination', 10, 3 );
+// A form sent after the session has ended leads to the sign-in page instead of an empty error.
+foreach ( array( 'archive_book', 'claim_storage', 'confirm_storage', 'create_catalogue_page', 'delete_book', 'export_watermarked', 'hide_setup_hint', 'import_epub', 'make_sample', 'publish_sample', 'restore_edition', 'save_book', 'save_cover', 'save_listing', 'save_product', 'save_snippet', 'support_report', 'take_offline' ) as $publileaf_form ) {
+	add_action( 'admin_post_nopriv_publileaf_' . $publileaf_form, __NAMESPACE__ . '\\Admin\\send_to_sign_in' );
+}
+add_filter( 'woocommerce_prevent_admin_access', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );
+add_filter( 'woocommerce_disable_admin_bar', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );
+add_action( 'admin_post_publileaf_save_product', __NAMESPACE__ . '\\Admin\\save_book_product' );
+add_filter( 'woocommerce_downloadable_file_allowed_mime_types', __NAMESPACE__ . '\\Commerce\\downloadable_mimes' );
+// Late, so that no other filter turns a refused product back on.
+add_filter( 'woocommerce_is_purchasable', __NAMESPACE__ . '\\Commerce\\purchasable', 1000, 2 );
+add_filter( 'wp_insert_post_data', __NAMESPACE__ . '\\Commerce\\keep_unchecked_draft', 100, 2 );
+add_filter( 'redirect_post_location', __NAMESPACE__ . '\\Commerce\\held_product_location', 10, 2 );
+add_action( 'admin_notices', __NAMESPACE__ . '\\Commerce\\render_held_product' );
+add_filter( 'woocommerce_download_product_filepath', __NAMESPACE__ . '\\Commerce\\verify_download_path', 1000, 5 );
+add_filter( 'woocommerce_file_download_method', __NAMESPACE__ . '\\Commerce\\download_method', 1000, 2 );
+add_filter( 'woocommerce_file_download_filename', __NAMESPACE__ . '\\Commerce\\download_filename', 20, 2 );
+add_action( 'woocommerce_check_cart_items', __NAMESPACE__ . '\\Commerce\\validate_cart' );
+// Before WooCommerce serves a download, which it does on init as well.
+add_action( 'init', __NAMESPACE__ . '\\Commerce\\record_existing_sales', 5 );
+add_action( 'init', __NAMESPACE__ . '\\Commerce\\record_existing_marks', 6 );
+// The only hook that every way of copying a product runs.
+add_action( 'woocommerce_product_duplicate_before_save', __NAMESPACE__ . '\\Commerce\\record_duplicate_sale', 10, 2 );
+add_action( 'after_delete_post', __NAMESPACE__ . '\\Commerce\\forget_sale', 10, 2 );
+add_filter( 'woocommerce_product_export_row_data', __NAMESPACE__ . '\\Commerce\\export_row_without_private_files', 1000, 2 );
+add_filter( 'woocommerce_product_export_skip_meta_keys', __NAMESPACE__ . '\\Commerce\\export_skip_release_keys' );
+add_filter( 'wxr_export_skip_postmeta', __NAMESPACE__ . '\\Commerce\\export_skip_private_meta', 10, 3 );
+add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\\Commerce\\hide_private_files_in_rest', 1000, 3 );
+// Webhooks and the point of sale catalogue send products away without passing that filter.
+add_filter( 'woocommerce_webhook_payload', __NAMESPACE__ . '\\Commerce\\without_private_files', 1000 );
+add_filter( 'woocommerce_pos_catalog_map_product', __NAMESPACE__ . '\\Commerce\\without_private_files', 1000 );
+add_action( 'admin_init', __NAMESPACE__ . '\\Commerce\\register_consent_setting' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\add_privacy_policy_content' );
+// After WooCommerce has started and after the translation hooks, which run at the default priority.
+add_action( 'init', __NAMESPACE__ . '\\Commerce\\register_block_consent', 20 );
+add_action( 'woocommerce_review_order_before_submit', __NAMESPACE__ . '\\Commerce\\classic_consent_field' );
+add_action( 'woocommerce_after_checkout_validation', __NAMESPACE__ . '\\Commerce\\validate_classic_consent', 10, 2 );
+add_action( 'woocommerce_checkout_create_order', __NAMESPACE__ . '\\Commerce\\save_classic_consent' );
+add_action( 'woocommerce_email_order_meta', __NAMESPACE__ . '\\Commerce\\consent_email_note', 10, 3 );
+add_action( 'woocommerce_admin_order_data_after_billing_address', __NAMESPACE__ . '\\Commerce\\consent_admin_note' );
+add_filter( 'woocommerce_privacy_export_order_personal_data', __NAMESPACE__ . '\\Commerce\\export_consent', 10, 2 );

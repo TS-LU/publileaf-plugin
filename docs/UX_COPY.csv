@@ -1,0 +1,161 @@
+key,source_en,de_DE
+nav.books,My books,Meine Bücher
+nav.add,Add a book,Buch hinzufügen
+nav.embeds,Embed,Einbinden
+nav.help,Help,Hilfe
+nav.settings,Settings,Einstellungen
+mode.easy,Easy mode,Einfacher Modus
+mode.advanced,Advanced mode,Erweiterter Modus
+mode.help,Show fewer or more options. Your data stays the same.,Zeige weniger oder mehr Optionen an. Deine Daten bleiben erhalten.
+library.empty,Your first book is just a few steps away.,Dein erstes Buch ist nur wenige Schritte entfernt.
+library.resume,Continue editing,Weiter bearbeiten
+library.search,Search books,Bücher suchen
+library.no_results,No books found. Change your search.,Keine Bücher gefunden. Ändere deine Suche.
+step.upload,Choose book file,Buchdatei auswählen
+step.details,Review book details,Buchdaten prüfen
+step.sample,Create a reading sample,Leseprobe erstellen
+step.review,Review book and sample,Buch und Leseprobe ansehen
+step.publish,Publish,Veröffentlichen
+upload.help,Choose the finished file of your book.,Wähle die fertige Datei deines Buchs.
+upload.choose,Choose file,Datei auswählen
+upload.check,Check and import file,Datei prüfen und übernehmen
+upload.private,Your original file stays private.,Deine Originaldatei bleibt privat.
+upload.inspecting,Reading file,Datei wird gelesen
+upload.metadata,Importing book details,Buchdaten werden übernommen
+upload.replace,Choose another file,Andere Datei auswählen
+upload.resume,Open existing draft,Vorhandenen Entwurf öffnen
+field.title,Title,Titel
+field.author,Author,Autorin oder Autor
+field.cover,Cover,Titelbild
+field.description,Description,Beschreibung
+field.language,Book language,Sprache des Buchs
+field.more,More book details,Weitere Buchdaten
+field.isbn_help,Optional. Leave this blank if your book has no ISBN.,"Optional. Lass das Feld leer, wenn dein Buch keine ISBN hat."
+field.alt,Alternative text for cover,Alternativtext zum Titelbild
+field.imported,Imported from EPUB,Aus EPUB übernommen
+sample.recommended,Recommended sample,Empfohlene Leseprobe
+sample.custom,Choose yourself,Selbst auswählen
+sample.none,Offer no reading sample,Keine Leseprobe anbieten
+sample.scope,Only the sections or pages you select will be included.,Nur ausgewählte Abschnitte oder Seiten werden angezeigt.
+sample.mark,Reading sample,Leseprobe
+sample.mark_help,Visible marks do not prevent copying.,Sichtbare Hinweise können Kopieren nicht verhindern.
+sample.generate,Create reading sample,Leseprobe erstellen
+sample.generating,Your reading sample is being prepared.,Deine Leseprobe wird erstellt.
+review.private,Only visible to you – not published yet.,Nur für dich sichtbar – noch nicht veröffentlicht.
+review.book,Book page,Buchseite
+review.sample,Reading sample,Leseprobe
+review.change,Change,Ändern
+review.mobile,Mobile,Mobil
+review.desktop,Desktop,Desktop
+review.tablet,Tablet,Tablet
+publish.present,Present book,Buch präsentieren
+publish.sell,Sell book,Buch verkaufen
+publish.price,Price,Preis
+publish.sale_help,Purchases and downloads run through your WooCommerce store.,"Kauf, Bezahlung und Dateidownload laufen über deinen WooCommerce-Shop."
+publish.confirm,Your book and selected sample will be publicly visible.,Dein Buch und die ausgewählte Leseprobe werden öffentlich sichtbar.
+publish.action,Publish book,Buch veröffentlichen
+publish.both,Publish book and shop product,Buch und Shopprodukt veröffentlichen
+publish.submit_review,Save for review,Zur Freigabe speichern
+publish.success,Your book is published.,Dein Buch ist veröffentlicht.
+publish.open,Open book page,Buchseite öffnen
+publish.embed,Embed book,Buch einbinden
+publish.shop,Open shop product,Shopprodukt öffnen
+action.back,Back,Zurück
+action.continue,Continue,Weiter
+action.save_draft,Save draft,Entwurf speichern
+action.cancel,Cancel,Abbrechen
+action.retry,Try again,Erneut versuchen
+action.saved,Draft saved,Entwurf gespeichert
+action.unsaved,Changes not saved yet,Änderungen noch nicht gespeichert
+status.draft,Draft,Entwurf
+status.preparing,Preparing,In Vorbereitung
+status.review,Ready for review,Bereit zur Prüfung
+status.published,Published,Veröffentlicht
+status.error,Needs attention,Aktion erforderlich
+status.archived,Archived,Archiviert
+status.none,No reading sample yet,Noch keine Leseprobe erstellt
+error.format,This file is not a supported EPUB. Export the book as EPUB 3 and choose it again.,Diese Datei ist kein unterstütztes EPUB. Exportiere dein Buch als EPUB 3 und wähle es erneut aus.
+error.storage,Books cannot yet be stored safely. Ask an administrator to check the setup.,Bücher können noch nicht sicher gespeichert werden. Bitte lass die Einrichtung von einer administrierenden Person prüfen.
+error.sample,The sample could not be created. Your original remains unchanged.,Die Leseprobe konnte nicht erstellt werden. Dein Original bleibt unverändert.
+error.connection,The last changes have not been saved. Check your connection and save again.,Die letzten Änderungen wurden noch nicht gespeichert. Prüfe deine Verbindung und speichere erneut.
+error.conflict,This book was edited in another window.,Dieses Buch wurde in einem anderen Fenster bearbeitet.
+error.sales,Sales are not ready yet. You can still present your book.,Die Verkaufsfunktion ist noch nicht bereit. Du kannst dein Buch trotzdem präsentieren.
+embed.choose,Choose content,Inhalt wählen
+embed.single,Single book,Einzelnes Buch
+embed.catalog,Book catalogue,Bücherregal
+embed.sample,Reading sample,Leseprobe
+embed.layout,Choose layout,Ansicht auswählen
+embed.style,Choose design,Design auswählen
+embed.theme,Website style,Website-Stil
+embed.classic,Classic,Klassisch
+embed.modern,Modern,Modern
+embed.editorial,Editorial,Magazin
+embed.visual,Illustrated,Illustrativ
+embed.copy,Copy shortcode,Shortcode kopieren
+embed.copied,Shortcode copied,Shortcode kopiert
+embed.manual,Select the shortcode and copy it manually.,Markiere den Shortcode und kopiere ihn manuell.
+embed.save,Save template,Vorlage speichern
+embed.use,Paste the shortcode into a Shortcode block or field on your page.,Füge den Shortcode in einen Shortcode-Block oder ein Shortcode-Feld deiner Seite ein.
+embed.update,Apply changes,Änderungen übernehmen
+embed.update_warn,Changes affect all placements of this saved template.,Änderungen wirken sich auf alle Einbindungen dieser gespeicherten Vorlage aus.
+help.what,What is this?,Was ist das?
+help.guide,How it works,So funktioniert’s
+help.admin,Contact administrator,Administrator kontaktieren
+format.pdf,PDF (fixed pages),PDF (feste Seiten)
+format.cbz,CBZ (comic pages),CBZ (Comicseiten)
+format.epub,EPUB (digital book),EPUB (digitales Buch)
+error.pdf_capability,Automatic PDF previews are not available on this server yet. Ask an administrator to check setup.,Automatische PDF-Leseproben sind auf diesem Server noch nicht verfügbar. Bitte lass die Einrichtung prüfen.
+sample.watermark,The reading sample always has a visible sample mark.,Die Leseprobe hat immer ein sichtbares Wasserzeichen.
+protection.buyer,Mark purchased copies individually (optional),Kaufexemplare individuell kennzeichnen (optional)
+foundation.draft.edit,Edit book draft,Buchentwurf bearbeiten
+foundation.draft.create,Add a book draft,Buchentwurf anlegen
+foundation.draft.title,Book title,Buchtitel
+foundation.draft.save,Save draft,Entwurf speichern
+foundation.draft.saved,Draft saved.,Entwurf gespeichert.
+publishing_assistant.1,Maximum file size: %s.,Maximale Dateigröße: %s.
+publishing_assistant.2,Suggested: the first two sections.,Empfohlen: die ersten zwei Abschnitte.
+publishing_assistant.3,Suggested: the first section.,Empfohlen: der erste Abschnitt.
+publishing_assistant.4,Continue with the publishing assistant,Mit dem Assistenten weitermachen
+publishing_assistant.12,Publishing steps,Schritte zur Veröffentlichung
+publishing_assistant.13,This draft changed. Review the current version and try again.,Dieser Entwurf wurde geändert. Prüfe die aktuelle Fassung und versuche es noch einmal.
+publishing_assistant.14,This step could not be saved. Check your choices and try again.,Dieser Schritt konnte nicht gespeichert werden. Prüfe deine Eingaben und versuche es noch einmal.
+publishing_assistant.16,Continue without a sample,Weiter ohne Leseprobe
+publishing_assistant.17,Continue to publication,Weiter zur Veröffentlichung
+publishing_assistant.18,Save and continue to the sample,Speichern und weiter zur Leseprobe
+publishing_assistant.19,No reading sample is prepared for this edition.,Für diese Ausgabe ist keine Leseprobe vorbereitet.
+publishing_assistant.20,Draft saved for approval.,Entwurf zur Freigabe gespeichert.
+publishing_assistant.21,Save draft for approval,Entwurf zur Freigabe speichern
+publishing_assistant.22,Publishing makes the book details above available to readers.,Durch die Veröffentlichung werden die oben angezeigten Buchdaten für Leserinnen und Leser sichtbar.
+publishing_assistant.23,Publish book in catalogue,Buch im Katalog veröffentlichen
+publishing_assistant.24,Embed this book,Dieses Buch einbinden
+publishing_assistant.25,This preview is private. Existing public approvals stay live until you update them.,"Diese Vorschau ist privat. Bereits veröffentlichte Inhalte bleiben sichtbar, bis du sie aktualisierst."
+
+setup.title,Setup,Einrichtung
+setup.intro,"Here you see whether this website is ready for your books, and what to do if it is not.","Hier siehst du, ob diese Website für deine Bücher bereit ist, und was sonst zu tun ist."
+setup.blocked_admin,"Before you can upload books, PubliLeaf needs a private folder for your files.","Bevor du Bücher hochladen kannst, braucht PubliLeaf einen privaten Ordner für deine Dateien."
+setup.blocked_author,Books cannot be uploaded yet. Please ask the person who manages this website to finish the PubliLeaf setup.,"Bücher können noch nicht hochgeladen werden. Bitte die Person, die diese Website betreut, die Einrichtung von PubliLeaf abzuschließen."
+setup.start,Set up now,Jetzt einrichten
+setup.recheck,Check again,Erneut prüfen
+setup.request,No access to your server?,Kein Zugriff auf deinen Server?
+menu.new_book,New book,Neues Buch
+menu.help,Help,Hilfe
+step.page_title,Step %1$d of %2$d: %3$s,Schritt %1$d von %2$d: %3$s
+sample.fullness,Selected: %1$d. The sample is %2$d percent full.,Ausgewählt: %1$d. Die Leseprobe ist zu %2$d Prozent voll.
+sample.too_much,That would show too much of the text. Remove a section first or choose a shorter one.,Damit würde zu viel Text sichtbar. Entferne zuerst einen Abschnitt oder wähle einen kürzeren.
+step.sending,Please wait …,Bitte warten …
+sample.more_than_half,That is more than half of your book. You can still continue.,Das ist mehr als die Hälfte deines Buchs. Du kannst trotzdem weitermachen.
+sample.limit_sections,The reading sample may have at most %1$d of the %2$d sections. Remove one first.,"Die Leseprobe darf höchstens %1$d von %2$d Abschnitten haben. Nimm zuerst einen weg."
+sample.limit_pages,The reading sample may have at most %1$d of the %2$d pages. Remove one first.,"Die Leseprobe darf höchstens %1$d von %2$d Seiten haben. Nimm zuerst eine weg."
+list.submitted_by,"Submitted by %s, waiting for your approval","Eingereicht von %s, wartet auf deine Freigabe"
+list.draft_of,"Draft by %s, not submitted for approval","Entwurf von %s, nicht zur Freigabe eingereicht"
+sample.no_text,No text,Ohne Text
+sample.plain,"The sample shows your text without your own design, such as fonts and colours. Whoever buys the book gets your file unchanged.","Die Leseprobe zeigt deinen Text ohne deine eigene Gestaltung, etwa Schriften und Farben. Wer das Buch kauft, bekommt deine Datei unverändert."
+sample.none_fits,"Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.","Der größte Teil deines Textes steht in Abschnitten, die länger sind, als eine Leseprobe sein darf. Teile dein Buch in kürzere Kapitel und lade es neu hoch."
+cover.add,"To add one, give the book a cover picture in your writing program, export it again and upload the new file one step back.","So bekommt es eines: Gib dem Buch in deinem Schreibprogramm ein Titelbild, exportiere es erneut und lade einen Schritt zurück die neue Datei hoch."
+upload.which_file,"Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3.","Nimm die Datei, die du auch an Leserinnen und Leser geben würdest. Word-Dateien gehen nicht direkt: Speichere das Buch vorher als EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“, auch Pages kann EPUB exportieren. In Calibre stellst du die EPUB-Version auf 3."
+error.epub2,"This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3.","Das ist eine ältere EPUB-2-Datei, und PubliLeaf braucht EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“ und lässt die Version 3.0. In Calibre wandelst du das Buch in EPUB um und stellst die EPUB-Version auf 3."
+error.fixed_styles,"This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file.","Dieses Buch hat ein festes Layout mit einer Stildatei oder Schriften, die PubliLeaf noch nicht verwenden kann. Exportiere es als normales fließendes Buch oder lade die Seiten eines Bilderbuchs als CBZ-Datei hoch."
+sample.keep_online,Keep the sample that is online,Veröffentlichte Leseprobe behalten
+details.isbn_hint,(if your book has one),(falls dein Buch eine hat)
+error.isbn,"This ISBN does not fit. Copy all 10 or 13 digits exactly as you got them, or leave the field empty.","Diese ISBN stimmt nicht. Übernimm alle 10 oder 13 Stellen genau so, wie du sie bekommen hast, oder lass das Feld leer."
+publish.isbn_removed,Your changes take the ISBN %s off the book page.,Mit deinen Änderungen verschwindet die ISBN %s von der Buchseite.

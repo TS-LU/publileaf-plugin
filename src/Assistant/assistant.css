@@ -1,0 +1,765 @@
+/*
+ * The book assistant. Everything is scoped under .publileaf-assistant.
+ * A host page adapts it with --publileaf-accent, --publileaf-surface, --publileaf-text,
+ * --publileaf-font, --publileaf-font-heading and --publileaf-radius on any ancestor.
+ */
+.publileaf-assistant {
+	--pla-accent: var(--publileaf-accent, #244c42);
+	--pla-surface: var(--publileaf-surface, #fff);
+	--pla-text: var(--publileaf-text, #172c27);
+	--pla-muted: color-mix(in srgb, var(--pla-text) 74%, var(--pla-surface));
+	--pla-line: color-mix(in srgb, var(--pla-text) 15%, var(--pla-surface));
+	--pla-tint: color-mix(in srgb, var(--pla-accent) 16%, var(--pla-surface));
+	--pla-problem: #8a4a12;
+	--pla-radius: var(--publileaf-radius, 10px);
+	--pla-font: var(--publileaf-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	--pla-font-heading: var(--publileaf-font-heading, var(--pla-font));
+	container-type: inline-size;
+	max-width: 860px;
+	margin: 0 auto;
+	font: 400 16px/1.5 var(--pla-font);
+	color: var(--pla-text);
+}
+
+.publileaf-assistant * {
+	box-sizing: border-box;
+}
+
+.publileaf-assistant [hidden] {
+	display: none;
+}
+
+.publileaf-assistant p {
+	margin: 0 0 12px;
+	font-size: inherit;
+}
+
+.publileaf-assistant h1 {
+	margin: 0 0 6px;
+	padding: 0;
+	font: 700 30px/1.25 var(--pla-font-heading);
+	color: var(--pla-text);
+}
+
+.publileaf-assistant a {
+	color: var(--pla-accent);
+}
+
+.publileaf-assistant :focus-visible,
+.publileaf-assistant .pla-drop:focus-within {
+	outline: 3px solid #a8710f;
+	outline-offset: 2px;
+}
+
+.publileaf-assistant .pla-hidden-text,
+.publileaf-assistant .pla-default,
+.publileaf-assistant.is-enhanced .pla-drop input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+}
+
+.publileaf-assistant .pla-intro,
+.publileaf-assistant .pla-aside {
+	color: var(--pla-muted);
+}
+
+.publileaf-assistant .pla-intro {
+	margin-bottom: 20px;
+}
+
+.publileaf-assistant .pla-aside {
+	font-weight: 400;
+	font-size: 14px;
+}
+
+/* Book name and the way out. */
+.publileaf-assistant .pla-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 18px;
+	font-size: 14px;
+}
+
+.publileaf-assistant .pla-book {
+	margin: 0;
+	color: var(--pla-muted);
+	overflow-wrap: anywhere;
+}
+
+.publileaf-assistant .pla-link {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--pla-accent);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* Four numbered steps. */
+.publileaf-assistant .pla-steps ol {
+	display: flex;
+	gap: 10px;
+	margin: 0 0 28px;
+	padding: 0;
+	list-style: none;
+}
+
+.publileaf-assistant .pla-steps li {
+	flex: 1;
+	margin: 0;
+	padding-bottom: 10px;
+	border-bottom: 4px solid var(--pla-accent);
+}
+
+.publileaf-assistant .pla-steps li.is-open {
+	border-bottom-color: var(--pla-line);
+}
+
+.publileaf-assistant .pla-steps li > a,
+.publileaf-assistant .pla-steps li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.publileaf-assistant .pla-steps a {
+	width: 100%;
+	color: var(--pla-text);
+	text-decoration: none;
+}
+
+.publileaf-assistant .pla-step-number {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border: 2px solid var(--pla-accent);
+	border-radius: 50%;
+	background: var(--pla-accent);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.publileaf-assistant li.is-open .pla-step-number {
+	background: var(--pla-surface);
+	color: var(--pla-muted);
+}
+
+.publileaf-assistant li.is-current .pla-step-name {
+	font-weight: 700;
+}
+
+.publileaf-assistant .pla-step-spoken,
+.publileaf-assistant .pla-steps-line {
+	display: none;
+}
+
+/* Messages. */
+.publileaf-assistant .pla-notice,
+.publileaf-assistant .pla-note {
+	padding: 14px 18px;
+	border-radius: var(--pla-radius);
+	background: var(--pla-tint);
+	font-size: 15px;
+}
+
+.publileaf-assistant .pla-notice.is-problem {
+	border: 2px solid var(--pla-problem);
+	background: var(--pla-surface);
+}
+
+.publileaf-assistant .pla-warning {
+	color: var(--pla-problem);
+	font-size: 15px;
+}
+
+/* File step. */
+.publileaf-assistant .pla-drop {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
+	padding: 48px 24px;
+	border: 2px dashed var(--pla-accent);
+	border-radius: calc(var(--pla-radius) + 6px);
+	background: var(--pla-surface);
+	text-align: center;
+	cursor: pointer;
+}
+
+.publileaf-assistant .pla-drop.is-over {
+	background: var(--pla-tint);
+}
+
+.publileaf-assistant .pla-drop svg {
+	color: var(--pla-accent);
+}
+
+.publileaf-assistant .pla-drop strong {
+	font-size: 21px;
+}
+
+.publileaf-assistant .pla-drop span {
+	color: var(--pla-muted);
+	font-size: 15px;
+}
+
+.publileaf-assistant.is-enhanced .pla-send {
+	display: none;
+}
+
+.publileaf-assistant .pla-help {
+	margin: 12px 0;
+	font-size: 15px;
+}
+
+.publileaf-assistant .pla-help summary,
+.publileaf-assistant .pla-reading summary {
+	min-height: 32px;
+	color: var(--pla-accent);
+	cursor: pointer;
+}
+
+/* Fields. */
+.publileaf-assistant .pla-columns {
+	display: flex;
+	gap: 28px;
+	align-items: flex-start;
+}
+
+.publileaf-assistant .pla-fields,
+.publileaf-assistant .pla-ticks {
+	flex: 1;
+	min-width: 0;
+}
+
+.publileaf-assistant .pla-side {
+	width: 200px;
+	text-align: center;
+}
+
+.publileaf-assistant .pla-label {
+	margin-bottom: 8px;
+	font-weight: 700;
+}
+
+.publileaf-assistant .pla-field {
+	display: block;
+	margin-bottom: 16px;
+	font-weight: 700;
+}
+
+.publileaf-assistant .pla-field input,
+.publileaf-assistant .pla-field textarea {
+	display: block;
+	width: 100%;
+	max-width: none;
+	margin: 6px 0 0;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--pla-text) 45%, var(--pla-surface));
+	border-radius: calc(var(--pla-radius) - 2px);
+	background: var(--pla-surface);
+	color: var(--pla-text);
+	font: 400 17px/1.4 var(--pla-font);
+}
+
+.publileaf-assistant .pla-count {
+	margin-top: -10px;
+	color: var(--pla-muted);
+	font-size: 13px;
+	text-align: right;
+}
+
+.publileaf-assistant .pla-cover {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 160px;
+	height: 232px;
+	margin: 0 auto 8px;
+	padding: 12px;
+	overflow: hidden;
+	border-radius: 4px 10px 10px 4px;
+	background: var(--pla-accent);
+	color: #fff;
+	font: 400 21px/1.3 Georgia, serif;
+	text-align: center;
+}
+
+.publileaf-assistant .pla-cover img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Reading sample cards. */
+.publileaf-assistant .pla-tally {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-bottom: 12px;
+	padding: 12px 18px;
+	border: 1px solid var(--pla-line);
+	border-radius: var(--pla-radius);
+	background: var(--pla-surface);
+}
+
+.publileaf-assistant .pla-tally-text {
+	font-size: 18px;
+}
+
+/* What to know before going on stands on its own line above the buttons. */
+.publileaf-assistant .pla-way-on {
+	display: contents;
+}
+
+.publileaf-assistant .pla-share-hint {
+	font-size: 15px;
+}
+
+/* Out of the row while empty, but still there to announce what appears in it. */
+.publileaf-assistant .pla-share-hint:empty {
+	position: absolute;
+}
+
+.publileaf-assistant .pla-share-hint:not(:empty) {
+	order: -1;
+	flex-basis: 100%;
+	text-align: right;
+}
+
+.publileaf-assistant progress {
+	flex: 1;
+	min-width: 120px;
+	height: 10px;
+	accent-color: var(--pla-accent);
+}
+
+.publileaf-assistant .pla-sections {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.publileaf-assistant .pla-sections.has-pictures {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.publileaf-assistant .pla-sections li {
+	margin: 0;
+}
+
+.publileaf-assistant .pla-section,
+.publileaf-assistant .pla-tick {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 62px;
+	padding: 10px 18px;
+	border: 2px solid var(--pla-line);
+	border-radius: var(--pla-radius);
+	background: var(--pla-surface);
+	cursor: pointer;
+}
+
+.publileaf-assistant .pla-section .pla-empty {
+	margin-left: auto;
+}
+
+.publileaf-assistant .has-pictures .pla-section {
+	flex-direction: column;
+	gap: 8px;
+}
+
+.publileaf-assistant .pla-section img {
+	width: 100%;
+	height: 180px;
+	object-fit: contain;
+}
+
+.publileaf-assistant .pla-section:has(input:checked) {
+	border-color: var(--pla-accent);
+	background: var(--pla-tint);
+}
+
+.publileaf-assistant .pla-tick:has(input:checked) {
+	border-color: var(--pla-accent);
+}
+
+.publileaf-assistant .pla-section input[type="checkbox"],
+.publileaf-assistant .pla-tick input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin: 0;
+	border: 2px solid var(--pla-accent);
+	border-radius: 6px;
+	background: var(--pla-surface);
+}
+
+.publileaf-assistant .pla-section input[type="checkbox"]:checked,
+.publileaf-assistant .pla-tick input[type="checkbox"]:checked {
+	background: var(--pla-accent);
+}
+
+.publileaf-assistant .pla-section input[type="checkbox"]:checked::before,
+.publileaf-assistant .pla-tick input[type="checkbox"]:checked::before {
+	content: "✓";
+	/* Empty alternative text: the box already says that it is ticked. */
+	content: "✓" / "";
+	float: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	color: #fff;
+	font: 700 18px/1 var(--pla-font);
+}
+
+/* Publish step. */
+.publileaf-assistant .pla-preview {
+	width: 300px;
+	padding: 22px;
+	border: 1px solid var(--pla-line);
+	border-radius: calc(var(--pla-radius) + 4px);
+	background: var(--pla-surface);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.publileaf-assistant .pla-preview-title {
+	margin: 14px 0 0;
+	font: 700 19px/1.3 var(--pla-font-heading);
+}
+
+.publileaf-assistant .pla-reading {
+	text-align: left;
+}
+
+.publileaf-assistant .pla-reading h3 {
+	margin: 12px 0 4px;
+	font-size: 15px;
+}
+
+.publileaf-assistant .pla-reading :is(h4, h5, h6) {
+	margin: 10px 0 4px;
+	font-size: 14px;
+}
+
+.publileaf-assistant .pla-reading table {
+	display: block;
+	overflow-x: auto;
+}
+
+.publileaf-assistant .pla-reading pre {
+	white-space: pre-wrap;
+}
+
+.publileaf-assistant .pla-reading img {
+	max-width: 100%;
+	height: auto;
+}
+
+.publileaf-assistant .pla-ticks {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.publileaf-assistant .pla-ticks > * {
+	margin: 0;
+}
+
+.publileaf-assistant .pla-tick > span > span {
+	display: block;
+	color: var(--pla-muted);
+	font-size: 14px;
+}
+
+/* Success. */
+.publileaf-assistant .publileaf-done {
+	padding: 48px 24px;
+	border: 1px solid var(--pla-line);
+	border-radius: calc(var(--pla-radius) + 6px);
+	background: var(--pla-surface);
+	text-align: center;
+}
+
+/* The heading takes the focus so that it is read out; a frame would make it look like a field. */
+.publileaf-assistant .publileaf-done h1:focus {
+	outline: none;
+}
+
+.publileaf-assistant .pla-done-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	margin-bottom: 18px;
+	border-radius: 50%;
+	background: var(--pla-accent);
+	color: #fff;
+	font-size: 38px;
+}
+
+.publileaf-assistant .publileaf-done .pla-actions {
+	justify-content: center;
+}
+
+.publileaf-assistant .pla-next {
+	margin-top: 24px;
+}
+
+.publileaf-assistant .pla-next a {
+	margin-left: 8px;
+}
+
+/* The upload button shows without JavaScript and needs room above the note. */
+.publileaf-assistant .pla-send {
+	margin-bottom: 16px;
+}
+
+/* Buttons. */
+.publileaf-assistant .pla-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin: 22px 0 0;
+}
+
+.publileaf-assistant .pla-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 26px;
+	border: 1px solid var(--pla-accent);
+	border-radius: calc(var(--pla-radius) - 2px);
+	background: var(--pla-surface);
+	color: var(--pla-accent);
+	font: 700 16px/1.3 var(--pla-font);
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.publileaf-assistant .pla-button.is-primary {
+	background: var(--pla-accent);
+	color: #fff;
+}
+
+.publileaf-assistant .is-busy {
+	cursor: progress;
+}
+
+.publileaf-assistant .pla-button.is-busy::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	margin-right: 10px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: pla-turn 0.8s linear infinite;
+}
+
+@keyframes pla-turn {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.publileaf-assistant .pla-button.is-busy::before {
+		animation: none;
+	}
+}
+
+/* A phone, or a narrow column of a host page. */
+@container (max-width: 600px) {
+	.publileaf-assistant h1 {
+		font-size: 24px;
+	}
+
+	.publileaf-assistant .pla-steps ol {
+		gap: 6px;
+		margin-bottom: 4px;
+	}
+
+	.publileaf-assistant .pla-steps li {
+		height: 8px;
+		padding: 0;
+		border: 0;
+		border-radius: 4px;
+		background: var(--pla-accent);
+		overflow: hidden;
+	}
+
+	.publileaf-assistant .pla-steps li.is-open {
+		background: var(--pla-line);
+	}
+
+	/* The four segments are enough to look at; the line below names the step. */
+	.publileaf-assistant .pla-steps li * {
+		visibility: hidden;
+	}
+
+	/* Screen readers still get a name for each segment. */
+	.publileaf-assistant .pla-steps li > .pla-step-spoken {
+		display: block;
+		visibility: visible;
+	}
+
+	.publileaf-assistant .pla-steps-line {
+		display: block;
+		margin-bottom: 12px;
+		color: var(--pla-muted);
+		font-size: 14px;
+	}
+
+	.publileaf-assistant .pla-columns {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	/* The cover comes from the file and is shown again before publishing; the way on comes first. */
+	.publileaf-assistant .pla-side {
+		display: none;
+	}
+
+	/* A small card, as a shelf would show it, so that the ticks and the button follow at once. */
+	.publileaf-assistant .pla-preview {
+		display: flow-root;
+		width: auto;
+		padding: 14px;
+		text-align: left;
+	}
+
+	.publileaf-assistant .pla-preview .pla-cover {
+		float: left;
+		width: 76px;
+		height: 110px;
+		margin: 0 14px 8px 0;
+		padding: 6px;
+		font-size: 12px;
+	}
+
+	.publileaf-assistant .pla-preview-title {
+		margin-top: 0;
+		font-size: 17px;
+	}
+
+	.publileaf-assistant .pla-preview .pla-reading {
+		clear: both;
+	}
+
+	.publileaf-assistant .pla-actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.publileaf-assistant .pla-actions .pla-link {
+		justify-content: center;
+	}
+
+	.publileaf-assistant .publileaf-done .pla-actions {
+		flex-direction: column;
+	}
+
+	/*
+	 * A long book makes a long list: the way on stays at the bottom of the screen, with what to
+	 * know before taking it. A host page with a fixed bar of its own sets --publileaf-bottom to
+	 * its height.
+	 */
+	.publileaf-assistant .pla-sample-actions {
+		display: contents;
+	}
+
+	.publileaf-assistant .pla-sample-actions > * {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		margin-top: 12px;
+	}
+
+	.publileaf-assistant .pla-sample-actions > .pla-way-on {
+		flex-direction: column;
+		position: sticky;
+		bottom: calc(var(--publileaf-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 8px);
+		z-index: 2;
+	}
+
+	.publileaf-assistant .pla-way-on > .is-primary {
+		justify-content: center;
+		box-shadow: 0 0 0 4px var(--pla-surface), 0 6px 20px rgb(0 0 0 / 25%);
+	}
+
+	.publileaf-assistant .pla-way-on > .pla-share-hint:not(:empty) {
+		order: 0;
+		flex-basis: auto;
+		margin-bottom: 8px;
+		padding: 8px 12px;
+		border-radius: 10px;
+		background: var(--pla-surface);
+		box-shadow: 0 0 0 4px var(--pla-surface);
+		text-align: center;
+	}
+
+	/* What gets the focus or a message must not end up behind that button and its hint. */
+	.publileaf-assistant form:has(.pla-way-on) :is(a, input, button, summary, [data-publileaf-pdf-status]) {
+		scroll-margin-bottom: calc(var(--publileaf-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 150px);
+	}
+}
+
+.publileaf-assistant .pla-more {
+	margin-top: 24px;
+	font-size: 14px;
+	text-align: center;
+}
+
+/* wp-admin shows the assistant on the draft's cream page. */
+.publileaf-assistant-page .publileaf-assistant {
+	max-width: 920px;
+	margin: 20px 0 0;
+	padding: 28px 30px 40px;
+	border-radius: 16px;
+	background: #f7f6f1;
+}
+
+@media (max-width: 600px) {
+	.publileaf-assistant-page .publileaf-assistant {
+		padding: 16px 12px 24px;
+	}
+}

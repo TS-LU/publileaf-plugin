@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not report security problems here. Use **Report a vulnerability** under the Security tab.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: PubliLeaf, WordPress, PHP and, if used, WooCommerce
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic book file. Remove personal data, credentials and server paths.
+    validations:
+      required: true

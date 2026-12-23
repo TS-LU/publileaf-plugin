@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "proposed-implementation-contract",
+  "types": {
+    "book": {"shortcode": "publileaf_book", "block": "publileaf/book", "source": "bookId", "defaultView": "card", "views": ["card", "feature", "detail"]},
+    "catalog": {"shortcode": "publileaf_catalog", "block": "publileaf/catalog", "source": "catalogQuery", "defaultView": "grid", "views": ["grid", "list", "shelf"]},
+    "sample": {"shortcode": "publileaf_sample", "block": "publileaf/sample", "source": "bookId", "defaultView": "button", "views": ["button", "inline"]},
+    "snippet": {"shortcode": "publileaf_snippet", "block": "publileaf/snippet", "source": "snippetId"}
+  },
+  "styles": ["theme", "classic", "modern", "editorial", "visual"],
+  "defaults": {
+    "style": "theme",
+    "showDescription": true,
+    "showPrice": true,
+    "showSample": true,
+    "limit": 6,
+    "columns": "auto",
+    "sort": "updated_desc",
+    "sourceScope": "all"
+  },
+  "validation": {
+    "id": "positive integer; also require eligibility",
+    "limit": {"min": 1, "max": 24},
+    "columns": ["auto", 1, 2, 3, 4],
+    "sort": ["updated_desc", "title_asc", "title_desc", "publication_desc"],
+    "sourceScope": ["all", "category", "selected"],
+    "category": "known public category slug",
+    "bookIds": "explicit selection of eligible accessible book ids",
+    "booleanShortcodeValues": ["yes", "no", "true", "false", "1", "0"],
+    "unknownAttributes": "ignore unknown attributes; normalize invalid optional values to documented defaults; never weaken eligibility",
+    "unavailableSource": "no private content; neutral public empty state or omit action",
+    "publishedOnly": true
+  },
+  "attributeMapping": {
+    "book.id": "bookId",
+    "sample.book": "bookId",
+    "snippet.id": "snippetId",
+    "show_description": "showDescription",
+    "show_price": "showPrice",
+    "show_sample": "showSample",
+    "view": "view",
+    "style": "style",
+    "limit": "limit",
+    "columns": "columns",
+    "sort": "sort",
+    "category": "category"
+  },
+  "releaseNotes": "Inline reader is gated on working accessible bounded public reader. Do not expose unimplemented controls. Book/snippet eligibility evaluated at render time; commerce display conditional."
+}

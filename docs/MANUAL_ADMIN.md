@@ -1,0 +1,187 @@
+# PubliLeaf manual for administrators
+
+Approve books, place them on pages and sell them. Applies to version `1.0.0`. Setup is described in the [installation guide](INSTALLATION.md).
+
+## Set up PubliLeaf
+
+Open **PubliLeaf → Setup** (administrators only). It says for each topic whether it is **Ready**, **Needs attention**, **Optional** or **Not checked**:
+
+| Topic | What it tells you |
+|---|---|
+| Private storage | Whether your original files are stored privately. If not, it lists the steps with lines to copy and marks finished steps as **Done** |
+| Server requirements | Missing PHP features and the largest file you can upload |
+| PDF books | Whether this server prepares PDF pages itself or the author's browser does |
+| Selling books | The WooCommerce download settings a sale depends on, with links to them |
+
+No access to your server? Copy the text under **No access to your server?** and send it to your hosting provider. After a change, click **Check again**. PubliLeaf creates no folder and changes no server setting itself.
+
+When you open **Setup**, PubliLeaf also puts a test file into the private folder and asks your website for it. If it can be opened, a warning names the address and no new book files are accepted until a later complete check no longer finds it, or, where PubliLeaf cannot decide that itself, an administrator confirms with **I have checked it** after checking the folder. PubliLeaf also tries the folder before the first upload at a new place. The all-clear needs a server that also hands out an ordinary public WordPress file; if yours does not, the check ends without a result. On a slow host that can happen too. It cannot try other domains, aliases or redirects, so your own check stays necessary.
+
+Until storage is ready, the book list shows a hint with **Set up now**. You can hide it. Authors are asked to contact the person who manages the website. The Plugins screen also links to **Setup**. All details: [installation guide](INSTALLATION.md#3-set-up-private-storage).
+
+If something does not work, **Setup** offers **Download support report** at the end of the page: versions and check results only, no book text, titles, passwords, buyer data or folder names. You decide whom to give it to.
+
+## Approve books
+
+There are three **independent** approvals. None implies another.
+
+| Approval | What becomes public |
+|---|---|
+| Catalogue entry | Title, author credit, summary and optional book details |
+| Cover | Only the cover image |
+| Reading sample | Exactly the checked excerpt |
+
+Authors tell you, and **PubliLeaf** shows above your books how many wait for your approval, and each of these books says who submitted it. A draft of another account that was not submitted for approval says whose it is; **Change** opens its details. The large **Continue** card only offers your own books. Open a book with **Check**, or with **Change** if it is already online. **Change** opens the view you used last, the steps or the one-page editor; **Check** always opens the steps. The step “Publish” shows what readers will see. Tick what may become public and click **Publish now** (**Save changes** for a book that is online):
+
+1. **Show the book page:** title, author credit, summary.
+2. **Show the cover:** open the line below it to enter a short image description. A cover is only offered if the file contains one. To use another page as the cover of a comic or PDF, approve that page under **More settings**; publishing again keeps it.
+3. **Allow the reading sample:** read it first with **Read the sample**.
+
+The one-page editor (**More settings**) has a separate button for each approval.
+
+Before each approval, make sure the rights to text and images are cleared.
+
+### Let an author publish
+
+You can allow a trusted author to approve and withdraw their **own** books, including the optional details and shop links. Give the account the capability `publileaf_publish_books`, with a role editor or with WP-CLI:
+
+```
+wp user add-cap <login> publileaf_publish_books
+```
+
+`wp user remove-cap <login> publileaf_publish_books` takes it back. The author still sees and changes only their own books. What is already public stays public until it is withdrawn.
+
+### Book details
+
+The ISBN is asked for in the publishing assistant with title and author, one per book. It can also be entered under **More settings → Public catalogue entry**, where you add series and volume, language and categories as well; then click **Approve catalogue entry**. All are optional. A volume number (1 to 9999) needs a series. Separate up to 8 categories with commas, each at most 60 characters. If the ISBN check digit, the volume number, the categories or a shop link are wrong, nothing is saved. The details appear on the book page and in the detail view. Approving again through the assistant keeps them.
+
+In the same place you can enter up to six shops that sell the book, each with a name and a web address starting with `http://` or `https://`. Without a name, the host name is shown. Readers find them on the book page and on single book blocks, so you can sell without WooCommerce.
+
+### Withdraw and change
+
+- **Withdraw cover or sample:** in the step “Publish”, remove its tick and click **Save changes**. The one-page editor (**More settings**) has **Withdraw public cover** and **Withdraw public sample** as well.
+- **Withdraw the catalogue entry:** in the step “Publish”, remove the tick at **Show the book page** and click **Save changes**, or use **Withdraw catalogue entry** under **More settings**.
+
+Copies already stored by visitors cannot be recalled. If you use a cache, clear it. If private storage is not available, only the one-page editor can withdraw.
+
+**Page caches:** PubliLeaf asks page caches not to store book pages and pages with its shortcodes or blocks. This does not cover books shown through widgets, synced patterns or theme templates, or overview pages, and it was not tested with a real cache plugin or CDN. Clear the cache after withdrawing or changing a book, and check the result while logged out.
+
+After a new edition, the old approvals stay visible until you approve again. The shop also notes which file you had when you approved the catalogue entry, and the screens where you confirm it again say when the file has changed since then, or that there is no such note.
+
+## Archive, take offline or delete
+
+**Archive** in **My books** puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale.
+
+Deleting a book needs access to the book, the publishing right if it is online, and shop rights if a shop product belongs to it. A product that is on sale has to be taken off sale first, and deletion is possible one hour later, so that a payment already under way keeps its download. An unsold PubliLeaf product is then deleted with the book. Any order, also a failed one, and any download permission protects the book; only cancelled orders and abandoned checkouts older than a week do not. Test orders count until you delete them in WooCommerce. A product you created yourself that delivers a file of the book blocks the deletion until you remove the file from it.
+
+If your private folder already held books before this version, PubliLeaf removes no book files until someone who manages the website has confirmed under **PubliLeaf → Setup** that no other website, such as a test copy, uses the folder. See [After an update](#after-an-update-confirm-the-folder).
+
+## Place books on pages
+
+### With blocks
+
+In the block editor, insert one of these blocks:
+
+- **PubliLeaf Book:** one book
+- **PubliLeaf Catalogue:** all approved books, 12 per page
+- **PubliLeaf Reading Sample:** a link or an embedded reader
+- **PubliLeaf Embed Template:** a saved template
+
+For book and reading sample blocks you search the book by title; only approved titles are listed. For book, catalogue and sample blocks, set layout and style in the block settings. In the template block you only choose an active template; change its settings under **Embed templates**.
+
+### With shortcodes
+
+After publishing, **show it on a page** leads to the shortcodes with the number (`id`) filled in. The shortcode of a single book also stands under **More settings**, below **Public catalogue entry**.
+
+```text
+[publileaf_book id="42"]
+[publileaf_catalogue]
+[publileaf_cover id="42"]
+[publileaf_sample id="42"]
+```
+
+All options: [Plugin reference](PLUGIN.md#shortcodes).
+
+If nothing appears, the matching approval is missing.
+
+### Book pages
+
+Every approved book also has its own page, without any setup, in the spacing and title style of the theme’s pages. With the **Website style**, books appear as cards and the sample and shop links as buttons, built from the colors of the theme. Open it with **View the book on the website** after publishing, or under **Public catalogue entry**. Catalogue and book cards link to it. Withdrawing the catalogue entry removes the page.
+
+### Templates for several pages
+
+Under **PubliLeaf → Embed templates**:
+
+1. Choose the type (book, catalogue or reading sample), name, book, layout and style.
+2. **Save template draft** and check the preview.
+3. **Activate saved draft**.
+4. Copy the shortcode `[publileaf_snippet id="…"]` or use the **PubliLeaf Embed Template** block.
+
+Later changes apply only after activating again, and then on **all** pages using the template. **Archive template** hides it everywhere. **Duplicate as draft** creates a copy.
+
+### What visitors can do
+
+**On a phone** the book grid of the catalogue shows two books side by side, unless the page asks for one column.
+
+**Search the catalogue.** As soon as more than one book is approved, the catalogue has a search field, filters for language, series and category (each only if a book has it) and sorting by newest, title or series and volume. The search looks at the approved public fields: title, author, summary, series, categories and ISBN. It covers the 2,000 newest entries. The shortcode `[publileaf_catalogue filters="no"]` hides the form; the block and embed templates always show it. Known limitation in this version: several catalogues on one page share the address values for search and pages. Next to a catalogue with `filters="no"`, **next page** below the unfiltered list loses the search of the other one. Use one catalogue per page where that matters.
+
+Filters depend on the book details, so fill in language, series and categories where they help readers.
+
+**Read samples.** **Read the sample** opens the reader over the page; Escape, the close button, a click beside it and the browser’s Back button close it (Forward opens it again), and without JavaScript the link leads to the reader page. The reader uses the colors and fonts of the website; a reading color chosen by the reader wins. The full sample reader has text size or zoom, four color settings and an optional remembered place, all kept in the visitor's browser. The embedded reader inside a page has none of these.
+
+## Sell with WooCommerce
+
+**Consent to the immediate download (optional):** under **Settings → General → PubliLeaf download consent** you can require buyers to agree that the download starts at once and that they lose their right of withdrawal when it does. It is off by default. Have the wording checked before you sell. Details: [Consent to the immediate download](COMMERCE.md#consent-to-the-immediate-download).
+
+Requirements: see the [installation guide](INSTALLATION.md#7-selling-with-woocommerce-optional). The catalogue entry must be approved.
+
+1. On the book, go to **WooCommerce book sale**.
+2. The current edition is included. If available, add one earlier file in each other format (for example the PDF next to the EPUB).
+3. **Create WooCommerce draft**. If the request stops on the way, use the same button again: it completes that product instead of adding a second one. If a file was not there when you approved the catalogue entry, PubliLeaf says so: check it and approve the entry again, or tick **Sell it although a file was not checked.** A new product draft with a file that nobody checked stays a draft, also when you publish it in WooCommerce. A product that no longer matches the book file it was made for stays a draft too: move it to the trash and make a new one.
+4. **Edit price and download settings in WooCommerce** and save.
+5. Back in PubliLeaf: **Publish and link WooCommerce product**.
+
+The catalogue then shows formats, price and **View in shop**.
+
+**Sell a new edition:** create a new product and link it. Earlier purchases keep their files. Do not delete files in private storage while downloads are still owed.
+
+There are no per-buyer copies with a personal watermark. The original file is delivered.
+
+**A buyer from before the update cannot download:** whoever has access to the server can list and record the missed sale, see the [installation guide](INSTALLATION.md#a-buyer-cannot-download-a-book-bought-before-the-update).
+
+**Forwarded download links:** switch on **WooCommerce → Settings → Products → Downloadable products → Downloads require login**, so that a link only works for a signed-in buyer. It is off by default. Buyers then need an account.
+
+**Products must come from PubliLeaf.** A book file is sold and delivered only through a product that PubliLeaf created for that book, or a copy of it made in the shop. A product set up or imported by hand cannot be bought; delete it and create it again with PubliLeaf. WordPress exports contain neither books nor embed templates, so move a site with a database and file backup.
+
+**Good to know:**
+
+- Before you deactivate PubliLeaf, take the book products offline and remove the folder approval in WooCommerce, see [Remove](INSTALLATION.md#remove).
+- After going back to an earlier version and updating again, run `wp publileaf record-sale --list` to find book products that may not sell.
+- The product and order screens of WooCommerce show the path or name of a book file to shop managers.
+- New products show round brackets where a book's title or summary has square ones. Products created earlier keep their texts.
+
+## Accounts and language
+
+- New author: create a user with the role **PubliLeaf creator**.
+- Public views in Luxembourgish: **Settings → General → Public PubliLeaf language**.
+
+## After a move: check the folder
+
+Before the first upload at a new place, PubliLeaf tries whether a web address opens the private folder. If one does, uploads are closed and the screen leads to the setup. If the check has no result, uploading works and a note asks you to check the folder yourself; confirm it on the setup screen once you have. After you set up a server from a disk image or change the web server configuration, open **PubliLeaf → Setup** and check the folder yourself.
+
+## After an update: confirm the folder
+
+The one-time confirmation is described under [Delete](#archive-take-offline-or-delete) and in the [installation guide](INSTALLATION.md#update). Uploads, samples, sales and downloads keep working without it.
+
+What the checks on book files do not cover:
+
+- Before you put a product back on sale in WooCommerce, or let another plugin publish products, open the book in PubliLeaf and check the file yourself.
+- Some products that were sold with an earlier version are held back when you put them on sale again, until the file has been checked: open the book, check the file and approve the catalogue entry again.
+- A damaged earlier edition can usually be repaired by uploading the same file again. Where that is refused, upload the book as a new edition.
+- If the “another website” message keeps coming back, the website address or database host differs between requests; set fixed values (see the [installation guide](INSTALLATION.md#3-set-up-private-storage)).
+
+## Regularly
+
+- [Back up](INSTALLATION.md#back-up) the database, the private directory, the uploads and `wp-config.php`, and try a restore on a test site.
+- After server changes, repeat the HTTP check and look at **PubliLeaf → Setup**.
+- Do not report security problems publicly; see [SECURITY.md](../SECURITY.md).

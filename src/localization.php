@@ -1,0 +1,128 @@
+<?php
+/**
+ * PubliLeaf language selection when Luxembourgish is unavailable in WordPress.
+ *
+ * @package PubliLeaf
+ */
+
+namespace PubliLeaf\Localization;
+
+defined( 'ABSPATH' ) || exit;
+
+const LANGUAGE_OPTION = 'publileaf_interface_language';
+const LUXEMBOURGISH = 'lb_LU';
+
+function register_translation_hooks(): void {
+	add_filter( 'gettext_publileaf', __NAMESPACE__ . '\\translate', 10, 2 );
+	add_filter( 'gettext_with_context_publileaf', __NAMESPACE__ . '\\translate', 10, 3 );
+	add_filter( 'ngettext_publileaf', __NAMESPACE__ . '\\translate_plural', 10, 4 );
+	add_filter( 'ngettext_with_context_publileaf', __NAMESPACE__ . '\\translate_plural', 10, 5 );
+	add_filter( 'load_script_translation_file', __NAMESPACE__ . '\\script_translation_file', 10, 3 );
+}
+
+function public_language(): string {
+	return normalize_language( get_option( LANGUAGE_OPTION ) );
+}
+
+function interface_language(): string {
+	// API requests from the editor carry the same locale preference as WordPress core.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$editor_request = wp_is_json_request() && 'user' === ( $_GET['_locale'] ?? '' );
+	$public_reader  = doing_action( 'admin_post_publileaf_read_sample' ) || doing_action( 'admin_post_nopriv_publileaf_read_sample' );
+	if ( ! $public_reader && ( is_admin() || $editor_request ) ) {
+		return normalize_language( get_user_option( LANGUAGE_OPTION ) );
+	}
+	return public_language();
+}
+
+function translate( string $translation, string $text, string $context = '' ): string {
+	if ( LUXEMBOURGISH !== interface_language() ) {
+		return $translation;
+	}
+	$result = catalog()->translate( $text, $context, 'publileaf', LUXEMBOURGISH );
+	return false === $result ? $text : $result;
+}
+
+function translate_plural( string $translation, string $single, string $plural, int $number, string $context = '' ): string {
+	if ( LUXEMBOURGISH !== interface_language() ) {
+		return $translation;
+	}
+	$result = catalog()->translate_plural( array( $single, $plural ), $number, $context, 'publileaf', LUXEMBOURGISH );
+	return false === $result ? ( 1 === $number ? $single : $plural ) : $result;
+}
+
+function catalog(): \WP_Translation_Controller {
+	static $catalog;
+	if ( null === $catalog ) {
+		$catalog = new \WP_Translation_Controller();
+		$catalog->load_file( dirname( __DIR__ ) . '/languages/publileaf-lb_LU.mo', 'publileaf', LUXEMBOURGISH );
+	}
+	return $catalog;
+}
+
+function script_translation_file( string|false $file, string $handle, string $domain ): string|false {
+	if ( 'publileaf' !== $domain || 'publileaf-block-editor' !== $handle || LUXEMBOURGISH !== interface_language() ) {
+		return $file;
+	}
+	return dirname( __DIR__ ) . '/languages/publileaf-lb_LU-' . md5( 'src/Embeds/blocks.js' ) . '.json';
+}
+
+function normalize_language( mixed $value ): string {
+	return LUXEMBOURGISH === $value ? LUXEMBOURGISH : '';
+}
+
+function ui_language_attribute(): string {
+	return LUXEMBOURGISH === interface_language() ? ' lang="lb-LU"' : '';
+}
+
+function register_site_setting(): void {
+	register_setting(
+		'general',
+		LANGUAGE_OPTION,
+		array( 'type' => 'string', 'sanitize_callback' => __NAMESPACE__ . '\\normalize_language', 'default' => '' )
+	);
+	add_settings_field(
+		LANGUAGE_OPTION,
+		__( 'Public PubliLeaf language', 'publileaf' ),
+		static function (): void {
+			language_select( public_language() );
+			echo '<p class="description">' . esc_html__( 'Applies to public PubliLeaf listings and readers on this site.', 'publileaf' ) . '</p>';
+		},
+		'general',
+		'default',
+		array( 'label_for' => LANGUAGE_OPTION )
+	);
+}
+
+function profile_field( \WP_User $user ): void {
+	?>
+	<h2>PubliLeaf</h2>
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="<?php echo esc_attr( LANGUAGE_OPTION ); ?>"><?php esc_html_e( 'PubliLeaf language', 'publileaf' ); ?></label></th>
+			<td>
+				<?php language_select( normalize_language( get_user_option( LANGUAGE_OPTION, $user->ID ) ) ); ?>
+				<p class="description"><?php esc_html_e( 'Applies to your PubliLeaf screens and blocks on this site.', 'publileaf' ); ?></p>
+			</td>
+		</tr>
+	</table>
+	<?php
+}
+
+function save_profile_language( int $user_id ): void {
+	// WordPress verifies the profile form nonce before firing personal_options_update.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$value = $_POST[ LANGUAGE_OPTION ] ?? null;
+	if ( get_current_user_id() === $user_id && current_user_can( 'edit_user', $user_id ) && is_string( $value ) ) {
+		update_user_option( $user_id, LANGUAGE_OPTION, normalize_language( $value ) );
+	}
+}
+
+function language_select( string $selected ): void {
+	?>
+	<select id="<?php echo esc_attr( LANGUAGE_OPTION ); ?>" name="<?php echo esc_attr( LANGUAGE_OPTION ); ?>">
+		<option value="" <?php selected( '', $selected ); ?>><?php esc_html_e( 'Use WordPress language', 'publileaf' ); ?></option>
+		<option value="lb_LU" lang="lb" <?php selected( LUXEMBOURGISH, $selected ); ?>>Lëtzebuergesch</option>
+	</select>
+	<?php
+}

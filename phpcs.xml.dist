@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="PubliLeaf">
+    <file>publileaf.php</file>
+    <file>src</file>
+    <arg name="extensions" value="php"/>
+    <arg value="ps"/>
+    <config name="minimum_wp_version" value="7.2"/>
+    <config name="testVersion" value="8.3-"/>
+    <rule ref="WordPress"/>
+    <rule ref="PHPCompatibilityWP"/>
+    <rule ref="WordPress.WP.I18n">
+        <properties><property name="text_domain" type="array"><element value="publileaf"/></property></properties>
+    </rule>
+</ruleset>

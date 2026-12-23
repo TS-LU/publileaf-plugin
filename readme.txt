@@ -1,0 +1,71 @@
+=== PubliLeaf ===
+Tags: books, ebooks, publishing, comics, woocommerce
+Requires at least: 7.2
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Publish a finished book file with a book page, a cover and a protected reading sample.
+
+== Description ==
+
+PubliLeaf is for independent creators who have a finished book file (EPUB 3, CBZ or PDF) and want to show it on their own WordPress site.
+
+* A publishing assistant in four steps: file, details, sample, publish.
+* Separate approval of the book page, the cover and the reading sample.
+* Original files stay in a folder outside the web root.
+* Book, catalogue and sample blocks and shortcodes, with search and filters.
+* Optional sales through WooCommerce.
+
+Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encrypted files and anything loaded from outside the book are rejected. Reflowable books may bring their own styles, unobfuscated fonts, web links and an SVG cover.
+
+A sample mark discourages copying. It is not DRM and cannot prevent copying.
+
+PubliLeaf uses no external service, account, analytics or advertising. PubliLeaf itself sends requests only to test the private folder, to the addresses your website is configured with.
+
+The package contains PDF.js (Apache 2.0) and fonts under their own licenses, listed in NOTICE.txt. Because of PDF.js the package as a whole is distributed under GPL 3 or later.
+
+== Source code ==
+
+PDF files are read in the browser with PDF.js 6.5.438 (Apache 2.0). The package contains its minified build; the readable source is at https://github.com/mozilla/pdf.js (tag v6.5.438). The script bin/vendor-pdfjs.sh in the PubliLeaf source repository rebuilds the bundled copy from the pinned release.
+
+== Installation ==
+
+1. Upload the ZIP under Plugins, Add Plugin, Upload Plugin, and activate it.
+2. Create a folder outside the web root and set `PUBLILEAF_PRIVATE_DIR` in `wp-config.php`.
+3. Check that no web address opens the folder, then set `PUBLILEAF_VERIFIED_DIR` to the same path.
+4. Open PubliLeaf, New book.
+
+PDF pages are prepared in the author's browser, or on a Linux server with Poppler, Bubblewrap and prlimit.
+
+== Frequently Asked Questions ==
+
+= Can visitors download my whole book? =
+
+No. Only the approved sample and cover are public. Buyers download the file through WooCommerce.
+
+= Does uninstalling delete my books? =
+
+No. Drafts and private files stay. Single books can be deleted under My books while the plugin is active.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
+
+== Changelog ==
+
+= 1.0.0 =
+First stable release.
+
+* A publishing assistant that leads from the file to the book page: upload, details with ISBN, cover, reading sample, catalogue entry and, if wanted, the shop.
+* EPUB books with normal styling are accepted; text samples keep italics, bold, chapter names and pictures.
+* PDF pages can be prepared in the browser where the server has no PDF tools.
+* Book pages and catalogue in the design of the website, with the reading sample opening over the page.
+* Private book files are delivered only through shop products that PubliLeaf made. The private folder belongs to one website, and each book folder to its book.
+* Stopped processing can be taken up again, a damaged stored book can be repaired, and a book can be deleted.
+* Setup check, help page, support report; German, French and Luxembourgish translations.
+
+The full history is in CHANGELOG.md of the source repository.

@@ -1,0 +1,186 @@
+<h1 align="center">PubliLeaf</h1>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="License: GPL-2.0-or-later"></a>
+  <img src="https://img.shields.io/badge/WordPress-7.2%2B-21759b?logo=wordpress&logoColor=white" alt="WordPress 7.2 or newer">
+  <img src="https://img.shields.io/badge/PHP-8.3%2B-777bb4?logo=php&logoColor=white" alt="PHP 8.3 or newer">
+</p>
+
+<p align="center">
+  <strong>Publish your own books on your own WordPress site. Open source, no external accounts, no cloud.</strong>
+</p>
+
+PubliLeaf is made for independent authors, comic creators and small
+publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
+listing with a limited reading sample and, if you want to sell, a
+downloadable WooCommerce product. Everything runs on your own server.
+
+> **Version 1.0.0** (2026-12-23).
+> See the [changelog](CHANGELOG.md) and the
+> [roadmap](docs/ROADMAP.md).
+
+![A catalogue page with two books, each with cover, description and a link to the reading sample](docs/images/catalogue.png)
+
+## What PubliLeaf adds to WordPress and WooCommerce
+
+| | WordPress + WooCommerce | With PubliLeaf |
+|---|:---:|:---:|
+| Pages, blocks, checkout and download permissions | ✓ | ✓ |
+| [Publishing assistant for a finished book file](#an-assistant-instead-of-a-blank-page) | – | ✓ |
+| Title, author and cover read from the book file | – | ✓ |
+| [Limited reading sample made from the file](#a-reading-sample-without-giving-the-book-away) | – | ✓ |
+| [Separate approval of catalogue entry, cover and sample](#you-decide-what-is-public) | – | ✓ |
+| [Book files kept outside the web root, with earlier editions](#your-files-stay-private) | – | ✓ |
+| [Book, catalogue and sample blocks with templates](#embeds-for-any-page) | – | ✓ |
+| [A public page for every approved book](#a-page-for-every-book) | – | ✓ |
+
+### An assistant instead of a blank page
+
+**The usual way:** you create a page or product by hand, copy the title and the
+blurb, cut a cover to size and upload the file somewhere.
+
+**With PubliLeaf:** you upload the book file. PubliLeaf reads title, author,
+language and cover, and leads you through four steps: file, details, sample
+and publishing. You can stop at any point and continue later. A rejected file
+is explained in plain words, and a help page sits in the PubliLeaf menu.
+
+![The step "Details" with the data read from an EPUB file](docs/images/details.png)
+
+### A reading sample without giving the book away
+
+**The usual way:** a sample is a second file you make and keep up to date
+yourself.
+
+**With PubliLeaf:** you pick the sections or pages, up to 12 and never the whole book. Readers get exactly
+that excerpt, every section or page with a visible mark, and you see it privately first.
+In the full sample reader they can change text size or zoom and colors, and
+have their browser remember where they were.
+
+![The last step: preview of the book entry with one tick each for page, cover and sample](docs/images/review.png)
+
+### You decide what is public
+
+Catalogue entry, cover and sample are approved one by one, and each approval
+can be withdrawn on its own. Changing a file does not silently change what is
+already online.
+
+### A page for every book
+
+Every approved book gets its own page inside your theme, without any setup.
+You can add ISBN, series and volume, language, categories and links to up to six
+shops. Book pages come with a share preview, search engine data and an entry in
+the WordPress sitemap.
+
+### Embeds for any page
+
+Gutenberg blocks and shortcodes for a single book, the catalogue or a sample,
+with several layouts and styles. Save your settings as a template and use it on
+several pages.
+
+Visitors can search the catalogue, filter it and sort it. The help page can
+prepare a catalogue page as a draft.
+
+![Settings of a catalogue template: layout, style, columns](docs/images/embed.png)
+
+### Your files stay private
+
+Original files are stored in a directory outside the web root, which you check
+and confirm yourself. When you open **Setup**, PubliLeaf also asks your own
+website for a test file from that folder. If it can be opened, no new book files
+are accepted until a later check no longer finds it. It cannot try other domains
+or aliases. Earlier editions are kept, and buyers keep the edition they bought.
+
+**My books** can be searched, and a book that is not online can be archived.
+You can also delete a book together with its files. A book that was ordered in the
+shop cannot be deleted, only taken offline.
+
+### Selling, if you want to
+
+With WooCommerce, an approved book becomes a virtual, downloadable product,
+optionally with several formats. Buyers download the approved file unchanged.
+An optional checkbox at checkout asks for consent to the immediate download.
+
+### Watermarked copies by hand
+
+For image-based EPUBs and CBZ files, PubliLeaf can also create a watermarked
+full copy that you download yourself. It is not part of the shop download. A
+watermark discourages sharing. It is not DRM and cannot prevent copying.
+
+### Help with problems
+
+**Setup** says what is ready and what is missing. It also offers a support
+report with versions and check results, without book texts, titles, passwords,
+buyer data or folder names.
+
+The screenshots show a test installation with invented books.
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| WordPress | 7.2 (activate per site on multisite) |
+| PHP | 8.3 with ZIP, DOM and GD (FreeType for watermarks) |
+| Storage | A directory outside the web root, mode `0700`, writable by PHP |
+| PDF | On a Linux host with Poppler, Bubblewrap and `prlimit` the server prepares the pages. Elsewhere the author's browser does, which needs JavaScript |
+| Sales (optional) | WooCommerce 11.4.1 |
+
+Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encrypted
+files and anything loaded from outside the book are rejected. Reflowable books may bring
+their own styles, unobfuscated fonts, web links and an SVG cover.
+
+CI tests one combination: WordPress 7.2, PHP 8.3, MariaDB 10.11.14 and
+WooCommerce 11.4.1.
+
+The interface is available in German, French, Luxembourgish and English.
+French and Luxembourgish still need review by fluent speakers. The
+documentation is in English; Luxembourgish, German and French versions are
+planned. PubliLeaf has no
+external accounts, cloud services, analytics, ads or paid tiers.
+
+## Quick start
+
+1. Download the plugin ZIP from the latest
+   [release](https://github.com/TS-LU/publileaf-plugin/releases), or build it
+   with `bin/build.sh`.
+2. In WordPress, upload it under **Plugins → Add Plugin → Upload Plugin** and
+   activate it.
+3. Set up [private storage](docs/INSTALLATION.md#3-set-up-private-storage)
+   in `wp-config.php`.
+4. Open **PubliLeaf → New book**.
+
+The step-by-step guide is the [installation guide](docs/INSTALLATION.md).
+
+## Documentation
+
+| For | Read |
+|---|---|
+| Site operators | [Installation](docs/INSTALLATION.md) · [Security](docs/SECURITY_FIRST.md) · [Privacy](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Parser limits](docs/PARSER_REVIEW.md) |
+| Authors | [Manual for authors](docs/MANUAL_AUTHORS.md) |
+| Administrators | [Manual for administrators](docs/MANUAL_ADMIN.md) · [WooCommerce](docs/COMMERCE.md) · [Content protection](docs/PROTECTION.md) |
+| Developers | [Plugin reference](docs/PLUGIN.md) · [Embeds](docs/EMBEDS.md) · [Embedding the assistant](docs/EMBEDDING.md) · [Formats](docs/FORMATS.md) · [EPUB profile](docs/EPUB.md) · [Localization](docs/LOCALIZATION.md) · [Build and test](docs/FOUNDATION.md) |
+| Project | [Product](docs/PRODUCT.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [License policy](docs/LICENSE_POLICY.md) |
+
+Design notes for developers: how the screens were planned
+([UX](docs/UX.md), [assistant steps](docs/WIZARD_SPEC.md)).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as described in
+[SECURITY.md](SECURITY.md), not in public issues. Use only fictional books in
+issues and tests.
+
+## Author
+
+PubliLeaf is written and maintained by
+[Tom Schockmel](https://github.com/TS-LU).
+
+## License
+
+PubliLeaf is released under GPL-2.0-or-later. See
+[LICENSE](LICENSE). The bundled DM Sans font is licensed under the
+[SIL Open Font License](src/Import/fonts/OFL.txt).
+
+The plugin ZIP also contains PDF.js (Apache-2.0), so the package as a whole is
+distributed under [GPL-3.0-or-later](LICENSE-GPL-3.0.txt). See [NOTICE.txt](NOTICE.txt)
+and the [dependency inventory](docs/DEPENDENCIES.md).

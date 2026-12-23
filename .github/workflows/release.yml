@@ -1,0 +1,45 @@
+name: Release
+# A version tag builds the package and attaches it to a draft release. Publishing stays manual.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-xml gettext zip
+          mkdir -p "$RUNNER_TEMP/tools"
+          curl -fsSL --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/tools/wp"
+          printf '%s  %s\n' ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c "$RUNNER_TEMP/tools/wp" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/tools/wp"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Build the package
+        run: |
+          version=$(sed -n 's/^ \* Version: //p' publileaf.php)
+          test "$GITHUB_REF_NAME" = "v$version"
+          bin/build.sh "$GITHUB_WORKSPACE/dist"
+          cd dist
+          sha256sum publileaf-*.zip > SHA256SUMS
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/publileaf-*.zip dist/SHA256SUMS --draft --verify-tag --title "PubliLeaf ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md."

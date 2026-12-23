@@ -1,0 +1,12 @@
+{
+  "apiVersion": 3,
+  "name": "publileaf/snippet",
+  "title": "PubliLeaf Embed Template",
+  "category": "widgets",
+  "icon": "layout",
+  "textdomain": "publileaf",
+  "attributes": {"snippetId": {"type": "integer", "default": 0}},
+  "supports": {"html": false},
+  "editorScript": "publileaf-block-editor",
+  "editorStyle": "publileaf-appearance"
+}

@@ -1,0 +1,17 @@
+{
+    "name": "ts-lu/publileaf",
+    "description": "Development tooling for PubliLeaf. The plugin itself has no Composer dependencies.",
+    "license": "GPL-2.0-or-later",
+    "type": "wordpress-plugin",
+    "require-dev": {
+        "phpcompatibility/phpcompatibility-wp": "^3.0@alpha",
+        "wp-coding-standards/wpcs": "^3.4",
+        "phpcompatibility/php-compatibility": "^10.0@alpha",
+        "phpcompatibility/phpcompatibility-paragonie": "^2.0@alpha"
+    },
+    "config": {
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true },
+        "platform": { "php": "8.3.0" }
+    },
+    "scripts": { "lint": "phpcs" }
+}

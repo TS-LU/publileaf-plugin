@@ -1,0 +1,426 @@
+.publileaf-book {
+	display: grid;
+	align-content: start;
+	gap: 1rem;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.publileaf-book .publileaf-cover {
+	display: block;
+	inline-size: min(100%, var(--publileaf-cover-width, 18rem));
+	height: auto;
+}
+
+.publileaf-book-content > :first-child { margin-block-start: 0; }
+.publileaf-book-content > :last-child { margin-block-end: 0; }
+.publileaf-book.publileaf-view-detail {
+	--publileaf-cover-width: 22rem;
+	gap: 1.5rem;
+}
+
+.publileaf-book.publileaf-view-detail .publileaf-book-summary { max-inline-size: 70ch; }
+
+.publileaf-book.publileaf-view-feature:has(.publileaf-cover) {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	align-items: start;
+}
+
+.publileaf-catalogue-items {
+	display: grid;
+	gap: 1rem;
+	align-items: stretch;
+}
+
+.publileaf-view-grid, .publileaf-view-shelf { --publileaf-card-min: 13rem; }
+.publileaf-view-shelf { --publileaf-card-min: 10rem; }
+.publileaf-catalogue.publileaf-columns-1 { --publileaf-column-width: 100%; }
+.publileaf-catalogue.publileaf-columns-2 { --publileaf-column-width: calc((100% - 1rem) / 2); }
+.publileaf-catalogue.publileaf-columns-3 { --publileaf-column-width: calc((100% - 2rem) / 3); }
+.publileaf-catalogue.publileaf-columns-4 { --publileaf-column-width: calc((100% - 3rem) / 4); }
+
+.publileaf-view-grid > .publileaf-catalogue-items,
+.publileaf-view-shelf > .publileaf-catalogue-items {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--publileaf-card-min), var(--publileaf-column-width, 0%))), 1fr));
+}
+
+/* Once one book of a list has a cover, the text of all of them starts in the same column. */
+.publileaf-view-list:has(.publileaf-cover) .publileaf-book {
+	grid-template-columns: min(25%, 5rem) minmax(0, 1fr);
+}
+
+.publileaf-view-list:has(.publileaf-cover) .publileaf-book-content { grid-column: 2; }
+
+.publileaf-view-list .publileaf-book {
+	border-block-end: 1px solid var(--publileaf-border, currentColor);
+	padding-block-end: 1rem;
+}
+
+.publileaf-view-shelf .publileaf-book .publileaf-cover {
+	inline-size: 100%;
+	aspect-ratio: 3 / 4;
+	object-fit: contain;
+	object-position: center bottom;
+}
+
+.publileaf-catalogue > nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-block-start: 1rem;
+}
+
+.publileaf-sample-frame {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	border: 1px solid var(--publileaf-border, currentColor);
+	margin-block-start: .5rem;
+}
+
+:is(.publileaf-book, .publileaf-sample-embed):is(.publileaf-style-classic, .publileaf-style-modern, .publileaf-style-editorial, .publileaf-style-visual) {
+	color: var(--publileaf-ink);
+	background: var(--publileaf-paper);
+	border: 1px solid var(--publileaf-border);
+	padding: 1rem;
+}
+
+.publileaf-book:is(.publileaf-style-classic, .publileaf-style-modern, .publileaf-style-editorial, .publileaf-style-visual) :is(h2, h3, p) {
+	color: inherit;
+}
+
+:is(.publileaf-book, .publileaf-sample-embed):is(.publileaf-style-classic, .publileaf-style-modern, .publileaf-style-editorial, .publileaf-style-visual) a:not(.wp-element-button) {
+	color: var(--publileaf-link);
+	text-decoration: underline;
+}
+
+.publileaf-style-classic {
+	--publileaf-paper: light-dark(#fbf4e3, #29251d);
+	--publileaf-ink: light-dark(#29251d, #fbf4e3);
+	--publileaf-link: light-dark(#305c43, #b8e4c4);
+	--publileaf-border: light-dark(#aa9b80, #786f59);
+	font-family: Georgia, serif;
+}
+
+.publileaf-book:is(.publileaf-style-classic, .publileaf-style-modern) :is(h2, h3) { font-family: inherit; }
+
+.publileaf-style-modern {
+	--publileaf-paper: light-dark(#fff, #202426);
+	--publileaf-ink: light-dark(#202426, #f4f6f7);
+	--publileaf-link: light-dark(#144877, #add9ff);
+	--publileaf-border: light-dark(#9ca8af, #73838d);
+	font-family: system-ui, sans-serif;
+}
+
+.publileaf-style-editorial {
+	--publileaf-paper: light-dark(#f5eeeb, #2d2327);
+	--publileaf-ink: light-dark(#33242b, #faecef);
+	--publileaf-link: light-dark(#78364a, #ffc4d2);
+	--publileaf-border: light-dark(#ab7888, #957282);
+}
+
+:is(.publileaf-book, .publileaf-sample-embed).publileaf-style-editorial {
+	border-block-start-width: 0.3rem;
+}
+
+.publileaf-style-visual {
+	--publileaf-paper: #252238;
+	--publileaf-ink: #fff7ec;
+	--publileaf-link: #ffd798;
+	--publileaf-border: #8d799d;
+	--publileaf-cover-width: 26rem;
+}
+
+/* Block themes without root padding would leave a book page flush with the screen edge. */
+.publileaf-page:not(.has-global-padding):not(.publileaf-page-classic) {
+	box-sizing: border-box;
+	padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+/* Classic themes give plugin pages no content width of their own. */
+.publileaf-page-classic {
+	box-sizing: border-box;
+	max-inline-size: 46rem;
+	margin-inline: auto;
+	padding: 2rem 1rem;
+}
+
+.publileaf-book-details {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.25rem 1rem;
+}
+
+.publileaf-book-details dt { font-weight: 600; }
+.publileaf-book-details dd { margin: 0; }
+
+.publileaf-book-retailers > p { margin-block-end: 0.25rem; font-weight: 600; }
+.publileaf-book-retailers ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0; padding: 0; list-style: none; }
+
+.publileaf-catalogue-search { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; margin-block-end: 1.5rem; }
+.publileaf-catalogue-search p { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; margin: 0; max-inline-size: 100%; }
+.publileaf-catalogue-search input, .publileaf-catalogue-search select, .publileaf-catalogue-search button { min-block-size: 2.75rem; max-inline-size: 100%; font: inherit; }
+
+/* "Website style": cards and buttons built from the values of the active theme. */
+.publileaf-book.publileaf-style-theme {
+	--publileaf-line: var(--wp--preset--color--line, color-mix(in srgb, currentColor 25%, transparent));
+	--publileaf-card: var(--wp--preset--color--card, color-mix(in srgb, currentColor 3%, transparent));
+}
+
+.publileaf-book.publileaf-style-theme:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) {
+	box-sizing: border-box;
+	justify-items: center;
+	text-align: center;
+	background: var(--publileaf-card);
+	border: 1px solid var(--publileaf-line);
+	border-radius: .5rem;
+	padding: clamp(.875rem, 2.5vw, 1.5rem);
+}
+
+.publileaf-book.publileaf-style-theme:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) .publileaf-cover {
+	inline-size: auto;
+	max-inline-size: 100%;
+	max-block-size: 22rem;
+	box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.publileaf-book.publileaf-style-theme .publileaf-book-content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: inherit;
+	align-content: start;
+	gap: .625rem;
+}
+
+.publileaf-book.publileaf-style-theme .publileaf-book-content > * { margin: 0; }
+.publileaf-book.publileaf-style-theme :is(h2, h3) { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
+
+.publileaf-book.publileaf-style-theme .publileaf-sample-link {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	padding-inline: 1.25rem;
+	border: 1px solid currentColor;
+	text-decoration: none;
+}
+
+.publileaf-book.publileaf-style-theme .publileaf-book-purchase .wp-element-button {
+	display: flex;
+	inline-size: fit-content;
+	margin: .75rem auto 0;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 2.75rem;
+	padding-inline: 1.5rem;
+	text-decoration: none;
+}
+
+/* A description of one line stays centered; a longer one fills the width and reads from the start. */
+.publileaf-book.publileaf-style-theme:is(.publileaf-view-feature, .publileaf-view-detail) .publileaf-book-summary { text-align: start; }
+
+/* The book page: title over the whole width, cover beside the text. */
+.publileaf-page .publileaf-book.publileaf-view-detail {
+	--publileaf-cover-width: 20rem;
+	max-inline-size: 60rem;
+	margin-inline: auto;
+}
+
+.publileaf-book.publileaf-view-detail > h1 {
+	grid-column: 1 / -1;
+	justify-self: stretch;
+	margin: 0;
+	text-align: center;
+}
+
+@media (min-width: 45rem) {
+	.publileaf-page .publileaf-book.publileaf-view-detail:has(> .publileaf-cover) {
+		grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+		column-gap: 2rem;
+		align-items: start;
+	}
+
+	.publileaf-page .publileaf-book.publileaf-style-theme.publileaf-view-detail:has(> .publileaf-cover) .publileaf-book-content {
+		justify-items: start;
+		text-align: start;
+	}
+
+	.publileaf-page .publileaf-book.publileaf-style-theme.publileaf-view-detail:has(> .publileaf-cover) .publileaf-book-purchase .wp-element-button {
+		margin-inline: 0;
+	}
+}
+
+.publileaf-catalogue-search { justify-content: center; align-items: flex-end; }
+.publileaf-catalogue-search > p { margin: 0; }
+.publileaf-catalogue-search :is(input, select) {
+	box-sizing: border-box;
+	padding-inline: .75rem;
+	background: transparent;
+	color: inherit;
+	border: 1px solid var(--wp--preset--color--line, currentColor);
+	border-radius: .5rem;
+}
+
+.publileaf-book-price, .publileaf-book-formats { display: block; }
+.publileaf-book.publileaf-style-theme .publileaf-book-price { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.3; }
+
+:is(.publileaf-book, .publileaf-sample-embed):is(.publileaf-style-classic, .publileaf-style-modern, .publileaf-style-editorial, .publileaf-style-visual) a.publileaf-sample-link {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	padding-inline: 1.25rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	text-decoration: none;
+}
+
+.publileaf-book:is(.publileaf-style-classic, .publileaf-style-modern, .publileaf-style-editorial, .publileaf-style-visual) .publileaf-book-purchase .wp-element-button {
+	display: inline-block;
+	margin-block-start: .75rem;
+}
+
+/* Catalogue titles keep one size, whichever heading level the page calls for. */
+.publileaf-catalogue-items .publileaf-book :is(h2, h3) { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
+
+/* Cards of one row are equally high, their last line sits at the bottom. */
+.publileaf-book.publileaf-style-theme.publileaf-view-card:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.publileaf-book.publileaf-style-theme.publileaf-view-card:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) .publileaf-book-content {
+	display: flex;
+	flex-direction: column;
+	align-items: inherit;
+	flex: 1;
+	inline-size: 100%;
+}
+
+.publileaf-book.publileaf-style-theme.publileaf-view-card:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) .publileaf-book-content > :last-child:not(h1, h2, h3, h4, .publileaf-book-author, .publileaf-book-summary) { margin-block-start: auto; }
+
+.publileaf-book.publileaf-style-theme.publileaf-view-card:not(:is(.publileaf-view-list, .publileaf-view-shelf) *) .publileaf-book-summary {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+@media (max-width: 40rem) {
+	.publileaf-catalogue-search > p { flex: 1 1 100%; }
+	.publileaf-catalogue-search :is(input, select, button) { box-sizing: border-box; inline-size: 100%; }
+}
+
+.publileaf-catalogue-search option { background: Canvas; color: CanvasText; }
+:is(.publileaf-view-list, .publileaf-view-shelf) .publileaf-book.publileaf-style-theme .publileaf-book-purchase .wp-element-button { margin-inline: 0; }
+
+/* Reading sample over the page. */
+/* The element name outweighs the content width that themes give the children of their main element. */
+dialog.publileaf-lightbox {
+	box-sizing: border-box;
+	inline-size: min(52rem, 100vw - 2rem);
+	block-size: calc(100dvh - 3rem);
+	max-inline-size: none;
+	max-block-size: none;
+	padding: .5rem;
+	/* Themes space the children of their main element; a dialog stays where the browser puts it. */
+	margin: auto !important;
+}
+
+.publileaf-lightbox {
+	border: 1px solid var(--wp--preset--color--line, currentColor);
+	border-radius: .5rem;
+	background: var(--wp--preset--color--paper, var(--wp--preset--color--base, Canvas));
+	color: var(--wp--preset--color--ink, var(--wp--preset--color--contrast, CanvasText));
+}
+
+.publileaf-lightbox[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: .5rem;
+}
+
+.publileaf-lightbox::backdrop { background: rgb(20 16 12 / 65%); }
+.publileaf-lightbox .publileaf-lightbox-close {
+	justify-self: end;
+	min-block-size: 2.75rem;
+	margin: 0;
+	padding: 0 1rem;
+	border: 1px solid var(--wp--preset--color--line, currentColor);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: .9375rem;
+	cursor: pointer;
+}
+
+.publileaf-lightbox .publileaf-lightbox-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* A turning ring until the sample is there. */
+.publileaf-lightbox-loading::after {
+	content: "";
+	position: absolute;
+	inset: calc(50% - 1.25rem) auto auto calc(50% - 1.25rem);
+	box-sizing: border-box;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border: 3px solid;
+	border-block-start-color: transparent;
+	border-radius: 50%;
+	animation: publileaf-turn .9s linear infinite;
+	pointer-events: none;
+}
+
+@keyframes publileaf-turn { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.publileaf-lightbox-loading::after { animation: none; }
+}
+.publileaf-lightbox iframe { inline-size: 100%; block-size: 100%; border: 0; }
+.publileaf-lightbox-open { overflow: hidden; }
+
+@media (max-width: 40rem) {
+	dialog.publileaf-lightbox {
+		position: fixed;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0 !important;
+		border: 0;
+		border-radius: 0;
+	}
+}
+
+/* Two books side by side on a phone, as in a shop. One column stays when the page asks for one. */
+@media (max-width: 35rem) {
+	.publileaf-view-grid:not(.publileaf-columns-1) > .publileaf-catalogue-items {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .625rem;
+	}
+
+	/* A single book, such as one search result, keeps the whole width. */
+	.publileaf-view-grid:not(.publileaf-columns-1) > .publileaf-catalogue-items > .publileaf-book:only-child {
+		grid-column: 1 / -1;
+	}
+
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items > .publileaf-book { padding: .625rem .5rem; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-cover { max-inline-size: min(100%, 7rem); }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book-content { gap: .375rem; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book :is(h2, h3) { font-size: 1.0625rem; hyphens: auto; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book-summary { font-size: .9375rem; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book .publileaf-book-price { font-size: 1.25rem; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book :is(.publileaf-sample-link, .wp-element-button) {
+		justify-content: center;
+		max-inline-size: 100%;
+		padding: .25rem .625rem;
+		font-size: .9375rem;
+		line-height: 1.25;
+		text-align: center;
+	}
+}
+
+/* The narrowest phones: less room around the buttons, so that their words stay on one line. */
+@media (max-width: 22rem) {
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items > .publileaf-book { padding-inline: .25rem; }
+	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book :is(.publileaf-sample-link, .wp-element-button) { padding-inline: .25rem; font-size: .875rem; }
+}
