@@ -74,8 +74,11 @@ async function download(page, link) {
 		assert.ok(!/order-received/.test(page.url()), 'Ordered without consent');
 		await shot('consent-missing');
 
+		// A buyer who clicks while the shop still saves the tick. WooCommerce refuses an order that
+		// overlaps with such a save, so PubliLeaf lets the order wait for it.
+		const saving = block ? page.waitForRequest((request) => 'PUT' === request.headers()['x-http-method-override'] && /publileaf/.test(request.postData() || '')) : null;
 		await consent.check();
-		await page.waitForLoadState('networkidle');
+		await saving;
 		await submit.click();
 		await page.waitForURL(/order-received/).catch(async (error) => {
 			// Say what the checkout showed: a bare timeout does not tell why the order stayed open.

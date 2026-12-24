@@ -91,7 +91,10 @@ download_status 200 "$(link_of "$(value order)")"
 cmp "$scratch/fixtures/reflowable.epub" "$scratch/body"
 rest 200 "$(value auth)" POST "/wc/v3/products/$(value product)/duplicate"
 copy=$(json_value "$scratch/rest.json" id)
+# Putting it on sale takes the right to publish books, which a shop manager does not have.
 rest 200 "$(value auth)" PUT "/wc/v3/products/$copy" '{"status":"publish"}'
+test "$(json_value "$scratch/rest.json" status)" = draft
+wp_site --user=setup_admin post update "$copy" --post_status=publish --quiet
 test "$(PUBLILEAF_PRIVATE_PRODUCT="$copy" private_step purchasable)" = yes
 copy_order=$(order_for "$copy")
 download_status 200 "$(link_of "$copy_order")"

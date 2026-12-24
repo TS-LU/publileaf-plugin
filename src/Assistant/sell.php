@@ -161,20 +161,28 @@ function render_sell_step( array $screen ): void {
 	}
 
 	$product = Commerce\edition_product( $book_id, $digest );
+	$waiting = $product ? null : Commerce\waiting_product( $book_id );
 	$on_sale = $product && is_on_sale( $book_id, $digest );
 	$earlier = $on_sale ? null : Commerce\current_product( $book_id );
+	// A preorder of the product that gets this file sells no earlier one.
+	$earlier = $waiting && $earlier && $waiting->get_id() === $earlier->get_id() ? null : $earlier;
 	if ( $on_sale ) {
-		echo '<p class="pla-note"><strong>' . esc_html__( 'The book is on sale.', 'publileaf' ) . '</strong> <a href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View in shop', 'publileaf' ) . '</a></p>';
+		echo '<p class="pla-note"><strong>' . ( Commerce\preorder_release( $product ) ? esc_html__( 'The book can be preordered.', 'publileaf' ) : esc_html__( 'The book is on sale.', 'publileaf' ) ) . '</strong> <a href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View in shop', 'publileaf' ) . '</a></p>';
 	} elseif ( $earlier ) {
 		/* translators: %s: Product name. */
 		echo '<p class="pla-note">' . esc_html( sprintf( __( 'The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file.', 'publileaf' ), $earlier->get_name() ) ) . ' ' . sale_link( $earlier ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped there.
 	}
 
+	if ( $waiting ) {
+		/* translators: %s: Product name. */
+		echo '<p class="pla-note">' . esc_html( sprintf( __( 'Your shop product “%s” waits for this file. If you put the book on sale, the file goes into it and cannot be changed afterwards.', 'publileaf' ), $waiting->get_name() ) ) . ' ' . sale_link( $waiting ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped there.
+	}
+
 	echo '<input type="hidden" name="sale_edition" value="' . esc_attr( $digest ) . '">';
-	echo '<input type="hidden" name="sale_seen" value="' . esc_attr( Commerce\sale_state( $product ) ) . '">';
+	echo '<input type="hidden" name="sale_seen" value="' . esc_attr( Commerce\sale_state( $product ?? $waiting ) ) . '">';
 	$typed    = typed_sale( $screen );
-	$settings = $typed['settings'] ?? ( $product ? Commerce\sale_settings( $product ) : Commerce\DEFAULT_SALE_SETTINGS );
-	render_price( $typed['price'] ?? null, $product );
+	$settings = $typed['settings'] ?? ( $product || $waiting ? Commerce\sale_settings( $product ?? $waiting ) : Commerce\DEFAULT_SALE_SETTINGS );
+	render_price( $typed['price'] ?? null, $product ?? $waiting );
 	render_sale_files( $book_id, $product, $format, $digest, $typed['formats'] ?? array() );
 	$formats = $product ? array_column( Commerce\release_files( (array) $product->get_meta( Commerce\RELEASE_META ) ), 'format' )
 		: array( $format, ...array_column( Import\edition_inventory( $book_id ), 'format' ) );
@@ -185,7 +193,7 @@ function render_sell_step( array $screen ): void {
 		echo '<p class="pla-aside">' . esc_html__( 'Tax, picture, categories and taking the book off sale are in WooCommerce.', 'publileaf' ) . ' ' . sale_link( $product ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped there.
 	}
 	// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability to publish products.
-	$may   = current_user_can( 'publish_products' );
+	$may   = current_user_can( 'publish_products' ) && current_user_can( Catalogue\PUBLISH_BOOKS );
 	$draft = ! $product || 'publish' !== $product->get_status();
 	echo '<p class="pla-actions">' . $back; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	// First, so that the Enter key in a field never puts a book on sale.

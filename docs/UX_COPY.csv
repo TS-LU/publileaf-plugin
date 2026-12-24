@@ -219,6 +219,302 @@ shop.help.5,"Download the file and keep a copy of it, because the shop may limit
 shop.help.6,"On a phone, tablet or computer, open the file with a reading app such as Apple Books. For a tolino or Kobo, connect the e-reader by cable and copy the file onto it. For a Kindle, use Amazon’s “Send to Kindle”.","Öffne die Datei auf Handy, Tablet oder Computer mit einer Lese-App, zum Beispiel Apple Bücher. Einen tolino oder Kobo verbindest du per Kabel und kopierst die Datei darauf. Für einen Kindle nutze „Send to Kindle“ von Amazon."
 shop.help.7,"Open the comic with a comic reading app on a phone, tablet or computer. Some e-readers also take the file by cable.","Öffne den Comic mit einer Comic-App auf Handy, Tablet oder Computer. Manche E-Reader nehmen die Datei auch per Kabel an."
 shop.help.8,"Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best.","Lässt sich auf jedem Computer, Tablet oder Handy öffnen. Die Seiten behalten ihre Größe, deshalb liest es sich auf einem großen Bildschirm am besten."
+reservations.1,Agreed to,Zugestimmt zu
+reservations.2,Asked for on (UTC),Angefragt am (UTC)
+reservations.3,Book,Buch
+reservations.4,Coming out on %s,Erscheint am %s
+reservations.5,Confirm your address,Bestätige deine Adresse
+reservations.6,Confirmed on (UTC),Bestätigt am (UTC)
+reservations.7,Day the book comes out (optional),Erscheinungstag (freiwillig)
+reservations.8,Do you want no message about “%s”? Your address is deleted then.,Möchtest du keine Nachricht zu „%s“? Deine Adresse wird dann gelöscht.
+reservations.9,Do you want one email when “%s” is out?,"Möchtest du eine E-Mail, wenn „%s“ erschienen ist?"
+reservations.10,Email address,E-Mail-Adresse
+reservations.11,"If the address is right, you get an email in a few minutes. Open the link in it to confirm your address. If nothing arrives, look into the spam folder.","Wenn die Adresse stimmt, bekommst du in ein paar Minuten eine E-Mail. Öffne den Link darin, um deine Adresse zu bestätigen. Kommt nichts an, sieh im Spam-Ordner nach."
+reservations.12,"If you ask for a message about a book that is not out yet, this website stores your email address, the book, your language, what you agreed to and the times. It is used for one email to confirm your address and one when the book is out. The legal basis is your consent (Article 6(1)(a) GDPR). You can withdraw it at any time with the link in every email; your address is then deleted at once. An address that is not confirmed is deleted after 7 days, a confirmed one 30 days after the message and in any case after 24 months. To prevent abuse, the website counts how often the form is sent. For this it uses check codes made from your internet address and your email address, which are removed after about two days at the latest. The legal basis for this is our legitimate interest in preventing abuse (Article 6(1)(f) GDPR).","Wenn du dich für ein Buch vormerken lässt, das noch nicht erschienen ist, speichert diese Website deine E-Mail-Adresse, das Buch, deine Sprache, den Text, dem du zugestimmt hast, und die Zeitpunkte. Damit schickt sie dir eine E-Mail zum Bestätigen der Adresse und eine, wenn das Buch erschienen ist. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie jederzeit über den Link in jeder E-Mail widerrufen, deine Adresse wird dann sofort gelöscht. Eine nicht bestätigte Adresse wird nach 7 Tagen gelöscht, eine bestätigte 30 Tage nach der Nachricht und in jedem Fall nach 24 Monaten. Zum Schutz vor Missbrauch zählt die Website, wie oft das Formular abgeschickt wird. Dafür nutzt sie Prüfcodes aus deiner Internetadresse und deiner E-Mail-Adresse, die nach spätestens etwa zwei Tagen entfernt werden. Rechtsgrundlage dafür ist unser berechtigtes Interesse am Schutz vor Missbrauch (Art. 6 Abs. 1 Buchst. f DSGVO)."
+reservations.13,"It works for 7 days, and only the newest one counts. Enter your address on the page of the book again to get a new link.","Er gilt 7 Tage, und nur der neueste zählt. Gib deine Adresse auf der Buchseite noch einmal ein, um einen neuen Link zu bekommen."
+reservations.14,Leave this field empty,Lass dieses Feld leer
+reservations.15,Message about “%s”,Nachricht zu „%s“
+reservations.16,Message when the book is out,Nachricht zum Erscheinen
+reservations.17,"Nothing was saved. Enter the day the book comes out, or leave the field empty.",Es wurde nichts gespeichert. Gib den Erscheinungstag ein oder lass das Feld leer.
+reservations.18,Notifications are closed,Vormerken geht gerade nicht
+reservations.19,Notified on (UTC),Benachrichtigt am (UTC)
+reservations.20,Notify me,Benachrichtige mich
+reservations.21,Offer “Notify me” on the book page,„Benachrichtige mich“ auf der Buchseite anbieten
+reservations.22,Page not found,Seite nicht gefunden
+reservations.23,Please check your email address.,Prüfe bitte deine E-Mail-Adresse.
+reservations.24,Please confirm: message about “%s”,Bitte bestätigen: Nachricht zu „%s“
+reservations.25,Please look into your mailbox,Sieh bitte in dein Postfach
+reservations.26,Please open the link from the email again.,Öffne bitte den Link aus der E-Mail noch einmal.
+reservations.27,PubliLeaf notifications about books,PubliLeaf-Vormerkungen für Bücher
+reservations.28,PubliLeaf: text below “Notify me”,PubliLeaf: Text unter „Benachrichtige mich“
+reservations.29,"Readers can leave their email address on the book page. You decide later when the message is sent. The book needs no file for this, only an approved catalogue entry.","Leser können auf der Buchseite ihre E-Mail-Adresse hinterlassen. Du entscheidest später, wann die Nachricht hinausgeht. Das Buch braucht dafür keine Datei, nur einen freigegebenen Katalogeintrag."
+reservations.30,"Readers do not see the form yet, because the catalogue entry is not approved.","Leser sehen das Formular noch nicht, weil der Katalogeintrag nicht freigegeben ist."
+reservations.31,Save,Speichern
+reservations.32,"Saving did not work. Try again. If it happens again, tell the person who manages this website that PubliLeaf could not create its table.","Das Speichern hat nicht geklappt. Versuche es noch einmal. Passiert es wieder, sag der Person, die die Website betreut, dass PubliLeaf seine Tabelle nicht anlegen konnte."
+reservations.33,"Somebody entered this address to get one email when the book “%s” is out. If that was you, please confirm it here:","Jemand hat diese Adresse eingetragen, um eine E-Mail zu bekommen, wenn das Buch „%s“ erschienen ist. Wenn du das warst, bestätige es bitte hier:"
+reservations.34,That did not work,Das hat nicht geklappt
+reservations.35,That did not work right now. Please try again later.,Das hat gerade nicht geklappt. Versuche es später noch einmal.
+reservations.36,"The form is hidden, because the book can be bought.","Das Formular ist ausgeblendet, weil man das Buch kaufen kann."
+reservations.37,"The link works for 7 days. If it was not you, do nothing. The address is then deleted.","Der Link gilt 7 Tage. Wenn du es nicht warst, musst du nichts tun. Die Adresse wird dann gelöscht."
+reservations.38,The page was open for a long time. Please send the form again.,Die Seite war lange offen. Schick das Formular bitte noch einmal ab.
+reservations.39,The security check did not work. Please send the form again.,Die Sicherheitsprüfung hat nicht geklappt. Schick das Formular bitte noch einmal ab.
+reservations.41,This address does not lead anywhere.,Diese Adresse führt nirgendwohin.
+reservations.42,This link is no longer valid,Dieser Link gilt nicht mehr
+reservations.43,Unsubscribe,Abmelden
+reservations.44,Unsubscribe and delete the address:,Abmelden und Adresse löschen:
+reservations.45,What readers agree to when they leave their address. Empty means the text that comes with PubliLeaf. Have your wording checked. PubliLeaf does not decide whether it meets your legal duties.,"Dem stimmen Leser zu, wenn sie ihre Adresse hinterlassen. Leer bedeutet: der Text, den PubliLeaf mitbringt. Lass deine Formulierung prüfen. PubliLeaf entscheidet nicht, ob sie deine rechtlichen Pflichten erfüllt."
+reservations.46,"By choosing “Notify me” you agree that this website stores your email address and sends you one email when this book is out. Before that you get an email to confirm your address. You can withdraw your consent at any time with the link in every email. Your address is then deleted.","Mit „Benachrichtige mich“ stimmst du zu, dass diese Website deine E-Mail-Adresse speichert und dir eine E-Mail schickt, wenn dieses Buch erschienen ist. Vorher bekommst du eine E-Mail, um deine Adresse zu bestätigen. Du kannst deine Zustimmung jederzeit über den Link in jeder E-Mail widerrufen. Deine Adresse wird dann gelöscht."
+reservations.47,"Yes, notify me","Ja, benachrichtige mich"
+reservations.48,You are unsubscribed,Du bist abgemeldet
+reservations.49,You cannot ask for a message about this book at the moment.,Für dieses Buch kannst du dich gerade nicht vormerken lassen.
+reservations.50,You get one email when “%s” is out.,"Du bekommst eine E-Mail, wenn „%s“ erschienen ist."
+reservations.51,Your address is confirmed,Deine Adresse ist bestätigt
+reservations.52,Your address is on the list for the book “%s” already. You do not have to do anything.,Deine Adresse steht für das Buch „%s“ schon auf der Liste. Du musst nichts tun.
+reservations.53,Your address was deleted. You will get no message about “%s”.,Deine Adresse wurde gelöscht. Du bekommst keine Nachricht zu „%s“.
+reservations.54,Your email address,Deine E-Mail-Adresse
+notifications.1,“%s” is out,„%s“ ist erschienen
+notifications.2,"You asked for a message about the book “%s”. It is out now, and you find it here:","Du wolltest eine Nachricht zum Buch „%s“. Es ist jetzt erschienen, und du findest es hier:"
+notifications.3,This is the only message about it. Your address is deleted in 30 days.,Das ist die einzige Nachricht dazu. Deine Adresse wird in 30 Tagen gelöscht.
+notifications.4,Notifications,Vormerkungen
+notifications.7,Form,Formular
+notifications.8,Waiting for the message,Warten auf die Nachricht
+notifications.9,Not confirmed yet,Noch nicht bestätigt
+notifications.10,Notified,Benachrichtigt
+notifications.11,Visible,Sichtbar
+notifications.12,Not visible,Nicht sichtbar
+notifications.13,The messages are on their way. You can close this page.,Die Nachrichten sind unterwegs. Du kannst diese Seite schließen.
+notifications.14,"Nothing was sent, because nobody is waiting for a message.","Es wurde nichts gesendet, weil niemand auf eine Nachricht wartet."
+notifications.15,"Nothing was sent. Approve the catalogue entry first, so that the link in the message leads somewhere.","Es wurde nichts gesendet. Gib zuerst den Katalogeintrag frei, damit der Link in der Nachricht funktioniert."
+notifications.16,"Nothing was sent. Try again. If it happens again, tell the person who manages this website.","Es wurde nichts gesendet. Versuche es noch einmal. Passiert es wieder, sag der Person Bescheid, die die Website betreut."
+notifications.17,All books,Alle Bücher
+notifications.18,Whoever may publish books sends the message.,"Die Nachricht sendet, wer Bücher veröffentlichen darf."
+notifications.19,The message,Die Nachricht
+notifications.20,"You can send it once the catalogue entry is approved, because the message leads to the book page.","Du kannst sie senden, sobald der Katalogeintrag freigegeben ist, denn die Nachricht führt zur Buchseite."
+notifications.21,"Every reader gets it in the language they used on this website, with a link to unsubscribe.","Alle bekommen sie in der Sprache, in der sie diese Website genutzt haben, mit einem Link zum Abmelden."
+notifications.22,Nobody is waiting for a message at the moment.,Gerade wartet niemand auf eine Nachricht.
+notifications.23,"This book cannot be bought in the shop of this website yet. Put it on sale first, unless readers get it somewhere else.","Dieses Buch kann man im Shop dieser Website noch nicht kaufen. Bring es zuerst in den Verkauf, außer Leser bekommen es anderswo."
+notifications.24,A message that was sent cannot be taken back. The form on the book page is switched off with it.,Gesendete Nachrichten lassen sich nicht zurückholen. Das Formular auf der Buchseite wird dabei ausgeschaltet.
+notifications.25,Addresses,Adressen
+notifications.26,You see only the numbers. An administrator can let your account read the addresses.,"Du siehst nur die Zahlen. Die Verwaltung kann deinem Konto erlauben, die Adressen zu lesen."
+notifications.27,Being sent,Wird gesendet
+notifications.28,Could not be sent,Konnte nicht gesendet werden
+notifications.29,"Use them only for this message. If somebody asks you to delete an address, use Tools, Erase Personal Data.","Nutze sie nur für diese Nachricht. Bittet dich jemand, eine Adresse zu löschen, nimm „Werkzeuge“, „Personenbezogene Daten löschen“."
+notifications.30,Date,Datum
+notifications.31,See who is waiting and send the message,"Sehen, wer wartet, und die Nachricht senden"
+notifications.32,"%s message is still to be sent. Reload this page to see how far it is. If the number stays the same for an hour, tell the person who manages this website that planned tasks (WP-Cron) do not run.","%s Nachrichten werden noch gesendet. Lade diese Seite neu, um den Stand zu sehen. Bleibt die Zahl eine Stunde lang gleich, sag der Person, die die Website betreut, dass geplante Aufgaben (WP-Cron) nicht laufen."
+notifications.33,"%s message could not be sent. Check that this website can send emails, then send again. Whoever got the message already gets no second one.","%s Nachrichten konnten nicht gesendet werden. Prüfe, ob diese Website E-Mails verschicken kann, und sende dann noch einmal. Wer die Nachricht schon hat, bekommt keine zweite."
+notifications.34,Send the message to %s person,Nachricht an %s Personen senden
+notifications.more.1,"Readers can ask for one message when a book is out. No message is sent by itself. Open a book to offer the form, to see the message and to send it.","Leser können sich eine Nachricht wünschen, wenn ein Buch erschienen ist. Keine Nachricht geht von allein hinaus. Öffne ein Buch, um das Formular anzubieten, die Nachricht zu sehen und sie zu senden."
+notifications.more.2,There is no book yet. Add one first.,Es gibt noch kein Buch. Füge zuerst eines hinzu.
+notifications.more.3,Open,Öffnen
+reservations.more.1,"Your address is deleted already, or the link was not copied completely. If you still get messages, open the link in the newest email.","Deine Adresse ist schon gelöscht, oder der Link wurde nicht vollständig kopiert. Bekommst du weiter Nachrichten, öffne den Link in der neuesten E-Mail."
+reservations.more.2,this book,dieses Buch
+copies.1,%s: downloaded as often as this link allows. Ask the person who sent it to you for a new one.,"%s: so oft heruntergeladen, wie dieser Link erlaubt. Bitte die Person, die ihn dir geschickt hat, um einen neuen."
+copies.2,A gift for you,Ein Geschenk für dich
+copies.3,Actions,Aktionen
+copies.4,Code in the file,Code in der Datei
+copies.5,Copy the link now. It is shown only this once.,Kopiere den Link jetzt. Er wird nur dieses eine Mal angezeigt.
+copies.6,Delete entry,Eintrag löschen
+copies.7,Download %s,%s herunterladen
+copies.8,Downloads,Downloads
+copies.9,"EPUB and comic files get a page that names them as a review copy or a gift, with a code of this link. PDF files are sent without a mark.","EPUB- und Comic-Dateien bekommen eine Seite, die sie als Rezensionsexemplar oder Geschenk ausweist, mit einem Code dieses Links. PDF-Dateien werden ohne Kennzeichnung verschickt."
+copies.10,End link,Link beenden
+copies.11,Ended by you,Von dir beendet
+copies.12,Expired,Abgelaufen
+copies.13,Gift,Geschenk
+copies.14,"Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for 5 downloads of each file. The book does not have to be public yet.","Gib einer Person ein Exemplar eines Buchs: Du erstellst einen Link und verschickst ihn selbst. Jeder Link gilt für ein Buch, für eine begrenzte Zeit und für 5 Downloads je Datei. Das Buch muss noch nicht öffentlich sein."
+copies.15,"If you get a link to a review copy or a gift, this website stores a random code for the link and how often each file was downloaded, together with a note of the publisher. The EPUB and comic files carry the code. It names no person.","Bekommst du einen Link zu einem Rezensionsexemplar oder Geschenk, speichert diese Website einen zufälligen Code für den Link und wie oft jede Datei heruntergeladen wurde, zusammen mit einer Notiz des Verlags. Die EPUB- und Comic-Dateien tragen den Code. Er nennt keine Person."
+copies.16,"Open the link in the message you got once more. If it still does not work, it has ended or was not copied completely. Then ask the person who sent it to you for a new one.","Öffne den Link in der Nachricht, die du bekommen hast, noch einmal. Geht er immer noch nicht, ist er abgelaufen oder wurde nicht vollständig kopiert. Bitte dann die Person, die ihn dir geschickt hat, um einen neuen."
+copies.17,Keep an entry as long as you want to know which link a copy came from. The code leads back to it.,"Behalte einen Eintrag, solange du wissen willst, von welchem Link ein Exemplar stammt. Der Code führt dorthin zurück."
+copies.18,Kind of copy,Art des Exemplars
+copies.19,Link,Link
+copies.20,Links,Links
+copies.21,Make a link for this book,Link für dieses Buch erstellen
+copies.22,Make link,Link erstellen
+copies.23,New link,Neuer Link
+copies.24,"No link was made, because a book file cannot be read. Check PubliLeaf → Setup.","Es wurde kein Link erstellt, weil eine Buchdatei nicht gelesen werden kann. Prüfe PubliLeaf → Einrichtung."
+copies.25,"No link was made. Try again. If it happens again, tell the person who manages this website.","Es wurde kein Link erstellt. Versuche es noch einmal. Passiert es wieder, sag der Person Bescheid, die die Website betreut."
+copies.26,"Only accounts that manage this book see it. It helps you to find the link again, for example “Book blog, March”.","Nur Konten, die dieses Buch verwalten, sehen sie. Sie hilft dir, den Link wiederzufinden, zum Beispiel „Buchblog, März“."
+copies.27,Please wait a moment,Bitte warte einen Moment
+copies.28,Review copies and gifts,Rezensionsexemplare und Geschenke
+copies.29,Review copy,Rezensionsexemplar
+copies.30,Send it to one person only. Whoever has the link can download the book. PubliLeaf sends nothing itself.,"Schicke ihn nur einer Person. Wer den Link hat, kann das Buch herunterladen. PubliLeaf verschickt selbst nichts."
+copies.31,That did not work. Reload the page and try again.,Das hat nicht geklappt. Lade die Seite neu und versuche es noch einmal.
+copies.32,The book file was replaced meanwhile. Check the choice below and make the link again.,Die Buchdatei wurde inzwischen ersetzt. Prüfe die Auswahl unten und erstelle den Link noch einmal.
+copies.33,The current file is included: %s,Die aktuelle Datei ist dabei: %s
+copies.34,The entry was deleted.,Der Eintrag wurde gelöscht.
+copies.35,"The file could not be prepared. Your download was not counted. Try again later, or tell the person who sent you the link.","Die Datei konnte nicht vorbereitet werden. Dein Download wurde nicht gezählt. Versuche es später noch einmal oder sag der Person Bescheid, die dir den Link geschickt hat."
+copies.36,The link has ended. Copies that were downloaded already stay with the person.,Der Link ist beendet. Bereits heruntergeladene Exemplare bleiben bei der Person.
+copies.37,The link works for,Der Link gilt
+copies.38,The link works until %s.,Der Link gilt bis %s.
+copies.39,"This book is a gift for you. It is for you alone, please do not pass it on.","Dieses Buch ist ein Geschenk für dich. Es ist nur für dich, bitte gib es nicht weiter."
+copies.40,This copy was made as a gift for one person and carries the code below. Please do not pass it on.,Dieses Exemplar wurde als Geschenk für eine Person erstellt und trägt den Code unten. Bitte gib es nicht weiter.
+copies.41,This copy was made for one review and carries the code below. Please do not pass it on or sell it.,Dieses Exemplar wurde für eine Rezension erstellt und trägt den Code unten. Bitte gib es nicht weiter und verkaufe es nicht.
+copies.42,"This file is being prepared already. Wait a moment, then try again.",Diese Datei wird schon vorbereitet. Warte einen Moment und versuche es dann noch einmal.
+copies.43,"This file was downloaded as often as the link allows, or the link has just ended. Ask the person who sent it to you for a new one.","Diese Datei wurde so oft heruntergeladen, wie der Link erlaubt, oder der Link ist gerade abgelaufen. Bitte die Person, die ihn dir geschickt hat, um einen neuen."
+copies.44,"This is your review copy. It is for you alone, please do not pass it on.","Das ist dein Rezensionsexemplar. Es ist nur für dich, bitte gib es nicht weiter."
+copies.45,This link does not work any more,Dieser Link funktioniert nicht mehr
+copies.46,This link has no such file.,Diese Datei gehört nicht zu diesem Link.
+copies.47,"This link was made already and cannot be shown again. If you did not copy it, end it below and make a new one.","Dieser Link wurde schon erstellt und kann nicht noch einmal angezeigt werden. Hast du ihn nicht kopiert, beende ihn unten und erstelle einen neuen."
+copies.48,This page was opened very often. Try again in 15 minutes.,Diese Seite wurde sehr oft geöffnet. Versuche es in 15 Minuten noch einmal.
+copies.49,Upload the book file first. Then you can make a link.,Lade zuerst die Buchdatei hoch. Dann kannst du einen Link erstellen.
+copies.50,Works until,Gilt bis
+copies.51,Your note,Deine Notiz
+copies.52,Your note (optional),Deine Notiz (freiwillig)
+copies.53,%s day,%s Tage
+copies.54,%s download left,noch %s Downloads
+waiting.1,"Another product of this book has the same files already. Delete that product if nobody bought it, then try again.","Ein anderes Produkt dieses Buchs hat schon dieselben Dateien. Lösche es, wenn niemand es gekauft hat, und versuche es dann noch einmal."
+waiting.2,Create product without a file,Produkt ohne Datei erstellen
+waiting.4,"Enter a price in WooCommerce first. The product is published, so it is on sale as soon as it has its file.","Trag zuerst in WooCommerce einen Preis ein. Das Produkt ist veröffentlicht und wird verkauft, sobald es seine Datei hat."
+waiting.5,Give product back,Produkt zurückgeben
+waiting.6,Let PubliLeaf deliver this product,Dieses Produkt von PubliLeaf ausliefern lassen
+waiting.7,Nobody can buy it yet. Upload the book file and approve the catalogue entry. Then you can put the file into the product here.,Noch kann es niemand kaufen. Lade die Buchdatei hoch und gib den Katalogeintrag frei. Dann kannst du die Datei hier in das Produkt legen.
+waiting.8,"Nothing was saved. Enter the price as a number with at most two decimals, such as 12.50.","Es wurde nichts gespeichert. Trag den Preis als Zahl mit höchstens zwei Nachkommastellen ein, zum Beispiel 12,50."
+waiting.9,Product before the book is finished,"Produkt, bevor das Buch fertig ist"
+waiting.10,"PubliLeaf can deliver only products that are not shipped. If this product is an e-book, tick “Virtual” for it in WooCommerce.","PubliLeaf kann nur Produkte ausliefern, die nicht verschickt werden. Ist dieses Produkt ein E-Book, setze in WooCommerce das Häkchen bei „Virtuell“."
+waiting.11,"PubliLeaf can deliver only simple products, not products with variations or groups.","PubliLeaf kann nur einfache Produkte ausliefern, keine Produkte mit Varianten oder Gruppen."
+waiting.12,Put the file into the product,Datei in das Produkt legen
+waiting.13,Take over product,Produkt übernehmen
+waiting.14,The connected product does not exist any more. Disconnect it here.,Das verbundene Produkt gibt es nicht mehr. Trenne die Verbindung hier.
+waiting.15,The files of a product cannot be changed afterwards.,Die Dateien eines Produkts lassen sich danach nicht mehr ändern.
+waiting.16,The product belongs to this book now. Put the book file into it here once it is finished.,"Das Produkt gehört jetzt zu diesem Buch. Lege die Buchdatei hier hinein, sobald sie fertig ist."
+waiting.17,The product draft is ready. Put the book file into it here once it is finished.,"Der Produktentwurf ist bereit. Lege die Buchdatei hier hinein, sobald sie fertig ist."
+waiting.18,The product has its file.,Das Produkt hat seine Datei.
+waiting.19,"The product has no file yet. If you take it over, you can put the book file into it here. Its name, price, categories and address stay as they are. Until it has its file, nobody can buy it.","Das Produkt hat noch keine Datei. Übernimmst du es, kannst du die Buchdatei hier hineinlegen. Name, Preis, Kategorien und Adresse bleiben, wie sie sind. Bis es seine Datei hat, kann es niemand kaufen."
+waiting.20,"The product is published, so it is on sale at once.",Das Produkt ist veröffentlicht und wird sofort verkauft.
+waiting.21,The product is the shop product it was before.,Das Produkt ist wieder das Shop-Produkt von vorher.
+waiting.22,The product stays a draft until you publish it.,"Das Produkt bleibt ein Entwurf, bis du es veröffentlichst."
+waiting.23,This book has a product already that waits for its file.,"Dieses Buch hat schon ein Produkt, das auf seine Datei wartet."
+waiting.24,This product has files of its own. Remove them in WooCommerce first if nobody bought it.,"Dieses Produkt hat eigene Dateien. Entferne sie zuerst in WooCommerce, wenn niemand es gekauft hat."
+waiting.25,This product waits for its file,Dieses Produkt wartet auf seine Datei
+waiting.26,You can prepare the shop product now and put the book file into it later. Until then nobody can buy it.,Du kannst das Shop-Produkt jetzt vorbereiten und die Buchdatei später hineinlegen. Bis dahin kann es niemand kaufen.
+waiting.27,"Your shop product “%s” waits for this file. If you put the book on sale, the file goes into it and cannot be changed afterwards.","Dein Shop-Produkt „%s“ wartet auf diese Datei. Bringst du das Buch in den Verkauf, kommt die Datei hinein und lässt sich danach nicht mehr ändern."
+notifications.unclear.1,The book is out,Das Buch ist erschienen
+notifications.unclear.2,"“%s” is out already, so you need no message. Your address was deleted.","„%s“ ist schon erschienen, du brauchst also keine Nachricht. Deine Adresse wurde gelöscht."
+notifications.unclear.3,%s message was cut off while it was sent. It may or may not have arrived. You can send it again below.,"%s Nachrichten wurden beim Senden unterbrochen. Vielleicht sind sie angekommen, vielleicht nicht. Du kannst sie unten noch einmal senden."
+notifications.unclear.4,Send again,Noch einmal senden
+notifications.unclear.5,Also send again where it is unclear. Some people may get the message twice.,"Auch dort noch einmal senden, wo es unklar ist. Einige bekommen die Nachricht vielleicht zweimal."
+notifications.unclear.6,May not have arrived,Vielleicht nicht angekommen
+preorders.2,"Before its day, a book that is offered for preorder can only be preordered. If you take no more preorders, a published book that has its file is on normal sale at once and goes to everybody who preordered it. To keep it back until its day, first set its product to draft in WooCommerce.","Vor seinem Tag kann ein Buch, das zur Vorbestellung angeboten wird, nur vorbestellt werden. Nimmst du keine Vorbestellungen mehr an, ist ein veröffentlichtes Buch mit Datei sofort normal im Verkauf und geht an alle, die es vorbestellt haben. Soll es bis zu seinem Tag warten, setze sein Produkt vorher in WooCommerce auf Entwurf."
+preorders.3,Buyers pay at once and get the book on the day it comes out. The book file can follow until then.,Käufer zahlen sofort und bekommen das Buch am Erscheinungstag. Die Buchdatei kann bis dahin folgen.
+preorders.4,Can be preordered,Kann vorbestellt werden
+preorders.5,Choose,Auswählen
+preorders.6,Comes out on,Erscheint am
+preorders.7,Day the ticked books come out,"Tag, an dem die angehakten Bücher erscheinen"
+preorders.8,Edit book,Buch bearbeiten
+preorders.9,Everybody,Alle
+preorders.10,For example how a preorder can be cancelled. Have both texts checked for your shop. PubliLeaf does not decide whether they meet your legal duties.,"Zum Beispiel, wie eine Vorbestellung storniert werden kann. Lass beide Texte für deinen Shop prüfen. PubliLeaf entscheidet nicht, ob sie deine rechtlichen Pflichten erfüllen."
+preorders.11,"No book has a shop product of PubliLeaf yet. You can make one on the page of a book, also before its file is finished.","Noch hat kein Buch ein Shop-Produkt von PubliLeaf. Du kannst es auf der Seite eines Buchs erstellen, auch bevor seine Datei fertig ist."
+preorders.12,No day,Kein Tag
+preorders.13,Nobody,Niemand
+preorders.14,"Nobody can preorder yet, because the download settings of WooCommerce do not protect book files. The shop section of a book says what to change.","Noch kann niemand vorbestellen, weil die Download-Einstellungen von WooCommerce die Buchdateien nicht schützen. Im Shop-Abschnitt eines Buchs steht, was zu ändern ist."
+preorders.15,Nobody can preorder yet. Enter the text of the box first.,Noch kann niemand vorbestellen. Trag zuerst den Text des Kästchens ein.
+preorders.16,"Nobody can preorder yet. Publish your terms and conditions and choose the page under WooCommerce, Settings, Advanced.","Noch kann niemand vorbestellen. Veröffentliche deine AGB und wähle die Seite unter WooCommerce, Einstellungen, Erweitert aus."
+preorders.17,Nobody can preorder yet. This version of WooCommerce cannot show the box. Update WooCommerce.,Noch kann niemand vorbestellen. Diese Version von WooCommerce kann das Kästchen nicht anzeigen. Aktualisiere WooCommerce.
+preorders.18,Not offered,Nicht angeboten
+preorders.19,Nothing was changed. Enter the day the books come out.,"Es wurde nichts geändert. Trag den Tag ein, an dem die Bücher erscheinen."
+preorders.20,Nothing was changed. Tick at least one book first.,Es wurde nichts geändert. Hake zuerst mindestens ein Buch an.
+preorders.21,"Nothing was saved. This book is offered for preorder, so it needs a day. Enter one, or take no more preorders first.",Es wurde nichts gespeichert. Dieses Buch wird zur Vorbestellung angeboten und braucht deshalb einen Tag. Trag einen ein oder nimm zuerst keine Vorbestellungen mehr an.
+preorders.22,Offer ticked books for preorder,Angehakte Bücher zur Vorbestellung anbieten
+preorders.24,Offered once the product has a price,"Wird angeboten, sobald das Produkt einen Preis hat"
+preorders.25,Offered once you publish the product,"Wird angeboten, sobald du das Produkt veröffentlichst"
+preorders.26,On sale,Im Verkauf
+preorders.27,"Only people who manage this shop, for a test. Set your payment provider to test mode first, otherwise you really pay.","Nur Personen, die diesen Shop verwalten, für einen Test. Stelle vorher deinen Zahlungsanbieter auf Testmodus, sonst zahlst du wirklich."
+preorders.28,Order with obligation to pay,Zahlungspflichtig bestellen
+preorders.29,Out,Erschienen
+preorders.30,"Out, but its file is missing","Erschienen, aber die Datei fehlt"
+preorders.31,Please confirm the note about the preorder.,Bitte bestätige den Hinweis zur Vorbestellung.
+preorders.32,Preorder,Vorbestellen
+preorders.33,"Preorder, comes out on","Vorbestellung, erscheint am"
+preorders.34,Preorder. The buyer confirmed on %1$s: %2$s,Vorbestellung. Am %1$s wurde bestätigt: %2$s
+preorders.35,Preorders,Vorbestellungen
+preorders.36,Preorders need an order of their own. Remove either the preordered books or the other items from the cart and order them afterwards.,Vorbestellungen brauchen eine eigene Bestellung. Nimm entweder die vorbestellten Bücher oder die anderen Artikel aus dem Warenkorb und bestelle sie danach.
+preorders.37,"Saving did not work. Try again. If it happens again, tell the person who manages this website.","Das Speichern hat nicht geklappt. Versuche es noch einmal. Passiert es wieder, sag der Person Bescheid, die die Website betreut."
+preorders.38,Sentence below the price and the day (optional),Satz nach Preis und Tag (freiwillig)
+preorders.39,Set day,Tag setzen
+preorders.40,"Some books were left as they were, because your account may not publish them.","Einige Bücher blieben unverändert, weil dein Konto sie nicht veröffentlichen darf."
+preorders.41,Some books were left as they were: they are on sale already.,Einige Bücher blieben unverändert: Sie sind schon im Verkauf.
+preorders.42,Some books were left as they were: they have no shop product of PubliLeaf. Create or take over one on the page of the book.,Einige Bücher blieben unverändert: Sie haben kein Shop-Produkt von PubliLeaf. Erstelle oder übernimm eins auf der Seite des Buchs.
+preorders.43,Some books were left as they were: they need a day in the future first.,Einige Bücher blieben unverändert: Sie brauchen zuerst einen Tag in der Zukunft.
+preorders.44,Take no more preorders,Keine Vorbestellungen mehr annehmen
+preorders.45,Text of the box buyers have to tick,"Text des Kästchens, das Käufer anhaken müssen"
+preorders.46,"This book is not out yet, it can only be preordered. The message says that it is out, so wait until its day.","Dieses Buch ist noch nicht erschienen, es kann nur vorbestellt werden. Die Nachricht sagt, dass es erschienen ist, warte also bis zu seinem Tag."
+preorders.47,"This book is offered for preorder. Take no more preorders under PubliLeaf, Preorders first.","Dieses Buch wird zur Vorbestellung angeboten. Nimm zuerst unter PubliLeaf, Vorbestellungen keine Vorbestellungen mehr an."
+preorders.48,Who can preorder,Wer vorbestellen kann
+preorders.49,You confirmed for your preorder: %s,Zu deiner Vorbestellung hast du bestätigt: %s
+preorders.50,Preorder: you pay the full price of %1$s now. The e-book comes out on %2$s at the latest. You can download it from then on.,Vorbestellung: Du zahlst den Gesamtpreis von %1$s jetzt. Das E-Book erscheint spätestens am %2$s. Ab dann kannst du es herunterladen.
+waiting.changes.1,"This book took over a shop product that has been ordered before. Give the product back in the shop section of the book first. If it is in the trash, restore it there before.","Dieses Buch hat ein Shop-Produkt übernommen, das schon einmal bestellt wurde. Gib das Produkt zuerst im Shop-Abschnitt des Buchs zurück. Liegt es im Papierkorb, stelle es vorher dort wieder her."
+waiting.changes.2,(It was in the shop before PubliLeaf took it over.),"(Es war schon im Shop, bevor PubliLeaf es übernommen hat.)"
+waiting.3,"The shop product “%s” stays in the shop, without this book.","Das Shop-Produkt „%s“ bleibt im Shop, ohne dieses Buch."
+waiting.changes.4,Nothing was changed. This product does not wait for a file any more. What applies to it now is shown here.,"Es wurde nichts geändert. Dieses Produkt wartet nicht mehr auf eine Datei. Was jetzt gilt, siehst du hier."
+waiting.changes.5,"This product has sold a file of PubliLeaf before, so it cannot be taken over again. Buyers keep exactly that file. Create a new product for this book.",Dieses Produkt hat schon eine Datei von PubliLeaf verkauft und kann deshalb nicht noch einmal übernommen werden. Käufer behalten genau diese Datei. Erstelle für dieses Buch ein neues Produkt.
+waiting.changes.6,This book or this product is connected already. Disconnect it first.,Dieses Buch oder dieses Produkt ist schon verbunden. Trenne die Verbindung zuerst.
+waiting.changes.7,"This product cannot get this file, because its files are fixed. Create a new product for the new file.","Dieses Produkt kann diese Datei nicht bekommen, weil seine Dateien feststehen. Erstelle für die neue Datei ein neues Produkt."
+waiting.changes.8,"Nothing was changed, because the book has a new file since you opened this page. Check it and try again.","Es wurde nichts geändert, weil das Buch eine neue Datei hat, seit du diese Seite geöffnet hast. Sieh sie dir an und versuche es noch einmal."
+waiting.changes.9,"Did you take over the wrong product? As long as it has no file, you can give it back. It is then an ordinary shop product again. A price or limit you changed here stays.","Hast du das falsche Produkt übernommen? Solange es keine Datei hat, kannst du es zurückgeben. Es ist dann wieder ein gewöhnliches Shop-Produkt. Ein Preis oder eine Grenze, die du hier geändert hast, bleibt."
+waiting.changes.10,"If you do not need this product, move it to the trash in WooCommerce.","Brauchst du dieses Produkt nicht, leg es in WooCommerce in den Papierkorb."
+waiting.changes.11,This product has been ordered before.,Dieses Produkt wurde schon bestellt.
+waiting.changes.12,Orders that are already paid do not get the book by themselves. Orders that are still open get it once they are paid.,"Schon bezahlte Bestellungen bekommen das Buch nicht von selbst. Noch offene Bestellungen bekommen es, sobald sie bezahlt sind."
+preorders.review.1,Preorder: you pay the total of this order now. The e-book comes out on %s at the latest. You can download it from then on.,Vorbestellung: Du zahlst die Gesamtsumme dieser Bestellung jetzt. Das letzte dieser E-Books erscheint spätestens am %s. Jedes kannst du ab seinem Tag herunterladen.
+preorders.review.2,"The details of this preorder have just changed. Reload the page, check them and order again.","Die Angaben zu dieser Vorbestellung haben sich gerade geändert. Lade die Seite neu, prüfe sie und bestelle noch einmal."
+preorders.review.3,"Offered once preorders are open, see above","Angeboten, sobald Vorbestellungen offen sind, siehe oben"
+preorders.review.4,"Offered once the product is a simple, virtual product in WooCommerce","Angeboten, sobald das Produkt in WooCommerce ein einfaches, virtuelles Produkt ist"
+preorders.review.5,"The book is offered for preorder, so nobody can download it before its day.",Das Buch wird zur Vorbestellung angeboten. Vor seinem Tag kann es niemand herunterladen.
+delivery.1,%1$s: before the download the buyer confirmed: “%2$s” The confirmation could not be sent by email. Please send it yourself.,%1$s: Vor dem Download wurde bestätigt: „%2$s“ Die Bestätigung konnte nicht per E-Mail verschickt werden. Bitte schicke sie selbst.
+delivery.2,%1$s: before the download the buyer confirmed: “%2$s” The confirmation was sent by email.,%1$s: Vor dem Download wurde bestätigt: „%2$s“ Die Bestätigung wurde per E-Mail verschickt.
+delivery.3,A book you preordered is out. You can download it with the link below.,"Ein Buch, das du vorbestellt hast, ist erschienen. Du kannst es mit dem Link unten herunterladen."
+delivery.4,"A new day is shown for orders that are already paid too, but it does not change what you promised these buyers. PubliLeaf does not write to them. If the book comes out later, tell them the new day and that they can cancel and get their money back. With a day that has come, the books are out, and everybody who paid gets the email with the link, usually within an hour.","Ein neuer Tag wird auch bei schon bezahlten Bestellungen angezeigt, ändert aber nicht, was du diesen Käufern zugesagt hast. PubliLeaf schreibt ihnen nicht. Erscheint das Buch später, teile ihnen den neuen Tag mit und biete an, dass sie stornieren können und ihr Geld zurückbekommen. Ist der Tag gekommen, sind die Bücher erschienen, und alle, die bezahlt haben, bekommen die E-Mail mit dem Link, meist innerhalb einer Stunde."
+delivery.5,All preordered books are delivered.,Alle vorbestellten Bücher sind ausgeliefert.
+delivery.6,Before the download,Vor dem Download
+delivery.7,"Buyers have preordered this book and wait for it, so its product stays. Give it its file, or cancel or refund these orders in WooCommerce first.","Dieses Buch ist vorbestellt und wird erwartet, deshalb bleibt sein Produkt. Gib ihm seine Datei. Sonst storniere oder erstatte diese Bestellungen zuerst in WooCommerce."
+delivery.8,Confirmation of your download,Bestätigung zu deinem Download
+delivery.9,Download now,Jetzt herunterladen
+delivery.10,"Has a book no file yet? Give it its file, or set a new day. If its page was taken off the website, show it again first.","Hat ein Buch noch keine Datei? Gib ihm seine Datei oder setze einen neuen Tag. Wurde seine Seite von der Website genommen, zeige sie vorher wieder an."
+delivery.file.1,"These books have a file that cannot be downloaded, for example after a move of the website:","Diese Bücher haben eine Datei, die sich nicht herunterladen lässt, zum Beispiel nach einem Umzug der Website:"
+delivery.file.2,Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then run “wp publileaf relink-downloads”.,"Die Datei noch einmal zu geben hilft nicht. Bitte die Person, die die Website betreut, den privaten Ordner in WooCommerce freizugeben und dann „wp publileaf relink-downloads“ auszuführen."
+delivery.file.3,The buyers then get their email by themselves.,"Die E-Mail an alle, die vorbestellt haben, geht dann von selbst raus."
+delivery.file.4,"These books have their file, but it was changed or is gone, or their product was changed:","Diese Bücher haben ihre Datei, aber sie wurde geändert oder ist weg, oder ihr Produkt wurde geändert:"
+delivery.file.5,"Ask the person who manages this website to restore the private folder and the product from a backup. If that is not possible, refund the orders in WooCommerce.","Bitte die Person, die die Website betreut, den privaten Ordner und das Produkt aus einer Sicherung wiederherzustellen. Geht das nicht, erstatte die Bestellungen in WooCommerce."
+delivery.11,"Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, the link is only in the buyer’s account, and buyers without one do not get it.","Geht mit dem Link raus, wenn ein vorbestelltes Buch erscheint. Schaltest du sie ab, steht der Link nur im Kundenkonto. Wer ohne Konto bestellt hat, bekommt ihn dann nicht."
+delivery.12,"You can withdraw from the purchase until the withdrawal period ends, as long as you have not started the download. The link stays the same, so you can also download the book later.","Solange du den Download nicht startest, kannst du den Kauf bis zum Ende der Widerrufsfrist widerrufen. Der Link bleibt gleich, du kannst das Buch also auch später herunterladen."
+delivery.13,"Order %1$s, %2$s: you confirmed on %3$s:","Bestellung %1$s, %2$s: Du hast am %3$s bestätigt:"
+delivery.14,Paid and waiting,Bezahlt und offen
+delivery.15,Preordered book is out (PubliLeaf),Vorbestelltes Buch ist erschienen (PubliLeaf)
+delivery.16,Preorders cannot be delivered,Vorbestellungen können nicht ausgeliefert werden
+delivery.17,The book can be preordered.,Das Buch kann vorbestellt werden.
+delivery.18,"The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order.","Das vorbestellte Buch ist erschienen, aber die E-Mail mit dem Link konnte nicht verschickt werden. Bitte schreibe selbst an die Adresse der Bestellung. Der Link steht in der Bestellung."
+delivery.19,The preordered book is out. The buyer got an email with the link.,Das vorbestellte Buch ist erschienen. Die E-Mail mit dem Link ist verschickt.
+delivery.20,"These books were preordered and should be out, but PubliLeaf cannot deliver them because their file is missing or cannot be found:","Diese Bücher sind vorbestellt und müssten erschienen sein. PubliLeaf kann sie nicht ausliefern, weil ihre Datei fehlt oder nicht gefunden wird:"
+delivery.21,This book is being prepared. You get an email with the link as soon as it is ready.,"Dieses Buch wird gerade vorbereitet. Du bekommst eine E-Mail mit dem Link, sobald es fertig ist."
+delivery.22,This book is not out yet. You get an email with the link on the day it comes out.,Dieses Buch ist noch nicht erschienen. Du bekommst am Erscheinungstag eine E-Mail mit dem Link.
+delivery.23,You get another email for each book that is still to come.,"Für jedes Buch, das noch kommt, bekommst du eine weitere E-Mail."
+delivery.24,Your e-book is here,Dein E-Book ist da
+delivery.25,Your preordered e-book is out,Dein vorbestelltes E-Book ist erschienen
+delivery.26,%d paid order is waiting for it.,%d bezahlte Bestellungen warten darauf.
+delivery.review.1,"Your confirmation could not be saved. Open the link again. If it happens again, write to the shop.","Deine Bestätigung konnte nicht gespeichert werden. Öffne den Link noch einmal. Passiert es wieder, schreibe dem Shop."
+delivery.review.2,The email with the download link could not be sent for these orders. Please write to the buyers. The link is in the order:,Bei diesen Bestellungen konnte die E-Mail mit dem Download-Link nicht verschickt werden. Bitte schreibe selbst an die Adressen. Der Link steht in der Bestellung:
+delivery.review.3,Buyers did not get their download link,Download-Links konnten nicht verschickt werden
+preorders.review.6,"This book is not available any more, so the order cannot be paid. Please contact the shop.","Dieses Buch ist nicht mehr erhältlich, deshalb lässt sich die Bestellung nicht bezahlen. Bitte wende dich an den Shop."
+waiting.3,"The shop product “%s” stays in the shop, without this book.","Das Shop-Produkt „%s“ bleibt im Shop, ohne dieses Buch."
 sell.refused.1,The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below.,Der Verkauf dieses Buchs wurde inzwischen geändert. Es wurde nichts gespeichert. Prüfe unten die aktuellen Angaben.
 sell.refused.2,This book already sells through another product of your shop. Nothing was changed.,Dieses Buch wird schon über ein anderes Produkt deines Shops verkauft. Es wurde nichts geändert.
 approval_kept.1,"This book is no longer waiting for approval, so your text was not sent. You can copy it here:","Dieses Buch wartet nicht mehr auf Freigabe, deshalb wurde dein Text nicht verschickt. Hier kannst du ihn kopieren:"
+offline.links.1,all links to review copies and gifts of this book; they stop working,alle Links zu Rezensionsexemplaren und Geschenken dieses Buchs; sie funktionieren dann nicht mehr
+offline.links.2,the email addresses of readers who want a message about this book,"die E-Mail-Adressen der Leute, die eine Nachricht zu diesem Buch möchten"
+offline.links.3,"%d link to a review copy or gift of this book still works. If it should not, end it under “Review copies and gifts”.","%d Links zu Rezensionsexemplaren oder Geschenken dieses Buchs funktionieren weiter. Sollen sie das nicht, beende sie unter „Rezensionsexemplare und Geschenke“."
+late.confirm.1,The message about “%s” is already on its way to you or has been sent. Your address is deleted 30 days after that.,Die Nachricht zu „%s“ ist schon unterwegs oder verschickt. Deine Adresse wird 30 Tage danach gelöscht.
+preorder.state.1,Offered once the catalogue entry is approved,"Wird angeboten, sobald der Katalogeintrag freigegeben ist"
+preorder.gone.1,The shop product of these books was deleted:,Das Shop-Produkt dieser Bücher wurde gelöscht:
+preorder.gone.2,Is it still in the trash of WooCommerce? Then restore it. Otherwise refund the orders in WooCommerce. PubliLeaf → Preorders lists them.,Liegt es noch im Papierkorb von WooCommerce? Dann stelle es wieder her. Sonst erstatte die Bestellungen in WooCommerce. Du findest sie unter PubliLeaf → Vorbestellungen.
+preorder.awaited.1,"This product cannot be deleted, because somebody preordered it and waits for the book. Cancel or refund these orders in WooCommerce first.","Dieses Produkt kann nicht gelöscht werden, weil jemand es vorbestellt hat und auf das Buch wartet. Storniere oder erstatte diese Bestellungen zuerst in WooCommerce."
+preorder.awaited.2,"The product of these preorders was deleted, so PubliLeaf cannot deliver them.","Das Produkt dieser Vorbestellungen wurde gelöscht, deshalb kann PubliLeaf sie nicht ausliefern."
+preorder.awaited.3,"If it is still in the trash of WooCommerce, restore it. Otherwise cancel or refund the orders.","Liegt es noch im Papierkorb von WooCommerce, stelle es wieder her. Sonst storniere oder erstatte die Bestellungen."
+preorder.awaited.4,Order %1$s: %2$s,Bestellung %1$s: %2$s
+deactivate.preorders.1,%s preorder is waiting for its book.,%s Vorbestellungen warten auf ihre Bücher.
+deactivate.preorders.2,"While PubliLeaf is deactivated, no preordered book is delivered, and whoever pays then can download the file at once. Deliver, refund or cancel these orders first.","Solange PubliLeaf deaktiviert ist, wird kein vorbestelltes Buch geliefert, und wer erst dann bezahlt, kann die Datei sofort herunterladen. Liefere, erstatte oder storniere diese Bestellungen zuerst."
+preorder.unpaid.1,%s not paid yet,%s noch nicht bezahlt
+sell.held.1,"The product “%s” stays a draft, because only someone who may publish books can put a book on sale.","Das Produkt „%s“ bleibt ein Entwurf, weil nur jemand mit dem Recht, Bücher zu veröffentlichen, ein Buch in den Verkauf geben kann."
+consent.label.1,"I expressly agree that the download may start before the withdrawal period ends. I know that I lose my right of withdrawal once the download starts.","Ich stimme ausdrücklich zu, dass der Download vor Ablauf der Widerrufsfrist beginnt. Ich weiß, dass ich mein Widerrufsrecht verliere, sobald der Download beginnt."
+consent.note.1,"You expressly agreed that the download may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal once the download starts.","Du hast ausdrücklich zugestimmt, dass der Download vor Ablauf der Widerrufsfrist beginnt. Du hast bestätigt, dass du dein Widerrufsrecht verlierst, sobald der Download beginnt."
+privacy.consent.1,"If you are asked to agree to the start of a download before the withdrawal period ends, your order records that you did, with the text and the time. It serves as proof. This is part of an export of your personal data and stays with the order, also when the order is anonymised.","Wirst du gebeten, dem Beginn eines Downloads vor Ablauf der Widerrufsfrist zuzustimmen, hält deine Bestellung fest, dass du das getan hast, mit Wortlaut und Uhrzeit. Das dient als Nachweis. Es gehört zum Export deiner personenbezogenen Daten und bleibt bei der Bestellung, auch wenn die Bestellung anonymisiert wird."
+privacy.preorder.1,"If you preorder a book, your order also keeps the text you confirmed with its time, the promised day and the time of delivery. This is needed to deliver the book and to prove what was agreed. On the day the book comes out you get an email with the download link at the address of your order.","Bestellst du ein Buch vor, speichert deine Bestellung auch den Text, den du bestätigt hast, mit Uhrzeit, den zugesagten Tag und den Zeitpunkt der Auslieferung. Das ist nötig, um das Buch zu liefern und nachzuweisen, was vereinbart wurde. Am Erscheinungstag bekommst du eine E-Mail mit dem Download-Link an die Adresse deiner Bestellung."

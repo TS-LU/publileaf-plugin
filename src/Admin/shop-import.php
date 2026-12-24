@@ -219,13 +219,17 @@ function render_linked_product( int $book_id ): void {
 	if ( ! $id || ! Commerce\can_import() ) {
 		return;
 	}
+	// A deleted product, or one this account may not see, is only a number.
+	$visible = wc_get_product( $id ) && current_user_can( 'edit_post', $id );
 	?>
 	<p>
 		<?php
 		/* translators: %s: Product name. */
-		echo esc_html( sprintf( __( 'This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there.', 'publileaf' ), get_the_title( $id ) ) );
+		echo esc_html( sprintf( __( 'This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there.', 'publileaf' ), $visible ? get_the_title( $id ) : '#' . $id ) );
 		?>
-		<a href="<?php echo esc_url( (string) get_edit_post_link( $id, 'raw' ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
+		<?php if ( $visible ) : ?>
+			<a href="<?php echo esc_url( (string) get_edit_post_link( $id, 'raw' ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
+		<?php endif; ?>
 	</p>
 	<?php
 	if ( Catalogue\public_listing( $book_id ) && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {

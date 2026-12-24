@@ -17,9 +17,9 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.2.0** (2026-12-24): selling from the assistant, EPUB 2 files, upload
-> progress, emails about approval, help for buyers, and faster delivery of
-> covers and samples.
+> **Version 1.3.0** (2026-12-24): paid preorders that are delivered on the day a
+> book comes out, shop products before the file is finished, links for review
+> copies and gifts, and a message to readers when a book is out.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -124,6 +124,17 @@ Products you already sell can be taken over as books with **Import from shop**.
 They stay unchanged and keep delivering their own files, without mark or limit
 from PubliLeaf.
 An optional checkbox at checkout asks for consent to the immediate download.
+
+### Before the book is out
+
+Readers can leave their email address on a book page and get one message when the
+book is out. You send it with one click. With WooCommerce, readers can also
+preorder: they pay at once, and PubliLeaf delivers the book on its day.
+
+### Review copies and gifts
+
+Make a link that gives one person a copy of a book for a limited time, also
+before the book is public. You send the link yourself.
 
 ### Watermarked copies by hand
 

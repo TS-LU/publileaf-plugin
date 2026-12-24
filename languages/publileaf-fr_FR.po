@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.2.0\n"
+"Project-Id-Version: PubliLeaf 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -101,7 +101,7 @@ msgstr "Livres"
 
 #: src/Admin/catalogue-page.php:65
 msgid "The page could not be created. Create a page yourself and add the block “PubliLeaf Catalogue”."
-msgstr "La page n’a pas pu être créée. Créez vous-même une page et ajoutez le bloc « Catalogue PubliLeaf »."
+msgstr "La page n’a pas pu être créée. Créez vous-même une page et ajoutez le bloc « Catalogue PubliLeaf »."
 
 #: src/Admin/catalogue-page.php:81
 msgid "PubliLeaf can prepare a page for your books. It stays a draft until you publish it."
@@ -113,7 +113,7 @@ msgstr "Créer la page"
 
 #: src/Admin/catalogue-page.php:91
 msgid "These pages show your books:"
-msgstr "Ces pages affichent vos livres :"
+msgstr "Ces pages affichent vos livres :"
 
 #: src/Admin/catalogue-page.php:95
 msgid "(no title)"
@@ -167,7 +167,7 @@ msgstr "Chaque produit conserve les fichiers sélectionnés. Créez un produit d
 #: src/Admin/commerce.php:91
 #, php-format
 msgid "Included edition: %s"
-msgstr "Édition incluse : %s"
+msgstr "Édition incluse : %s"
 
 #: src/Admin/commerce.php:95
 msgid "Create WooCommerce draft"
@@ -253,7 +253,7 @@ msgstr "Supprimer ce livre…"
 
 #: src/Admin/delete-book.php:45
 msgid "This book has been ordered in the shop. Buyers keep their downloads, so it cannot be deleted. You can take it offline instead."
-msgstr "Ce livre a été commandé dans la boutique. Les acheteurs conservent leurs téléchargements : il ne peut donc pas être supprimé. Vous pouvez le mettre hors ligne."
+msgstr "Ce livre a été commandé dans la boutique. Les acheteurs conservent leurs téléchargements : il ne peut donc pas être supprimé. Vous pouvez le mettre hors ligne."
 
 #: src/Admin/delete-book.php:46
 msgid "A shop product belongs to this book. Activate WooCommerce so that PubliLeaf can check for purchases."
@@ -297,21 +297,21 @@ msgstr "Une autre action est en cours sur ce livre. Réessayez dans un instant."
 
 #: src/Admin/delete-book.php:56
 msgid "Private storage is not ready, so the files cannot be removed."
-msgstr "Le stockage privé n’est pas prêt : les fichiers ne peuvent pas être supprimés."
+msgstr "Le stockage privé n’est pas prêt : les fichiers ne peuvent pas être supprimés."
 
 #: src/Admin/delete-book.php:57
 msgid "Some private files could not be removed. The book is offline and still listed; try again or ask the person who manages the site."
-msgstr "Certains fichiers privés n’ont pas pu être supprimés. Le livre est hors ligne et reste dans votre liste ; réessayez ou adressez-vous à la personne qui gère le site."
+msgstr "Certains fichiers privés n’ont pas pu être supprimés. Le livre est hors ligne et reste dans votre liste ; réessayez ou adressez-vous à la personne qui gère le site."
 
 #: src/Admin/delete-book.php:58
 msgid "The book could not be deleted. Nothing public was added; try again."
-msgstr "Le livre n’a pas pu être supprimé. Rien de nouveau n’est public ; réessayez."
+msgstr "Le livre n’a pas pu être supprimé. Rien de nouveau n’est public ; réessayez."
 
 #. translators: %s: Book title.
 #: src/Admin/delete-book.php:78
 #, php-format
 msgid "Delete “%s”?"
-msgstr "Supprimer « %s » ?"
+msgstr "Supprimer « %s » ?"
 
 #: src/Admin/delete-book.php:87
 msgid "Taking the book offline removes the catalogue entry, the cover and the reading sample from the website and stops the sale. Your files and earlier purchases stay."
@@ -323,7 +323,7 @@ msgstr "Mettre hors ligne"
 
 #: src/Admin/delete-book.php:96
 msgid "This removes for good:"
-msgstr "Seront supprimés définitivement :"
+msgstr "Seront supprimés définitivement :"
 
 #: src/Admin/delete-book.php:98
 msgid "the draft with its title and book details"
@@ -339,13 +339,13 @@ msgstr[1] "%d fichiers de livre enregistrés, avec leurs extraits, couvertures e
 
 #: src/Admin/delete-book.php:108
 msgid "everything this book has online: book page, catalogue entry, cover and reading sample"
-msgstr "tout ce qui est en ligne pour ce livre : page du livre, fiche du catalogue, couverture et extrait"
+msgstr "tout ce qui est en ligne pour ce livre : page du livre, fiche du catalogue, couverture et extrait"
 
 #. translators: %s: Product name.
 #: src/Admin/delete-book.php:114
 #, php-format
 msgid "the shop product “%s”, which nobody has ordered"
-msgstr "le produit « %s », que personne n’a commandé"
+msgstr "le produit « %s », que personne n’a commandé"
 
 #: src/Admin/delete-book.php:119
 msgid "This cannot be undone."
@@ -357,7 +357,7 @@ msgstr "Les copies contenues dans les sauvegardes du site subsistent jusqu’à 
 
 #: src/Admin/delete-book.php:120
 msgid "A book that has been bought or ordered cannot be deleted. Take it offline instead: it leaves the website and the sale stops, and buyers keep their downloads."
-msgstr "Un livre acheté ou commandé ne peut pas être supprimé. Mettez-le plutôt hors ligne : il disparaît du site et n’est plus vendu, et les acheteurs conservent leurs téléchargements."
+msgstr "Un livre acheté ou commandé ne peut pas être supprimé. Mettez-le plutôt hors ligne : il disparaît du site et n’est plus vendu, et les acheteurs conservent leurs téléchargements."
 
 #: src/Admin/delete-book.php:125
 msgid "I have my own copy of the files, or I no longer need them."
@@ -425,7 +425,7 @@ msgstr "Sélectionnez un fichier EPUB, CBZ ou PDF"
 #: src/Admin/edition.php:88
 #, php-format
 msgid "Maximum file size: %s."
-msgstr "Taille maximale du fichier : %s."
+msgstr "Taille maximale du fichier : %s."
 
 #: src/Admin/edition.php:95
 msgid "Not supplied"
@@ -564,7 +564,7 @@ msgstr "Ajouter un livre"
 
 #: src/Admin/help.php:32
 msgid "Choose the finished file of your book: EPUB, CBZ or PDF, without copy protection."
-msgstr "Choisissez le fichier terminé de votre livre : EPUB, CBZ ou PDF, sans protection contre la copie."
+msgstr "Choisissez le fichier terminé de votre livre : EPUB, CBZ ou PDF, sans protection contre la copie."
 
 #: src/Admin/help.php:33
 msgid "Check title, author and description. They are taken from the file where possible."
@@ -584,7 +584,7 @@ msgstr "Relisez l’ensemble et enregistrez le livre pour validation. Un adminis
 
 #: src/Admin/help.php:37
 msgid "Your work is saved after every step, so you can stop and continue later."
-msgstr "Votre travail est enregistré après chaque étape ; vous pouvez vous arrêter et reprendre plus tard."
+msgstr "Votre travail est enregistré après chaque étape ; vous pouvez vous arrêter et reprendre plus tard."
 
 #: src/Admin/help.php:40
 msgid "Show books on your website"
@@ -594,7 +594,7 @@ msgstr "Afficher des livres sur votre site"
 #: src/Admin/help.php:46
 #, php-format
 msgid "Edit a page, press the plus button and search for “PubliLeaf”. The block “%1$s” shows all published books, “%2$s” shows one."
-msgstr "Modifiez une page, cliquez sur le bouton plus et cherchez « PubliLeaf ». Le bloc « %1$s » affiche tous les livres publiés, « %2$s » en affiche un seul."
+msgstr "Modifiez une page, cliquez sur le bouton plus et cherchez « PubliLeaf ». Le bloc « %1$s » affiche tous les livres publiés, « %2$s » en affiche un seul."
 
 #. translators: 1: Name of the catalogue block, 2: name of the single book block.
 #: src/Admin/help.php:46 src/Embeds/catalog/block.json
@@ -610,7 +610,7 @@ msgstr "Livre PubliLeaf"
 
 #: src/Admin/help.php:49
 msgid "If your editor has no blocks, put this text into the page:"
-msgstr "Si votre éditeur n’a pas de blocs, placez ce texte dans la page :"
+msgstr "Si votre éditeur n’a pas de blocs, placez ce texte dans la page :"
 
 #: src/Admin/help.php:51
 msgid "The person who manages the website can put your books on a page."
@@ -622,7 +622,7 @@ msgstr "Ce que les visiteurs peuvent voir"
 
 #: src/Admin/help.php:55
 msgid "Your original files stay private. Visitors see only what has been approved: the catalogue entry, the cover and the reading sample. Each of them can be withdrawn again."
-msgstr "Vos fichiers originaux restent privés. Les visiteurs ne voient que ce qui a été approuvé : la fiche du catalogue, la couverture et l’extrait. Chaque approbation peut être retirée."
+msgstr "Vos fichiers originaux restent privés. Les visiteurs ne voient que ce qui a été approuvé : la fiche du catalogue, la couverture et l’extrait. Chaque approbation peut être retirée."
 
 #: src/Admin/help.php:57
 msgid "If an upload does not work"
@@ -648,7 +648,7 @@ msgstr "Choisir votre langue dans votre profil"
 
 #: src/Admin/help.php:72
 msgid "Choose the language visitors see under Settings → General"
-msgstr "Choisir la langue des visiteurs sous « Réglages → Général »"
+msgstr "Choisir la langue des visiteurs sous « Réglages → Général »"
 
 #: src/Admin/help.php:75 src/Admin/library.php:38 src/Admin/library.php:39
 #: src/Admin/setup.php:525 src/Admin/setup.php:656
@@ -783,7 +783,7 @@ msgstr "Retirer la fiche du catalogue"
 
 #: src/Admin/listing.php:83
 msgid "In the assistant:"
-msgstr "Dans l’assistant :"
+msgstr "Dans l’assistant :"
 
 #: src/Admin/listing.php:86 src/Admin/listing.php:93
 msgid "These entries come from the assistant and may be older than the entry that was withdrawn. Check them before approving."
@@ -803,7 +803,7 @@ msgstr "L’assistant contient d’autres informations pour ce livre. Elles peuv
 
 #: src/Admin/listing.php:103
 msgid "Public now:"
-msgstr "Actuellement public :"
+msgstr "Actuellement public :"
 
 #: src/Admin/listing.php:109 src/Assistant/screens.php:460
 #: src/Catalogue/catalogue-search.php:171
@@ -812,11 +812,11 @@ msgstr "Titre"
 
 #: src/Admin/listing.php:110 src/Assistant/screens.php:462
 msgid "Who is the book by?"
-msgstr "De qui est le livre ?"
+msgstr "De qui est le livre ?"
 
 #: src/Admin/listing.php:111 src/Assistant/screens.php:464
 msgid "What is it about?"
-msgstr "De quoi parle-t-il ?"
+msgstr "De quoi parle-t-il ?"
 
 #: src/Admin/listing.php:333
 msgid "Book details (optional)"
@@ -871,7 +871,7 @@ msgstr "Ce fichier est trop volumineux. Vous pouvez importer au maximum %s. Réd
 #: src/Admin/messages.php:35
 #, php-format
 msgid "That did not work. Check the file and try again. If it keeps happening, tell the person who manages this website this code: %s"
-msgstr "Cela n’a pas fonctionné. Vérifiez le fichier et réessayez. Si le problème persiste, indiquez ce code à la personne qui gère ce site : %s"
+msgstr "Cela n’a pas fonctionné. Vérifiez le fichier et réessayez. Si le problème persiste, indiquez ce code à la personne qui gère ce site : %s"
 
 #: src/Admin/messages.php:47
 msgid "The file is damaged or incomplete. Export the book again from your writing program and upload the new file."
@@ -879,7 +879,7 @@ msgstr "Le fichier est endommagé ou incomplet. Exportez à nouveau le livre dep
 
 #: src/Admin/messages.php:48
 msgid "The server is missing a function needed for this. Ask the person who manages this website to look at PubliLeaf → Setup."
-msgstr "Il manque au serveur une fonction nécessaire. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
+msgstr "Il manque au serveur une fonction nécessaire. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
 
 #: src/Admin/messages.php:50
 msgid "The file is damaged or incomplete. Export a book again from your writing program, or pack a comic again, then upload the new file."
@@ -953,7 +953,7 @@ msgstr "Ce fichier ne contient pas d’image de couverture."
 
 #: src/Admin/messages.php
 msgid "PubliLeaf does not know the EPUB version of this file. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
-msgstr "PubliLeaf ne connaît pas la version EPUB de ce fichier. Dans LibreOffice, exportez au format EPUB depuis le menu « Fichier » et gardez la version 3.0. Dans Calibre, convertissez le livre en EPUB et réglez la version EPUB sur 3."
+msgstr "PubliLeaf ne connaît pas la version EPUB de ce fichier. Dans LibreOffice, exportez au format EPUB depuis le menu « Fichier » et gardez la version 3.0. Dans Calibre, convertissez le livre en EPUB et réglez la version EPUB sur 3."
 
 #: src/Admin/messages.php:87
 msgid "The file contains something PubliLeaf cannot use yet, for example style files, fonts, scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content."
@@ -1011,7 +1011,7 @@ msgstr "Ce livre est en cours de traitement. Patientez un instant et réessayez.
 
 #: src/Admin/messages.php:108
 msgid "The private folder cannot be used at the moment. Ask the person who manages this website to look at PubliLeaf → Setup."
-msgstr "Le dossier privé ne peut pas être utilisé pour le moment. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
+msgstr "Le dossier privé ne peut pas être utilisé pour le moment. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
 
 #: src/Admin/messages.php:117
 msgid "The chosen sections contain no text. Choose sections with text."
@@ -1026,7 +1026,7 @@ msgstr "Cette sélection montre une trop grande partie du livre. Choisissez moin
 
 #: src/Admin/messages.php:120
 msgid "The watermark text may have up to 60 characters: letters, digits, spaces and . · @ _ -"
-msgstr "Le texte du filigrane peut contenir 60 caractères au maximum : lettres, chiffres, espaces et . · @ _ -"
+msgstr "Le texte du filigrane peut contenir 60 caractères au maximum : lettres, chiffres, espaces et . · @ _ -"
 
 #: src/Admin/messages.php:123
 msgid "A marked copy needs pictures and works for up to 200 pictures in an EPUB."
@@ -1110,7 +1110,7 @@ msgstr "Le dossier indiqué dans wp-config.php est introuvable, n’est pas un c
 
 #: src/Admin/setup.php:53
 msgid "The folder is inside the website, so visitors might be able to open your files. Choose a folder outside it."
-msgstr "Le dossier se trouve à l’intérieur du site : des visiteurs pourraient ouvrir vos fichiers. Choisissez un dossier en dehors."
+msgstr "Le dossier se trouve à l’intérieur du site : des visiteurs pourraient ouvrir vos fichiers. Choisissez un dossier en dehors."
 
 #: src/Admin/setup.php:54
 msgid "The folder is not protected correctly. WordPress must be able to write to it, and nobody else may read it."
@@ -1118,11 +1118,11 @@ msgstr "Le dossier n’est pas protégé correctement. WordPress doit pouvoir y 
 
 #: src/Admin/setup.php:55
 msgid "The folder is set up. One check remains that only you can make: no web address may open it."
-msgstr "Le dossier est en place. Il reste une vérification à faire vous-même : aucune adresse web ne doit l’ouvrir."
+msgstr "Le dossier est en place. Il reste une vérification à faire vous-même : aucune adresse web ne doit l’ouvrir."
 
 #: src/Admin/setup.php:220
 msgid "Create a folder for this WordPress installation alone. It must not lie inside any website on this server, and nothing else may use it, so never a shared one such as /tmp. Only the account that runs WordPress may read and write it (permissions 0700). On a server with a command line:"
-msgstr "Créez un dossier réservé à cette installation WordPress. Il ne doit se trouver dans aucun site de ce serveur et rien d’autre ne doit l’utiliser, donc jamais un dossier partagé comme /tmp. Seul le compte qui fait tourner WordPress doit pouvoir le lire et y écrire (droits 0700). Sur un serveur avec ligne de commande :"
+msgstr "Créez un dossier réservé à cette installation WordPress. Il ne doit se trouver dans aucun site de ce serveur et rien d’autre ne doit l’utiliser, donc jamais un dossier partagé comme /tmp. Seul le compte qui fait tourner WordPress doit pouvoir le lire et y écrire (droits 0700). Sur un serveur avec ligne de commande :"
 
 #: src/Admin/setup.php:225
 msgid "Open wp-config.php and add this line above the line that loads wp-settings.php. If the line is already there, replace it."
@@ -1130,19 +1130,19 @@ msgstr "Ouvrez wp-config.php et ajoutez cette ligne au-dessus de la ligne qui ch
 
 #: src/Admin/setup.php:230
 msgid "Check that no web address opens the folder: put harmless test files into it, named like your books, for example test.epub and test.jpg, and try to open them in a browser while signed out. Also check that no other website or redirect points to the folder. Then delete the test files."
-msgstr "Vérifiez qu’aucune adresse web n’ouvre le dossier : déposez-y des fichiers de test sans importance, nommés comme vos livres, par exemple test.epub et test.jpg, et essayez de les ouvrir dans un navigateur sans être connecté. Vérifiez aussi qu’aucun autre site ni redirection ne pointe vers le dossier. Supprimez ensuite les fichiers de test."
+msgstr "Vérifiez qu’aucune adresse web n’ouvre le dossier : déposez-y des fichiers de test sans importance, nommés comme vos livres, par exemple test.epub et test.jpg, et essayez de les ouvrir dans un navigateur sans être connecté. Vérifiez aussi qu’aucun autre site ni redirection ne pointe vers le dossier. Supprimez ensuite les fichiers de test."
 
 #: src/Admin/setup.php:235
 msgid "Only if none of the test files could be opened, add this second line. If it is already there, replace it:"
-msgstr "Seulement si aucun des fichiers de test n’a pu être ouvert, ajoutez cette deuxième ligne. Si elle existe déjà, remplacez-la :"
+msgstr "Seulement si aucun des fichiers de test n’a pu être ouvert, ajoutez cette deuxième ligne. Si elle existe déjà, remplacez-la :"
 
 #: src/Admin/setup.php:240
 msgid "Then open PubliLeaf → Setup in WordPress and choose “Check again”."
-msgstr "Ouvrez ensuite « PubliLeaf → Configuration » dans WordPress et choisissez « Vérifier à nouveau »."
+msgstr "Ouvrez ensuite « PubliLeaf → Configuration » dans WordPress et choisissez « Vérifier à nouveau »."
 
 #: src/Admin/setup.php:257
 msgid "Other things may be using this folder, so choose a new one for PubliLeaf."
-msgstr "Ce dossier sert peut-être aussi à autre chose : choisissez-en un nouveau pour PubliLeaf."
+msgstr "Ce dossier sert peut-être aussi à autre chose : choisissez-en un nouveau pour PubliLeaf."
 
 #: src/Admin/setup.php:258
 msgid "WordPress cannot look into this folder. If your books are already in it, give it back to the account that runs WordPress. Otherwise choose a new folder."
@@ -1150,13 +1150,13 @@ msgstr "WordPress ne peut pas voir le contenu de ce dossier. Si vos livres s’y
 
 #: src/Admin/setup.php:269
 msgid "Private storage for the WordPress plugin PubliLeaf has to be set up on this website. These are the steps:"
-msgstr "Le stockage privé de l’extension WordPress PubliLeaf doit être mis en place sur ce site. Voici les étapes :"
+msgstr "Le stockage privé de l’extension WordPress PubliLeaf doit être mis en place sur ce site. Voici les étapes :"
 
 #. translators: %s: Folder path.
 #: src/Admin/setup.php:276
 #, php-format
 msgid "Folder named in wp-config.php now: %s"
-msgstr "Dossier actuellement indiqué dans wp-config.php : %s"
+msgstr "Dossier actuellement indiqué dans wp-config.php : %s"
 
 #: src/Admin/setup.php:313
 msgid "Only needed if you want to sell books. It works with WooCommerce."
@@ -1164,13 +1164,13 @@ msgstr "Nécessaire uniquement pour vendre des livres. La vente passe par WooCom
 
 #: src/Admin/setup.php:317
 msgid "Choose “Force downloads” as the file download method."
-msgstr "Choisissez « Forcer les téléchargements » comme méthode de téléchargement."
+msgstr "Choisissez « Forcer les téléchargements » comme méthode de téléchargement."
 
 #. translators: %s: A folder path.
 #: src/Admin/setup.php:324
 #, php-format
 msgid "Turn on approved download directories and add your private folder: %s"
-msgstr "Activez les répertoires de téléchargement approuvés et ajoutez votre dossier privé : %s"
+msgstr "Activez les répertoires de téléchargement approuvés et ajoutez votre dossier privé : %s"
 
 #: src/Admin/setup.php:331
 msgid "Set up the private storage first."
@@ -1206,11 +1206,11 @@ msgstr "PubliLeaf n’a pas pu essayer toutes les adresses de ce site. Seule vot
 
 #: src/Admin/setup.php:401
 msgid "Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Change the path in both PubliLeaf lines of wp-config.php, then choose “Check again”. Until then PubliLeaf accepts no new book files."
-msgstr "Déplacez le dossier à un endroit qu’aucun site de ce serveur ne diffuse, ou demandez à la personne qui gère le site de le faire. Modifiez le chemin dans les deux lignes PubliLeaf de wp-config.php, puis choisissez « Vérifier à nouveau ». D’ici là, PubliLeaf n’accepte aucun nouveau fichier de livre."
+msgstr "Déplacez le dossier à un endroit qu’aucun site de ce serveur ne diffuse, ou demandez à la personne qui gère le site de le faire. Modifiez le chemin dans les deux lignes PubliLeaf de wp-config.php, puis choisissez « Vérifier à nouveau ». D’ici là, PubliLeaf n’accepte aucun nouveau fichier de livre."
 
 #: src/Admin/setup.php:403
 msgid "If you sell books, also approve the new folder in WooCommerce and then run “wp publileaf relink-downloads”. Until then those books cannot be bought."
-msgstr "Si vous vendez des livres, autorisez aussi le nouveau dossier dans WooCommerce, puis exécutez « wp publileaf relink-downloads ». D’ici là, ces livres ne peuvent pas être achetés."
+msgstr "Si vous vendez des livres, autorisez aussi le nouveau dossier dans WooCommerce, puis exécutez « wp publileaf relink-downloads ». D’ici là, ces livres ne peuvent pas être achetés."
 
 #: src/Admin/setup.php:405 src/Admin/setup.php:436 src/Admin/setup.php:503
 msgid "Check again"
@@ -1220,7 +1220,7 @@ msgstr "Vérifier à nouveau"
 #: src/Admin/setup.php:416
 #, php-format
 msgid "Warning: files in your private folder can be opened on the web, at addresses that start with %s. Anyone could download your books."
-msgstr "Attention : des fichiers de votre dossier privé peuvent être ouverts sur le web, à des adresses qui commencent par %s. N’importe qui pourrait télécharger vos livres."
+msgstr "Attention : des fichiers de votre dossier privé peuvent être ouverts sur le web, à des adresses qui commencent par %s. N’importe qui pourrait télécharger vos livres."
 
 #: src/Admin/setup.php:435
 msgid "PubliLeaf accepts no new book files until the folder has been moved."
@@ -1248,7 +1248,7 @@ msgstr "Le chemin du dossier n’est qu’un exemple. Votre hébergeur peut impo
 
 #: src/Admin/setup.php:504
 msgid "No access to your server?"
-msgstr "Pas d’accès à votre serveur ?"
+msgstr "Pas d’accès à votre serveur ?"
 
 #: src/Admin/setup.php:505
 msgid "Copy this text and send it to your hosting provider or to the person who manages your website."
@@ -1270,7 +1270,7 @@ msgstr "Exigences du serveur"
 #: src/Admin/setup.php:549
 #, php-format
 msgid "Missing in PHP: %s. Ask your hosting provider to turn this on."
-msgstr "Il manque dans PHP : %s. Demandez à votre hébergeur de l’activer."
+msgstr "Il manque dans PHP : %s. Demandez à votre hébergeur de l’activer."
 
 #. translators: %s: A file size.
 #: src/Admin/setup.php:552
@@ -1294,7 +1294,7 @@ msgstr "Vous pouvez importer des fichiers PDF et les extraits de lecture sont cr
 
 #: src/Admin/setup.php:566
 msgid "PDF books work: the pages are prepared in the browser of the person uploading. With the programs Poppler and Bubblewrap and the setting PUBLILEAF_PDF_TOOLS_DIR the server does this itself."
-msgstr "Les livres PDF fonctionnent : les pages sont préparées dans le navigateur de la personne qui les importe. Avec les programmes Poppler et Bubblewrap et le réglage PUBLILEAF_PDF_TOOLS_DIR, le serveur s’en charge lui-même."
+msgstr "Les livres PDF fonctionnent : les pages sont préparées dans le navigateur de la personne qui les importe. Avec les programmes Poppler et Bubblewrap et le réglage PUBLILEAF_PDF_TOOLS_DIR, le serveur s’en charge lui-même."
 
 #: src/Admin/setup.php:570
 msgid "Selling books"
@@ -1504,42 +1504,42 @@ msgstr "Aucun extrait"
 #, php-format
 msgid "Reading sample: %d section"
 msgid_plural "Reading sample: %d sections"
-msgstr[0] "Extrait : %d section"
-msgstr[1] "Extrait : %d sections"
+msgstr[0] "Extrait : %d section"
+msgstr[1] "Extrait : %d sections"
 
 #. translators: %d: Number of pages.
 #: src/Assistant/books.php:145
 #, php-format
 msgid "Reading sample: %d page"
 msgid_plural "Reading sample: %d pages"
-msgstr[0] "Extrait : %d page"
-msgstr[1] "Extrait : %d pages"
+msgstr[0] "Extrait : %d page"
+msgstr[1] "Extrait : %d pages"
 
 #. translators: %s: Price of the book in the shop.
 #: src/Assistant/books.php:150
 #, php-format
 msgid "in the shop: %s"
-msgstr "en boutique : %s"
+msgstr "en boutique : %s"
 
 #: src/Assistant/books.php:167
 msgid "Almost done: only publishing is left"
-msgstr "Presque terminé : il ne reste qu’à publier"
+msgstr "Presque terminé : il ne reste qu’à publier"
 
 #: src/Assistant/books.php:168
 msgid "Almost done: save it for approval"
-msgstr "Presque terminé : enregistrer pour validation"
+msgstr "Presque terminé : enregistrer pour validation"
 
 #: src/Assistant/books.php:171
 msgid "Next: choose the book file"
-msgstr "Ensuite : choisir le fichier du livre"
+msgstr "Ensuite : choisir le fichier du livre"
 
 #: src/Assistant/books.php:172
 msgid "Next: check the book details"
-msgstr "Ensuite : vérifier les informations"
+msgstr "Ensuite : vérifier les informations"
 
 #: src/Assistant/books.php:173
 msgid "Next: choose the reading sample"
-msgstr "Ensuite : choisir l’extrait"
+msgstr "Ensuite : choisir l’extrait"
 
 #: src/Assistant/books.php:189
 msgid "Next you choose the book file. That takes about 1 minute."
@@ -1576,7 +1576,7 @@ msgstr "Extrait de lecture"
 #: src/Assistant/progress.php:518 src/Assistant/screens.php:790
 #, php-format
 msgid "Cover of “%s”"
-msgstr "Couverture de « %s »"
+msgstr "Couverture de « %s »"
 
 #: src/Assistant/screens.php:114
 msgid "More settings"
@@ -1600,7 +1600,7 @@ msgstr "La page du livre n’est pas en ligne"
 #: src/Assistant/screens.php:158 src/Assistant/screens.php:250
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
-msgstr "Étape %1$d sur %2$d : %3$s"
+msgstr "Étape %1$d sur %2$d : %3$s"
 
 #: src/Assistant/screens.php:166
 msgid "File"
@@ -1660,7 +1660,7 @@ msgstr "Impossible d’enregistrer cette étape. Vérifiez vos choix et réessay
 #: src/Assistant/screens.php:306
 #, php-format
 msgid "Online now: %s."
-msgstr "En ligne actuellement : %s."
+msgstr "En ligne actuellement : %s."
 
 #: src/Assistant/screens.php:366
 msgid "Choose your book file"
@@ -1716,7 +1716,7 @@ msgstr "Je ne sais pas quel fichier prendre"
 
 #: src/Assistant/screens.php
 msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too."
-msgstr "Prenez le fichier que vous donneriez aussi à vos lecteurs. Les fichiers Word ne fonctionnent pas tels quels : enregistrez d’abord le livre au format EPUB 3. LibreOffice l’exporte depuis le menu « Fichier », et Pages sait aussi exporter en EPUB."
+msgstr "Prenez le fichier que vous donneriez aussi à vos lecteurs. Les fichiers Word ne fonctionnent pas tels quels : enregistrez d’abord le livre au format EPUB 3. LibreOffice l’exporte depuis le menu « Fichier », et Pages sait aussi exporter en EPUB."
 
 #: src/Assistant/screens.php:412
 msgid "Create a separate draft even if I already uploaded this file"
@@ -1734,7 +1734,7 @@ msgstr "Enregistrer et continuer"
 
 #: src/Assistant/screens.php:454
 msgid "Are these details right?"
-msgstr "Ces informations sont-elles correctes ?"
+msgstr "Ces informations sont-elles correctes ?"
 
 #: src/Assistant/screens.php:455
 msgid "We read them from your file. This is exactly what people will see on the website."
@@ -1773,7 +1773,7 @@ msgstr "Enregistrer l’extrait et continuer"
 
 #: src/Assistant/screens.php:528
 msgid "What may people read first?"
-msgstr "Que peut-on lire à l’avance ?"
+msgstr "Que peut-on lire à l’avance ?"
 
 #: src/Assistant/screens.php:529
 msgid "Tap the sections that everyone may read for free. The rest stays private."
@@ -1790,7 +1790,7 @@ msgstr "Pour un livre de texte, l’extrait peut montrer au maximum 40 pour cent
 #: src/Assistant/screens.php:565
 #, php-format
 msgid "Selected: %1$d. The sample is %2$d percent full."
-msgstr "Sélection : %1$d. L’extrait est rempli à %2$d pour cent."
+msgstr "Sélection : %1$d. L’extrait est rempli à %2$d pour cent."
 
 #. translators: 1: Sections selected, 2: Most that a sample may contain.
 #: src/Assistant/screens.php:569
@@ -1836,11 +1836,11 @@ msgstr "Lire l’extrait"
 
 #: src/Assistant/screens.php:708
 msgid "All correct? Then put it on the website"
-msgstr "Tout est correct ? Alors, en ligne !"
+msgstr "Tout est correct ? Alors, en ligne !"
 
 #: src/Assistant/screens.php:709
 msgid "Unticked means it stays private. You can change or withdraw everything later."
-msgstr "Case décochée : reste privé. Vous pourrez tout modifier ou retirer plus tard."
+msgstr "Case décochée : reste privé. Vous pourrez tout modifier ou retirer plus tard."
 
 #: src/Assistant/screens.php:713
 msgid "Your book is waiting for approval"
@@ -1852,7 +1852,7 @@ msgstr "Vous n’avez rien d’autre à faire. Un administrateur le vérifie et 
 
 #: src/Assistant/screens.php:718
 msgid "All correct? Then ask for approval"
-msgstr "Tout est correct ? Alors, demandez la validation"
+msgstr "Tout est correct ? Alors, demandez la validation"
 
 #: src/Assistant/screens.php:719
 msgid "An administrator checks your book and puts it online."
@@ -1926,7 +1926,7 @@ msgstr "Autoriser l’extrait de lecture"
 #: src/Assistant/screens.php:806
 #, php-format
 msgid "%s, each page marked “Reading sample”"
-msgstr "%s, chaque page avec la mention « Extrait de lecture »"
+msgstr "%s, chaque page avec la mention « Extrait de lecture »"
 
 #. translators: %s: List of sections or pages.
 #: src/Assistant/screens.php:806
@@ -1937,19 +1937,19 @@ msgstr "L’extrait actuellement en ligne"
 #: src/Assistant/screens.php:826
 #, php-format
 msgid "“%s” is now visible to everyone."
-msgstr "« %s » est maintenant visible par tout le monde."
+msgstr "« %s » est maintenant visible par tout le monde."
 
 #. translators: %s: Book title.
 #: src/Assistant/screens.php:830
 #, php-format
 msgid "“%s” is saved. You can publish it again at any time."
-msgstr "« %s » est enregistré. Vous pouvez le publier à nouveau à tout moment."
+msgstr "« %s » est enregistré. Vous pouvez le publier à nouveau à tout moment."
 
 #. translators: %s: Names of the parts, such as the cover and the reading sample.
 #: src/Assistant/screens.php:834
 #, php-format
 msgid "Still public without the page: %s. Remove these ticks too if nothing should be visible."
-msgstr "Toujours public sans la page : %s. Décochez aussi ces cases si rien ne doit rester visible."
+msgstr "Toujours public sans la page : %s. Décochez aussi ces cases si rien ne doit rester visible."
 
 #: src/Assistant/screens.php:839
 msgid "View the book on the website"
@@ -1965,7 +1965,7 @@ msgstr "le vendre en boutique"
 
 #: src/Assistant/screens.php:874
 msgid "Next you can:"
-msgstr "Vous pouvez ensuite :"
+msgstr "Vous pouvez ensuite :"
 
 #: src/Catalogue/book-details.php:20
 msgid "German"
@@ -2172,8 +2172,8 @@ msgid "Download paths could not be relinked (%s)."
 msgstr "Impossible de relier à nouveau les chemins de téléchargement (%s)."
 
 #: src/Commerce/consent.php:32
-msgid "I want the download to start immediately and know that I lose my right of withdrawal once it starts."
-msgstr "Je souhaite que le téléchargement commence immédiatement et je sais que je perds mon droit de rétractation dès son début."
+msgid "I expressly agree that the download may start before the withdrawal period ends. I know that I lose my right of withdrawal once the download starts."
+msgstr "J’accepte expressément que le téléchargement commence avant la fin du délai de rétractation. Je sais que je perds mon droit de rétractation dès que le téléchargement commence."
 
 #: src/Commerce/consent.php:39
 msgid "Please consent to the immediate download to order this book."
@@ -2185,7 +2185,7 @@ msgstr "Consentement au téléchargement PubliLeaf"
 
 #: src/Commerce/consent.php:66
 msgid "Require consent to an immediate download at checkout"
-msgstr "Exiger à la caisse le consentement au téléchargement immédiat"
+msgstr "Exiger lors du paiement le consentement au téléchargement immédiat"
 
 #: src/Commerce/consent.php:68
 msgid "Have the wording checked for your shop before you sell. PubliLeaf does not decide whether it meets your legal duties."
@@ -2203,7 +2203,7 @@ msgstr "L’acheteur a consenti au téléchargement immédiat."
 #: src/Commerce/woocommerce.php:107
 #, php-format
 msgid "Included formats: %s"
-msgstr "Formats inclus : %s"
+msgstr "Formats inclus : %s"
 
 #: src/Commerce/woocommerce.php:430
 msgid "View in shop"
@@ -2417,7 +2417,7 @@ msgid "Download support report"
 msgstr "Télécharger le rapport d’assistance"
 
 msgid "The book was taken off the website, but another action is still working on it and may put it back. Use “Take offline” again in a moment."
-msgstr "Le livre a été retiré du site, mais une autre action est encore en cours et peut le republier. Cliquez de nouveau sur « Mettre hors ligne » dans un instant."
+msgstr "Le livre a été retiré du site, mais une autre action est encore en cours et peut le republier. Cliquez de nouveau sur « Mettre hors ligne » dans un instant."
 
 msgid "Archive"
 msgstr "Archiver"
@@ -2445,14 +2445,14 @@ msgstr "Ce livre est encore en vente dans la boutique et ne peut pas être archi
 
 #, php-format
 msgid "“%s” is archived. Nothing was deleted."
-msgstr "« %s » est archivé. Rien n’a été supprimé."
+msgstr "« %s » est archivé. Rien n’a été supprimé."
 
 #, php-format
 msgid "“%s” is back in your books."
-msgstr "« %s » est de retour parmi vos livres."
+msgstr "« %s » est de retour parmi vos livres."
 
 msgid "The book was taken off the website, but a shop product still sells one of its files, and another action is still working on the book and may put it back. Use “Take offline” again in a moment."
-msgstr "Le livre a été retiré du site, mais un produit de la boutique vend encore l’un de ses fichiers, et une autre action travaille encore sur le livre et peut le republier. Cliquez de nouveau sur « Mettre hors ligne » dans un instant."
+msgstr "Le livre a été retiré du site, mais un produit de la boutique vend encore l’un de ses fichiers, et une autre action travaille encore sur le livre et peut le republier. Cliquez de nouveau sur « Mettre hors ligne » dans un instant."
 
 msgid "Building the reading sample stopped before it finished."
 msgstr "La préparation de l’extrait s’est arrêtée avant la fin."
@@ -2461,7 +2461,7 @@ msgid "Processing your file stopped before it finished. Upload the file again."
 msgstr "Le traitement de votre fichier s’est arrêté avant la fin. Envoyez de nouveau le fichier."
 
 msgid "This server gives such a step %d seconds. If it stops again, the book may need more time or memory than the server allows; ask your host to raise the limits."
-msgstr "Ce serveur accorde %d secondes à une telle étape. Si elle s’arrête encore, le livre demande peut-être plus de temps ou de mémoire que le serveur n’en accorde ; demandez à votre hébergeur d’augmenter ces limites."
+msgstr "Ce serveur accorde %d secondes à une telle étape. Si elle s’arrête encore, le livre demande peut-être plus de temps ou de mémoire que le serveur n’en accorde ; demandez à votre hébergeur d’augmenter ces limites."
 
 msgid "Discard"
 msgstr "Abandonner"
@@ -2479,7 +2479,7 @@ msgstr "Impossible de mettre la couverture à jour. Vérifiez que le texte de re
 
 #: src/Admin/listing.php:41
 msgid "The entry could not be saved. Enter a public title and check that no text is too long: title and name up to 200 characters, the short text up to 1000."
-msgstr "Impossible d’enregistrer la fiche. Saisissez un titre public et vérifiez qu’aucun texte n’est trop long : 200 caractères au maximum pour le titre et le nom, 1000 pour le texte court."
+msgstr "Impossible d’enregistrer la fiche. Saisissez un titre public et vérifiez qu’aucun texte n’est trop long : 200 caractères au maximum pour le titre et le nom, 1000 pour le texte court."
 
 #: src/Admin/messages.php:118
 msgid "This selection does not work. Choose only numbers that exist in the book and leave part of the book out of the sample."
@@ -2506,7 +2506,7 @@ msgid "Go back, reload the page and send it again."
 msgstr "Revenez en arrière, rechargez la page et envoyez à nouveau."
 
 msgid "If your text is gone there, you can copy it from here:"
-msgstr "Si votre texte n’y est plus, vous pouvez le copier ici :"
+msgstr "Si votre texte n’y est plus, vous pouvez le copier ici :"
 
 msgid "Please send this again"
 msgstr "Veuillez envoyer à nouveau"
@@ -2544,15 +2544,15 @@ msgstr "non vérifié"
 
 #: src/Admin/commerce.php:30
 msgid "The private folder belongs to another website or an earlier address of this one, so nothing was changed. Ask the person who manages this website to look at PubliLeaf → Setup."
-msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci, rien n’a donc été modifié. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
+msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci, rien n’a donc été modifié. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
 
 #: src/Admin/delete-book.php:58
 msgid "The private folder belongs to another website or an earlier address of this one, so its files cannot be removed. The setup screen says what to do."
-msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci : ses fichiers ne peuvent pas être supprimés. L’écran de configuration indique la marche à suivre."
+msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci : ses fichiers ne peuvent pas être supprimés. L’écran de configuration indique la marche à suivre."
 
 #: src/Admin/messages.php:109
 msgid "The private folder belongs to another website or an earlier address of this one, so nothing in it was changed. Ask the person who manages this website to look at PubliLeaf → Setup."
-msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci, rien n’y a donc été modifié. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
+msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse de celui-ci, rien n’y a donc été modifié. Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
 
 #: src/Admin/setup.php:55
 msgid "The private folder belongs to another website, or to this one under an earlier address. Until you decide, PubliLeaf changes and deletes nothing in it. Downloads and reading samples keep working."
@@ -2566,7 +2566,7 @@ msgstr "Décider dans la configuration"
 #: src/Admin/setup.php:517
 #, php-format
 msgid "Address noted in the folder: %s"
-msgstr "Adresse notée dans le dossier : %s"
+msgstr "Adresse notée dans le dossier : %s"
 
 #: src/Admin/setup.php:520
 msgid "This website has moved"
@@ -2598,7 +2598,7 @@ msgstr "Le dossier privé appartient à un autre site ou à une ancienne adresse
 
 #: src/Admin/delete-book.php:59
 msgid "Book files are removed only after someone who manages this website has confirmed under PubliLeaf → Setup that no other website uses the private folder."
-msgstr "Les fichiers des livres ne sont supprimés qu’après que la personne qui gère ce site a confirmé, sous « PubliLeaf → Configuration », qu’aucun autre site n’utilise le dossier privé."
+msgstr "Les fichiers des livres ne sont supprimés qu’après que la personne qui gère ce site a confirmé, sous « PubliLeaf → Configuration », qu’aucun autre site n’utilise le dossier privé."
 
 #: src/Admin/setup.php:457
 msgid "PubliLeaf removes no book files until you have confirmed that no other website uses the private folder."
@@ -2606,17 +2606,23 @@ msgstr "PubliLeaf ne supprime aucun fichier de livre tant que vous n’avez pas 
 
 #: src/Admin/setup.php:541
 msgid "Is the folder used by this website alone?"
-msgstr "Ce site est-il le seul à utiliser le dossier ?"
+msgstr "Ce site est-il le seul à utiliser le dossier ?"
 
 #: src/Admin/setup.php:542
 msgid "The folder held books before PubliLeaf began to note which website it belongs to. A copy of this website, for example for testing, may use the same folder. Until you confirm, PubliLeaf removes no book files. If this website is such a copy, do not confirm, but give it a folder of its own."
 msgstr "Le dossier contenait déjà des livres avant que PubliLeaf ne note à quel site il appartient. Une copie de ce site, par exemple pour des essais, peut utiliser le même dossier. Tant que vous n’avez pas confirmé, PubliLeaf ne supprime aucun fichier de livre. Si ce site est une telle copie, ne confirmez pas, mais donnez-lui son propre dossier."
 
 #. translators: %s: Product name.
+#: src/Commerce/woocommerce.php:480
+#, php-format
+msgid "The product “%s” stays a draft, because only someone who may publish books can put a book on sale."
+msgstr "Le produit « %s » reste un brouillon, car seule une personne autorisée à publier des livres peut mettre un livre en vente."
+
+#. translators: %s: Product name.
 #: src/Commerce/woocommerce.php:472
 #, php-format
 msgid "The product “%s” stays a draft, because nobody checked its book file. Check that file, make sure the book uses it, and approve the catalogue entry again. Then publish the product."
-msgstr "Le produit « %s » reste un brouillon, car personne n’a vérifié son fichier. Vérifiez ce fichier, assurez-vous que le livre l’utilise et approuvez à nouveau la fiche. Publiez ensuite le produit."
+msgstr "Le produit « %s » reste un brouillon, car personne n’a vérifié son fichier. Vérifiez ce fichier, assurez-vous que le livre l’utilise et approuvez à nouveau la fiche. Publiez ensuite le produit."
 
 #: src/Admin/listing.php:52
 #: src/Catalogue/listings.php:66
@@ -2631,7 +2637,7 @@ msgstr "Une copie de ce site avec une version plus ancienne de PubliLeaf ne tien
 #: src/Admin/messages.php:114
 #, php-format
 msgid "This book holds this content under two file types, so PubliLeaf cannot tell which one was checked and does not switch to it. To use the file, upload it as a new book and tick “%1$s” under “%2$s”."
-msgstr "Ce livre contient le même contenu sous deux types de fichier. PubliLeaf ne peut pas savoir lequel a été vérifié et ne passe donc pas à ce fichier. Pour l’utiliser, importez-le comme nouveau livre et cochez « %1$s » sous « %2$s »."
+msgstr "Ce livre contient le même contenu sous deux types de fichier. PubliLeaf ne peut pas savoir lequel a été vérifié et ne passe donc pas à ce fichier. Pour l’utiliser, importez-le comme nouveau livre et cochez « %1$s » sous « %2$s »."
 
 #: src/Admin/setup.php:635
 msgid "If this website is a copy of another one, do not move the folder, because the original uses it. Give the copy a folder of its own."
@@ -2673,29 +2679,29 @@ msgstr "les styles sont incomplets ou endommagés"
 #. translators: 1: File inside the book. 2: Name of an element.
 #, php-format
 msgid "File %1$s: remove the element <%2$s> or write it in the usual way. If you do not see it, look inside comments."
-msgstr "Fichier %1$s : supprimez l’élément <%2$s> ou écrivez-le sous sa forme habituelle. Si vous ne le voyez pas, regardez dans les commentaires."
+msgstr "Fichier %1$s : supprimez l’élément <%2$s> ou écrivez-le sous sa forme habituelle. Si vous ne le voyez pas, regardez dans les commentaires."
 
 #: src/Admin/messages.php
 #. translators: 1: File inside the book. 2: Name of an attribute.
 #, php-format
 msgid "File %1$s: remove the attribute %2$s."
-msgstr "Fichier %1$s : supprimez l’attribut %2$s."
+msgstr "Fichier %1$s : supprimez l’attribut %2$s."
 
 #: src/Admin/messages.php
 #. translators: %s: File inside the book.
 #, php-format
 msgid "File %s: remove the comment or processing instruction that could be read as page content."
-msgstr "Fichier %s : supprimez le commentaire ou l’instruction de traitement qui pourrait être lu comme contenu de la page."
+msgstr "Fichier %s : supprimez le commentaire ou l’instruction de traitement qui pourrait être lu comme contenu de la page."
 
 #: src/Admin/messages.php
 #. translators: %s: File inside the book.
 #, php-format
 msgid "File %s: remove the empty <style/> element."
-msgstr "Fichier %s : supprimez l’élément <style/> vide."
+msgstr "Fichier %s : supprimez l’élément <style/> vide."
 
 #: src/Admin/wizard.php
 msgid "File %1$s: %2$s."
-msgstr "Fichier %1$s : %2$s."
+msgstr "Fichier %1$s : %2$s."
 
 #: src/Admin/messages.php
 msgid "the styles are declared in another encoding than UTF-8"
@@ -2721,7 +2727,7 @@ msgstr "La vérification du fichier a pris trop de temps et a été interrompue.
 #: src/Admin/edition.php
 #, php-format
 msgid "Image description: %s"
-msgstr "Description de l’image : %s"
+msgstr "Description de l’image : %s"
 
 #: src/Admin/messages.php:100
 msgid "Preparing the PDF took too long and was stopped. Try again in a moment. If it happens again, choose fewer pages or save the PDF with smaller pictures."
@@ -2743,11 +2749,11 @@ msgid "This time no address opened the folder. PubliLeaf cannot take the warning
 msgstr "Cette fois, aucune adresse n’a ouvert le dossier. PubliLeaf ne peut pourtant pas retirer l’avertissement de lui-même, car il ne peut pas non plus lire son propre fichier de test dans le dossier des fichiers envoyés. Il se peut que le serveur protège ce dossier, qu’un pare-feu refuse les requêtes du serveur vers lui-même ou que l’adresse de ce site mène encore à un autre serveur."
 
 msgid "Wait until the address of this website leads to this server. Then copy one book file into the private folder as test.jpg, test.pdf, test.epub, test.cbz, test.json and test (without an ending), with the same owner and permissions as the book files. Open each on another device, under the address in the warning above. If one of them appears or downloads, the folder is still open. Remove the copies afterwards, or ask your hosting provider to check. Only then choose “I have checked it”."
-msgstr "Attendez que l’adresse de ce site mène à ce serveur. Copiez ensuite un fichier de livre dans le dossier privé sous les noms test.jpg, test.pdf, test.epub, test.cbz, test.json et test (sans extension), avec le même propriétaire et les mêmes droits que les fichiers de livres. Ouvrez chacun sur un autre appareil, à l’adresse indiquée dans l’avertissement ci-dessus. Si l’un d’eux s’affiche ou se télécharge, le dossier est encore ouvert. Supprimez ensuite ces copies, ou demandez à votre hébergeur de vérifier. Choisissez « Je l’ai vérifié » seulement après."
+msgstr "Attendez que l’adresse de ce site mène à ce serveur. Copiez ensuite un fichier de livre dans le dossier privé sous les noms test.jpg, test.pdf, test.epub, test.cbz, test.json et test (sans extension), avec le même propriétaire et les mêmes droits que les fichiers de livres. Ouvrez chacun sur un autre appareil, à l’adresse indiquée dans l’avertissement ci-dessus. Si l’un d’eux s’affiche ou se télécharge, le dossier est encore ouvert. Supprimez ensuite ces copies, ou demandez à votre hébergeur de vérifier. Choisissez « Je l’ai vérifié » seulement après."
 
 #: src/Admin/edition.php:40
 msgid "The last watermarked copy did not arrive completely. Your draft is unchanged. If the download was not cancelled, the server probably stopped too early: ask your hosting provider to allow at least 5 minutes for a request."
-msgstr "La dernière copie filigranée n’est pas arrivée en entier. Votre brouillon est inchangé. Si personne n’a interrompu le téléchargement, le serveur s’est probablement arrêté trop tôt : demandez à votre hébergeur d’autoriser au moins 5 minutes par requête."
+msgstr "La dernière copie filigranée n’est pas arrivée en entier. Votre brouillon est inchangé. Si personne n’a interrompu le téléchargement, le serveur s’est probablement arrêté trop tôt : demandez à votre hébergeur d’autoriser au moins 5 minutes par requête."
 
 #: src/Admin/edition.php:42
 msgid "The last watermarked copy was not made."
@@ -2758,7 +2764,7 @@ msgid "Making the copy can take several minutes. Keep this page open until the d
 msgstr "La création de la copie peut prendre plusieurs minutes. Gardez cette page ouverte jusqu’au début du téléchargement."
 
 msgid "Check that no web address opens the private folder, and wait until the address of this website leads to this server. Only then choose “I have checked it”."
-msgstr "Vérifiez qu’aucune adresse web n’ouvre le dossier privé et attendez que l’adresse de ce site mène à ce serveur. Choisissez « Je l’ai vérifié » seulement ensuite."
+msgstr "Vérifiez qu’aucune adresse web n’ouvre le dossier privé et attendez que l’adresse de ce site mène à ce serveur. Choisissez « Je l’ai vérifié » seulement ensuite."
 
 msgid "The sample leaves out very large and very small pictures, drawings and any picture after the twelfth."
 msgstr "L’extrait laisse de côté les images très grandes ou très petites, les dessins et toute image après la douzième."
@@ -2804,8 +2810,8 @@ msgid "If you change the text size or the colours while reading a sample, or ask
 msgstr "Si vous modifiez la taille du texte ou les couleurs pendant la lecture d’un extrait, ou demandez à mémoriser votre page dans un livre, votre navigateur enregistre ces choix. Ce site ne les reçoit pas et ne dépose aucun cookie pour cela."
 
 #: src/Admin/privacy.php:24
-msgid "If you are asked at checkout to consent to an immediate download, your order records that you did, in some checkouts with the time. This is part of an export of your personal data and stays with the order, also when the order is anonymised."
-msgstr "Si l’on vous demande, au moment de payer, de consentir à un téléchargement immédiat, votre commande enregistre que vous l’avez fait, avec l’heure pour certaines pages de paiement. Cette information figure dans l’export de vos données personnelles et reste avec la commande, même lorsque la commande est anonymisée."
+msgid "If you are asked to agree to the start of a download before the withdrawal period ends, your order records that you did, with the text and the time. It serves as proof. This is part of an export of your personal data and stays with the order, also when the order is anonymised."
+msgstr "Si l’on vous demande d’accepter qu’un téléchargement commence avant la fin du délai de rétractation, votre commande enregistre que vous l’avez fait, avec le texte et l’heure. Cela sert de preuve. Cette information figure dans l’export de vos données personnelles et reste avec la commande, même lorsque la commande est anonymisée."
 
 #: src/Admin/privacy.php:26
 msgid "The book software of this website, PubliLeaf, sends none of this to other services."
@@ -2829,7 +2835,7 @@ msgstr "A consenti au téléchargement immédiat avec la commande."
 #: src/Commerce/woocommerce.php:541
 #, php-format
 msgid "The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf."
-msgstr "Le produit « %s » reste un brouillon, car il ne correspond plus au fichier de livre pour lequel il a été créé, et PubliLeaf ne peut pas le vendre ainsi. Mettez-le à la corbeille et créez-en un nouveau depuis le livre dans PubliLeaf."
+msgstr "Le produit « %s » reste un brouillon, car il ne correspond plus au fichier de livre pour lequel il a été créé, et PubliLeaf ne peut pas le vendre ainsi. Mettez-le à la corbeille et créez-en un nouveau depuis le livre dans PubliLeaf."
 
 #: src/Admin/commerce.php
 msgid "Download limits and copy mark saved."
@@ -2861,7 +2867,7 @@ msgstr "Les fichiers EPUB et BD reçoivent à la fin une page avec le code et un
 
 #: src/Admin/privacy.php
 msgid "If a book is sold with a copy mark, your order gets a random code that is written into the EPUB and comic files you download. The code is stored with the order, is part of an export of your personal data and stays with the order, also when the order is anonymised. For some books the files also show the name from your billing details; the shop says so before you buy. The files do not hold your email or postal address."
-msgstr "Si un livre est vendu avec un marquage, votre commande reçoit un code aléatoire inscrit dans les fichiers EPUB et BD que vous téléchargez. Le code est conservé avec la commande, fait partie de l’export de vos données personnelles et reste avec la commande, même lorsqu’elle est anonymisée. Pour certains livres, les fichiers affichent aussi le nom figurant dans vos coordonnées de facturation ; la boutique le signale avant l’achat. Les fichiers ne contiennent ni votre adresse e-mail ni votre adresse postale."
+msgstr "Si un livre est vendu avec un marquage, votre commande reçoit un code aléatoire inscrit dans les fichiers EPUB et BD que vous téléchargez. Le code est conservé avec la commande, fait partie de l’export de vos données personnelles et reste avec la commande, même lorsqu’elle est anonymisée. Pour certains livres, les fichiers affichent aussi le nom figurant dans vos coordonnées de facturation ; la boutique le signale avant l’achat. Les fichiers ne contiennent ni votre adresse e-mail ni votre adresse postale."
 
 #: src/Commerce/copies.php
 msgid "Your copy"
@@ -2887,7 +2893,7 @@ msgstr "Les livres marqués de cette commande portent le code %s dans leurs fich
 #: src/Commerce/copies.php
 #, php-format
 msgid "Copy code: %s"
-msgstr "Code de l’exemplaire : %s"
+msgstr "Code de l’exemplaire : %s"
 
 #: src/Commerce/copies.php
 msgid "Copy code"
@@ -2971,7 +2977,7 @@ msgstr "fichier du livre (%s)"
 
 #: src/Admin/shop-import.php
 msgid "Tick the products that are books. Each becomes a private draft. The product stays as it is: its price, files and orders do not change. Nothing becomes public until you approve it."
-msgstr "Cochez les produits qui sont des livres. Chacun devient un brouillon privé. Le produit reste tel quel : son prix, ses fichiers et ses commandes ne changent pas. Rien ne devient public avant votre approbation."
+msgstr "Cochez les produits qui sont des livres. Chacun devient un brouillon privé. Le produit reste tel quel : son prix, ses fichiers et ses commandes ne changent pas. Rien ne devient public avant votre approbation."
 
 #: src/Admin/shop-import.php
 msgid "There is no product without a book."
@@ -2989,7 +2995,7 @@ msgstr "Ce qui se passe"
 #. translators: %s: Book title.
 #, php-format
 msgid "Connect with your book “%s”. No new book is made."
-msgstr "Relier à votre livre « %s ». Aucun nouveau livre n’est créé."
+msgstr "Relier à votre livre « %s ». Aucun nouveau livre n’est créé."
 
 #: src/Admin/shop-import.php
 msgid "Import the ticked products"
@@ -2997,13 +3003,13 @@ msgstr "Reprendre les produits cochés"
 
 #: src/Admin/shop-import.php
 msgid "These drafts were made. Add the author and check the details:"
-msgstr "Ces brouillons ont été créés. Ajoutez l’auteur et vérifiez les informations :"
+msgstr "Ces brouillons ont été créés. Ajoutez l’auteur et vérifiez les informations :"
 
 #: src/Admin/shop-import.php
 #. translators: %s: File names.
 #, php-format
 msgid "These sale files could not be copied into the book. Upload them in the book if you need them: %s"
-msgstr "Ces fichiers de vente n’ont pas pu être copiés dans le livre. Ajoutez-les au livre si vous en avez besoin : %s"
+msgstr "Ces fichiers de vente n’ont pas pu être copiés dans le livre. Ajoutez-les au livre si vous en avez besoin : %s"
 
 #: src/Admin/shop-import.php
 #. translators: %s: Product names.
@@ -3015,13 +3021,13 @@ msgstr "Un autre compte a commencé à reprendre ces produits sans terminer. Dem
 #. translators: %s: Product names.
 #, php-format
 msgid "These products were not imported. Reload the list and try again: %s"
-msgstr "Ces produits n’ont pas été repris. Rechargez la liste et réessayez : %s"
+msgstr "Ces produits n’ont pas été repris. Rechargez la liste et réessayez : %s"
 
 #: src/Admin/shop-import.php
 #. translators: %s: Product name.
 #, php-format
 msgid "This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there."
-msgstr "Ce livre est relié au produit « %s » de la boutique. Dès que le produit est publié et la page du livre approuvée, la page affiche son prix et y mène."
+msgstr "Ce livre est relié au produit « %s » de la boutique. Dès que le produit est publié et la page du livre approuvée, la page affiche son prix et y mène."
 
 #: src/Admin/shop-import.php
 msgid "Edit product"
@@ -3062,7 +3068,7 @@ msgstr "Lecture gratuite"
 #: src/Assistant/screens.php
 #, php-format
 msgid "Show preview: %s"
-msgstr "Afficher l’aperçu : %s"
+msgstr "Afficher l’aperçu : %s"
 
 #: src/Assistant/screens.php
 msgid "Preview"
@@ -3083,7 +3089,7 @@ msgstr "Choisir l’extrait"
 #: src/Admin/book-list.php
 #, php-format
 msgid "Still missing: %s"
-msgstr "Il manque encore : %s"
+msgstr "Il manque encore : %s"
 
 #: src/Admin/book-list.php
 msgid "More actions"
@@ -3149,45 +3155,45 @@ msgstr "Les pages d’un PDF gardent leur taille et se lisent mal sur un télép
 #: src/Assistant/mail.php
 #, php-format
 msgid "“%s” is waiting for your approval"
-msgstr "« %s » attend votre validation"
+msgstr "« %s » attend votre validation"
 
 #. translators: 1: Name of an account, 2: Book title.
 #: src/Assistant/mail.php
 #, php-format
 msgid "%1$s saved the book “%2$s” for approval."
-msgstr "%1$s a enregistré le livre « %2$s » pour validation."
+msgstr "%1$s a enregistré le livre « %2$s » pour validation."
 
 #: src/Assistant/mail.php
 msgid "Check it here:"
-msgstr "Vérifiez-le ici :"
+msgstr "Vérifiez-le ici :"
 
 #. translators: Book title.
 #: src/Assistant/mail.php
 #, php-format
 msgid "“%s” is approved"
-msgstr "« %s » est validé"
+msgstr "« %s » est validé"
 
 #. translators: Book title.
 #: src/Assistant/mail.php
 #, php-format
 msgid "Your book “%s” was checked and is online:"
-msgstr "Votre livre « %s » a été vérifié et est en ligne :"
+msgstr "Votre livre « %s » a été vérifié et est en ligne :"
 
 #. translators: Book title.
 #: src/Assistant/mail.php
 #, php-format
 msgid "“%s” was sent back to you"
-msgstr "« %s » vous a été renvoyé"
+msgstr "« %s » vous a été renvoyé"
 
 #. translators: Book title.
 #: src/Assistant/mail.php
 #, php-format
 msgid "Your book “%s” was checked. Before it is approved, please change this:"
-msgstr "Votre livre « %s » a été vérifié. Avant sa validation, veuillez modifier ceci :"
+msgstr "Votre livre « %s » a été vérifié. Avant sa validation, veuillez modifier ceci :"
 
 #: src/Assistant/mail.php
 msgid "Open the book, change it and save it for approval again:"
-msgstr "Ouvrez le livre, modifiez-le et enregistrez-le de nouveau pour validation :"
+msgstr "Ouvrez le livre, modifiez-le et enregistrez-le de nouveau pour validation :"
 
 #: src/Assistant/screens.php
 msgid "The book was sent back. Its author sees your reason."
@@ -3199,19 +3205,19 @@ msgstr "Écrivez ce qu’il faut modifier, pour que l’auteur sache quoi faire.
 
 #: src/Assistant/screens.php
 msgid "Your book was sent back. Please change this and save it for approval again:"
-msgstr "Votre livre a été renvoyé. Veuillez modifier ceci et l’enregistrer de nouveau pour validation :"
+msgstr "Votre livre a été renvoyé. Veuillez modifier ceci et l’enregistrer de nouveau pour validation :"
 
 #: src/Assistant/screens.php
 msgid "This book was sent back with this reason:"
-msgstr "Ce livre a été renvoyé avec cette explication :"
+msgstr "Ce livre a été renvoyé avec cette explication :"
 
 #: src/Assistant/screens.php
 msgid "Not ready yet? Send it back"
-msgstr "Pas encore prêt ? Le renvoyer"
+msgstr "Pas encore prêt ? Le renvoyer"
 
 #: src/Assistant/screens.php
 msgid "What should be changed?"
-msgstr "Que faut-il modifier ?"
+msgstr "Que faut-il modifier ?"
 
 #: src/Assistant/screens.php
 msgid "The author gets your text by email and sees it with the book. Nothing is published."
@@ -3223,7 +3229,7 @@ msgstr "Renvoyer"
 
 #: src/Assistant/books.php
 msgid "Sent back to you: open the book to read why"
-msgstr "Renvoyé : ouvrez le livre pour lire pourquoi"
+msgstr "Renvoyé : ouvrez le livre pour lire pourquoi"
 
 #: src/Admin/privacy.php
 msgid "When a book is saved for approval, approved or sent back, this website sends an email with its title, the name of the account and, if it is sent back, the reason to the accounts concerned."
@@ -3253,11 +3259,11 @@ msgstr "Annuler l’envoi"
 #: src/Assistant/sell.php
 #, php-format
 msgid "A discount set in WooCommerce applies now: %s"
-msgstr "Une réduction définie dans WooCommerce s’applique en ce moment : %s"
+msgstr "Une réduction définie dans WooCommerce s’applique en ce moment : %s"
 
 #: src/Assistant/sell.php
 msgid "Do you want to sell the book?"
-msgstr "Voulez-vous vendre le livre ?"
+msgstr "Voulez-vous vendre le livre ?"
 
 #: src/Assistant/sell.php
 msgid "Download limits and copy mark"
@@ -3277,7 +3283,7 @@ msgstr "Ouvrir dans WooCommerce"
 
 #: src/Assistant/sell.php
 msgid "Please ask the person who manages this website to look at PubliLeaf → Setup."
-msgstr "Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
+msgstr "Demandez à la personne qui gère ce site de consulter « PubliLeaf → Configuration »."
 
 #: src/Assistant/request.php
 msgid "Price"
@@ -3333,13 +3339,13 @@ msgstr "La boutique n’est pas encore prête pour les livres."
 #: src/Assistant/sell.php
 #, php-format
 msgid "The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file."
-msgstr "La boutique vend encore un fichier antérieur de ce livre sous le nom « %s ». Si vous mettez le nouveau fichier en vente, la page du livre y mène. Retirez ensuite l’ancien produit de la vente dans WooCommerce. Les personnes qui l’ont acheté gardent leur fichier."
+msgstr "La boutique vend encore un fichier antérieur de ce livre sous le nom « %s ». Si vous mettez le nouveau fichier en vente, la page du livre y mène. Retirez ensuite l’ancien produit de la vente dans WooCommerce. Les personnes qui l’ont acheté gardent leur fichier."
 
 #. translators: Product name.
 #: src/Assistant/sell.php
 #, php-format
 msgid "This book already sells through your shop product “%s”. There is nothing to do here."
-msgstr "Ce livre est déjà vendu via le produit « %s » de votre boutique. Il n’y a rien à faire ici."
+msgstr "Ce livre est déjà vendu via le produit « %s » de votre boutique. Il n’y a rien à faire ici."
 
 #: src/Assistant/sell.php
 msgid "This step is optional. The book page stays online either way."
@@ -3371,7 +3377,7 @@ msgstr "Téléchargez le fichier et gardez-en une copie, car la boutique peut li
 
 #: src/Commerce/buyer-help.php
 msgid "On a phone, tablet or computer, open the file with a reading app such as Apple Books. For a tolino or Kobo, connect the e-reader by cable and copy the file onto it. For a Kindle, use Amazon’s “Send to Kindle”."
-msgstr "Sur un téléphone, une tablette ou un ordinateur, ouvrez le fichier avec une application de lecture, par exemple Apple Livres. Reliez une liseuse tolino ou Kobo par câble et copiez-y le fichier. Pour un Kindle, utilisez « Send to Kindle » d’Amazon."
+msgstr "Sur un téléphone, une tablette ou un ordinateur, ouvrez le fichier avec une application de lecture, par exemple Apple Livres. Reliez une liseuse tolino ou Kobo par câble et copiez-y le fichier. Pour un Kindle, utilisez « Send to Kindle » d’Amazon."
 
 #: src/Commerce/buyer-help.php
 msgid "Open the comic with a comic reading app on a phone, tablet or computer. Some e-readers also take the file by cable."
@@ -3379,7 +3385,1190 @@ msgstr "Ouvrez la bande dessinée avec une application pour BD sur un téléphon
 
 #: src/Commerce/buyer-help.php
 msgid "Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best."
-msgstr "S’ouvre sur tout ordinateur, tablette ou téléphone. Les pages gardent leur taille : un grand écran convient mieux."
+msgstr "S’ouvre sur tout ordinateur, tablette ou téléphone. Les pages gardent leur taille : un grand écran convient mieux."
+
+#: src/Reservations/reservations.php:434
+msgid "Agreed to"
+msgstr "Accord donné"
+
+#: src/Reservations/reservations.php:431
+msgid "Asked for on (UTC)"
+msgstr "Demandé le (UTC)"
+
+#: src/Reservations/reservations.php:429
+msgid "Book"
+msgstr "Livre"
+
+#. translators: %s: Date. */ ?>
+#: src/Reservations/pages.php:69
+#, php-format
+msgid "Coming out on %s"
+msgstr "Parution le %s"
+
+#: src/Reservations/pages.php:231
+msgid "Confirm your address"
+msgstr "Confirmez votre adresse"
+
+#: src/Reservations/reservations.php:432
+msgid "Confirmed on (UTC)"
+msgstr "Confirmé le (UTC)"
+
+#: src/Admin/reservations.php:47
+msgid "Day the book comes out (optional)"
+msgstr "Jour de parution (facultatif)"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:238
+#, php-format
+msgid "Do you want no message about “%s”? Your address is deleted then."
+msgstr "Vous ne voulez pas de message sur « %s » ? Votre adresse sera alors supprimée."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:233
+#, php-format
+msgid "Do you want one email when “%s” is out?"
+msgstr "Voulez-vous recevoir un e-mail à la parution de « %s » ?"
+
+#: src/Reservations/reservations.php:430
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+#: src/Reservations/pages.php:130
+msgid "If the address is right, you get an email in a few minutes. Open the link in it to confirm your address. If nothing arrives, look into the spam folder."
+msgstr "Si l’adresse est correcte, vous recevrez un e-mail dans quelques minutes. Ouvrez le lien qu’il contient pour confirmer votre adresse. Si rien n’arrive, regardez dans le dossier des courriers indésirables."
+
+#: src/Admin/privacy.php:27
+msgid "If you ask for a message about a book that is not out yet, this website stores your email address, the book, your language, what you agreed to and the times. It is used for one email to confirm your address and one when the book is out. The legal basis is your consent (Article 6(1)(a) GDPR). You can withdraw it at any time with the link in every email; your address is then deleted at once. An address that is not confirmed is deleted after 7 days, a confirmed one 30 days after the message and in any case after 24 months. To prevent abuse, the website counts how often the form is sent. For this it uses check codes made from your internet address and your email address, which are removed after about two days at the latest. The legal basis for this is our legitimate interest in preventing abuse (Article 6(1)(f) GDPR)."
+msgstr "Si vous demandez un message sur un livre qui n’est pas encore paru, ce site enregistre votre adresse e-mail, le livre, votre langue, le texte que vous avez accepté et les dates. Il s’en sert pour un e-mail de confirmation de votre adresse et un autre à la parution du livre. La base juridique est votre consentement (article 6, paragraphe 1, point a, du RGPD). Vous pouvez le retirer à tout moment avec le lien présent dans chaque e-mail ; votre adresse est alors supprimée aussitôt. Une adresse non confirmée est supprimée après 7 jours, une adresse confirmée 30 jours après le message et dans tous les cas après 24 mois. Pour éviter les abus, le site compte les envois du formulaire. Il utilise pour cela des codes de contrôle calculés à partir de votre adresse internet et de votre adresse e-mail, supprimés au plus tard au bout de deux jours environ. La base juridique est ici notre intérêt légitime à prévenir les abus (article 6, paragraphe 1, point f, du RGPD)."
+
+#: src/Reservations/pages.php:212
+msgid "It works for 7 days, and only the newest one counts. Enter your address on the page of the book again to get a new link."
+msgstr "Il est valable 7 jours et seul le plus récent compte. Saisissez de nouveau votre adresse sur la page du livre pour recevoir un nouveau lien."
+
+#: src/Reservations/pages.php:77
+msgid "Leave this field empty"
+msgstr "Laissez ce champ vide"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:305
+#, php-format
+msgid "Message about “%s”"
+msgstr "Message sur « %s »"
+
+#: src/Admin/reservations.php:32
+msgid "Message when the book is out"
+msgstr "Message à la parution"
+
+#: src/Admin/reservations.php:28
+msgid "Nothing was saved. Enter the day the book comes out, or leave the field empty."
+msgstr "Rien n’a été enregistré. Indiquez le jour de parution ou laissez le champ vide."
+
+#: src/Reservations/pages.php:189
+msgid "Notifications are closed"
+msgstr "Les alertes sont fermées"
+
+#: src/Reservations/reservations.php:433
+msgid "Notified on (UTC)"
+msgstr "Averti le (UTC)"
+
+#: src/Reservations/pages.php:88
+msgid "Notify me"
+msgstr "Prévenez-moi"
+
+#: src/Admin/reservations.php:46
+msgid "Offer “Notify me” on the book page"
+msgstr "Proposer « Prévenez-moi » sur la page du livre"
+
+#: src/Reservations/pages.php:136
+msgid "Page not found"
+msgstr "Page introuvable"
+
+#: src/Reservations/pages.php:178
+msgid "Please check your email address."
+msgstr "Vérifiez votre adresse e-mail."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:296
+#, php-format
+msgid "Please confirm: message about “%s”"
+msgstr "À confirmer : message sur « %s »"
+
+#: src/Reservations/pages.php:130
+msgid "Please look into your mailbox"
+msgstr "Regardez votre boîte de réception"
+
+#: src/Reservations/pages.php:222
+msgid "Please open the link from the email again."
+msgstr "Ouvrez de nouveau le lien reçu par e-mail."
+
+#: src/Reservations/reservations.php:396
+msgid "PubliLeaf notifications about books"
+msgstr "Alertes de parution (PubliLeaf)"
+
+#: src/Admin/reservations.php:94
+msgid "PubliLeaf: text below “Notify me”"
+msgstr "PubliLeaf : texte sous « Prévenez-moi »"
+
+#: src/Admin/reservations.php:36
+msgid "Readers can leave their email address on the book page. You decide later when the message is sent. The book needs no file for this, only an approved catalogue entry."
+msgstr "Les lecteurs peuvent laisser leur adresse e-mail sur la page du livre. Vous décidez plus tard quand le message part. Le livre n’a pas besoin de fichier pour cela, seulement d’une fiche de catalogue approuvée."
+
+#: src/Admin/reservations.php:38
+msgid "Readers do not see the form yet, because the catalogue entry is not approved."
+msgstr "Les lecteurs ne voient pas encore le formulaire, car la fiche de catalogue n’est pas approuvée."
+
+#: src/Admin/reservations.php:49
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/Admin/reservations.php:29
+msgid "Saving did not work. Try again. If it happens again, tell the person who manages this website that PubliLeaf could not create its table."
+msgstr "L’enregistrement a échoué. Réessayez. Si cela se reproduit, dites à la personne qui gère ce site que PubliLeaf n’a pas pu créer sa table."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:298
+#, php-format
+msgid "Somebody entered this address to get one email when the book “%s” is out. If that was you, please confirm it here:"
+msgstr "Quelqu’un a saisi cette adresse pour recevoir un e-mail à la parution du livre « %s ». Si c’était vous, confirmez-le ici :"
+
+#: src/Reservations/pages.php:222
+msgid "That did not work"
+msgstr "Cela n’a pas fonctionné"
+
+#: src/Reservations/pages.php:181
+msgid "That did not work right now. Please try again later."
+msgstr "Cela n’a pas fonctionné pour le moment. Réessayez plus tard."
+
+#: src/Admin/reservations.php:40
+msgid "The form is hidden, because the book can be bought."
+msgstr "Le formulaire est masqué, car le livre est en vente."
+
+#: src/Reservations/pages.php:300
+msgid "The link works for 7 days. If it was not you, do nothing. The address is then deleted."
+msgstr "Le lien est valable 7 jours. Si ce n’était pas vous, ne faites rien. L’adresse sera alors supprimée."
+
+#: src/Reservations/pages.php:179
+msgid "The page was open for a long time. Please send the form again."
+msgstr "La page est restée longtemps ouverte. Renvoyez le formulaire."
+
+#: src/Reservations/pages.php:180
+msgid "The security check did not work. Please send the form again."
+msgstr "Le contrôle de sécurité a échoué. Renvoyez le formulaire."
+
+#: src/Reservations/pages.php:136
+msgid "This address does not lead anywhere."
+msgstr "Cette adresse ne mène nulle part."
+
+#: src/Reservations/pages.php:212
+msgid "This link is no longer valid"
+msgstr "Ce lien n’est plus valable"
+
+#: src/Reservations/pages.php:236
+msgid "Unsubscribe"
+msgstr "Se désinscrire"
+
+#: src/Reservations/pages.php:324
+msgid "Unsubscribe and delete the address:"
+msgstr "Se désinscrire et supprimer l’adresse :"
+
+#: src/Admin/reservations.php:97
+msgid "What readers agree to when they leave their address. Empty means the text that comes with PubliLeaf. Have your wording checked. PubliLeaf does not decide whether it meets your legal duties."
+msgstr "Ce que les lecteurs acceptent en laissant leur adresse. Vide : le texte fourni avec PubliLeaf. Faites vérifier votre formulation. PubliLeaf ne décide pas si elle respecte vos obligations légales."
+
+#: src/Reservations/reservations.php:179
+msgid "By choosing “Notify me” you agree that this website stores your email address and sends you one email when this book is out. Before that you get an email to confirm your address. You can withdraw your consent at any time with the link in every email. Your address is then deleted."
+msgstr "En choisissant « Prévenez-moi », vous acceptez que ce site enregistre votre adresse e-mail et vous envoie un e-mail à la parution de ce livre. Vous recevrez d’abord un e-mail pour confirmer votre adresse. Vous pouvez retirer votre consentement à tout moment avec le lien présent dans chaque e-mail. Votre adresse est alors supprimée."
+
+#: src/Reservations/pages.php:234
+msgid "Yes, notify me"
+msgstr "Oui, prévenez-moi"
+
+#: src/Reservations/pages.php:213
+msgid "You are unsubscribed"
+msgstr "Désinscription effectuée"
+
+#: src/Reservations/pages.php:190
+msgid "You cannot ask for a message about this book at the moment."
+msgstr "Vous ne pouvez pas demander de message sur ce livre pour le moment."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:226
+#, php-format
+msgid "You get one email when “%s” is out."
+msgstr "Vous recevrez un e-mail à la parution de « %s »."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:226
+msgid "Your address is confirmed"
+msgstr "Votre adresse est confirmée"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:307
+#, php-format
+msgid "Your address is on the list for the book “%s” already. You do not have to do anything."
+msgstr "Votre adresse est déjà sur la liste pour le livre « %s ». Vous n’avez rien à faire."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:228
+#, php-format
+msgid "Your address was deleted. You will get no message about “%s”."
+msgstr "Votre adresse a été supprimée. Vous ne recevrez aucun message sur « %s »."
+
+#: src/Reservations/pages.php:75
+msgid "Your email address"
+msgstr "Votre adresse e-mail"
+
+#. translators: %s: Book title.
+#: src/Reservations/notify.php:89
+#, php-format
+msgid "“%s” is out"
+msgstr "« %s » est paru"
+
+#. translators: %s: Book title.
+#: src/Reservations/notify.php:91
+#, php-format
+msgid "You asked for a message about the book “%s”. It is out now, and you find it here:"
+msgstr "Vous avez demandé un message sur le livre « %s ». Il est maintenant paru et vous le trouvez ici :"
+
+#: src/Reservations/notify.php:93
+msgid "This is the only message about it. Your address is deleted in 30 days."
+msgstr "C’est le seul message à ce sujet. Votre adresse sera supprimée dans 30 jours."
+
+#: src/Admin/reservation-list.php:25
+msgid "Notifications"
+msgstr "Alertes de parution"
+
+#: src/Admin/reservation-list.php:95
+msgid "Form"
+msgstr "Formulaire"
+
+#: src/Admin/reservation-list.php:96
+msgid "Waiting for the message"
+msgstr "En attente du message"
+
+#: src/Admin/reservation-list.php:97
+msgid "Not confirmed yet"
+msgstr "Pas encore confirmé"
+
+#: src/Admin/reservation-list.php:98
+msgid "Notified"
+msgstr "Avertis"
+
+#: src/Admin/reservation-list.php:104
+msgid "Visible"
+msgstr "Visible"
+
+#: src/Admin/reservation-list.php:104
+msgid "Not visible"
+msgstr "Non visible"
+
+#: src/Admin/reservation-list.php:125
+msgid "The messages are on their way. You can close this page."
+msgstr "Les messages sont en route. Vous pouvez fermer cette page."
+
+#: src/Admin/reservation-list.php:126
+msgid "Nothing was sent, because nobody is waiting for a message."
+msgstr "Rien n’a été envoyé, car personne n’attend de message."
+
+#: src/Admin/reservation-list.php:127
+msgid "Nothing was sent. Approve the catalogue entry first, so that the link in the message leads somewhere."
+msgstr "Rien n’a été envoyé. Approuvez d’abord la fiche de catalogue, pour que le lien du message mène quelque part."
+
+#: src/Admin/reservation-list.php:128
+msgid "Nothing was sent. Try again. If it happens again, tell the person who manages this website."
+msgstr "Rien n’a été envoyé. Réessayez. Si cela se reproduit, prévenez la personne qui gère ce site."
+
+#: src/Admin/reservation-list.php:131
+msgid "All books"
+msgstr "Tous les livres"
+
+#: src/Admin/reservation-list.php:164
+msgid "Whoever may publish books sends the message."
+msgstr "Le message est envoyé par une personne qui peut publier des livres."
+
+#: src/Admin/reservation-list.php:168
+msgid "The message"
+msgstr "Le message"
+
+#: src/Admin/reservation-list.php:170
+msgid "You can send it once the catalogue entry is approved, because the message leads to the book page."
+msgstr "Vous pouvez l’envoyer dès que la fiche de catalogue est approuvée, car le message mène à la page du livre."
+
+#: src/Admin/reservation-list.php:175
+msgid "Every reader gets it in the language they used on this website, with a link to unsubscribe."
+msgstr "Chacun le reçoit dans la langue utilisée sur ce site, avec un lien de désinscription."
+
+#: src/Admin/reservation-list.php:182
+msgid "Nobody is waiting for a message at the moment."
+msgstr "Personne n’attend de message pour le moment."
+
+#: src/Admin/reservation-list.php:186
+msgid "This book cannot be bought in the shop of this website yet. Put it on sale first, unless readers get it somewhere else."
+msgstr "Ce livre n’est pas encore en vente dans la boutique de ce site. Mettez-le d’abord en vente, sauf si les lecteurs le trouvent ailleurs."
+
+#: src/Admin/reservation-list.php:191
+msgid "A message that was sent cannot be taken back. The form on the book page is switched off with it."
+msgstr "Un message envoyé ne peut pas être repris. Le formulaire de la page du livre est désactivé en même temps."
+
+#: src/Admin/reservation-list.php:213
+msgid "Addresses"
+msgstr "Adresses"
+
+#: src/Admin/reservation-list.php:215
+msgid "You see only the numbers. An administrator can let your account read the addresses."
+msgstr "Vous ne voyez que les nombres. Un administrateur peut autoriser votre compte à lire les adresses."
+
+#: src/Admin/reservation-list.php:222
+msgid "Being sent"
+msgstr "En cours d’envoi"
+
+#: src/Admin/reservation-list.php:223
+msgid "Could not be sent"
+msgstr "N’a pas pu être envoyé"
+
+#: src/Admin/reservation-list.php:227
+msgid "Use them only for this message. If somebody asks you to delete an address, use Tools, Erase Personal Data."
+msgstr "Utilisez-les seulement pour ce message. Si quelqu’un vous demande de supprimer une adresse, passez par Outils, Effacer les données personnelles."
+
+#: src/Admin/reservation-list.php:232
+msgid "Date"
+msgstr "Date"
+
+#: src/Admin/reservations.php:52
+msgid "See who is waiting and send the message"
+msgstr "Voir qui attend et envoyer le message"
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:144
+#, php-format
+msgid "%s message is still to be sent. Reload this page to see how far it is. If the number stays the same for an hour, tell the person who manages this website that planned tasks (WP-Cron) do not run."
+msgid_plural "%s messages are still to be sent. Reload this page to see how far it is. If the number stays the same for an hour, tell the person who manages this website that planned tasks (WP-Cron) do not run."
+msgstr[0] "%s message reste à envoyer. Rechargez cette page pour suivre l’envoi. Si le nombre ne change pas pendant une heure, dites à la personne qui gère ce site que les tâches planifiées (WP-Cron) ne s’exécutent pas."
+msgstr[1] "%s messages restent à envoyer. Rechargez cette page pour suivre l’envoi. Si le nombre ne change pas pendant une heure, dites à la personne qui gère ce site que les tâches planifiées (WP-Cron) ne s’exécutent pas."
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:149
+#, php-format
+msgid "%s message could not be sent. Check that this website can send emails, then send again. Whoever got the message already gets no second one."
+msgid_plural "%s messages could not be sent. Check that this website can send emails, then send again. Whoever got the message already gets no second one."
+msgstr[0] "%s message n’a pas pu être envoyé. Vérifiez que ce site peut envoyer des e-mails, puis renvoyez. Les personnes qui ont déjà reçu le message ne le recevront pas une seconde fois."
+msgstr[1] "%s messages n’ont pas pu être envoyés. Vérifiez que ce site peut envoyer des e-mails, puis renvoyez. Les personnes qui ont déjà reçu le message ne le recevront pas une seconde fois."
+
+#. translators: %s: Number of people.
+#: src/Admin/reservation-list.php:189
+#, php-format
+msgid "Send the message to %s person"
+msgid_plural "Send the message to %s people"
+msgstr[0] "Envoyer le message à %s personne"
+msgstr[1] "Envoyer le message à %s personnes"
+
+#: src/Admin/reservation-list.php:1
+msgid "Readers can ask for one message when a book is out. No message is sent by itself. Open a book to offer the form, to see the message and to send it."
+msgstr "Les lecteurs peuvent demander un message à la parution d’un livre. Aucun message ne part tout seul. Ouvrez un livre pour proposer le formulaire, voir le message et l’envoyer."
+
+#: src/Admin/reservation-list.php:1
+msgid "There is no book yet. Add one first."
+msgstr "Il n’y a pas encore de livre. Ajoutez-en un d’abord."
+
+#: src/Admin/reservation-list.php:1
+msgid "Open"
+msgstr "Ouvrir"
+
+#: src/Reservations/pages.php:213
+msgid "Your address is deleted already, or the link was not copied completely. If you still get messages, open the link in the newest email."
+msgstr "Votre adresse est déjà supprimée, ou le lien n’a pas été copié en entier. Si vous recevez encore des messages, ouvrez le lien du dernier e-mail."
+
+#: src/Reservations/reservations.php:175
+msgid "this book"
+msgstr "ce livre"
+
+#. translators: %s: File format, such as EPUB.
+#: src/Copies/pages.php:77
+#, php-format
+msgid "%s: downloaded as often as this link allows. Ask the person who sent it to you for a new one."
+msgstr "%s : téléchargé autant de fois que ce lien le permet. Demandez un nouveau lien à la personne qui vous l’a envoyé."
+
+#: src/Copies/links.php:272
+msgid "A gift for you"
+msgstr "Un cadeau pour vous"
+
+#: src/Admin/copy-links.php:186
+msgid "Actions"
+msgstr "Actions"
+
+#: src/Admin/copy-links.php:183
+msgid "Code in the file"
+msgstr "Code dans le fichier"
+
+#: src/Admin/copy-links.php:96
+msgid "Copy the link now. It is shown only this once."
+msgstr "Copiez le lien maintenant. Il n’est affiché qu’une seule fois."
+
+#: src/Admin/copy-links.php:213
+msgid "Delete entry"
+msgstr "Supprimer l’entrée"
+
+#. translators: %s: File format, such as EPUB.
+#: src/Copies/pages.php:83
+#, php-format
+msgid "Download %s"
+msgstr "Télécharger %s"
+
+#: src/Admin/copy-links.php:184
+msgid "Downloads"
+msgstr "Téléchargements"
+
+#: src/Admin/copy-links.php:148
+msgid "EPUB and comic files get a page that names them as a review copy or a gift, with a code of this link. PDF files are sent without a mark."
+msgstr "Les fichiers EPUB et BD reçoivent une page qui les désigne comme exemplaire de presse ou cadeau, avec un code propre à ce lien. Les fichiers PDF sont envoyés sans marque."
+
+#: src/Admin/copy-links.php:213
+msgid "End link"
+msgstr "Désactiver le lien"
+
+#: src/Admin/copy-links.php:173
+msgid "Ended by you"
+msgstr "Désactivé par vous"
+
+#: src/Admin/copy-links.php:172
+msgid "Expired"
+msgstr "Expiré"
+
+#: src/Admin/copy-links.php:129
+msgid "Gift"
+msgstr "Cadeau"
+
+#: src/Admin/copy-links.php:55
+msgid "Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for 5 downloads of each file. The book does not have to be public yet."
+msgstr "Donnez un exemplaire d’un livre à une personne : vous créez un lien et vous l’envoyez vous-même. Chaque lien vaut pour un livre, pour une durée limitée et pour 5 téléchargements par fichier. Le livre n’a pas besoin d’être déjà public."
+
+#: src/Admin/privacy.php:28
+msgid "If you get a link to a review copy or a gift, this website stores a random code for the link and how often each file was downloaded, together with a note of the publisher. The EPUB and comic files carry the code. It names no person."
+msgstr "Si vous recevez un lien vers un exemplaire de presse ou un cadeau, ce site enregistre un code aléatoire pour le lien et le nombre de téléchargements de chaque fichier, avec une note de l’éditeur. Les fichiers EPUB et BD portent ce code. Il ne désigne aucune personne."
+
+#: src/Copies/pages.php:52
+msgid "Open the link in the message you got once more. If it still does not work, it has ended or was not copied completely. Then ask the person who sent it to you for a new one."
+msgstr "Ouvrez encore une fois le lien dans le message que vous avez reçu. S’il ne fonctionne toujours pas, il a expiré ou n’a pas été copié en entier. Demandez alors un nouveau lien à la personne qui vous l’a envoyé."
+
+#: src/Admin/copy-links.php:220
+msgid "Keep an entry as long as you want to know which link a copy came from. The code leads back to it."
+msgstr "Gardez une entrée tant que vous voulez savoir de quel lien vient un exemplaire. Le code permet de le retrouver."
+
+#: src/Admin/copy-links.php:127
+msgid "Kind of copy"
+msgstr "Type d’exemplaire"
+
+#: src/Admin/copy-links.php:96
+msgid "Link"
+msgstr "Lien"
+
+#: src/Admin/copy-links.php:176
+msgid "Links"
+msgstr "Liens"
+
+#: src/Admin/copy-links.php:56
+msgid "Make a link for this book"
+msgstr "Créer un lien pour ce livre"
+
+#: src/Admin/copy-links.php:149
+msgid "Make link"
+msgstr "Créer le lien"
+
+#: src/Admin/copy-links.php:114
+msgid "New link"
+msgstr "Nouveau lien"
+
+#: src/Admin/copy-links.php:102
+msgid "No link was made, because a book file cannot be read. Check PubliLeaf → Setup."
+msgstr "Aucun lien n’a été créé, car un fichier du livre est illisible. Vérifiez PubliLeaf → Configuration."
+
+#: src/Admin/copy-links.php:105
+msgid "No link was made. Try again. If it happens again, tell the person who manages this website."
+msgstr "Aucun lien n’a été créé. Réessayez. Si cela se reproduit, prévenez la personne qui gère ce site."
+
+#: src/Admin/copy-links.php:133
+msgid "Only accounts that manage this book see it. It helps you to find the link again, for example “Book blog, March”."
+msgstr "Seuls les comptes qui gèrent ce livre la voient. Elle vous aide à retrouver le lien, par exemple « Blog littéraire, mars »."
+
+#: src/Copies/pages.php:33
+msgid "Please wait a moment"
+msgstr "Patientez un moment"
+
+#: src/Admin/copy-links.php:24
+msgid "Review copies and gifts"
+msgstr "Exemplaires de presse et cadeaux"
+
+#: src/Copies/links.php:272
+msgid "Review copy"
+msgstr "Exemplaire de presse"
+
+#: src/Admin/copy-links.php:97
+msgid "Send it to one person only. Whoever has the link can download the book. PubliLeaf sends nothing itself."
+msgstr "Envoyez-le à une seule personne. Quiconque a le lien peut télécharger le livre. PubliLeaf n’envoie rien lui-même."
+
+#: src/Admin/copy-links.php:61
+msgid "That did not work. Reload the page and try again."
+msgstr "Cela n’a pas fonctionné. Rechargez la page et réessayez."
+
+#: src/Admin/copy-links.php:101
+msgid "The book file was replaced meanwhile. Check the choice below and make the link again."
+msgstr "Le fichier du livre a été remplacé entre-temps. Vérifiez le choix ci-dessous et créez de nouveau le lien."
+
+#. translators: %s: File format, such as EPUB.
+#: src/Admin/copy-links.php:144
+#, php-format
+msgid "The current file is included: %s"
+msgstr "Le fichier actuel est inclus : %s"
+
+#: src/Admin/copy-links.php:60
+msgid "The entry was deleted."
+msgstr "L’entrée a été supprimée."
+
+#: src/Copies/pages.php:124
+msgid "The file could not be prepared. Your download was not counted. Try again later, or tell the person who sent you the link."
+msgstr "Le fichier n’a pas pu être préparé. Votre téléchargement n’a pas été compté. Réessayez plus tard ou prévenez la personne qui vous a envoyé le lien."
+
+#: src/Admin/copy-links.php:59
+msgid "The link has ended. Copies that were downloaded already stay with the person."
+msgstr "Le lien est désactivé. Les exemplaires déjà téléchargés restent chez la personne."
+
+#: src/Admin/copy-links.php:134
+msgid "The link works for"
+msgstr "Le lien est valable"
+
+#. translators: %s: Date.
+#: src/Copies/pages.php:90
+#, php-format
+msgid "The link works until %s."
+msgstr "Le lien est valable jusqu’au %s."
+
+#: src/Copies/pages.php:68
+msgid "This book is a gift for you. It is for you alone, please do not pass it on."
+msgstr "Ce livre est un cadeau pour vous. Il vous est réservé, merci de ne pas le transmettre."
+
+#: src/Copies/links.php:275
+msgid "This copy was made as a gift for one person and carries the code below. Please do not pass it on."
+msgstr "Cet exemplaire a été créé comme cadeau pour une personne et porte le code ci-dessous. Merci de ne pas le transmettre."
+
+#: src/Copies/links.php:274
+msgid "This copy was made for one review and carries the code below. Please do not pass it on or sell it."
+msgstr "Cet exemplaire a été créé pour une critique et porte le code ci-dessous. Merci de ne pas le transmettre ni le vendre."
+
+#: src/Copies/pages.php:111
+msgid "This file is being prepared already. Wait a moment, then try again."
+msgstr "Ce fichier est déjà en préparation. Patientez un moment, puis réessayez."
+
+#: src/Copies/pages.php:114
+msgid "This file was downloaded as often as the link allows, or the link has just ended. Ask the person who sent it to you for a new one."
+msgstr "Ce fichier a été téléchargé autant de fois que le lien le permet, ou le lien vient d’expirer. Demandez un nouveau lien à la personne qui vous l’a envoyé."
+
+#: src/Copies/pages.php:67
+msgid "This is your review copy. It is for you alone, please do not pass it on."
+msgstr "Voici votre exemplaire de presse. Il vous est réservé, merci de ne pas le transmettre."
+
+#: src/Copies/pages.php:52
+msgid "This link does not work any more"
+msgstr "Ce lien ne fonctionne plus"
+
+#: src/Copies/pages.php:107
+msgid "This link has no such file."
+msgstr "Ce lien ne contient pas ce fichier."
+
+#: src/Admin/copy-links.php:103
+msgid "This link was made already and cannot be shown again. If you did not copy it, end it below and make a new one."
+msgstr "Ce lien a déjà été créé et ne peut pas être affiché de nouveau. Si vous ne l’avez pas copié, désactivez-le ci-dessous et créez-en un nouveau."
+
+#: src/Copies/pages.php:33
+msgid "This page was opened very often. Try again in 15 minutes."
+msgstr "Cette page a été ouverte très souvent. Réessayez dans 15 minutes."
+
+#: src/Admin/copy-links.php:117
+msgid "Upload the book file first. Then you can make a link."
+msgstr "Téléversez d’abord le fichier du livre. Ensuite vous pourrez créer un lien."
+
+#: src/Admin/copy-links.php:185
+msgid "Works until"
+msgstr "Valable jusqu’au"
+
+#: src/Admin/copy-links.php:182
+msgid "Your note"
+msgstr "Votre note"
+
+#: src/Admin/copy-links.php:131
+msgid "Your note (optional)"
+msgstr "Votre note (facultative)"
+
+#. translators: %s: Number of days.
+#: src/Admin/copy-links.php:138
+#, php-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s jour"
+msgstr[1] "%s jours"
+
+#. translators: %s: Number of downloads.
+#: src/Copies/pages.php:85
+#, php-format
+msgid "%s download left"
+msgid_plural "%s downloads left"
+msgstr[0] "encore %s téléchargement"
+msgstr[1] "encore %s téléchargements"
+
+#: src/Admin/commerce.php:33
+msgid "Another product of this book has the same files already. Delete that product if nobody bought it, then try again."
+msgstr "Un autre produit de ce livre contient déjà les mêmes fichiers. Supprimez-le si personne ne l’a acheté, puis réessayez."
+
+#: src/Admin/waiting-product.php:46
+msgid "Create product without a file"
+msgstr "Créer le produit sans fichier"
+
+#: src/Admin/commerce.php:31
+msgid "Enter a price in WooCommerce first. The product is published, so it is on sale as soon as it has its file."
+msgstr "Indiquez d’abord un prix dans WooCommerce. Le produit est publié et sera en vente dès qu’il aura son fichier."
+
+#: src/Admin/waiting-product.php:120
+msgid "Give product back"
+msgstr "Rendre le produit"
+
+#: src/Admin/waiting-product.php:145
+msgid "Let PubliLeaf deliver this product"
+msgstr "Faire livrer ce produit par PubliLeaf"
+
+#: src/Admin/waiting-product.php:82
+msgid "Nobody can buy it yet. Upload the book file and approve the catalogue entry. Then you can put the file into the product here."
+msgstr "Personne ne peut encore l’acheter. Téléversez le fichier du livre et approuvez la fiche du catalogue. Vous pourrez alors mettre le fichier dans le produit ici."
+
+#: src/Admin/commerce.php:30
+msgid "Nothing was saved. Enter the price as a number with at most two decimals, such as 12.50."
+msgstr "Rien n’a été enregistré. Indiquez le prix en chiffres avec deux décimales au plus, par exemple 12,50."
+
+#: src/Admin/waiting-product.php:36
+msgid "Product before the book is finished"
+msgstr "Produit avant que le livre soit terminé"
+
+#: src/Admin/commerce.php:35
+msgid "PubliLeaf can deliver only products that are not shipped. If this product is an e-book, tick “Virtual” for it in WooCommerce."
+msgstr "PubliLeaf ne peut livrer que des produits qui ne sont pas expédiés. Si ce produit est un e-book, cochez « Virtuel » dans WooCommerce."
+
+#: src/Admin/commerce.php:36
+msgid "PubliLeaf can deliver only simple products, not products with variations or groups."
+msgstr "PubliLeaf ne peut livrer que des produits simples, pas des produits variables ou groupés."
+
+#: src/Admin/waiting-product.php:113
+msgid "Put the file into the product"
+msgstr "Mettre le fichier dans le produit"
+
+#: src/Admin/waiting-product.php:149
+msgid "Take over product"
+msgstr "Reprendre le produit"
+
+#: src/Admin/commerce.php:37
+msgid "The connected product does not exist any more. Disconnect it here."
+msgstr "Le produit associé n’existe plus. Dissociez-le ici."
+
+#: src/Admin/waiting-product.php:111
+msgid "The files of a product cannot be changed afterwards."
+msgstr "Les fichiers d’un produit ne peuvent plus être modifiés ensuite."
+
+#: src/Admin/commerce.php:27
+msgid "The product belongs to this book now. Put the book file into it here once it is finished."
+msgstr "Le produit appartient maintenant à ce livre. Mettez-y le fichier du livre ici dès qu’il est terminé."
+
+#: src/Admin/commerce.php:26
+msgid "The product draft is ready. Put the book file into it here once it is finished."
+msgstr "Le brouillon du produit est prêt. Mettez-y le fichier du livre ici dès qu’il est terminé."
+
+#: src/Admin/commerce.php:29
+msgid "The product has its file."
+msgstr "Le produit a son fichier."
+
+#: src/Admin/waiting-product.php:146
+msgid "The product has no file yet. If you take it over, you can put the book file into it here. Its name, price, categories and address stay as they are. Until it has its file, nobody can buy it."
+msgstr "Le produit n’a pas encore de fichier. Si vous le reprenez, vous pourrez y mettre le fichier du livre ici. Son nom, son prix, ses catégories et son adresse restent inchangés. Tant qu’il n’a pas son fichier, personne ne peut l’acheter."
+
+#: src/Admin/waiting-product.php:112
+msgid "The product is published, so it is on sale at once."
+msgstr "Le produit est publié, il est donc en vente immédiatement."
+
+#: src/Admin/commerce.php:28
+msgid "The product is the shop product it was before."
+msgstr "Le produit est redevenu le produit de boutique d’avant."
+
+#: src/Admin/waiting-product.php:112
+msgid "The product stays a draft until you publish it."
+msgstr "Le produit reste un brouillon jusqu’à ce que vous le publiiez."
+
+#: src/Admin/commerce.php:32
+msgid "This book has a product already that waits for its file."
+msgstr "Ce livre a déjà un produit qui attend son fichier."
+
+#: src/Admin/commerce.php:34
+msgid "This product has files of its own. Remove them in WooCommerce first if nobody bought it."
+msgstr "Ce produit a ses propres fichiers. Retirez-les d’abord dans WooCommerce si personne ne l’a acheté."
+
+#: src/Admin/waiting-product.php:76
+msgid "This product waits for its file"
+msgstr "Ce produit attend son fichier"
+
+#: src/Admin/waiting-product.php:37
+msgid "You can prepare the shop product now and put the book file into it later. Until then nobody can buy it."
+msgstr "Vous pouvez préparer le produit de boutique maintenant et y mettre le fichier du livre plus tard. D’ici là, personne ne peut l’acheter."
+
+#. translators: %s: Product name.
+#: src/Assistant/sell.php:150
+#, php-format
+msgid "Your shop product “%s” waits for this file. If you put the book on sale, the file goes into it and cannot be changed afterwards."
+msgstr "Votre produit de boutique « %s » attend ce fichier. Si vous mettez le livre en vente, le fichier y est placé et ne peut plus être modifié ensuite."
+
+#: src/Reservations/pages.php:225
+msgid "The book is out"
+msgstr "Le livre est paru"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:225
+#, php-format
+msgid "“%s” is out already, so you need no message. Your address was deleted."
+msgstr "« %s » est déjà paru, vous n’avez donc pas besoin de message. Votre adresse a été supprimée."
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:1
+#, php-format
+msgid "%s message was cut off while it was sent. It may or may not have arrived. You can send it again below."
+msgid_plural "%s messages were cut off while they were sent. They may or may not have arrived. You can send them again below."
+msgstr[0] "%s message a été interrompu pendant l’envoi. Il est peut-être arrivé, peut-être pas. Vous pouvez le renvoyer ci-dessous."
+msgstr[1] "%s messages ont été interrompus pendant l’envoi. Ils sont peut-être arrivés, peut-être pas. Vous pouvez les renvoyer ci-dessous."
+
+#: src/Admin/reservation-list.php:1
+msgid "Send again"
+msgstr "Renvoyer"
+
+#: src/Admin/reservation-list.php:1
+msgid "Also send again where it is unclear. Some people may get the message twice."
+msgstr "Renvoyer aussi là où ce n’est pas clair. Certaines personnes recevront peut-être le message deux fois."
+
+#: src/Admin/reservation-list.php:1
+msgid "May not have arrived"
+msgstr "Peut-être pas arrivé"
+
+#: src/Admin/preorders.php:170
+msgid "Before its day, a book that is offered for preorder can only be preordered. If you take no more preorders, a published book that has its file is on normal sale at once and goes to everybody who preordered it. To keep it back until its day, first set its product to draft in WooCommerce."
+msgstr "Avant sa date de parution, un livre proposé en précommande ne peut être que précommandé. Si vous n’acceptez plus de précommandes, un livre publié qui a son fichier est aussitôt en vente normale et part chez tous ceux qui l’ont précommandé. Pour le retenir jusqu’à cette date, mettez d’abord son produit en brouillon dans WooCommerce."
+
+#: src/Admin/preorders.php:78
+msgid "Buyers pay at once and get the book on the day it comes out. The book file can follow until then."
+msgstr "Les acheteurs paient tout de suite et reçoivent le livre le jour de sa parution. Le fichier du livre peut suivre d’ici là."
+
+#: src/Admin/preorders.php:196
+msgid "Can be preordered"
+msgstr "Peut être précommandé"
+
+#: src/Admin/preorders.php:146
+msgid "Choose"
+msgstr "Choisir"
+
+#: src/Admin/preorders.php:148
+msgid "Comes out on"
+msgstr "Paraît le"
+
+#: src/Admin/preorders.php:164
+msgid "Day the ticked books come out"
+msgstr "Date de parution des livres cochés"
+
+#: src/Admin/preorders.php:157
+msgid "Edit book"
+msgstr "Modifier le livre"
+
+#: src/Admin/preorders.php:90
+msgid "Everybody"
+msgstr "Tout le monde"
+
+#: src/Admin/preorders.php:100
+msgid "For example how a preorder can be cancelled. Have both texts checked for your shop. PubliLeaf does not decide whether they meet your legal duties."
+msgstr "Par exemple comment annuler une précommande. Faites vérifier les deux textes pour votre boutique. PubliLeaf ne décide pas s’ils répondent à vos obligations légales."
+
+#: src/Admin/preorders.php:138
+msgid "No book has a shop product of PubliLeaf yet. You can make one on the page of a book, also before its file is finished."
+msgstr "Aucun livre n’a encore de produit de boutique PubliLeaf. Vous pouvez en créer un sur la page d’un livre, même avant que son fichier soit terminé."
+
+#: src/Admin/preorders.php:158
+msgid "No day"
+msgstr "Pas de date"
+
+#: src/Admin/preorders.php:88
+msgid "Nobody"
+msgstr "Personne"
+
+#: src/Admin/preorders.php:69
+msgid "Nobody can preorder yet, because the download settings of WooCommerce do not protect book files. The shop section of a book says what to change."
+msgstr "Personne ne peut encore précommander, car les réglages de téléchargement de WooCommerce ne protègent pas les fichiers des livres. La section boutique d’un livre indique ce qu’il faut changer."
+
+#: src/Admin/preorders.php:66
+msgid "Nobody can preorder yet. Enter the text of the box first."
+msgstr "Personne ne peut encore précommander. Indiquez d’abord le texte de la case."
+
+#: src/Admin/preorders.php:67
+msgid "Nobody can preorder yet. Publish your terms and conditions and choose the page under WooCommerce, Settings, Advanced."
+msgstr "Personne ne peut encore précommander. Publiez vos conditions générales et choisissez la page sous WooCommerce, Réglages, Avancé."
+
+#: src/Admin/preorders.php:68
+msgid "Nobody can preorder yet. This version of WooCommerce cannot show the box. Update WooCommerce."
+msgstr "Personne ne peut encore précommander. Cette version de WooCommerce ne peut pas afficher la case. Mettez WooCommerce à jour."
+
+#: src/Admin/preorders.php:185
+msgid "Not offered"
+msgstr "Non proposé"
+
+#: src/Admin/preorders.php:46
+msgid "Nothing was changed. Enter the day the books come out."
+msgstr "Rien n’a été modifié. Indiquez la date de parution des livres."
+
+#: src/Admin/preorders.php:45
+msgid "Nothing was changed. Tick at least one book first."
+msgstr "Rien n’a été modifié. Cochez d’abord au moins un livre."
+
+#: src/Admin/reservations.php:29
+msgid "Nothing was saved. This book is offered for preorder, so it needs a day. Enter one, or take no more preorders first."
+msgstr "Rien n’a été enregistré. Ce livre est proposé en précommande, il lui faut donc une date. Indiquez-la ou arrêtez d’abord les précommandes."
+
+#: src/Admin/preorders.php:168
+msgid "Offer ticked books for preorder"
+msgstr "Proposer les livres cochés en précommande"
+
+#: src/Admin/preorders.php:194
+msgid "Offered once the product has a price"
+msgstr "Proposé dès que le produit a un prix"
+
+#: src/Admin/preorders.php:191
+msgid "Offered once you publish the product"
+msgstr "Proposé dès que vous publiez le produit"
+
+#: src/Admin/preorders.php:185
+msgid "On sale"
+msgstr "En vente"
+
+#: src/Admin/preorders.php:89
+msgid "Only people who manage this shop, for a test. Set your payment provider to test mode first, otherwise you really pay."
+msgstr "Seulement les personnes qui gèrent cette boutique, pour un test. Mettez d’abord votre prestataire de paiement en mode test, sinon vous payez vraiment."
+
+#: src/Commerce/preorder.php:506
+msgid "Order with obligation to pay"
+msgstr "Commander avec obligation de paiement"
+
+#: src/Admin/preorders.php:188
+msgid "Out"
+msgstr "Paru"
+
+#: src/Admin/preorders.php:188
+msgid "Out, but its file is missing"
+msgstr "Paru, mais son fichier manque"
+
+#: src/Commerce/preorder.php:386
+msgid "Please confirm the note about the preorder."
+msgstr "Veuillez confirmer les informations sur la précommande."
+
+#: src/Commerce/preorder.php:268
+msgid "Preorder"
+msgstr "Précommander"
+
+#: src/Commerce/preorder.php:320
+msgid "Preorder, comes out on"
+msgstr "Précommande, paraît le"
+
+#. translators: 1: Date and time, 2: Text of the box at checkout.
+#: src/Commerce/preorder.php:582
+#, php-format
+msgid "Preorder. The buyer confirmed on %1$s: %2$s"
+msgstr "Précommande. Confirmé le %1$s : %2$s"
+
+#: src/Admin/preorders.php:24
+msgid "Preorders"
+msgstr "Précommandes"
+
+#: src/Commerce/preorder.php:304
+msgid "Preorders need an order of their own. Remove either the preordered books or the other items from the cart and order them afterwards."
+msgstr "Les précommandes nécessitent une commande séparée. Retirez du panier soit les livres précommandés, soit les autres articles, et commandez-les ensuite."
+
+#: src/Admin/preorders.php:51
+msgid "Saving did not work. Try again. If it happens again, tell the person who manages this website."
+msgstr "L’enregistrement n’a pas fonctionné. Réessayez. Si cela se reproduit, prévenez la personne qui gère ce site."
+
+#: src/Admin/preorders.php:98
+msgid "Sentence below the price and the day (optional)"
+msgstr "Phrase après le prix et la date (facultatif)"
+
+#: src/Admin/preorders.php:166
+msgid "Set day"
+msgstr "Définir la date"
+
+#: src/Admin/preorders.php:50
+msgid "Some books were left as they were, because your account may not publish them."
+msgstr "Certains livres sont restés inchangés, car votre compte ne peut pas les publier."
+
+#: src/Admin/preorders.php:48
+msgid "Some books were left as they were: they are on sale already."
+msgstr "Certains livres sont restés inchangés : ils sont déjà en vente."
+
+#: src/Admin/preorders.php:49
+msgid "Some books were left as they were: they have no shop product of PubliLeaf. Create or take over one on the page of the book."
+msgstr "Certains livres sont restés inchangés : ils n’ont pas de produit de boutique PubliLeaf. Créez-en ou reprenez-en un sur la page du livre."
+
+#: src/Admin/preorders.php:47
+msgid "Some books were left as they were: they need a day in the future first."
+msgstr "Certains livres sont restés inchangés : il leur faut d’abord une date future."
+
+#: src/Admin/preorders.php:169
+msgid "Take no more preorders"
+msgstr "Ne plus accepter de précommandes"
+
+#: src/Admin/preorders.php:96
+msgid "Text of the box buyers have to tick"
+msgstr "Texte de la case que les acheteurs doivent cocher"
+
+#: src/Admin/reservation-list.php:239
+msgid "This book is not out yet, it can only be preordered. The message says that it is out, so wait until its day."
+msgstr "Ce livre n’est pas encore paru, il peut seulement être précommandé. Le message annonce sa parution, attendez donc sa date."
+
+#: src/Admin/commerce.php:32
+msgid "This book is offered for preorder. Take no more preorders under PubliLeaf, Preorders first."
+msgstr "Ce livre est proposé en précommande. Arrêtez d’abord les précommandes sous PubliLeaf, Précommandes."
+
+#: src/Admin/preorders.php:85
+msgid "Who can preorder"
+msgstr "Qui peut précommander"
+
+#. translators: %s: Text of the box at checkout.
+#: src/Commerce/preorder.php:564
+#, php-format
+msgid "You confirmed for your preorder: %s"
+msgstr "Pour votre précommande, vous avez confirmé : %s"
+
+#. translators: 1: Price, 2: Date.
+#: src/Commerce/preorder.php:229
+#, php-format
+msgid "Preorder: you pay the full price of %1$s now. The e-book comes out on %2$s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the full price of %1$s now. The last of these e-books comes out on %2$s at the latest. You can download each one from its day on."
+msgstr[0] "Précommande : vous payez maintenant le prix total de %1$s. L’e-book paraît au plus tard le %2$s. Vous pourrez le télécharger à partir de cette date."
+msgstr[1] "Précommande : vous payez maintenant le prix total de %1$s. Le dernier de ces e-books paraît au plus tard le %2$s. Vous pourrez télécharger chacun à partir de sa date."
+
+#: src/Admin/delete-book.php:47
+msgid "This book took over a shop product that has been ordered before. Give the product back in the shop section of the book first. If it is in the trash, restore it there before."
+msgstr "Ce livre a repris un produit de la boutique qui a déjà été commandé. Rendez d’abord le produit dans la section boutique du livre. S’il est dans la corbeille, restaurez-le avant."
+
+#: src/Admin/delete-book.php:125
+msgid "(It was in the shop before PubliLeaf took it over.)"
+msgstr "(Il était déjà dans la boutique avant sa reprise par PubliLeaf.)"
+
+#. translators: %s: Product name.
+#: src/Admin/delete-book.php:135
+#, php-format
+msgid "The shop product “%s” stays in the shop, without this book."
+msgstr "Le produit « %s » reste dans la boutique, sans ce livre."
+
+#: src/Admin/commerce.php:37
+msgid "Nothing was changed. This product does not wait for a file any more. What applies to it now is shown here."
+msgstr "Rien n’a été modifié. Ce produit n’attend plus de fichier. Son état actuel est affiché ici."
+
+#: src/Admin/commerce.php:38
+msgid "This product has sold a file of PubliLeaf before, so it cannot be taken over again. Buyers keep exactly that file. Create a new product for this book."
+msgstr "Ce produit a déjà vendu un fichier de PubliLeaf et ne peut donc pas être repris. Les acheteurs gardent exactement ce fichier. Créez un nouveau produit pour ce livre."
+
+#: src/Admin/commerce.php:39
+msgid "This book or this product is connected already. Disconnect it first."
+msgstr "Ce livre ou ce produit est déjà relié. Supprimez d’abord le lien."
+
+#: src/Admin/commerce.php:40
+msgid "This product cannot get this file, because its files are fixed. Create a new product for the new file."
+msgstr "Ce produit ne peut pas recevoir ce fichier, car ses fichiers sont fixés. Créez un nouveau produit pour le nouveau fichier."
+
+#: src/Admin/commerce.php:41
+msgid "Nothing was changed, because the book has a new file since you opened this page. Check it and try again."
+msgstr "Rien n’a été modifié, car le livre a un nouveau fichier depuis que vous avez ouvert cette page. Vérifiez-le et réessayez."
+
+#: src/Admin/waiting-product.php:119
+msgid "Did you take over the wrong product? As long as it has no file, you can give it back. It is then an ordinary shop product again. A price or limit you changed here stays."
+msgstr "Vous avez repris le mauvais produit ? Tant qu’il n’a pas de fichier, vous pouvez le rendre. Il redevient un produit ordinaire de la boutique. Un prix ou une limite modifiés ici restent."
+
+#: src/Admin/waiting-product.php:123
+msgid "If you do not need this product, move it to the trash in WooCommerce."
+msgstr "Si vous n’avez pas besoin de ce produit, mettez-le à la corbeille dans WooCommerce."
+
+#: src/Admin/waiting-product.php:150
+msgid "This product has been ordered before."
+msgstr "Ce produit a déjà été commandé."
+
+#: src/Admin/waiting-product.php:150
+msgid "Orders that are already paid do not get the book by themselves. Orders that are still open get it once they are paid."
+msgstr "Les commandes déjà payées ne reçoivent pas le livre automatiquement. Les commandes encore ouvertes le reçoivent une fois payées."
+
+#. translators: %s: Date.
+#: src/Commerce/preorder.php
+#, php-format
+msgid "Preorder: you pay the total of this order now. The e-book comes out on %s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the total of this order now. The last of these e-books comes out on %s at the latest. You can download each one from its day on."
+msgstr[0] "Précommande : vous payez maintenant le total de cette commande. L’e-book paraît au plus tard le %s. Vous pourrez le télécharger à partir de cette date."
+msgstr[1] "Précommande : vous payez maintenant le total de cette commande. Le dernier de ces e-books paraît au plus tard le %s. Vous pourrez télécharger chacun à partir de sa date."
+
+#: src/Commerce/preorder.php
+msgid "The details of this preorder have just changed. Reload the page, check them and order again."
+msgstr "Les indications de cette précommande viennent de changer. Rechargez la page, vérifiez-les et commandez à nouveau."
+
+#: src/Admin/preorders.php
+msgid "Offered once preorders are open, see above"
+msgstr "Proposé dès que les précommandes sont ouvertes, voir plus haut"
+
+#: src/Admin/preorders.php
+msgid "Offered once the product is a simple, virtual product in WooCommerce"
+msgstr "Proposé dès que le produit est un produit simple et virtuel dans WooCommerce"
+
+#: src/Admin/waiting-product.php
+msgid "The book is offered for preorder, so nobody can download it before its day."
+msgstr "Le livre est proposé en précommande. Personne ne peut le télécharger avant son jour de parution."
+
+#. translators: 1: Book title, 2: Text of the box.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%1$s: before the download the buyer confirmed: “%2$s” The confirmation could not be sent by email. Please send it yourself."
+msgstr "%1$s : avant le téléchargement, il a été confirmé : « %2$s » La confirmation n’a pas pu être envoyée par e-mail. Merci de l’envoyer vous-même."
+
+#. translators: 1: Book title, 2: Text of the box.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%1$s: before the download the buyer confirmed: “%2$s” The confirmation was sent by email."
+msgstr "%1$s : avant le téléchargement, il a été confirmé : « %2$s » La confirmation a été envoyée par e-mail."
+
+#: src/Commerce/class-release-email.php
+msgid "A book you preordered is out. You can download it with the link below."
+msgstr "Un livre que vous avez précommandé vient de paraître. Vous pouvez le télécharger avec le lien ci-dessous."
+
+#: src/Admin/preorders.php
+msgid "A new day is shown for orders that are already paid too, but it does not change what you promised these buyers. PubliLeaf does not write to them. If the book comes out later, tell them the new day and that they can cancel and get their money back. With a day that has come, the books are out, and everybody who paid gets the email with the link, usually within an hour."
+msgstr "Une nouvelle date s’affiche aussi dans les commandes déjà payées, mais elle ne change pas ce que vous avez promis à ces acheteurs. PubliLeaf ne leur écrit pas. Si le livre paraît plus tard, indiquez-leur la nouvelle date et proposez-leur d’annuler et d’être remboursés. Une fois la date arrivée, les livres sont parus et toutes les personnes qui ont payé reçoivent l’e-mail avec le lien, en général en moins d’une heure."
+
+#: src/Commerce/delivery.php
+msgid "All preordered books are delivered."
+msgstr "Tous les livres précommandés sont livrés."
+
+#: src/Commerce/delivery.php
+msgid "Before the download"
+msgstr "Avant le téléchargement"
+
+#: src/Admin/commerce.php
+msgid "Buyers have preordered this book and wait for it, so its product stays. Give it its file, or cancel or refund these orders in WooCommerce first."
+msgstr "Ce livre est précommandé et attendu, son produit reste donc en place. Donnez-lui son fichier ou annulez ou remboursez d’abord ces commandes dans WooCommerce."
+
+#: src/Commerce/delivery.php
+msgid "Confirmation of your download"
+msgstr "Confirmation de votre téléchargement"
+
+#: src/Commerce/delivery.php
+msgid "Download now"
+msgstr "Télécharger maintenant"
+
+#: src/Commerce/delivery.php
+msgid "Has a book no file yet? Give it its file, or set a new day. If its page was taken off the website, show it again first."
+msgstr "Un livre n’a pas encore de fichier ? Donnez-lui son fichier ou fixez une nouvelle date. Si sa page a été retirée du site, affichez-la d’abord à nouveau."
+
+#: src/Commerce/delivery.php
+msgid "These books have their file, but it was changed or is gone, or their product was changed:"
+msgstr "Ces livres ont leur fichier, mais il a été modifié ou a disparu, ou leur produit a été modifié :"
+
+#: src/Commerce/delivery.php
+msgid "Ask the person who manages this website to restore the private folder and the product from a backup. If that is not possible, refund the orders in WooCommerce."
+msgstr "Demandez à la personne qui gère le site de restaurer le dossier privé et le produit à partir d’une sauvegarde. Si ce n’est pas possible, remboursez les commandes dans WooCommerce."
+
+#: src/Commerce/delivery.php
+msgid "These books have a file that cannot be downloaded, for example after a move of the website:"
+msgstr "Ces livres ont un fichier qui ne peut pas être téléchargé, par exemple après une migration du site :"
+
+#: src/Commerce/delivery.php
+msgid "Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then run “wp publileaf relink-downloads”."
+msgstr "Redonner le fichier ne sert à rien. Demandez à la personne qui gère le site d’approuver le dossier privé dans WooCommerce, puis d’exécuter « wp publileaf relink-downloads »."
+
+#: src/Commerce/delivery.php
+msgid "The buyers then get their email by themselves."
+msgstr "L’e-mail part ensuite tout seul."
+
+#: src/Commerce/class-release-email.php
+msgid "Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, the link is only in the buyer’s account, and buyers without one do not get it."
+msgstr "Part avec le lien quand un livre précommandé paraît. Si vous la désactivez, le lien se trouve seulement dans le compte client. Sans compte, on ne le reçoit pas."
+
+#: src/Commerce/delivery.php
+msgid "You can withdraw from the purchase until the withdrawal period ends, as long as you have not started the download. The link stays the same, so you can also download the book later."
+msgstr "Tant que vous n’avez pas lancé le téléchargement, vous pouvez vous rétracter jusqu’à la fin du délai de rétractation. Le lien reste le même : vous pouvez donc aussi télécharger le livre plus tard."
+
+#. translators: 1: Order number, 2: Book title, 3: Date and time.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "Order %1$s, %2$s: you confirmed on %3$s:"
+msgstr "Commande %1$s, %2$s : vous avez confirmé le %3$s :"
+
+#: src/Admin/preorders.php
+msgid "Paid and waiting"
+msgstr "Payé et en attente"
+
+#: src/Commerce/class-release-email.php
+msgid "Preordered book is out (PubliLeaf)"
+msgstr "Livre précommandé paru (PubliLeaf)"
+
+#: src/Commerce/delivery.php
+msgid "Preorders cannot be delivered"
+msgstr "Des précommandes ne peuvent pas être livrées"
+
+#: src/Assistant/sell.php
+msgid "The book can be preordered."
+msgstr "Le livre peut être précommandé."
+
+#: src/Commerce/delivery.php
+msgid "The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order."
+msgstr "Le livre précommandé est paru, mais l’e-mail avec le lien n’a pas pu être envoyé. Merci d’écrire vous-même à l’adresse de la commande. Le lien se trouve dans la commande."
+
+#: src/Commerce/delivery.php
+msgid "The preordered book is out. The buyer got an email with the link."
+msgstr "Le livre précommandé est paru. L’e-mail avec le lien est envoyé."
+
+#: src/Commerce/delivery.php
+msgid "These books were preordered and should be out, but PubliLeaf cannot deliver them because their file is missing or cannot be found:"
+msgstr "Ces livres sont précommandés et devraient être parus. PubliLeaf ne peut pas les livrer, car leur fichier manque ou est introuvable :"
+
+#: src/Commerce/delivery.php
+msgid "This book is being prepared. You get an email with the link as soon as it is ready."
+msgstr "Ce livre est en préparation. Vous recevrez un e-mail avec le lien dès qu’il est prêt."
+
+#: src/Commerce/delivery.php
+msgid "This book is not out yet. You get an email with the link on the day it comes out."
+msgstr "Ce livre n’est pas encore paru. Vous recevrez un e-mail avec le lien le jour de sa parution."
+
+#: src/Commerce/class-release-email.php
+msgid "You get another email for each book that is still to come."
+msgstr "Vous recevez un autre e-mail pour chaque livre encore à paraître."
+
+#: src/Commerce/class-release-email.php
+msgid "Your e-book is here"
+msgstr "Votre e-book est là"
+
+#: src/Commerce/class-release-email.php
+msgid "Your preordered e-book is out"
+msgstr "Votre e-book précommandé est paru"
+
+#. translators: %d: Number of orders.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%d paid order is waiting for it."
+msgid_plural "%d paid orders are waiting for them."
+msgstr[0] "%d commande payée attend."
+msgstr[1] "%d commandes payées attendent."
+
+#: src/Commerce/delivery.php
+msgid "Your confirmation could not be saved. Open the link again. If it happens again, write to the shop."
+msgstr "Votre confirmation n’a pas pu être enregistrée. Ouvrez le lien à nouveau. Si cela se reproduit, écrivez à la boutique."
+
+#: src/Commerce/delivery.php
+msgid "The email with the download link could not be sent for these orders. Please write to the buyers. The link is in the order:"
+msgstr "Pour ces commandes, l’e-mail avec le lien de téléchargement n’a pas pu être envoyé. Merci d’écrire vous-même aux adresses. Le lien se trouve dans la commande :"
+
+#: src/Commerce/delivery.php
+msgid "Buyers did not get their download link"
+msgstr "Des liens de téléchargement n’ont pas pu être envoyés"
 
 #: src/Assistant/screens.php
 msgid "The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below."
@@ -3390,4 +4579,84 @@ msgid "This book already sells through another product of your shop. Nothing was
 msgstr "Ce livre est déjà vendu via un autre produit de votre boutique. Rien n’a été modifié."
 
 msgid "This book is no longer waiting for approval, so your text was not sent. You can copy it here:"
-msgstr "Ce livre n’attend plus de validation, votre texte n’a donc pas été envoyé. Vous pouvez le copier ici :"
+msgstr "Ce livre n’attend plus de validation, votre texte n’a donc pas été envoyé. Vous pouvez le copier ici :"
+
+#: src/Commerce/preorder.php
+msgid "This book is not available any more, so the order cannot be paid. Please contact the shop."
+msgstr "Ce livre n’est plus disponible, la commande ne peut donc pas être payée. Contactez la boutique."
+
+#: src/Admin/delete-book.php
+msgid "all links to review copies and gifts of this book; they stop working"
+msgstr "tous les liens vers des exemplaires de presse et des cadeaux de ce livre ; ils ne fonctionnent plus"
+
+#: src/Admin/delete-book.php
+msgid "the email addresses of readers who want a message about this book"
+msgstr "les adresses e-mail des personnes qui veulent un message sur ce livre"
+
+#. translators: %d: Number of links.
+#: src/Admin/delete-book.php
+#, php-format
+msgid "%d link to a review copy or gift of this book still works. If it should not, end it under “Review copies and gifts”."
+msgid_plural "%d links to review copies or gifts of this book still work. If they should not, end them under “Review copies and gifts”."
+msgstr[0] "%d lien vers un exemplaire de presse ou un cadeau de ce livre fonctionne encore. Si vous ne le voulez pas, mettez-y fin sous « Exemplaires de presse et cadeaux »."
+msgstr[1] "%d liens vers des exemplaires de presse ou des cadeaux de ce livre fonctionnent encore. Si vous ne le voulez pas, mettez-y fin sous « Exemplaires de presse et cadeaux »."
+
+#, php-format
+msgid "The message about “%s” is already on its way to you or has been sent. Your address is deleted 30 days after that."
+msgstr "Le message sur « %s » est déjà en route ou a été envoyé. Votre adresse est supprimée 30 jours après."
+
+#: src/Admin/preorders.php
+msgid "Offered once the catalogue entry is approved"
+msgstr "Proposé dès que la fiche du catalogue est approuvée"
+
+#: src/Commerce/delivery.php
+msgid "The shop product of these books was deleted:"
+msgstr "Le produit de ces livres a été supprimé dans la boutique :"
+
+#: src/Commerce/delivery.php
+msgid "Is it still in the trash of WooCommerce? Then restore it. Otherwise refund the orders in WooCommerce. PubliLeaf → Preorders lists them."
+msgstr "Est-il encore dans la corbeille de WooCommerce ? Alors restaurez-le. Sinon, remboursez les commandes dans WooCommerce. Vous les trouvez sous PubliLeaf → Précommandes."
+
+#: src/Admin/preorders.php
+msgid "This product cannot be deleted, because somebody preordered it and waits for the book. Cancel or refund these orders in WooCommerce first."
+msgstr "Ce produit ne peut pas être supprimé, car quelqu’un l’a précommandé et attend le livre. Annulez ou remboursez d’abord ces commandes dans WooCommerce."
+
+#: src/Admin/preorders.php
+msgid "The product of these preorders was deleted, so PubliLeaf cannot deliver them."
+msgstr "Le produit de ces précommandes a été supprimé, PubliLeaf ne peut donc pas les livrer."
+
+#: src/Admin/preorders.php
+msgid "If it is still in the trash of WooCommerce, restore it. Otherwise cancel or refund the orders."
+msgstr "S’il est encore dans la corbeille de WooCommerce, restaurez-le. Sinon, annulez ou remboursez les commandes."
+
+#. translators: 1: Order number, 2: Book title.
+#: src/Admin/preorders.php
+#, php-format
+msgid "Order %1$s: %2$s"
+msgstr "Commande %1$s : %2$s"
+
+#. translators: %s: Number of orders.
+#: src/Admin/deactivation-hint.php
+#, php-format
+msgid "%s preorder is waiting for its book."
+msgid_plural "%s preorders are waiting for their books."
+msgstr[0] "%s précommande attend son livre."
+msgstr[1] "%s précommandes attendent leurs livres."
+
+#: src/Admin/deactivation-hint.php
+msgid "While PubliLeaf is deactivated, no preordered book is delivered, and whoever pays then can download the file at once. Deliver, refund or cancel these orders first."
+msgstr "Tant que PubliLeaf est désactivé, aucun livre précommandé n’est livré, et une personne qui paie à ce moment-là peut télécharger le fichier tout de suite. Livrez, remboursez ou annulez d’abord ces commandes."
+
+#. translators: %s: Number of orders.
+#: src/Admin/preorders.php
+#, php-format
+msgid "%s not paid yet"
+msgstr "%s en attente de paiement"
+
+#: src/Commerce/consent.php
+msgid "You expressly agreed that the download may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal once the download starts."
+msgstr "Vous avez expressément accepté que le téléchargement commence avant la fin du délai de rétractation. Vous avez confirmé savoir que vous perdez votre droit de rétractation dès que le téléchargement commence."
+
+#: src/Admin/privacy.php
+msgid "If you preorder a book, your order also keeps the text you confirmed with its time, the promised day and the time of delivery. This is needed to deliver the book and to prove what was agreed. On the day the book comes out you get an email with the download link at the address of your order."
+msgstr "Si vous précommandez un livre, votre commande conserve aussi le texte que vous avez confirmé, avec l’heure, la date promise et le moment de la livraison. C’est nécessaire pour livrer le livre et prouver ce qui a été convenu. Le jour de la parution, vous recevez un e-mail avec le lien de téléchargement à l’adresse de votre commande."

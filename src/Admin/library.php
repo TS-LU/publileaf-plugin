@@ -247,6 +247,7 @@ function render_library(): void {
 		<?php render_edition( $book_id ); ?>
 		<?php render_public_cover( $book_id ); ?>
 		<?php render_book_commerce( $book_id ); ?>
+		<?php render_reservation_settings( $book_id ); ?>
 		<?php render_delete_link( $book_id ); ?>
 	</div>
 	<?php

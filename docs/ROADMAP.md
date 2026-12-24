@@ -2,7 +2,14 @@
 
 What PubliLeaf does today and what may come next. There are no dates, and the order can change.
 
-## 1.2.0, released
+## 1.3.0, released
+
+- Readers can ask for a message when a book appears.
+- Paid preorders: buyers pay at once and get the book on its day.
+- Shop products before the book file is finished.
+- Personal, time-limited links for review copies and gifts.
+
+## 1.2.0
 
 - Upload progress and EPUB 2 files.
 - E-mails about approval or rejection, with a reason.
@@ -33,11 +40,6 @@ A mark or a limit discourages sharing. Neither is DRM, and neither can prevent c
 - Interface in German, French, Luxembourgish and English.
 
 See the [manual for administrators](MANUAL_ADMIN.md), the [manual for authors](MANUAL_AUTHORS.md) and the [changelog](../CHANGELOG.md).
-
-## 1.3.0: reservations and review copies
-
-- Readers can reserve a book before it appears.
-- Personal, time-limited links for review copies and gifts.
 
 ## 1.4.0: ready for more websites
 

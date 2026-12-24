@@ -35,7 +35,7 @@ Written from the code of `main` on 2026-12-22 and updated for the changes up to 
 | REST `publileaf/v1/approved-books`, `active-snippets` | `edit_posts` or `edit_pages` | Approved titles and active templates only, marked `private, no-store` |
 | Sample reader, sample page images and cover | Anyone | Book and page numbers as integers; only approved files; 404 otherwise |
 | Book pages, catalogue with search and filters, shortcodes, blocks, sitemap | Anyone | Only books with an approved listing; the search reads approved fields of the 2,000 newest entries |
-| WooCommerce download | Buyer | WooCommerce entitlement, then product shape, path and SHA-256 of the file (for the cart and downloads remembered for at most a day, until device, inode, size or times of the file change; a change that leaves all of these alone, such as damage on the disk, is noticed after that day) |
+| WooCommerce download | Buyer | WooCommerce entitlement, then product shape, path and SHA-256 of the file (for the cart, downloads and links to copies remembered for at most a day, until device, inode, size or times of the file change; a change that leaves all of these alone, such as damage on the disk, is noticed after that day) |
 | WP-CLI | Server shell | Trusted |
 
 ## Threats and what answers them
@@ -55,8 +55,8 @@ Written from the code of `main` on 2026-12-22 and updated for the changes up to 
 | Deleting a book takes away a purchase | A book with an order or a download permission is kept, except for cancelled and abandoned checkout orders older than a week without access; test orders count | A file that another product delivers blocks deletion; a single old edition is removed only by hand |
 | A buyer passes a bought file or its link on | Download links have a number and an expiry date (5 and 365 days for new products); optionally each EPUB and comic carries a code of the order | A deterrent only: the file is not encrypted, the mark can be edited out, PDF files carry none |
 | Server-side request forgery | PubliLeaf's own code sends requests only to test the private folder, to addresses the website is configured with. Redirects are followed only within those host names | Requests made by WordPress, WooCommerce and other plugins are outside this |
-| Diagnostics leak data | The support report has versions and check results only; no own log | Web server logs hold page addresses with book numbers |
-| Load from anonymous requests | Responses are bounded in size | The plugin has no rate limit. Each allowed request of a marked download link first writes a copy of the file. On a busy site use a page cache or a limit at the web server |
+| Diagnostics leak data | The support report has versions and check results only; no own log. The WooCommerce log gets the order ID, and the error text if there is one, when delivering a preorder fails or is stopped | Web server logs hold page addresses with book numbers, and the complete links to review copies, gifts, confirmation and unsubscribing. Whoever reads the logs can use such a link until it ends |
+| Load from anonymous requests | Responses are bounded in size | Only the “Notify me” form (per visitor, per mailbox and for the whole website) and the links to review copies (per link, and per visitor for wrong links) have a rate limit. Each allowed request of a marked download link first writes a copy of the file. On a busy site use a page cache or a limit at the web server |
 
 ## Storage check: what it proves
 

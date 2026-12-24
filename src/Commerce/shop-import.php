@@ -154,7 +154,7 @@ function free_product( int $product_id ): \WC_Product {
 	if ( ! $product || $product->get_parent_id() || 'trash' === $product->get_status() ) {
 		throw new Import\Epub_Error( 'product_missing' );
 	}
-	if ( $product->get_meta( RELEASE_META ) || product_book( $product_id ) ) {
+	if ( $product->get_meta( RELEASE_META ) || product_book( $product_id ) || sale_proven( $product_id ) || release_changed( $product_id ) ) {
 		throw new Import\Epub_Error( 'product_linked' );
 	}
 	return $product;
@@ -204,7 +204,7 @@ function link_product( int $product_id, int $book_id ): void {
 			if ( Catalogue\public_listing( $book_id ) && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {
 				throw new Import\Epub_Error( 'publish_right' );
 			}
-			if ( metadata_exists( 'post', $book_id, LINKED_META ) || ! add_post_meta( $book_id, LINKED_META, $product_id, true ) ) {
+			if ( waiting_products( $book_id ) || metadata_exists( 'post', $book_id, LINKED_META ) || ! add_post_meta( $book_id, LINKED_META, $product_id, true ) ) {
 				throw new Import\Epub_Error( 'product_linked' );
 			}
 		}
@@ -468,7 +468,7 @@ function linked_shop_product( int $book_id ): ?\WC_Product {
 	$id      = (int) get_post_meta( $book_id, LINKED_META, true );
 	$product = $id ? wc_get_product( $id ) : null;
 	if ( ! $product instanceof \WC_Product || 'publish' !== $product->get_status() || '' !== get_post( $id )->post_password
-		|| '' === $product->get_price() ) {
+		|| '' === $product->get_price() || is_array( $product->get_meta( RELEASE_META ) ) ) {
 		return null;
 	}
 	return $product;

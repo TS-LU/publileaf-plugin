@@ -10,7 +10,6 @@ namespace PubliLeaf\Commerce;
 
 use PubliLeaf\Import;
 use PubliLeaf\Localization;
-use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -143,6 +142,10 @@ function marks_copies( \WC_Product $product ): bool {
 		return false;
 	}
 	try {
+		// Buyers are told before the file is there.
+		if ( awaits_file( $product->get_id(), $product->get_meta( RELEASE_META ) ) ) {
+			return true;
+		}
 		return (bool) array_intersect( MARKED_FORMATS, array_column( release_files( (array) $product->get_meta( RELEASE_META ) ), 'format' ) );
 	} catch ( Import\Epub_Error ) {
 		return false;
@@ -207,20 +210,76 @@ function note_announced_name( $item, $key = '', $values = array() ): void {
 }
 
 /**
+ * Settle the mark of a book that somebody gives a buyer by hand without it being ordered.
+ *
+ * What was ordered is settled with its payment, except for a line added to the order afterwards.
+ *
+ * @param mixed $download Permission about to be saved, returned unchanged.
+ * @param mixed $product  Product of the permission.
+ * @param mixed $order    Order it is given for.
+ */
+function note_given_copy( $download, $product = null, $order = null ) {
+	if ( $product instanceof \WC_Product && $order instanceof \WC_Order && is_array( $product->get_meta( RELEASE_META ) ) ) {
+		$settled = is_array( $order->get_meta( COPY_PRODUCTS_META ) ) || $order->get_data_store()->get_download_permissions_granted( $order );
+		foreach ( $settled ? array() : $order->get_items() as $item ) {
+			if ( $item instanceof \WC_Order_Item_Product && in_array( $product->get_id(), array( $item->get_product_id(), $item->get_variation_id() ), true ) ) {
+				return $download;
+			}
+		}
+		settle_copies( $order->get_id(), $product );
+	}
+	return $download;
+}
+
+/**
  * Settle at the time of payment which books of an order are marked, so that a later change of a
  * product does not change what this buyer gets.
  *
  * @param int $order_id Order whose download permissions were just granted.
  */
 function note_order_copy( $order_id ): void {
-	$order = wc_get_order( $order_id );
-	if ( ! $order instanceof \WC_Order ) {
-		return;
+	settle_copies( (int) $order_id );
+}
+
+/**
+ * Decide what is still open for an order, one request at a time: two notices of the same payment
+ * must not make two codes.
+ *
+ * @param int              $order_id Order.
+ * @param \WC_Product|null $given    Book given by hand, instead of the ordered ones.
+ */
+function settle_copies( int $order_id, ?\WC_Product $given = null ): void {
+	static $late = array();
+
+	$name = download_lock_name( $order_id ) . '_order';
+	// A payment is not held up for good: after one wait it goes on without the lock.
+	$late[ $name ] = '0' === database_lock( $name, empty( $late[ $name ] ) ? COPY_WAIT_SECONDS : 0 );
+	try {
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof \WC_Order ) {
+			// Another request may have decided while this one waited.
+			$order->read_meta_data( true );
+			decide_copies( $order, $given );
+		}
+	} finally {
+		database_unlock( $name );
 	}
+}
+
+/**
+ * Note on an order which of its books are marked, and give it a code if one is.
+ *
+ * @param \WC_Order        $order Order as it is now.
+ * @param \WC_Product|null $given Book given by hand, instead of the ordered ones.
+ */
+function decide_copies( \WC_Order $order, ?\WC_Product $given ): void {
 	$decided = $order->get_meta( COPY_PRODUCTS_META );
 	$decided = is_array( $decided ) ? $decided : array();
 	$known   = count( $decided );
-	foreach ( $order->get_items() as $item ) {
+	if ( $given && ! isset( $decided[ $given->get_id() ] ) ) {
+		$decided[ $given->get_id() ] = marks_copies( $given ) ? 'yes' : 'no';
+	}
+	foreach ( $given ? array() : $order->get_items() as $item ) {
 		$product = $item instanceof \WC_Order_Item_Product ? $item->get_product() : false;
 		if ( $product && ! isset( $decided[ $product->get_id() ] ) && is_array( $product->get_meta( RELEASE_META ) ) ) {
 			$marked                        = 'yes' === $item->get_meta( NAME_ANNOUNCED_META ) && names_buyer( $product ) ? 'name' : 'yes';
@@ -302,22 +361,7 @@ function marked_download( string $path, $order, \WC_Product $product, $download 
  */
 function make_marked_copy( string $path, \WC_Order $order, string $format, string $mode ): string {
 	try {
-		// A copy left by a stopped request may name its buyer; it does not wait for the next edit of the book.
-		Import\remove_abandoned_files( dirname( $path ), '/\Awatermarked-/', HOUR_IN_SECONDS );
-		$code      = (string) $order->get_meta( COPY_CODE_META );
-		$temporary = Storage\temporary_file( dirname( $path ), 'watermarked-' );
-		if ( false === $temporary || dirname( $temporary ) !== dirname( $path ) ) {
-			throw new Import\Epub_Error( 'copy_mark_failed' );
-		}
-		// The shop takes the name and type of the download from the ending.
-		$target = $temporary . '.' . $format;
-		register_shutdown_function(
-			static function () use ( $target ): void {
-				if ( is_file( $target ) ) {
-					wp_delete_file( $target );
-				}
-			}
-		);
+		$code = (string) $order->get_meta( COPY_CODE_META );
 		wc_set_time_limit( 120 );
 		$switched = switch_to_locale( get_locale() );
 		$heading  = __( 'Your copy', 'publileaf' );
@@ -331,10 +375,7 @@ function make_marked_copy( string $path, \WC_Order $order, string $format, strin
 		if ( $switched ) {
 			restore_previous_locale();
 		}
-		Import\mark_copy( $path, $target, $format, $code, $heading, $notice, $language );
-		// The target is made by copying, so it needs the same protection as the file.
-		Storage\owner_only( $target );
-		return $target;
+		return Import\marked_copy( $path, $format, $code, $heading, $notice, $language );
 	} catch ( \Throwable ) {
 		note_failed_copy( $order );
 		throw new Import\Epub_Error( 'copy_mark_failed' );
@@ -353,6 +394,15 @@ function lock_download( int $permission ): bool {
 	}
 	$GLOBALS['publileaf_download_lock'] = $name;
 	return true;
+}
+
+/**
+ * Hold whatever a copy is made for until the request ends or database_unlock() gives it back.
+ *
+ * @param string $what Short name, unique for the link or task.
+ */
+function lock_copy( string $what ): bool {
+	return '0' !== database_lock( download_lock_name( $what ), COPY_WAIT_SECONDS );
 }
 
 /**
@@ -390,13 +440,13 @@ function hold_copy_slot( int $permission ): bool {
 }
 
 /**
- * Name of the database lock of a download permission, apart from other websites on the server.
+ * Name of the database lock of a download permission or link, apart from other websites on the server.
  *
- * @param int $permission Id of the download permission.
+ * @param int|string $what Id of the download permission, or another short name.
  */
-function download_lock_name( int $permission ): string {
+function download_lock_name( int|string $what ): string {
 	global $wpdb;
-	return 'publileaf_copy_' . md5( DB_NAME . $wpdb->prefix ) . '_' . $permission;
+	return 'publileaf_copy_' . md5( DB_NAME . $wpdb->prefix ) . '_' . $what;
 }
 
 /**

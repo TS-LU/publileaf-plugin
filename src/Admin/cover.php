@@ -7,7 +7,6 @@
 
 namespace PubliLeaf\Admin;
 
-use PubliLeaf\Assistant;
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
 use PubliLeaf\Storage;
@@ -45,6 +44,8 @@ function render_public_cover( int $book_id ): void {
 	<h2><?php esc_html_e( 'Public cover', 'publileaf' ); ?></h2>
 	<?php if ( 'approved' === $status || 'withdrawn' === $status ) : ?>
 		<div class="notice notice-success"><p><?php echo 'approved' === $status ? esc_html__( 'Cover approved.', 'publileaf' ) : esc_html__( 'Cover withdrawn.', 'publileaf' ); ?></p></div>
+	<?php elseif ( 'busy' === $status ) : ?>
+		<div class="notice notice-error"><p><?php esc_html_e( 'This book is being processed right now. Wait a moment and try again.', 'publileaf' ); ?></p></div>
 	<?php elseif ( is_string( $status ) && $status ) : ?>
 		<div class="notice notice-error"><p><?php esc_html_e( 'The cover could not be updated. Check that the alternative text is filled in, reload the page and try again.', 'publileaf' ); ?></p></div>
 	<?php endif; ?>
@@ -111,12 +112,12 @@ function save_public_cover(): never {
 			Catalogue\approve_cover( $book_id, is_string( $digest ) ? $digest : '', is_string( $alt ) ? $alt : '', $page, is_string( $seen ) ? $seen : '' );
 			$status = 'approved';
 		} elseif ( 'withdraw' === $operation ) {
-			Catalogue\withdraw_cover( $book_id );
+			withdraw_public_part( $book_id, 'cover' );
 			$status = 'withdrawn';
-			Assistant\remember_declined( $book_id, 'cover' );
 		}
-	} catch ( Import\Epub_Error ) {
+	} catch ( Import\Epub_Error $error ) {
 		// Return a neutral message rather than storage details.
+		$status = 'upload_busy' === $error->getMessage() ? 'busy' : 'failed';
 	}
 	$args = array(
 		'book'         => $book_id,

@@ -325,7 +325,9 @@ function export_watermarked_edition(): never {
 	check_admin_referer( 'publileaf_export_watermarked_' . $book_id );
 
 	// Complete private temporary-file cleanup if the browser cancels the download.
-	ignore_user_abort( true );
+	if ( function_exists( 'ignore_user_abort' ) ) {
+		ignore_user_abort( true );
+	}
 	// Re-encoding every page of a large book takes longer than PHP's usual 30 seconds.
 	$limit   = (int) apply_filters( 'publileaf_export_time_limit', 300 );
 	$allowed = (int) ini_get( 'max_execution_time' );

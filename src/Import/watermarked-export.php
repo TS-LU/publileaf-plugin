@@ -159,8 +159,11 @@ function settle_export( int $book_id, ?array $export ): void {
  */
 function fail_export( int $book_id, ?array $export, string $reason ): void {
 	if ( $export ) {
-		// A later attempt keeps its own note.
-		update_post_meta( $book_id, EXPORT_NOTE_META, $export['note'] + array( 'error' => $reason ), $export['note'] );
+		// A later attempt keeps its own note. Without any note WordPress would add one, also on a deleted book.
+		wp_cache_delete( $book_id, 'post_meta' );
+		if ( metadata_exists( 'post', $book_id, EXPORT_NOTE_META ) ) {
+			update_post_meta( $book_id, EXPORT_NOTE_META, $export['note'] + array( 'error' => $reason ), $export['note'] );
+		}
 		// The screen that follows at once must find this request finished.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		fclose( $export['lock'] );

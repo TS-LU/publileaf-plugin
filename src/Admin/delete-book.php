@@ -9,7 +9,10 @@ namespace PubliLeaf\Admin;
 
 use PubliLeaf\Assistant;
 use PubliLeaf\Catalogue;
+use PubliLeaf\Commerce;
+use PubliLeaf\Copies;
 use PubliLeaf\Import;
+use PubliLeaf\Reservations;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,6 +47,7 @@ function render_delete_link( int $book_id ): void {
 function deletion_reason( string $code ): string {
 	return match ( $code ) {
 		'sold'                => __( 'This book has been ordered in the shop. Buyers keep their downloads, so it cannot be deleted. You can take it offline instead.', 'publileaf' ),
+		'give_back'           => __( 'This book took over a shop product that has been ordered before. Give the product back in the shop section of the book first. If it is in the trash, restore it there before.', 'publileaf' ),
 		'shop_unavailable'    => __( 'A shop product belongs to this book. Activate WooCommerce so that PubliLeaf can check for purchases.', 'publileaf' ),
 		'used_elsewhere'      => __( 'A shop product that PubliLeaf did not create delivers a file of this book. Remove the file from that product first.', 'publileaf' ),
 		'on_sale'             => __( 'A shop product of this book is on sale. Take the book offline first.', 'publileaf' ),
@@ -73,6 +77,7 @@ function deletion_reason( string $code ): string {
 function render_delete_confirmation( \WP_Post $book, string $error ): void {
 	$products = Catalogue\book_products( $book->ID );
 	$blocker  = Catalogue\deletion_blocker( $book->ID, $products );
+	$preorder = Catalogue\on_sale( Catalogue\preordered_products( $book->ID, $products ) );
 	$files    = count( Import\edition_inventory( $book->ID ) );
 	$back     = library_url( array( 'book' => $book->ID ) );
 	?>
@@ -87,20 +92,20 @@ function render_delete_confirmation( \WP_Post $book, string $error ): void {
 			<div class="notice notice-error"><p><?php echo esc_html( deletion_reason( $error ) ); ?></p></div>
 		<?php endif; ?>
 		<?php $retry = in_array( $error, array( 'offline_unconfirmed', 'offline_unconfirmed_on_sale', 'still_public', 'still_on_sale', 'storage_foreign' ), true ); ?>
-		<?php if ( $blocker || $retry ) : ?>
-			<?php if ( $blocker ) : ?>
-				<div class="notice notice-warning inline"><p><?php echo esc_html( deletion_reason( $blocker ) ); ?></p></div>
-			<?php endif; ?>
-			<?php if ( current_user_can( Catalogue\PUBLISH_BOOKS ) && ( $retry || Catalogue\book_is_public( $book->ID ) || $products['own'] ) ) : ?>
-				<p><?php esc_html_e( 'Taking the book offline removes the catalogue entry, the cover and the reading sample from the website and stops the sale. Your files and earlier purchases stay.', 'publileaf' ); ?></p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="publileaf_take_offline">
-					<input type="hidden" name="book_id" value="<?php echo esc_attr( (string) $book->ID ); ?>">
-					<?php wp_nonce_field( 'publileaf_take_offline_' . $book->ID ); ?>
-					<?php submit_button( __( 'Take offline', 'publileaf' ), 'primary', 'submit', false ); ?>
-				</form>
-			<?php endif; ?>
-		<?php else : ?>
+		<?php if ( $blocker ) : ?>
+			<div class="notice notice-warning inline"><p><?php echo esc_html( deletion_reason( $blocker ) ); ?></p></div>
+		<?php endif; ?>
+		<?php if ( current_user_can( Catalogue\PUBLISH_BOOKS ) && ( $preorder || $retry || ( $blocker && ( $products['own'] || $products['lost'] || Catalogue\book_is_public( $book->ID ) ) ) ) ) : ?>
+			<p><?php esc_html_e( 'Taking the book offline removes the catalogue entry, the cover and the reading sample from the website and stops the sale. Your files and earlier purchases stay.', 'publileaf' ); ?></p>
+			<?php render_working_links( $book->ID ); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="publileaf_take_offline">
+				<input type="hidden" name="book_id" value="<?php echo esc_attr( (string) $book->ID ); ?>">
+				<?php wp_nonce_field( 'publileaf_take_offline_' . $book->ID ); ?>
+				<?php submit_button( __( 'Take offline', 'publileaf' ), 'primary', 'submit', false ); ?>
+			</form>
+		<?php endif; ?>
+		<?php if ( ! $blocker && ! $retry ) : ?>
 			<p><?php esc_html_e( 'This removes for good:', 'publileaf' ); ?></p>
 			<ul class="ul-disc">
 				<li><?php esc_html_e( 'the draft with its title and book details', 'publileaf' ); ?></li>
@@ -115,15 +120,32 @@ function render_delete_confirmation( \WP_Post $book, string $error ): void {
 				<?php if ( Catalogue\book_is_public( $book->ID ) ) : ?>
 					<li><?php esc_html_e( 'everything this book has online: book page, catalogue entry, cover and reading sample', 'publileaf' ); ?></li>
 				<?php endif; ?>
+				<?php if ( Copies\count_links( $book->ID, false ) ) : ?>
+					<li><?php esc_html_e( 'all links to review copies and gifts of this book; they stop working', 'publileaf' ); ?></li>
+				<?php endif; ?>
+				<?php if ( array_sum( Reservations\counts( array( $book->ID ) )[ $book->ID ] ?? array() ) ) : ?>
+					<li><?php esc_html_e( 'the email addresses of readers who want a message about this book', 'publileaf' ); ?></li>
+				<?php endif; ?>
 				<?php foreach ( $products['own'] as $product_id ) : ?>
 					<li>
 						<?php
 						/* translators: %s: Product name. */
 						echo esc_html( sprintf( __( 'the shop product “%s”, which nobody has ordered', 'publileaf' ), get_the_title( $product_id ) ) );
+						if ( Commerce\was_adopted( $product_id ) ) {
+							echo ' ' . esc_html__( '(It was in the shop before PubliLeaf took it over.)', 'publileaf' );
+						}
 						?>
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php foreach ( $products['adopted'] as $product_id ) : ?>
+				<p>
+					<?php
+					/* translators: %s: Product name. */
+					echo esc_html( sprintf( __( 'The shop product “%s” stays in the shop, without this book.', 'publileaf' ), get_the_title( $product_id ) ) );
+					?>
+				</p>
+			<?php endforeach; ?>
 			<p><strong><?php esc_html_e( 'This cannot be undone.', 'publileaf' ); ?></strong> <?php esc_html_e( 'Copies in backups of the website remain until those backups are removed.', 'publileaf' ); ?></p>
 			<p><?php esc_html_e( 'A book that has been bought or ordered cannot be deleted. Take it offline instead: it leaves the website and the sale stops, and buyers keep their downloads.', 'publileaf' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -137,6 +159,19 @@ function render_delete_confirmation( \WP_Post $book, string $error ): void {
 		<p><a href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'Cancel', 'publileaf' ); ?></a></p>
 	</div>
 	<?php
+}
+
+/**
+ * Say that links to copies go on when a book is taken offline.
+ *
+ * @param int $book_id Book.
+ */
+function render_working_links( int $book_id ): void {
+	$count = Copies\count_links( $book_id, true );
+	if ( $count ) {
+		/* translators: %d: Number of links. */
+		echo '<p>' . esc_html( sprintf( _n( '%d link to a review copy or gift of this book still works. If it should not, end it under “Review copies and gifts”.', '%d links to review copies or gifts of this book still work. If they should not, end them under “Review copies and gifts”.', $count, 'publileaf' ), $count ) ) . '</p>';
+	}
 }
 
 /**

@@ -75,7 +75,26 @@ function in_language_of( int $user_id, \Closure $write ): mixed {
 }
 
 /**
- * The language set by in_language_of(), or null outside of it. With an argument it is changed.
+ * Write a text in a stored language, such as the one a visitor read the website in.
+ *
+ * @param string   $locale WordPress locale, or lb_LU for the translation PubliLeaf brings along.
+ * @param \Closure $write  Returns the text.
+ */
+function in_locale( string $locale, \Closure $write ): mixed {
+	$switched = '' !== $locale && LUXEMBOURGISH !== $locale && switch_to_locale( $locale );
+	chosen_language( normalize_language( $locale ) );
+	try {
+		return $write();
+	} finally {
+		chosen_language( null );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
+}
+
+/**
+ * The language set by in_language_of() or in_locale(), or null outside of it. With an argument it is changed.
  *
  * @param string|null ...$change New value.
  */

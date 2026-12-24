@@ -180,6 +180,90 @@ function sale_proven( int $product_id ): bool {
 }
 
 /**
+ * Whether a book waits with this product for its file, whatever the product says now.
+ *
+ * @param int $product_id Product.
+ */
+function waiting_noted( int $product_id ): bool {
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT m.meta_id FROM $wpdb->postmeta m INNER JOIN $wpdb->posts p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = %s LIMIT 1", WAITING_META . $product_id, Catalogue\BOOK_TYPE ) );
+}
+
+/**
+ * Products a book waits with or was sold with, whatever the products say now.
+ *
+ * @param int $book_id Book.
+ * @return int[]
+ */
+function noted_products( int $book_id ): array {
+	$ids = array();
+	foreach ( array_keys( (array) get_post_meta( $book_id ) ) as $key ) {
+		foreach ( array( WAITING_META, SALE_META ) as $note ) {
+			if ( str_starts_with( (string) $key, $note ) ) {
+				$ids[] = (int) substr( (string) $key, strlen( $note ) );
+			}
+		}
+	}
+	return array_values( array_unique( array_filter( $ids ) ) );
+}
+
+/**
+ * The products that books name in their notes.
+ *
+ * Asked for every product in a list of the shop, so all of them are read at once.
+ *
+ * @return array<int, true> Named products.
+ */
+function product_notes(): array {
+	global $wpdb;
+	$key   = 'publileaf_named_products_' . wp_cache_get_last_changed( 'posts' );
+	$notes = wp_cache_get( $key, 'publileaf' );
+	if ( is_array( $notes ) ) {
+		return $notes;
+	}
+	$notes = array();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached below.
+	$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT m.meta_key FROM $wpdb->postmeta m INNER JOIN $wpdb->posts p ON p.ID = m.post_id WHERE ( m.meta_key LIKE %s OR m.meta_key LIKE %s ) AND p.post_type = %s", $wpdb->esc_like( WAITING_META ) . '%', $wpdb->esc_like( SALE_META ) . '%', Catalogue\BOOK_TYPE ) );
+	$read = '' === $wpdb->last_error;
+	foreach ( $keys as $name ) {
+		$notes[ (int) substr( $name, strlen( str_starts_with( $name, WAITING_META ) ? WAITING_META : SALE_META ) ) ] = true;
+	}
+	// An answer the database refused must not count until the next change.
+	if ( $read ) {
+		wp_cache_set( $key, $notes, 'publileaf', HOUR_IN_SECONDS );
+	}
+	return $notes;
+}
+
+/**
+ * Whether a product no longer names its book although the book still names it.
+ *
+ * A shop may sell variations of its own beside the book, such as a paperback. They stay on sale
+ * unless the product is not in order, was taken over, or takes preorders, or they promise a
+ * download and have no file.
+ *
+ * @param \WC_Product $product Product.
+ */
+function lost_its_book( \WC_Product $product ): bool {
+	$parent = $product->is_type( 'variation' ) ? $product->get_parent_id() : 0;
+	if ( is_array( $product->get_meta( RELEASE_META ) ) ) {
+		// Its files are checked by purchasable().
+		return false;
+	}
+	$notes = product_notes();
+	if ( isset( $notes[ $product->get_id() ] ) ) {
+		return true;
+	}
+	if ( ! $parent || ! isset( $notes[ $parent ] ) ) {
+		return false;
+	}
+	$record = get_post_meta( $parent, RELEASE_META, true );
+	return ! is_array( $record ) || ! sale_recorded( $parent, $record ) || array_key_exists( 'adopted', $record )
+		|| preorder_book( $record['book'] ) || ( $product->is_downloadable() && ! $product->get_downloads() );
+}
+
+/**
  * Whether the product no longer names what PubliLeaf made it for: the sale proof on the book
  * does not fit it, or it changed since the update left it without a proof.
  *
@@ -261,6 +345,11 @@ function note_listed( int $product_id ): void {
  */
 function record_duplicate_sale( \WC_Product $duplicate, \WC_Product $source ): void {
 	$record = $source->get_meta( RELEASE_META );
+	if ( awaits_file( $source->get_id(), $record ) ) {
+		// Only the original gets the book's file. The copy is an ordinary product.
+		strip_release( $duplicate );
+		return;
+	}
 	if ( ! is_array( $record ) || ! sale_recorded( $source->get_id(), $record ) ) {
 		return;
 	}
@@ -287,7 +376,7 @@ function forget_sale( int $post_id, \WP_Post $post ): void {
 	if ( 'product' !== $post->post_type ) {
 		return;
 	}
-	foreach ( array( SALE_META, ACCEPTED_META, LISTED_META ) as $key ) {
+	foreach ( array( SALE_META, ACCEPTED_META, LISTED_META, WAITING_META ) as $key ) {
 		delete_post_meta_by_key( $key . $post_id );
 	}
 	$left = get_option( SALES_LEFT_OPTION );
@@ -602,7 +691,7 @@ function unrecorded_sales(): array {
 	$rows = array();
 	foreach ( released_product_ids() as $id ) {
 		$record = get_post_meta( $id, RELEASE_META, true );
-		if ( ! is_array( $record ) || sale_recorded( $id, $record ) ) {
+		if ( ! is_array( $record ) || sale_recorded( $id, $record ) || awaits_file( $id, $record ) ) {
 			continue;
 		}
 		try {
@@ -657,7 +746,7 @@ function export_skip_release_keys( array $keys ): array {
  * @param object $meta Meta row.
  */
 function export_skip_private_meta( bool $skip, string $key, object $meta ): bool {
-	return $skip || str_starts_with( $key, RELEASE_META ) || names_release_file( (string) $meta->meta_value );
+	return $skip || str_starts_with( $key, RELEASE_META ) || str_starts_with( $key, WAITING_META ) || names_release_file( (string) $meta->meta_value );
 }
 
 /**

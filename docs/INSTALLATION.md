@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.2.0`.
+For the person who runs the WordPress site. Applies to version `1.3.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 
@@ -197,7 +197,7 @@ This needs [WP-CLI](https://wp-cli.org/) on the server. The command refuses a pr
 
 ### Remove
 
-**Before you deactivate PubliLeaf** on a website with a shop, take the book products offline (set them to draft) and remove the private directory from **WooCommerce → Settings → Products → Approved download directories**.
+**Before you deactivate PubliLeaf** on a website with a shop, deliver, refund or cancel open preorders, take the book products offline (set them to draft) and remove the private directory from **WooCommerce → Settings → Products → Approved download directories**. While PubliLeaf is off, WooCommerce goes on selling by itself: nothing checks any more whether a product may sell its book file, and downloads carry no copy mark.
 
 Deactivating and deleting the plugin removes neither drafts nor book files. Drafts and templates are in the database, files in the private directory. Single books can be deleted with their files under **My books** while the plugin is active. To delete everything, remove both yourself. First check whether buyers are still entitled to downloads.
 
@@ -221,3 +221,7 @@ Deactivating and deleting the plugin removes neither drafts nor book files. Draf
 | Reading sample does not appear for visitors | The website itself must answer `/?publileaf_sample=ID` without logging in. Check firewall and cache rules that drop unknown query parameters. |
 
 More error codes: [Plugin reference](PLUGIN.md#error-codes).
+
+## “Notify me” behind a proxy
+
+The form limits how often one visitor can send it, by the address of the connection (`REMOTE_ADDR`). Behind a proxy such as Cloudflare or a load balancer this can be the address of the proxy, and then all visitors share one limit. Before you offer the form, check which address the web server passes on. Best let the web server restore the visitor's address (for Apache `mod_remoteip`, for Nginx `real_ip`). Otherwise return it from the filter `publileaf_visitor_address`, and only from a header that the proxy sets itself and that cannot reach the server past the proxy.

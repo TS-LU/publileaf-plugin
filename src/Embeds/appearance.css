@@ -424,3 +424,25 @@ dialog.publileaf-lightbox {
 	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items > .publileaf-book { padding-inline: .25rem; }
 	.publileaf-view-grid:not(.publileaf-columns-1) .publileaf-catalogue-items .publileaf-book :is(.publileaf-sample-link, .wp-element-button) { padding-inline: .25rem; font-size: .875rem; }
 }
+
+.publileaf-notify {
+	border-block-start: 1px solid var(--publileaf-border, currentColor);
+	margin-block-start: 1.5rem;
+	max-inline-size: 36rem;
+	padding-block-start: 1rem;
+}
+
+.publileaf-notify label { display: block; margin-block-end: .25rem; }
+
+.publileaf-notify input[type="email"] {
+	box-sizing: border-box;
+	font: inherit;
+	inline-size: 100%;
+	min-block-size: 2.75rem;
+	padding: .5rem .75rem;
+}
+
+.publileaf-notify button { min-block-size: 2.75rem; }
+.publileaf-notify-error { border-inline-start: 4px solid #b32d2e; padding-inline-start: .75rem; }
+/* For programs only. Hidden from people without the usual "display: none". */
+.publileaf-notify-trap { block-size: 1px; inline-size: 1px; margin: 0; overflow: hidden; position: absolute; clip-path: inset(50%); }

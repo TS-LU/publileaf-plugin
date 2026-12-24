@@ -209,6 +209,12 @@ function sample_image( int $book_id, int $page, ?int $figure = null ): string {
 		return '';
 	}
 	keep_derived_picture( $path, $jpeg['bytes'], 'sample-image-' );
+	// Withdrawn or replaced while the picture was made: it must not stay behind, nor be shown.
+	wp_cache_delete( $book_id, 'post_meta' );
+	if ( ( sample_approval( $book_id )['revision'] ?? '' ) !== $record['revision'] ) {
+		wp_delete_file( $path );
+		return '';
+	}
 	// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
 	return $jpeg['bytes'];
 }

@@ -84,6 +84,7 @@ json_value() {
 }
 
 # The optional step of the assistant that sells a book: first its rules, then the form.
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/waiting-product.php"
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/sell-step.php" >"$scratch/sell-step.json" || { cat "$scratch/sell-step.json" >&2; exit 1; }
 # For half a minute after its activation WooCommerce leads the first admin request to its own setup.
 wp_site transient delete _wc_activation_redirect >/dev/null
@@ -129,6 +130,10 @@ curl -fsS -b "$sell_cookie" "$sell_url" -o "$scratch/body"
 grep -q 'name="publileaf_price"[^>]*value="4[.,]90"' "$scratch/body"
 printf 'PASS a book goes on sale from the assistant\n'
 wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/buyer-help.php"
+bash "$repo_dir/tests/integration/reservations.sh" "$site" setup_admin
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" bash "$repo_dir/tests/integration/copy-links.sh" "$site" setup_admin
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" bash "$repo_dir/tests/integration/preorders.sh" "$site" setup_admin
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" bash "$repo_dir/tests/integration/preorder-delivery.sh" "$site" setup_admin
 if [[ -n "${PUBLILEAF_ONLY_SELL_STEP:-}" ]]; then exit 0; fi
 download_status() {
     local expected=$1 url=$2 status

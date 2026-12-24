@@ -122,7 +122,7 @@ function release_path( array $record, bool $verify_digest, bool $remembered = fa
 
 function release_files( array $record ): array {
 	$files = $record['files'] ?? null;
-	if ( null === $files && isset( $record['download'], $record['format'], $record['digest'] ) ) {
+	if ( null === $files && isset( $record['download'], $record['format'], $record['digest'] ) && is_string( $record['download'] ) ) {
 		$files = array( $record['download'] => array( 'format' => $record['format'], 'digest' => $record['digest'] ) );
 	}
 	if ( ! is_array( $files ) || ! $files || count( $files ) > 3 ) {
@@ -188,6 +188,43 @@ function selected_release( int $book_id, array $edition, array $additional ): ar
 }
 
 /**
+ * The value that names one choice of files: the digest of a single file, otherwise a checksum of all.
+ *
+ * @param array $assets Digests by format, from selected_release().
+ */
+function release_key( array $assets ): string {
+	return count( $assets ) > 1 ? hash( 'sha256', wp_json_encode( $assets ) ) : (string) reset( $assets );
+}
+
+/**
+ * The files of a release and the downloads that deliver them. Reads every file once to check it.
+ *
+ * @param int    $book_id Book.
+ * @param string $title   Title in the names of the downloads.
+ * @param array  $assets  Digests by format, from selected_release().
+ * @return array{0: array, 1: \WC_Product_Download[]} Files by download ID, and the downloads.
+ */
+function release_downloads( int $book_id, string $title, array $assets ): array {
+	$files     = array();
+	$downloads = array();
+	foreach ( $assets as $format => $digest ) {
+		$id    = wp_generate_uuid4();
+		$asset = array(
+			'format' => $format,
+			'digest' => $digest,
+		);
+		$file  = new \WC_Product_Download();
+		$file->set_id( $id );
+		$file->set_name( shop_text( $title ) . ' (' . strtoupper( $format ) . ')' );
+		$file->set_file( release_path( array( 'book' => $book_id ) + $asset, true ) );
+		$file->check_is_valid( false );
+		$downloads[]  = $file;
+		$files[ $id ] = $asset;
+	}
+	return array( $files, $downloads );
+}
+
+/**
  * Point the downloads of every book product at this host's private directory.
  *
  * WooCommerce stores absolute file paths, which go stale when a restored or
@@ -239,6 +276,9 @@ function relink_product( int $id, bool $dry_run ): string {
 	$record  = $product ? $product->get_meta( RELEASE_META ) : null;
 	if ( ! is_array( $record ) ) {
 		throw new Import\Epub_Error( 'release_invalid' );
+	}
+	if ( awaits_file( $id, $record ) ) {
+		return 'current';
 	}
 	$downloads = $product->get_downloads();
 	$paths     = array();
@@ -319,6 +359,10 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 	if ( ! can_manage() ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
+	// The price and the way to the shop appear on the public page of the book.
+	if ( $publish && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {
+		throw new Import\Epub_Error( 'publish_right' );
+	}
 	return Import\with_edition_lock(
 		$book_id,
 		static function () use ( $book_id, $expected, $publish, $additional, $selected_id, $confirmed, $settings ): int {
@@ -334,7 +378,7 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 			// Before anything is created: a product without a proof could not be sold.
 			sale_key();
 			$assets      = selected_release( $book_id, $edition, $additional );
-			$release_key = count( $assets ) > 1 ? hash( 'sha256', wp_json_encode( $assets ) ) : $expected;
+			$release_key = release_key( $assets );
 			$product     = $publish && $selected_id ? wc_get_product( $selected_id ) : linked_product( $book_id, $release_key );
 			// Says nothing about the book or the file to whoever sees it, for example in a feed.
 			$mark    = 'urn:publileaf:' . wp_hash( "release:$book_id:$release_key" );
@@ -399,23 +443,12 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 				throw new Import\Epub_Error( 'file_unchecked' );
 			}
 
-			$record = array(
+			list( $files, $downloads ) = release_downloads( $book_id, $listing['title'], $assets );
+			$record                    = array(
 				'book'     => $book_id,
 				'filename' => substr( sanitize_title( $listing['title'] ), 0, 100 ) ?: 'publileaf-book',
-				'files'    => array(),
+				'files'    => $files,
 			);
-			$downloads = array();
-			foreach ( $assets as $format => $digest ) {
-				$download_id = wp_generate_uuid4();
-				$asset       = array( 'format' => $format, 'digest' => $digest );
-				$file        = new \WC_Product_Download();
-				$file->set_id( $download_id );
-				$file->set_name( shop_text( $listing['title'] ) . ' (' . strtoupper( $format ) . ')' );
-				$file->set_file( release_path( array( 'book' => $book_id ) + $asset, true ) );
-				$file->check_is_valid( false );
-				$downloads[] = $file;
-				$record['files'][ $download_id ] = $asset;
-			}
 			$product = $unfinished ?? new \WC_Product_Simple();
 			if ( $unfinished ) {
 				record_sale( $book_id, $unfinished->get_id(), $record['files'] );
@@ -485,19 +518,36 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
  * @param array $postarr Post fields as passed in.
  */
 function keep_unchecked_draft( array $data, array $postarr ): array {
-	$id = (int) ( $postarr['ID'] ?? 0 );
-	if ( ! $id || 'product' !== ( $data['post_type'] ?? '' ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true )
-		|| in_array( get_post_status( $id ), array( 'publish', 'future' ), true ) ) {
+	$id     = (int) ( $postarr['ID'] ?? 0 );
+	$before = $id ? get_post( $id ) : null;
+	if ( ! $before || 'product' !== ( $data['post_type'] ?? '' ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true )
+		|| 'publish' === $before->post_status ) {
 		return $data;
 	}
 	$record = get_post_meta( $id, RELEASE_META, true );
+	// The product's own note can be taken away for a moment in the shop, that of the book cannot.
+	$barred = is_user_logged_in() && ! current_user_can( Catalogue\PUBLISH_BOOKS ) && ( is_array( $record ) || waiting_noted( $id ) );
+	if ( 'future' === $before->post_status ) {
+		// Bringing the date forward is publishing too.
+		if ( $barred ) {
+			$data = array_merge( $data, array_intersect_key( $before->to_array(), array_flip( array( 'post_status', 'post_date', 'post_date_gmt' ) ) ) );
+		}
+		return $data;
+	}
+	// Every way of the shop to publish comes through here. A schedule that is due has no user; it
+	// was allowed when it was made.
+	if ( $barred ) {
+		$data['post_status'] = 'draft';
+		set_transient( held_product_key(), $id, 5 * MINUTE_IN_SECONDS );
+		return $data;
+	}
 	// The book says what was decided; the product's own notes can be rewritten in the shop.
 	if ( is_array( $record ) && ( release_marked( ACCEPTED_META, $id, $record ) || release_marked( LISTED_META, $id, $record ) ) ) {
 		return $data;
 	}
 	// A product that no longer names what it was made for stays a draft, so that putting the
 	// record back later does not leave it on sale without the question.
-	if ( ! release_changed( $id ) ) {
+	if ( ! release_changed( $id ) && ( is_array( $record ) || ! waiting_noted( $id ) ) ) {
 		if ( ! is_array( $record ) ) {
 			return $data;
 		}
@@ -539,11 +589,16 @@ function render_held_product(): void {
 		return;
 	}
 	delete_transient( held_product_key() );
-	$text = release_changed( $id )
+	$changed = release_changed( $id ) || ( waiting_noted( $id ) && ! is_array( get_post_meta( $id, RELEASE_META, true ) ) );
+	$text    = $changed
 		/* translators: %s: Product name. */
 		? __( 'The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf.', 'publileaf' )
 		/* translators: %s: Product name. */
 		: __( 'The product “%s” stays a draft, because nobody checked its book file. Check that file, make sure the book uses it, and approve the catalogue entry again. Then publish the product.', 'publileaf' );
+	if ( ! $changed && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {
+		/* translators: %s: Product name. */
+		$text = __( 'The product “%s” stays a draft, because only someone who may publish books can put a book on sale.', 'publileaf' );
+	}
 	echo '<div class="notice notice-error" data-publileaf-hint="held"><p>' . esc_html( sprintf( $text, get_the_title( $id ) ) ) . '</p></div>';
 }
 
@@ -553,11 +608,17 @@ function downloadable_mimes( array $mimes ): array {
 
 function purchasable( bool $purchasable, \WC_Product $product ): bool {
 	$record = $product->get_meta( RELEASE_META );
-	if ( ! $purchasable || ( ! is_array( $record ) && ! sells_private_files( $product ) ) ) {
-		return $purchasable;
+	if ( ! $purchasable || lost_its_book( $product ) ) {
+		return false;
+	}
+	if ( ! is_array( $record ) && ! sells_private_files( $product ) ) {
+		return true;
 	}
 	if ( ! available() || ! is_array( $record ) ) {
 		return false;
+	}
+	if ( held_book( $product ) ) {
+		return preorder_release( $product ) > 0;
 	}
 	try {
 		require_store_settings();
@@ -644,13 +705,27 @@ function shop_price( int $book_id ): string {
 }
 
 function purchase_markup( int $book_id ): string {
-	$product = sale_product( $book_id );
+	$product = preorder_book( $book_id ) && ! is_released( $book_id ) ? preorder_product( $book_id ) : null;
+	$product = $product && preorder_release( $product ) ? $product : sale_product( $book_id );
 	if ( ! $product ) {
 		return '';
 	}
+	$time = preorder_release( $product );
+	if ( $time ) {
+		return '<p class="publileaf-book-purchase"><span class="publileaf-book-price">' . wp_kses_post( $product->get_price_html() ) . '</span>'
+			/* translators: %s: Date. */
+			. ' <small class="publileaf-book-formats">' . esc_html( sprintf( __( 'Coming out on %s', 'publileaf' ), day_text( $time ) ) ) . '</small>'
+			. ' <a class="wp-element-button"' . Localization\ui_language_attribute() . ' href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'Preorder', 'publileaf' ) . '</a></p>';
+	}
 	// A product that existed before the book says nothing about the files it sells.
 	$record  = $product->get_meta( RELEASE_META );
-	$formats = is_array( $record ) ? ' <small class="publileaf-book-formats">' . esc_html( format_label( release_files( $record ) ) ) . '</small>' : '';
+	$formats = '';
+	try {
+		$formats = is_array( $record ) ? ' <small class="publileaf-book-formats">' . esc_html( format_label( release_files( $record ) ) ) . '</small>' : '';
+	} catch ( Import\Epub_Error ) {
+		// The page stays readable while a product is being changed or has damaged details.
+		$formats = '';
+	}
 	return '<p class="publileaf-book-purchase"><span class="publileaf-book-price">' . wp_kses_post( $product->get_price_html() ) . '</span>'
 		. $formats
 		. ' <a class="wp-element-button"' . Localization\ui_language_attribute() . ' href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View in shop', 'publileaf' ) . '</a></p>';
@@ -669,6 +744,12 @@ function validate_cart(): void {
 		try {
 			if ( ! is_array( $record ) ) {
 				throw new Import\Epub_Error( 'release_invalid' );
+			}
+			if ( preorder_release( $product ) ) {
+				continue;
+			}
+			if ( held_book( $product ) ) {
+				throw new Import\Epub_Error( 'not_out' );
 			}
 			require_store_settings();
 			checked_downloads( $product, $record, true, null, true );

@@ -1,6 +1,6 @@
 # Plugin reference
 
-Technical reference for PubliLeaf `1.2.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
+Technical reference for PubliLeaf `1.3.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
 
 ## Roles and permissions
 
@@ -14,7 +14,7 @@ Activation adds the role `publileaf_creator` (**PubliLeaf creator**) and two cap
 | Approve or withdraw catalogue entry, cover and sample (`publileaf_publish_books`) | Only when granted, for own books | Yes |
 | Embed templates (`manage_options`) and setup (on a network `manage_network_options`) | No | Yes; on a network, setup is for network administrators |
 | Create WooCommerce product drafts | No | Needs `manage_woocommerce` and `edit_products`; `edit_product` for an existing product |
-| Publish and link a product | No | Also needs `publish_products` |
+| Publish and link a product, also in WooCommerce | No | Also needs `publish_products` and `publileaf_publish_books` |
 
 WooCommerce keeps accounts without editorial rights out of wp-admin and hides their toolbar. PubliLeaf lifts this for accounts that may edit books. A block that another plugin sets for such an account at a later priority, such as the default 10, stays: PubliLeaf answers the filters `woocommerce_prevent_admin_access` and `woocommerce_disable_admin_bar` at priority 1.
 
@@ -45,6 +45,9 @@ Options and preferences:
 |---|---|---|
 | PubliLeaf → My books | `publileaf` | Book library with search by title or author (the latest 2,000 books) and an archive for books readers cannot see, publishing assistant, one-page editor |
 | PubliLeaf → New book | `publileaf&publileaf_step=upload` | First step of the publishing assistant |
+| PubliLeaf → Notifications | `publileaf-reservations` | Readers who wait for a message about a book; sends the message |
+| PubliLeaf → Review copies and gifts | `publileaf-copies` | Links that give one person a copy of a book |
+| PubliLeaf → Preorders | `publileaf-preorders` | Texts, days and offers for preorders (needs `manage_woocommerce`) |
 | PubliLeaf → Help | `publileaf-help` | Short task help for authors and administrators |
 | PubliLeaf → Setup | `publileaf-hosting` | Private storage, server requirements, PDF availability, shop settings and a redacted support report |
 | PubliLeaf → Embed templates | `publileaf-snippets` | Named embed configurations |
@@ -58,6 +61,7 @@ Options and preferences:
 | `publileaf_cover` | `id` | The approved cover image |
 | `publileaf_sample` | `id` or `book`, `view`, `style` | Link to, or inline reader of, the approved sample |
 | `publileaf_snippet` | `id` | An activated embed template |
+| `publileaf_notify` | `id` | The form **Notify me** of an approved book for which it is offered |
 
 | Attribute | Values (first is the default) |
 |---|---|
@@ -117,6 +121,9 @@ Pages whose post content contains a PubliLeaf book, catalogue, sample or snippet
 | Embed templates | Private post type `publileaf_snippet` |
 | Edition, wizard state, approvals | Post meta (`_publileaf_*`) |
 | Original files, private and approved samples | `PUBLILEAF_PRIVATE_DIR/site-<blog>-book-<id>/` |
+| Readers who wait for a message, and counters against abuse | Tables `publileaf_reservations` and `publileaf_limits` |
+| Links to review copies and gifts | Table `publileaf_copy_links` |
+| Preorders | Order and order line meta (`_publileaf_*`) |
 | Upload lock per author | `PUBLILEAF_PRIVATE_DIR/site-<blog>-user-<id>.lock` |
 
 The assistant creates a draft from its file. A rejected file leaves no draft. Resending the same upload form returns the draft it already created, and a file that is the current edition or the first upload of one of the author’s drafts opens that draft unless a separate copy is requested.

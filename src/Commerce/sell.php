@@ -7,6 +7,7 @@
 
 namespace PubliLeaf\Commerce;
 
+use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
 
 defined( 'ABSPATH' ) || exit;
@@ -63,7 +64,7 @@ function edition_product( int $book_id, string $digest ): ?\WC_Product {
 		}
 		try {
 			$record = (array) $product->get_meta( RELEASE_META );
-			if ( ( $record['book'] ?? null ) === $book_id && in_array( $digest, array_column( release_files( $record ), 'digest' ), true ) ) {
+			if ( ( $record['book'] ?? null ) === $book_id && ! awaits_file( $id, $record ) && in_array( $digest, array_column( release_files( $record ), 'digest' ), true ) ) {
 				return $product;
 			}
 		} catch ( Import\Epub_Error ) {
@@ -118,6 +119,10 @@ function sell_book( int $book_id, string $digest, array $sale ): int {
 	if ( ! can_manage() || ( $publish && ! current_user_can( 'publish_products' ) ) ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
+	// Before a product draft is made that this account could not put on sale.
+	if ( $publish && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {
+		throw new Import\Epub_Error( 'publish_right' );
+	}
 	$price = read_price( $sale['price'] ?? '' );
 	return Import\with_edition_lock(
 		$book_id,
@@ -125,25 +130,41 @@ function sell_book( int $book_id, string $digest, array $sale ): int {
 			if ( ( Import\edition( $book_id )['digest'] ?? null ) !== $digest ) {
 				throw new Import\Epub_Error( 'edition_changed' );
 			}
-			$product  = edition_product( $book_id, $digest );
+			$product = edition_product( $book_id, $digest );
+			// A product that was made before its file gets this one.
+			$waiting  = $product ? null : waiting_product( $book_id );
+			$target   = $product ?? $waiting;
 			$settings = (array) ( $sale['settings'] ?? array() );
 			if ( ! current_product( $book_id ) && linked_shop_product( $book_id ) ) {
 				throw new Import\Epub_Error( 'sold_already' );
 			}
 			// Before the entries are looked at, or correcting a typo would hide the change. A form sent twice
 			// asks for what is there already.
-			if ( isset( $sale['seen'] ) && sale_state( $product ) !== $sale['seen']
-				&& ! ( $product && null !== $price && '' !== $price && (float) $price === (float) $product->get_regular_price( 'edit' ) && has_sale_settings( $product, $settings ) && ( ! $publish || 'publish' === $product->get_status() ) ) ) {
+			if ( isset( $sale['seen'] ) && sale_state( $target ) !== $sale['seen']
+				&& ! ( $target && null !== $price && '' !== $price && (float) $price === (float) $target->get_regular_price( 'edit' ) && has_sale_settings( $target, $settings ) && ( ! $publish || ( $product && 'publish' === $product->get_status() ) ) ) ) {
 				throw new Import\Epub_Error( 'sale_changed' );
 			}
 			if ( null === $price ) {
 				throw new Import\Epub_Error( 'invalid_price' );
 			}
-			if ( '' === $price && ( $publish || ( $product && 'publish' === $product->get_status() ) ) ) {
+			if ( '' === $price && ( $publish || ( $target && 'publish' === $target->get_status() ) ) ) {
 				throw new Import\Epub_Error( 'price_missing' );
+			}
+			// Asked before the file goes in, because that cannot be undone.
+			if ( $waiting && $publish && ! in_array( $waiting->get_status(), array( 'draft', 'publish' ), true ) ) {
+				throw new Import\Epub_Error( 'product_not_ready' );
 			}
 			if ( $product && $publish && ! $confirmed && \PubliLeaf\Admin\product_has_unchecked_files( $book_id, $product ) ) {
 				throw new Import\Epub_Error( 'file_unchecked' );
+			}
+			if ( $waiting ) {
+				// The price first, because a published product is on sale as soon as it has its file.
+				save_sale_settings( $book_id, $waiting->get_id(), array( 'price' => $price ) + $settings );
+				if ( ! $publish ) {
+					return $waiting->get_id();
+				}
+				$id = give_file( $book_id, $waiting->get_id(), $digest, (array) ( $sale['formats'] ?? array() ), $confirmed );
+				return save_product( $book_id, $digest, true, array(), $id, $confirmed );
 			}
 			$id = $product ? $product->get_id() : save_product( $book_id, $digest, false, (array) ( $sale['formats'] ?? array() ), 0, $confirmed, $settings );
 			save_sale_settings( $book_id, $id, array( 'price' => $price ) + $settings );

@@ -7,7 +7,6 @@
 
 namespace PubliLeaf\Admin;
 
-use PubliLeaf\Assistant;
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
 
@@ -29,6 +28,8 @@ function render_sample_publication( int $book_id, array $edition, array $sample 
 	<h2><?php esc_html_e( 'Public reading sample', 'publileaf' ); ?></h2>
 	<?php if ( 'approved' === $status || 'withdrawn' === $status ) : ?>
 		<div class="notice notice-success"><p><?php echo 'approved' === $status ? esc_html__( 'Reading sample approved.', 'publileaf' ) : esc_html__( 'Reading sample withdrawn.', 'publileaf' ); ?></p></div>
+	<?php elseif ( 'busy' === $status ) : ?>
+		<div class="notice notice-error"><p><?php esc_html_e( 'This book is being processed right now. Wait a moment and try again.', 'publileaf' ); ?></p></div>
 	<?php elseif ( 'failed' === $status ) : ?>
 		<div class="notice notice-error"><p><?php esc_html_e( 'The sample could not be updated. Review the current private sample and try again.', 'publileaf' ); ?></p></div>
 	<?php endif; ?>
@@ -76,12 +77,12 @@ function save_public_sample(): never {
 			Catalogue\approve_sample( $book_id, is_string( $edition ) ? $edition : '', is_string( $revision ) ? $revision : '' );
 			$status = 'approved';
 		} elseif ( 'withdraw' === $operation ) {
-			Catalogue\withdraw_sample( $book_id );
+			withdraw_public_part( $book_id, 'sample' );
 			$status = 'withdrawn';
-			Assistant\remember_declined( $book_id, 'sample' );
 		}
-	} catch ( Import\Epub_Error ) {
+	} catch ( Import\Epub_Error $error ) {
 		// Keep storage details out of the admin redirect.
+		$status = 'upload_busy' === $error->getMessage() ? 'busy' : 'failed';
 	}
 
 	$args = array(

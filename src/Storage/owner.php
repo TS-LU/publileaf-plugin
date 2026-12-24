@@ -73,14 +73,31 @@ function owner_note( string $directory ): ?array {
 }
 
 /**
+ * Names in a folder, also on hosts that switch off scandir(). None if it cannot be listed.
+ *
+ * @param string $directory Full path of the folder.
+ * @return string[]
+ */
+function entry_names( string $directory ): array {
+	$names = array();
+	try {
+		foreach ( new \FilesystemIterator( $directory ) as $entry ) {
+			$names[] = $entry->getFilename();
+		}
+	} catch ( \Throwable ) {
+		return $names;
+	}
+	return $names;
+}
+
+/**
  * Whether the folder already holds books.
  *
  * @param string $directory Full path of the folder.
  */
 function has_book_folders( string $directory ): bool {
-	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-	foreach ( (array) @scandir( $directory ) as $entry ) {
-		if ( preg_match( '/\Asite-\d+-book-\d+\z/', (string) $entry ) ) {
+	foreach ( entry_names( $directory ) as $entry ) {
+		if ( preg_match( '/\Asite-\d+-book-\d+\z/', $entry ) ) {
 			return true;
 		}
 	}

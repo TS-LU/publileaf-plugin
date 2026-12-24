@@ -23,6 +23,26 @@ function sale_message( string $status ): string {
 		'created'                  => __( 'WooCommerce product draft is ready.', 'publileaf' ),
 		'published'                => __( 'WooCommerce product is published and linked to this book.', 'publileaf' ),
 		'saved'                    => __( 'Download limits and copy mark saved.', 'publileaf' ),
+		'prepared'                 => __( 'The product draft is ready. Put the book file into it here once it is finished.', 'publileaf' ),
+		'adopted'                  => __( 'The product belongs to this book now. Put the book file into it here once it is finished.', 'publileaf' ),
+		'let_go'                   => __( 'The product is the shop product it was before.', 'publileaf' ),
+		'file_given'               => __( 'The product has its file.', 'publileaf' ),
+		'invalid_price'            => __( 'Nothing was saved. Enter the price as a number with at most two decimals, such as 12.50.', 'publileaf' ),
+		'price_missing'            => __( 'Enter a price in WooCommerce first. The product is published, so it is on sale as soon as it has its file.', 'publileaf' ),
+		'preorders_open'           => __( 'Buyers have preordered this book and wait for it, so its product stays. Give it its file, or cancel or refund these orders in WooCommerce first.', 'publileaf' ),
+		'preorder_offered'         => __( 'This book is offered for preorder. Take no more preorders under PubliLeaf, Preorders first.', 'publileaf' ),
+		'product_waits'            => __( 'This book has a product already that waits for its file.', 'publileaf' ),
+		'file_sold'                => __( 'Another product of this book has the same files already. Delete that product if nobody bought it, then try again.', 'publileaf' ),
+		'product_has_files'        => __( 'This product has files of its own. Remove them in WooCommerce first if nobody bought it.', 'publileaf' ),
+		'product_shipped'          => __( 'PubliLeaf can deliver only products that are not shipped. If this product is an e-book, tick “Virtual” for it in WooCommerce.', 'publileaf' ),
+		'product_not_simple'       => __( 'PubliLeaf can deliver only simple products, not products with variations or groups.', 'publileaf' ),
+		'not_waiting'              => __( 'Nothing was changed. This product does not wait for a file any more. What applies to it now is shown here.', 'publileaf' ),
+		'product_had_files'        => __( 'This product has sold a file of PubliLeaf before, so it cannot be taken over again. Buyers keep exactly that file. Create a new product for this book.', 'publileaf' ),
+		'product_linked'           => __( 'This book or this product is connected already. Disconnect it first.', 'publileaf' ),
+		'product_conflict'         => __( 'This product cannot get this file, because its files are fixed. Create a new product for the new file.', 'publileaf' ),
+		'edition_changed'          => __( 'Nothing was changed, because the book has a new file since you opened this page. Check it and try again.', 'publileaf' ),
+		'product_missing'          => __( 'The connected product does not exist any more. Disconnect it here.', 'publileaf' ),
+		'publish_right'            => __( 'This book is online. Ask someone who may publish books.', 'publileaf' ),
 		'settings_kept'            => __( 'This product already exists, so its download settings were not changed. Change them below it and save.', 'publileaf' ),
 		'directory_unapproved'     => __( 'Approve the private folder in WooCommerce before offering this edition. PubliLeaf → Setup shows how.', 'publileaf' ),
 		'force_downloads_required' => __( 'Select Force Downloads in WooCommerce before offering this edition.', 'publileaf' ),
@@ -38,15 +58,20 @@ function render_book_commerce( int $book_id ): void {
 	if ( ! Commerce\can_manage() ) {
 		return;
 	}
-	$edition  = Import\edition( $book_id );
-	$digest   = $edition['digest'] ?? '';
-	$status   = filter_input( INPUT_GET, 'commerce_status' );
+	$edition = Import\edition( $book_id );
+	$digest  = $edition['digest'] ?? '';
+	$status  = filter_input( INPUT_GET, 'commerce_status' );
 	?>
 	<h2 id="publileaf-shop"><?php esc_html_e( 'WooCommerce book sale', 'publileaf' ); ?></h2>
 	<?php render_linked_product( $book_id ); ?>
 	<?php if ( is_string( $status ) && '' !== $status ) : ?>
-		<div class="notice <?php echo in_array( $status, array( 'created', 'published', 'saved' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( sale_message( $status ) ); ?></p></div>
+		<div class="notice <?php echo in_array( $status, array( 'created', 'published', 'saved', 'prepared', 'adopted', 'file_given', 'let_go' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( sale_message( $status ) ); ?></p></div>
 	<?php endif; ?>
+	<?php
+	if ( render_waiting_product( $book_id ) ) {
+		return;
+	}
+	?>
 	<?php if ( '' === $digest || ! Catalogue\public_listing( $book_id ) ) : ?>
 		<p><?php esc_html_e( 'Upload a private book edition and approve its catalogue entry before creating a product.', 'publileaf' ); ?></p>
 		<?php return; ?>
@@ -130,12 +155,16 @@ function render_book_commerce( int $book_id ): void {
 			<?php commerce_form_fields( $book_id, $digest ); ?>
 			<input type="hidden" name="sale_product" value="<?php echo esc_attr( (string) $product->get_id() ); ?>">
 			<?php
-			$included = array_column( (array) ( $product->get_meta( Commerce\RELEASE_META )['files'] ?? array() ), 'format' );
+			try {
+				$included = array_column( Commerce\release_files( (array) $product->get_meta( Commerce\RELEASE_META ) ), 'format' );
+			} catch ( Import\Epub_Error ) {
+				$included = array();
+			}
 			render_sale_settings( 'publileaf-product', Commerce\sale_settings( $product ), (bool) array_intersect( Commerce\MARKED_FORMATS, $included ) );
 			?>
 			<button class="button" name="product_operation" value="settings"><?php esc_html_e( 'Save download settings', 'publileaf' ); ?></button>
 		</form>
-		<?php if ( current_user_can( 'publish_products' ) ) : ?>
+		<?php if ( current_user_can( 'publish_products' ) && current_user_can( Catalogue\PUBLISH_BOOKS ) ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php commerce_form_fields( $book_id, $digest ); ?>
 				<input type="hidden" name="sale_product" value="<?php echo esc_attr( (string) $product->get_id() ); ?>">
@@ -243,7 +272,7 @@ function render_additional_formats( int $book_id, string $current_format, array 
 			printf( esc_html__( 'Additional %s download', 'publileaf' ), esc_html( strtoupper( $format ) ) );
 			?>
 		</label>
-			<select id="publileaf-sale-<?php echo esc_attr( $format ); ?>" name="sale_formats[<?php echo esc_attr( $format ); ?>]">
+			<select id="publileaf-sale-<?php echo esc_attr( $format ); ?>" style="max-width:100%" name="sale_formats[<?php echo esc_attr( $format ); ?>]">
 				<option value=""><?php esc_html_e( 'Do not include', 'publileaf' ); ?></option>
 				<?php foreach ( $choices as $digest => $file ) : ?>
 					<?php

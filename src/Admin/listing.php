@@ -329,6 +329,23 @@ function withdraw_public_listing( int $book_id ): bool {
 }
 
 /**
+ * Take the public cover or sample back and keep it unticked in the assistant, in one go.
+ *
+ * @param int    $book_id Draft the caller checked.
+ * @param string $part    'cover' or 'sample'.
+ * @throws Import\Epub_Error When it stays public.
+ */
+function withdraw_public_part( int $book_id, string $part ): void {
+	with_book_lock(
+		$book_id,
+		static function () use ( $book_id, $part ): void {
+			'cover' === $part ? Catalogue\withdraw_cover( $book_id ) : Catalogue\withdraw_sample( $book_id );
+			Assistant\remember_declined( $book_id, $part );
+		}
+	);
+}
+
+/**
  * Run work on a book while the assistant cannot save or publish it.
  *
  * @param int      $book_id Draft the caller checked.

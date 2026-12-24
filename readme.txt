@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -19,7 +19,10 @@ PubliLeaf is for independent creators who have a finished book file (EPUB, CBZ o
 * Original files stay in a folder outside the web root.
 * Book, catalogue and sample blocks and shortcodes, with search and filters.
 * Optional sales through WooCommerce, with download limits and, if you choose, a mark of the order in every sold EPUB and comic.
+* Preorders that are delivered on the day a book comes out.
 * Import of products you already sell as books.
+* A message to readers who asked for it when a book is out.
+* Time-limited links for review copies and gifts.
 * Emails when a book waits for approval, is online or is sent back with a reason.
 
 EPUB 3 is accepted, and EPUB 2 for text books. Not every file passes: scripts, forms, audio, video, formulas, encrypted files and anything loaded from outside the book are rejected. Reflowable books may bring their own styles, unobfuscated fonts, web links and an SVG cover.
@@ -74,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.3.0 =
+Back up first. Preorders and the message to readers stay off until you switch them on. Both need scheduled tasks (WP-Cron) to run.
+
 = 1.2.0 =
 Back up first. Afterwards PubliLeaf sends emails about approval. Covers and samples have new addresses; the earlier ones keep working.
 
@@ -84,6 +90,15 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.3.0 =
+
+* Preorders: buyers pay at once and get the book on the day it comes out, with an email.
+* A shop product can be made before the book file is finished. Nobody can buy it until it has its file, except as a preorder.
+* A connected shop product without a file can be taken over, so that PubliLeaf delivers it.
+* Personal links for review copies and gifts, limited in time and number of downloads.
+* Readers can leave an email address and get one message when a book is out.
+* The consent to a download names the withdrawal period, and the order keeps its text and time.
 
 = 1.2.0 =
 

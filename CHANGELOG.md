@@ -1,5 +1,59 @@
 # Changelog
 
+## 1.3.0 (2026-12-24)
+
+Everything merged since 1.2.0.
+
+### Preorders
+
+- Buyers can preorder a book: they pay at once and get it on the day it comes out. Off by default. It opens only with the owner's text for a required box, a published terms page and a day in the future.
+- PubliLeaf, Preorders sets the day of many books at once and offers them. There is a test mode for people who manage the shop. A day that is moved is shown for earlier orders too. The page says that this does not change what these buyers were promised, and what to offer them.
+- Taking a book offline also ends its preorders, for a shop product that was taken over as well. The product becomes a draft, and orders that are already paid stay. Orders that are not paid yet cannot be paid any more.
+- Price, day and the box stand above the payment methods in the block and the classic checkout, and the button says that the order has to be paid. The text the buyer agreed to is kept with the order and repeated in the email. Express buttons cannot preorder.
+- On its day each preordered book is delivered by itself: the download opens, the buyer gets an email with the link, and the order is completed once all its books are out. Until then the download is locked, also when the file is there already. The look of the email can be changed under WooCommerce, Settings, Emails.
+- If the file is missing on the day, the shop gets one email. The delivery follows as soon as the book has its file.
+- With the consent to the immediate download switched on, buyers confirm before the first download of a preordered book while they can still withdraw. PubliLeaf asks for 21 days after the order or its payment, because the period of 14 days can end later after a weekend or a holiday. They get the confirmation by email.
+
+### Shop products before the book is finished
+
+- A shop product can be made before the book file exists. Nobody can buy it until the file is put into it. That works once, and the files of the product never change afterwards.
+- A connected shop product that has no file can be taken over, so that PubliLeaf delivers it. Its name, price, categories, texts and address stay. As long as it has no file it can be given back.
+- The assistant puts the book file into a product that waits for it instead of making a second one.
+
+### Review copies and gifts
+
+- **PubliLeaf → Review copies and gifts** makes a link that gives one person a copy of a book, also before the book is public and without a shop. You send the link yourself; PubliLeaf shows it once and stores only a checksum of it, and no address.
+- A link works for 7, 30 or 90 days and for 5 downloads of each file, and can be ended at any time. It opens a page with a button for each file. EPUB and comic files get a page that names them as a review copy or a gift, with a code that leads back to the link. PDF files are sent without a mark.
+
+### Notify me when the book is out
+
+- A book page can offer **Notify me** before the book is out, also without a book file: readers leave an email address and confirm it through a link. Switch it on per book in **My books**, with the day the book comes out if it is known; `[publileaf_notify id="…"]` puts the form on another page. The form disappears once the book can be bought.
+- Addresses that are not confirmed are deleted after 7 days, all others after 24 months at the latest. Every email has a link to unsubscribe, and the WordPress tools for personal data export and erase them.
+- **PubliLeaf → Notifications** shows how many people wait for each book. The message goes out only after a look at its text and one click, once per person and in small portions. Authors see the numbers; the addresses are for administrators and accounts with the capability `publileaf_read_reservations`.
+- The text readers agree to says that they can withdraw their consent at any time. It is set under **Settings → General**. The filters `publileaf_reservation_allowed`, `publileaf_reservation_mail`, `publileaf_reservation_mails_per_hour`, `publileaf_reservation_batch` and `publileaf_visitor_address` adapt the form, for example with a captcha or behind a proxy.
+
+### Wording of consent and privacy
+
+- The box for the download before the withdrawal period ends, and its confirmation, follow the wording of the law more closely in all four languages. The order keeps the text and the time in both checkouts, so that an email sent again later says what the buyer agreed to.
+- The suggested text for the privacy policy covers preorders, names the legal basis of **Notify me** and says how long the counters against abuse are kept. Check your own privacy policy against it.
+- French and Luxembourgish: corrected terms, for example on the order button of a preorder, and protected spaces in French.
+
+### Corrections
+
+- Before a book is deleted, PubliLeaf also looks at products that only the book still names. Taking the book offline takes them off sale too.
+- Variations that a shop adds to a book product, such as a paperback, stay on sale beside the book. A downloadable one without a file cannot be bought, nor can any while the book is offered for preorder. That lasts until someone chooses **Take no more preorders**, not only until the day the book comes out.
+- Whoever ticks a box or changes an address in the block checkout and orders right away no longer reads that the cart changed. With a book in the cart, the order waits until the shop has saved the entry.
+- Putting a book on sale takes the right to publish books, also in the product editor and the other ways of WooCommerce to publish. Without it the product stays a draft, and a scheduled one keeps its date. Preparing a draft and changing a product that is on sale work as before.
+- A book that a shop manager gives a buyer by hand, or adds to a paid order, carries the copy mark if its product has it. Several notices of the same payment lead to one copy code.
+- After a move, or on a copy of the website that still names the private folder of the original, marked downloads are made in the server's temporary directory instead of that folder, until the folder is confirmed under **PubliLeaf → Setup**.
+- A product with damaged details no longer breaks the book page and the catalogue. The settings of products made with early versions show the copy mark again.
+- The book page names a connected product only to accounts that may see it, and shows no empty link for a deleted one.
+- Search and page links of a catalogue shown on an archive stay on that archive. Pages with only a cover are kept out of page caches too.
+- A PDF whose preparation in the browser hangs is reported after a while instead of leaving the form waiting.
+- An upload or import that finds no usable folder leaves no empty draft. A book without a file, but with a picture from the shop, is not deleted while its folder cannot be emptied.
+- Withdrawing a cover or sample while something else works on the book leaves no pictures or outdated notes behind.
+- After the session has ended, the forms of the shop import lead to the sign-in page. A marked copy can also be exported on hosts that switch off `ignore_user_abort`.
+
 ## 1.2.0 (2026-12-24)
 
 Everything merged since 1.1.0.

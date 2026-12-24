@@ -68,12 +68,28 @@ async function storedPdf(url) {
 }
 
 // A renderer that died, for lack of memory for example, must not leave the form waiting for good.
+// Browsers draw nothing for a page in the background, so only the time in front counts.
 function inTime(promise, milliseconds = RENDER_MILLISECONDS) {
 	let timer;
+	let since;
+	let left = milliseconds;
+	let count;
 	const late = new Promise((resolve, reject) => {
-		timer = setTimeout(() => reject(new Error('timeout')), milliseconds);
+		count = () => {
+			clearTimeout(timer);
+			left -= since === undefined ? 0 : performance.now() - since;
+			since = document.hidden ? undefined : performance.now();
+			if (!document.hidden) {
+				timer = setTimeout(() => reject(new Error('timeout')), Math.max(0, left));
+			}
+		};
 	});
-	return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+	document.addEventListener('visibilitychange', count);
+	count();
+	return Promise.race([promise, late]).finally(() => {
+		clearTimeout(timer);
+		document.removeEventListener('visibilitychange', count);
+	});
 }
 
 async function openStored(url) {
@@ -219,7 +235,7 @@ function addImage(form, page, blob) {
 // Without a chosen file the stored edition is prepared.
 async function prepare(form, file) {
 	// A load for the pictures may have failed; the second call tries once more.
-	const book = file ? await (await import('../Pdf/render.js')).openPdf(file) : await storedBook(form).catch(() => storedBook(form));
+	const book = file ? await inTime((await import('../Pdf/render.js')).openPdf(file), LOAD_MILLISECONDS) : await storedBook(form).catch(() => storedBook(form));
 	try {
 		// The first page serves as cover, also for an edition stored before the host lost its renderer.
 		addValue(form, 'publileaf_pdf', JSON.stringify({ pages: book.pageCount, title: book.title, author: book.author }));
@@ -230,12 +246,13 @@ async function prepare(form, file) {
 			selectedPages(selection(form), book.pageCount).forEach((page) => pages.add(page));
 		}
 		for (const page of pages) {
-			addImage(form, page, await book.renderPage(page));
+			addImage(form, page, await inTime(book.renderPage(page), LOAD_MILLISECONDS));
 		}
 	} finally {
 		// The stored copy stays open for the pictures on the cards.
 		if (file) {
-			await book.close();
+			// Not awaited: a renderer that died never says that it is closed.
+			book.close().catch(() => {});
 		}
 	}
 }

@@ -164,9 +164,51 @@ if ( 'unsold' === getenv( 'PUBLILEAF_DELETION_STEP' ) ) {
 check_shop_deletion( $order->payment_complete(), 'Test payment could not complete.' );
 check_shop_deletion( 'sold' === shop_refusal( $book ) && 'publish' === get_post_status( $id ) && is_file( "$folder/$digest.epub" )
 	&& null !== Catalogue\public_listing( $book ), 'A sold book was changed by a refused deletion.' );
+// What a shop sells beside the book stays on sale, also what it sold before an update.
+$beside = static function ( array $props, array $files = array() ) use ( $id ): bool {
+	$variation = new WC_Product_Variation();
+	$variation->set_props( array( 'parent_id' => $id, 'regular_price' => '9', 'status' => 'publish' ) + $props ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+	$variation->save();
+	if ( $files ) {
+		update_post_meta( $variation->get_id(), '_downloadable_files', $files );
+	}
+	wp_cache_flush();
+	$buyable = wc_get_product( $variation->get_id() )->is_purchasable();
+	$variation->delete( true );
+	return $buyable;
+};
+$own    = array(
+	'synthetic' => array(
+		'id'   => 'synthetic',
+		'name' => 'Synthetic extra',
+		'file' => home_url( '/wp-content/uploads/synthetic-extra.pdf' ),
+	),
+);
+check_shop_deletion( $beside( array() ) && $beside( array( 'virtual' => true ) ), 'A paperback or a service beside the book is no longer for sale.' );
+check_shop_deletion( $beside( array( 'downloadable' => true ), $own ), 'A download of the shop beside the book is no longer for sale.' );
+check_shop_deletion( ! $beside( array( 'downloadable' => true ) ), 'A download without a file is for sale.' );
+// A note on another book does not make the product that book's.
+$stranger = Catalogue\save_draft( 0, 'Fictional other book' );
+update_post_meta( $stranger, Commerce\SALE_META . $id, 'synthetic' );
+check_shop_deletion( ! Catalogue\book_products( $stranger )['lost'], 'A book claims the product of another one.' );
+Catalogue\take_book_offline( $stranger );
+check_shop_deletion( 'publish' === get_post_status( $id ), 'Taking a book offline stopped the sale of another one.' );
+wp_delete_post( $stranger, true );
+
 Catalogue\take_book_offline( $book );
 check_shop_deletion( null === Catalogue\public_listing( $book ) && 'draft' === get_post_status( $id ) && is_file( "$folder/$digest.epub" ), 'Taking a sold book offline failed.' );
 check_shop_deletion( 'sold' === shop_refusal( $book ), 'A sold book could be deleted once offline.' );
+// What the product says about itself does not decide it.
+$kept = array_map( static fn( string $key ) => get_post_meta( $id, $key, true ), array_combine( $keys = array( Commerce\RELEASE_META, Commerce\RELEASE_BOOK_META, '_downloadable_files' ), $keys ) );
+foreach ( array( array(), '' ) as $empty ) {
+	foreach ( $keys as $key ) {
+		update_post_meta( $id, $key, $empty );
+	}
+	check_shop_deletion( 'sold' === Catalogue\deletion_blocker( $book, Catalogue\book_products( $book ) ), 'A sold book could be deleted because its product was emptied.' );
+}
+foreach ( $kept as $key => $value ) {
+	update_post_meta( $id, $key, wp_slash( $value ) );
+}
 $items = $order->get_downloadable_items();
 check_shop_deletion( 1 === count( $items ), 'The buyer lost the download.' );
 echo $items[0]['download_url'];

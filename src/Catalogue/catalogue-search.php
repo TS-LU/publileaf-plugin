@@ -174,11 +174,13 @@ function catalogue_search_form( array $listings, array $query, string $base ): s
 	// A GET form replaces the query string, so arguments of a plain permalink travel as fields.
 	$keep = array();
 	wp_parse_str( (string) wp_parse_url( $base, PHP_URL_QUERY ), $keep );
+	// A list becomes one field for each of its values.
+	$keep = array_map( static fn( string $field ): array => array_map( 'urldecode', explode( '=', $field, 2 ) ), array_filter( explode( '&', http_build_query( $keep, '', '&' ) ) ) );
 
 	ob_start();
 	?>
 	<form class="publileaf-catalogue-search" role="search" method="get" action="<?php echo esc_url( strtok( $base, '?' ) ); ?>"<?php echo Localization\ui_language_attribute(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed attribute. ?>>
-		<?php foreach ( $keep as $name => $value ) : ?>
+		<?php foreach ( $keep as list( $name, $value ) ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 		<?php endforeach; ?>
 		<p><label for="<?php echo esc_attr( $id ); ?>-q"><?php esc_html_e( 'Search books', 'publileaf' ); ?></label>

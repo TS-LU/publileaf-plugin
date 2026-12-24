@@ -102,6 +102,9 @@ function deactivate(): void {
 	// WordPress rebuilds the rules on the next request, without this plugin.
 	delete_option( BOOK_PAGE_RULES );
 	delete_option( 'rewrite_rules' );
+	wp_clear_scheduled_hook( \PubliLeaf\Reservations\PURGE_HOOK );
+	wp_unschedule_hook( \PubliLeaf\Reservations\SEND_HOOK );
+	wp_unschedule_hook( \PubliLeaf\Commerce\DELIVERY_HOOK );
 }
 
 /**
@@ -358,4 +361,88 @@ function book_page_canonical(): void {
  */
 function book_page_template( string $template ): string {
 	return is_book_page() && requested_book() ? __DIR__ . '/book-page-template.php' : $template;
+}
+
+/**
+ * Print one page in the design of the active block or classic theme.
+ *
+ * @param string $content Escaped markup of the main element.
+ */
+function theme_page( string $content ): void {
+	if ( ! wp_is_block_theme() ) {
+		ob_start();
+		get_header();
+		$header = (string) ob_get_clean();
+		// Some themes open their main landmark in the header; a second one must not follow.
+		$tag    = preg_match( '/<main[\s>]/i', $header ) ? 'div' : 'main';
+		$target = missing_skip_target( $header );
+		$anchor = '' === $target ? '' : ' id="' . esc_attr( $target ) . '"';
+		// The theme's own header output, then the listing renderer, which escapes every value.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $header . '<' . $tag . $anchor . ' class="publileaf-page publileaf-page-classic">' . $content . '</' . $tag . '>';
+		get_footer();
+		return;
+	}
+
+	// Let core assemble the block template so that it adds its wrapper and skip link.
+	// The listing replaces a marker afterwards, so no shortcode in it is ever run.
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Core globals read by get_the_block_template_html().
+	$GLOBALS['_wp_current_template_content'] = '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->'
+		. book_page_main_block( '<!--publileaf-book-->' )
+		. '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->';
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+	// Rendered before the head so that block styles are queued in time.
+	$body = str_replace( '<!--publileaf-book-->', $content, get_the_block_template_html() );
+	?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+	<?php
+	wp_body_open();
+	// Theme blocks and the escaped listing.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo $body;
+	wp_footer();
+	?>
+</body>
+</html>
+	<?php
+}
+
+/**
+ * Show a page that belongs to one visitor: never cached, indexed or passed on as a referrer.
+ *
+ * @param string $title   Plain title.
+ * @param string $content Escaped markup.
+ * @param int    $status  HTTP status.
+ */
+function show_private_page( string $title, string $content, int $status = 200 ): never {
+	global $wp_query;
+	// The request is no list of posts, whatever WordPress made of the address.
+	$wp_query->init_query_flags();
+	$wp_query->posts             = array();
+	$wp_query->post_count        = 0;
+	$wp_query->post              = null;
+	$wp_query->queried_object    = null;
+	$wp_query->queried_object_id = 0;
+
+	status_header( $status );
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Read by cache plugins.
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	header( 'Referrer-Policy: no-referrer' );
+	header( 'X-Robots-Tag: noindex, nofollow' );
+	wp_enqueue_style( 'publileaf-appearance' );
+	add_filter( 'wp_robots', 'wp_robots_no_robots' );
+	add_filter( 'document_title_parts', static fn( array $parts ): array => array( 'title' => $title ) + $parts );
+	add_filter( 'wp_title', static fn(): string => esc_html( $title ) . ' ' );
+	theme_page( $content );
+	exit;
 }

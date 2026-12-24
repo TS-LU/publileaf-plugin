@@ -55,6 +55,16 @@ add_action( 'phpmailer_init', static function ( \$mailer ): void {
 	\$mailer->SMTPAuth    = false;
 	\$mailer->SMTPAutoTLS = false;
 }, 1000 );
+// A slow shop: what a buyer enters in the block checkout is saved after half a second, and an order
+// that has read the session goes on a second later. An order sent during a save then always meets it.
+\$method = \$_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? \$_SERVER['REQUEST_METHOD'] ?? '';
+if ( str_contains( rawurldecode( \$_SERVER['REQUEST_URI'] ?? '' ), '/wc/store/v1/checkout' ) ) {
+	if ( 'PUT' === \$method ) {
+		add_action( 'shutdown', static fn() => usleep( 500000 ), 5 );
+	} elseif ( 'POST' === \$method ) {
+		add_action( 'woocommerce_load_cart_from_session', static fn() => usleep( 1000000 ) );
+	}
+}
 PHP
 
 mkdir -m 700 "$scratch/private"

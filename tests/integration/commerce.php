@@ -131,7 +131,44 @@ if ( 'consent' === $step ) {
 	assert_commerce( $order instanceof WC_Order && Commerce\consent_given( $order ), 'The order does not record the consent.' );
 	$email         = WC()->mailer()->emails['WC_Email_Customer_On_Hold_Order'];
 	$email->object = $order;
-	assert_commerce( str_contains( $email->get_content_html(), __( 'You asked for the download to start immediately and confirmed that you lose your right of withdrawal once it starts.', 'publileaf' ) ), 'The order email does not repeat the consent.' );
+	$noted         = Commerce\noted_consent( $order );
+	assert_commerce( Commerce\consent_label() === $noted['text'] && Commerce\consent_confirmation() === $noted['note'] && abs( time() - strtotime( $noted['time'] ) ) < HOUR_IN_SECONDS, 'The order does not keep the wording and the time.' );
+	$reworded = static fn( string $text, string $source ): string => str_starts_with( $source, 'You expressly agreed' ) ? 'Synthetic new wording' : $text;
+	add_filter( 'gettext_publileaf', $reworded, 10, 2 );
+	$mail = $email->get_content_html();
+	assert_commerce( str_contains( $mail, $noted['note'] ) && ! str_contains( $mail, 'Synthetic new wording' ), 'The order email does not repeat what the buyer agreed to.' );
+	remove_filter( 'gettext_publileaf', $reworded );
+	// An order from before 1.3.0 keeps no wording. Not saved.
+	$early = wc_get_order( $order->get_id() );
+	$early->delete_meta_data( Commerce\CONSENT_TEXT_META );
+	$email->object = $early;
+	$mail          = $email->get_content_html() . $email->get_content_plain();
+	assert_commerce( str_contains( $mail, __( 'You asked for the download to start immediately and confirmed that you lose your right of withdrawal once it starts.', 'publileaf' ) ) && ! str_contains( $mail, Commerce\consent_label() ), 'The email of an earlier order changes its wording.' );
+	// WooCommerce prints the box of the Block checkout by itself, on the order screen and to the buyer.
+	$service = \Automattic\WooCommerce\Blocks\Package::container()->get( \Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields::class );
+	$fields  = $service->get_order_additional_fields_with_values( $early, 'order', 'other', 'view' );
+	assert_commerce( ( '1' === (string) $early->get_meta( Commerce\CONSENT_BLOCK_META ) ) === isset( $fields[ Commerce\CONSENT_FIELD ] ), 'The box of the Block checkout is not registered.' );
+	assert_commerce( ! isset( $service->filter_fields_for_order_confirmation( $fields )[ Commerce\CONSENT_FIELD ] ), 'The buyer reads the new wording on an earlier order.' );
+	assert_commerce( ! isset( apply_filters( 'woocommerce_admin_shipping_fields', $fields, $early, 'view' )[ Commerce\CONSENT_FIELD ] ), 'The order screen shows the new wording on an earlier order.' );
+	// The section goes only if it held nothing but the box. The filter runs as for the block of WooCommerce.
+	$section = static function ( array $fields, string $inside ) use ( $service ): bool {
+		$service->filter_fields_for_order_confirmation( $fields, array( 'caller' => 'AdditionalFields::render_content' ) );
+		$html = '<div><h2>Synthetic heading</h2>' . $inside . '</div>';
+		$left = apply_filters( 'render_block_woocommerce/order-confirmation-additional-fields-wrapper', $html, array(), null );
+		assert_commerce( in_array( $left, array( '', $html ), true ), 'The section of the order confirmation was changed.' );
+		return '' !== $left;
+	};
+	$box     = array(
+		Commerce\CONSENT_FIELD => array(
+			'id'                         => Commerce\CONSENT_FIELD,
+			'show_in_order_confirmation' => true,
+		),
+	);
+	assert_commerce( ! $section( $box, '<dl> </dl>' ), 'An empty heading stays on the order confirmation.' );
+	assert_commerce( $section( array(), '' ), 'The section of an order without the consent was removed.' );
+	foreach ( array( '<p>Synthetic note</p>', '<table><tr><td></td></tr></table>', '<img src="x.png">', '<dl><dt>A</dt><dd>B</dd></dl>', '<h3>Another heading</h3>' ) as $inside ) {
+		assert_commerce( $section( $box, $inside ) && $section( array(), $inside ), 'What another plugin adds to the order confirmation was removed.' );
+	}
 	include_once WC_ABSPATH . 'includes/class-wc-privacy-exporters.php';
 	$export = WC_Privacy_Exporters::order_data_exporter( $order->get_billing_email(), 1 );
 	$rows   = array();
@@ -142,15 +179,14 @@ if ( 'consent' === $step ) {
 	}
 	$stored = (string) $order->get_meta( Commerce\CONSENT_META );
 	$said   = $rows[ __( 'PubliLeaf download consent', 'publileaf' ) ] ?? '';
-	$words  = $stored ? sprintf( __( 'Consented to the immediate download on %s.', 'publileaf' ), wp_date( get_option( 'date_format' ) . ', ' . get_option( 'time_format' ), strtotime( $stored ) ) )
-		: __( 'Consented to the immediate download with the order.', 'publileaf' );
+	$words  = sprintf( __( 'Consented to the immediate download on %s.', 'publileaf' ), wp_date( get_option( 'date_format' ) . ', ' . get_option( 'time_format' ), strtotime( $stored ? $stored : $noted['time'] ) ) ) . ' ' . $noted['text'];
 	assert_commerce( $said === $words, 'The export of personal data does not hold the consent.' );
 	return;
 }
 if ( 'consent-label' === $step ) {
 	$fields = \Automattic\WooCommerce\Blocks\Package::container()->get( \Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields::class )->get_additional_fields();
 	$label  = $fields['publileaf/digital-consent']['label'] ?? '';
-	assert_commerce( str_starts_with( $label, 'Ech wëll' ), 'The Block checkout label ignores the public PubliLeaf language.' );
+	assert_commerce( str_starts_with( $label, 'Ech stëmmen' ), 'The Block checkout label ignores the public PubliLeaf language.' );
 	return;
 }
 if ( 'admin-access' === $step ) {

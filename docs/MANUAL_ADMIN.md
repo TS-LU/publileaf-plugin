@@ -1,6 +1,6 @@
 # PubliLeaf manual for administrators
 
-Approve books, place them on pages and sell them. Applies to version `1.2.0`. Setup is described in the [installation guide](INSTALLATION.md).
+Approve books, place them on pages and sell them. Applies to version `1.3.0`. Setup is described in the [installation guide](INSTALLATION.md).
 
 ## Set up PubliLeaf
 
@@ -74,7 +74,7 @@ After a new edition, the old approvals stay visible until you approve again. The
 
 ## Archive, take offline or delete
 
-**Archive**, behind the **⋯** button of a book in **My books**, puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale.
+**Archive**, behind the **⋯** button of a book in **My books**, puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale. That also ends its preorders; orders that are already paid stay, and their buyers still get the book on its day if the product has its file. If it has none yet, either show the book page again and put the file into the product, which stays off sale, or refund these orders in WooCommerce. Orders for a preorder that are not paid yet cannot be paid any more.
 
 Deleting a book needs access to the book, the publishing right if it is online, and shop rights if a shop product belongs to it. A product that is on sale has to be taken off sale first, and deletion is possible one hour later, so that a payment already under way keeps its download. An unsold PubliLeaf product is then deleted with the book. Any order, also a failed one, and any download permission protects the book; only cancelled orders and abandoned checkouts older than a week do not. Test orders count until you delete them in WooCommerce. A product you created yourself that delivers a file of the book blocks the deletion until you remove the file from it.
 
@@ -133,6 +133,39 @@ Filters depend on the book details, so fill in language, series and categories w
 
 **Read samples.** **Read the sample** opens the reader over the page; Escape, the close button, a click beside it and the browser’s Back button close it (Forward opens it again), and without JavaScript the link leads to the reader page. The reader uses the colors and fonts of the website; a reading color chosen by the reader wins. The full sample reader has text size or zoom, four color settings and an optional remembered place, all kept in the visitor's browser. The embedded reader inside a page has none of these.
 
+## Tell readers when a book is out
+
+Readers can leave their email address on the page of a book and get one message when it is out. This works without a shop and before the book has a file; only the catalogue entry has to be approved.
+
+**Before you offer it for the first time**
+
+- Read the text readers agree to under **Settings → General → PubliLeaf: text below “Notify me”**, and have it checked. Mention the form in your privacy policy.
+- If your website is behind a proxy such as Cloudflare, check which visitor address reaches it, see the [installation guide](INSTALLATION.md#notify-me-behind-a-proxy).
+- Make sure that your website can send email.
+
+**Offer the form:** on the book, under **More settings → Message when the book is out**, tick **Offer “Notify me” on the book page**. Enter the day if you know it. The shortcode `[publileaf_notify id="42"]` puts the form on another page. The form hides itself once the book can be bought.
+
+Every reader first gets an email with a link to confirm the address. Only confirmed addresses count.
+
+**Send the message:** **PubliLeaf → Notifications** shows how many people wait for each book. Open a book, read the message and send it. Nothing is sent by itself, and a message that was sent cannot be taken back. Large numbers go out in portions. The form is switched off with the message.
+
+**Who sees the addresses:** only administrators and accounts with the capability `publileaf_read_reservations`. Authors see the numbers. Use the addresses only for this message.
+
+**How long they are kept:** unconfirmed addresses 7 days, confirmed ones 30 days after the message and 24 months at the most. Readers can delete theirs at any time through the link in every email, and you can with **Tools → Erase Personal Data**. While PubliLeaf is deactivated or after it was removed, nothing is deleted on time, see [Privacy](PRIVACY.md#readers-who-ask-for-a-message-about-a-book).
+
+## Give away review copies and gifts
+
+**PubliLeaf → Review copies and gifts** makes a link that gives one person a copy of a book, without a shop and also before the book is public.
+
+1. Choose the book, then **Review copy** or **Gift**, and how long the link works: 7, 30 or 90 days.
+2. If you like, add a note that helps you to find the link again. Only accounts that manage the book see it.
+3. Choose **Make link** and copy it. **It is shown only this once.**
+4. Send it yourself, to one person. Whoever has the link can download the book, 5 times for each file.
+
+EPUB and comic files get a page that names them as a review copy or a gift, with a code. The same code stands in the list, so you can see which link a passed-on copy came from. PDF files are sent without a mark.
+
+**End link** stops further downloads. Copies that were downloaded already stay with the person. Withdrawing or archiving the book does not end its links. Keep an entry as long as you want to know where a code came from; **Delete entry** removes it.
+
 ## Sell with WooCommerce
 
 **Consent to the immediate download (optional):** under **Settings → General → PubliLeaf download consent** you can require buyers to agree that the download starts at once and that they lose their right of withdrawal when it does. It is off by default. Have the wording checked before you sell. Details: [Consent to the immediate download](COMMERCE.md#consent-to-the-immediate-download).
@@ -167,10 +200,54 @@ The catalogue then shows formats, price and **View in shop**.
 **Good to know:**
 
 - Buyers see on their order, in their account and in the email how to get the book onto their device.
-- Before you deactivate PubliLeaf, take the book products offline (the plugins screen says when some are still on sale) and remove the folder approval in WooCommerce, see [Remove](INSTALLATION.md#remove).
+- Before you deactivate PubliLeaf, take the book products offline (the plugins screen says when some are still on sale or preorders are open) and remove the folder approval in WooCommerce, see [Remove](INSTALLATION.md#remove). While PubliLeaf is off, a book that is still on sale is sold without its checks and delivered without a copy mark.
 - After going back to an earlier version and updating again, run `wp publileaf record-sale --list` to find book products that may not sell.
 - The product and order screens of WooCommerce show the path or name of a book file to shop managers.
 - New products show round brackets where a book's title or summary has square ones. Products created earlier keep their texts.
+
+### Prepare a product before the book is finished
+
+You can set up the shop product while you still work on the book:
+
+1. On the book, under **More settings**, go to **Product before the book is finished**, enter the price and choose **Create product without a file**. Picture, texts and categories are set in WooCommerce. Nobody can buy the product as long as it has no file, also when it is published.
+2. Later upload the book file and approve the catalogue entry.
+3. Choose **Put the file into the product**, or put the book on sale in the assistant, which uses the waiting product. This works once. Afterwards the files of the product cannot be changed.
+
+If the shop already has a product for the book and that product has no file, connect it with the book and choose **Take over product**. Name, price, categories and address stay. If the product was ordered before, PubliLeaf asks first, because orders that are already paid do not get the book by themselves. **Give product back** undoes this as long as the product has no file.
+
+**Before you deactivate PubliLeaf**, deliver, refund or cancel open preorders, also those not paid yet, and give back the taken-over products that still have no file. While it is deactivated, whoever pays for a preorder can download the file at once. When PubliLeaf is active again, it finds these orders within about an hour and delivers them on their day. Orders placed while it was deactivated are not found. Check them yourself in WooCommerce.
+
+### Preorders
+
+With a preorder, buyers pay at once and get the book by themselves on the day it comes out. Preorders are off until you set them up.
+
+**Set up once**, under **PubliLeaf → Preorders**:
+
+1. Publish your terms and conditions and choose the page under **WooCommerce → Settings → Advanced**.
+2. Enter the **Text of the box buyers have to tick** and, if you like, a sentence that stands below the price and the day, for example how a preorder can be cancelled. Have both checked for your shop. PubliLeaf does not decide whether they meet your legal duties.
+3. Choose **Only people who manage this shop, for a test**, set your payment provider to its test mode, and order a book yourself. Then choose **Everybody**. Everybody who manages the shop can change this switch. Which books are offered, and for which day, is up to those who may also publish books.
+
+**For each book:**
+
+1. The book needs an approved catalogue entry and a published product of PubliLeaf with a price. The file can follow later, see above.
+2. Under **PubliLeaf → Preorders**, tick the books, enter the day and choose **Set day**. The same day is used by the form **Notify me**.
+3. Tick them again and choose **Offer ticked books for preorder**. The column **Preorder** says for each book whether it can be preordered or what is missing.
+
+**Until the day** the book page and the shop show the day, and the download stays locked, also when the file is there already or somebody completes the order by hand. **Paid and waiting** shows how many orders wait for each book.
+
+**On the day** PubliLeaf opens the download within about an hour, sends each buyer an email with the link and completes the order once all its books are out. An email that cannot be sent is tried again for about two days; then you get a list of these orders. An order with cash on delivery stays on hold until you mark it as paid. Put the file into the product before that day. If it is missing, the administration address of the website gets one email, and the books are delivered as soon as the file is there. If the book has its file, but the website was moved, the email says so; then [relink the downloads](INSTALLATION.md#restore-or-move).
+
+**If something changes:**
+
+- **The day moves:** set the new day. Orders that are already paid show it too and are delivered on it, but it does not change what you promised these buyers. PubliLeaf does not write to them. If the book comes out later, tell them the new day and that they can cancel and get their money back.
+- **You take no more preorders:** a published book that has its file is then on normal sale at once, and its preorders are delivered. If it should wait for its day, first set its product to draft in WooCommerce, or take the book offline.
+- **You withdraw the catalogue entry, archive the book or take it offline:** nobody can preorder it any more. Whoever paid still gets it on its day, so refund these orders if the book does not come out.
+- **You want to delete the product:** WooCommerce does not let you as long as an order waits for it. If the product is gone all the same, **PubliLeaf → Preorders** lists its orders.
+- **Somebody cancels:** cancel or refund the order in WooCommerce. A refunded book is not delivered.
+
+You find the email under **WooCommerce → Settings → Emails → Preordered book is out (PubliLeaf)**. Leave it switched on: buyers without an account get their link only there.
+
+Preorders need the scheduled tasks of WordPress. If your website has few visitors, ask your host to call `wp-cron.php` regularly. Preordered books cannot share an order with other products, and the express buttons of payment providers do not offer them. Details: [Preorders](COMMERCE.md#preorders).
 
 ### Take over products you already sell
 
@@ -200,6 +277,7 @@ The one-time confirmation is described under [Delete](#archive-take-offline-or-d
 
 What the checks on book files do not cover:
 
+- Only someone who may publish books can put a book product on sale, also in WooCommerce itself and also again after it was a draft. For a shop manager without that right it stays a draft. A product already scheduled goes on sale as planned.
 - Before you put a product back on sale in WooCommerce, or let another plugin publish products, open the book in PubliLeaf and check the file yourself.
 - Some products that were sold with an earlier version are held back when you put them on sale again, until the file has been checked: open the book, check the file and approve the catalogue entry again.
 - A damaged earlier edition can usually be repaired by uploading the same file again. Where that is refused, upload the book as a new edition.

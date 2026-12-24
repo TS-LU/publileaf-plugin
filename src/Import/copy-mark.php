@@ -7,10 +7,68 @@
 
 namespace PubliLeaf\Import;
 
+use PubliLeaf\Storage;
+
 defined( 'ABSPATH' ) || exit;
 
 // Comic pages that also get the code, so that reading them into memory stays bounded.
 const MAX_MARKED_PAGE_BYTES = 33554432;
+
+/**
+ * Make a marked copy next to the file. It is removed when the request ends.
+ *
+ * @param string $path     Checked file of the edition.
+ * @param string $format   'epub' or 'cbz'.
+ * @param string $code     Code, only capital letters, digits and hyphens.
+ * @param string $heading  Heading of the added page.
+ * @param string $notice   Sentences on the added page.
+ * @param string $language Language of both, such as 'de-DE'.
+ * @throws Epub_Error 'copy_mark_failed' or 'missing_freetype'.
+ */
+function marked_copy( string $path, string $format, string $code, string $heading, string $notice, string $language ): string {
+	$folder  = dirname( $path );
+	$foreign = 'foreign' === Storage\owner_state( dirname( $folder ) );
+	if ( $foreign ) {
+		// This website has moved, or it is a copy that must not touch the folder of the original.
+		$folder = Storage\temporary_directory();
+	}
+	$temporary = null === $folder ? false : Storage\temporary_file( $folder, 'watermarked-' );
+	if ( false === $temporary || dirname( $temporary ) !== $folder ) {
+		throw new Epub_Error( 'copy_mark_failed' );
+	}
+	// A copy left by a stopped request may name its buyer; it does not wait for the next edit of the book.
+	if ( ! $foreign ) {
+		tidy_up( static fn() => remove_abandoned_files( $folder, '/\Awatermarked-/', HOUR_IN_SECONDS ) );
+	}
+	tidy_up( static fn() => Storage\remove_left_copies( (int) fileowner( $temporary ) ) );
+	// The shop takes the name and type of the download from the ending.
+	$target = $temporary . '.' . $format;
+	register_shutdown_function(
+		static function () use ( $target ): void {
+			if ( is_file( $target ) ) {
+				wp_delete_file( $target );
+			}
+		}
+	);
+	mark_copy( $path, $target, $format, $code, $heading, $notice, $language );
+	// The target is made by copying, so it needs the same protection as the file.
+	Storage\owner_only( $target );
+	return $target;
+}
+
+/**
+ * Remove leftovers if the host allows it. Some hosts switch off functions this needs, and a reader
+ * must get the file all the same.
+ *
+ * @param callable $work Removes them.
+ */
+function tidy_up( callable $work ): void {
+	try {
+		$work();
+	} catch ( \Throwable ) {
+		return;
+	}
+}
 
 /**
  * Write a marked copy of an EPUB or comic. The same source and code give the same bytes again,

@@ -1,6 +1,6 @@
 # PubliLeaf manual for authors
 
-How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.2.0`.
+How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.3.0`.
 
 **Most important first:** everything you upload stays private. Only what is explicitly approved becomes public.
 
@@ -108,6 +108,18 @@ Sections are offered with their names from the table of contents; a section with
 Click **Change** next to the book. Remove a tick to take that part back, or go to an earlier step to change the file, details or sample. What is online stays as it is until it is published again with **Save changes**.
 
 If you last used **More settings**, **Change** opens the one-page editor instead. **Continue with the publishing assistant** there brings you back to the steps, and **Change** opens them again from then on.
+
+## Tell readers when your book is out
+
+Your book page can have a form **Notify me** before the book is out. Readers leave their email address and get one message later. The page has to be online for this; the book file can follow.
+
+1. Open **More settings → Message when the book is out**, tick **Offer “Notify me” on the book page** and save. Enter the day the book comes out if you know it.
+2. **PubliLeaf → Notifications** shows how many readers wait. You see the numbers, not the addresses.
+3. When the book is out, open it there, read the message and send it. If you may not publish yourself, ask your administrator to send it.
+
+## Give away a review copy
+
+Under **PubliLeaf → Review copies and gifts** you make a link for one person, for example a book blogger. It works for the time you choose and for 5 downloads of each file. Copy it at once, because it is shown only this once, and send it yourself. **End link** stops further downloads. Details: [manual for administrators](MANUAL_ADMIN.md#give-away-review-copies-and-gifts).
 
 ## Continue later
 

@@ -224,6 +224,11 @@ function listing_markup( int $id, array $listing, array $appearance, string $hea
 			// The sales adapter renders only an available public product and escapes its markup.
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo \PubliLeaf\Commerce\purchase_markup( $id );
+			if ( 'h1' === $heading ) {
+				// The form escapes every value.
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo \PubliLeaf\Reservations\form_markup( $id );
+			}
 			?>
 		</div>
 	</article>
@@ -293,7 +298,7 @@ function catalogue_shortcode( array|string $attributes = array() ): string {
 
 	wp_enqueue_style( 'publileaf-appearance' );
 	$classes   = 'publileaf-catalogue publileaf-view-' . $appearance['view'] . ' publileaf-columns-' . $appearance['columns'];
-	$base      = get_permalink( get_queried_object_id() ) ?: home_url( '/' );
+	$base      = catalogue_address();
 	$arguments = array();
 	foreach ( $active as $key => $value ) {
 		$arguments[ 'publileaf_' . $key ] = rawurlencode( $value );
@@ -339,6 +344,22 @@ function catalogue_shortcode( array|string $attributes = array() ): string {
 
 
 /**
+ * The address a catalogue searches and pages on: its page, or the archive that shows it.
+ */
+function catalogue_address(): string {
+	// The number of a category or an author is not that of a page.
+	if ( ( is_archive() || is_search() ) && ! is_feed() && isset( $_SERVER['REQUEST_URI'] ) ) {
+		$home    = wp_parse_url( home_url() );
+		$port    = isset( $home['port'] ) ? ':' . $home['port'] : '';
+		$request = '/' . ltrim( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '/' );
+		$own     = array( 'publileaf_q', 'publileaf_language', 'publileaf_series', 'publileaf_category', 'publileaf_sort', 'publileaf_page' );
+		return remove_query_arg( $own, $home['scheme'] . '://' . $home['host'] . $port . $request );
+	}
+	$page = get_queried_object();
+	return get_permalink( $page instanceof \WP_Post ? $page->ID : 0 ) ?: home_url( '/' );
+}
+
+/**
  * The heading level of the book titles in a catalogue: right after the title of the page, or one
  * level further down when the page text has a subheading above the catalogue.
  */
@@ -362,8 +383,10 @@ function catalogue_cache_headers(): void {
 	if ( $page instanceof \WP_Post && ( has_shortcode( $page->post_content, 'publileaf_catalogue' )
 		|| has_shortcode( $page->post_content, 'publileaf_catalog' )
 		|| has_shortcode( $page->post_content, 'publileaf_book' )
+		|| has_shortcode( $page->post_content, 'publileaf_cover' )
 		|| has_shortcode( $page->post_content, 'publileaf_sample' )
 		|| has_shortcode( $page->post_content, 'publileaf_snippet' )
+		|| has_shortcode( $page->post_content, 'publileaf_notify' )
 		|| has_block( 'publileaf/book', $page ) || has_block( 'publileaf/catalog', $page )
 		|| has_block( 'publileaf/sample', $page ) || has_block( 'publileaf/snippet', $page ) ) ) {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {

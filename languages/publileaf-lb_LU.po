@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.2.0\n"
+"Project-Id-Version: PubliLeaf 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -2148,8 +2148,8 @@ msgid "Download paths could not be relinked (%s)."
 msgstr "D’Download-Weeër konnten net nei verlinkt ginn (%s)."
 
 #: src/Commerce/consent.php:32
-msgid "I want the download to start immediately and know that I lose my right of withdrawal once it starts."
-msgstr "Ech wëll, datt den Download direkt ufänkt, a weess, datt ech domat mäi Widderrufsrecht verléieren."
+msgid "I expressly agree that the download may start before the withdrawal period ends. I know that I lose my right of withdrawal once the download starts."
+msgstr "Ech stëmmen ausdrécklech zou, datt den Download virum Enn vun der Widderruffsfrist ufänkt. Ech weess, datt ech mäi Widderruffsrecht verléieren, soubal den Download ufänkt."
 
 #: src/Commerce/consent.php:39
 msgid "Please consent to the immediate download to order this book."
@@ -2169,7 +2169,7 @@ msgstr "Looss den Text fir däi Shop iwwerpréiwen, éier s de verkeefs. PubliLe
 
 #: src/Commerce/consent.php:205
 msgid "You asked for the download to start immediately and confirmed that you lose your right of withdrawal once it starts."
-msgstr "Du hues verlaangt, datt den Download direkt ufänkt, a confirméiert, datt s de domat däi Widderrufsrecht verléiers."
+msgstr "Du hues verlaangt, datt den Download direkt ufänkt, a confirméiert, datt s de domat däi Widderruffsrecht verléiers."
 
 #: src/Commerce/consent.php:216
 msgid "The buyer consented to the immediate download."
@@ -2566,7 +2566,7 @@ msgstr "Dës Websäit ass eng Kopie"
 
 #: src/Admin/setup.php:529
 msgid "Give the copy a folder of its own, so that nothing done here can remove a file of the original. If the copy is to keep the books, copy everything in the old folder into the new one and then confirm above that no other website uses it."
-msgstr "Gëff der Kopie en eegenen Dossier, fir datt näischt, wat hei geschitt, e Fichier vum Original ewechhuele kann. Wann d’Kopie d’Bicher behale soll, kopéier alles aus dem alen Dossier an deen neien a bestäteg duerno uewen, datt keng aner Websäit e benotzt."
+msgstr "Gëff der Kopie en eegenen Dossier, fir datt näischt, wat hei geschitt, e Fichier vum Original ewechhuele kann. Wann d’Kopie d’Bicher behale soll, kopéier alles aus dem alen Dossier an deen neien a confirméier duerno uewen, datt keng aner Websäit e benotzt."
 
 #: src/Admin/setup.php:655
 msgid "The private folder belongs to another website or an earlier address of this one, so PubliLeaf accepts no new book files for now."
@@ -2574,11 +2574,11 @@ msgstr "De privaten Dossier gehéiert zu enger anerer Websäit oder zu enger fr�
 
 #: src/Admin/delete-book.php:59
 msgid "Book files are removed only after someone who manages this website has confirmed under PubliLeaf → Setup that no other website uses the private folder."
-msgstr "Buchdateie ginn eréischt ewechgeholl, wann déi Persoun, déi dës Websäit betreit, ënner „PubliLeaf → Ariichtung“ bestätegt huet, datt keng aner Websäit de privaten Dossier benotzt."
+msgstr "Buchdateie ginn eréischt ewechgeholl, wann déi Persoun, déi dës Websäit betreit, ënner „PubliLeaf → Ariichtung“ confirméiert huet, datt keng aner Websäit de privaten Dossier benotzt."
 
 #: src/Admin/setup.php:457
 msgid "PubliLeaf removes no book files until you have confirmed that no other website uses the private folder."
-msgstr "PubliLeaf hëlt keng Buchdateien ewech, bis du bestätegt hues, datt keng aner Websäit de privaten Dossier benotzt."
+msgstr "PubliLeaf hëlt keng Buchdateien ewech, bis du confirméiert hues, datt keng aner Websäit de privaten Dossier benotzt."
 
 #: src/Admin/setup.php:541
 msgid "Is the folder used by this website alone?"
@@ -2586,7 +2586,13 @@ msgstr "Benotzt nëmmen dës Websäit den Dossier?"
 
 #: src/Admin/setup.php:542
 msgid "The folder held books before PubliLeaf began to note which website it belongs to. A copy of this website, for example for testing, may use the same folder. Until you confirm, PubliLeaf removes no book files. If this website is such a copy, do not confirm, but give it a folder of its own."
-msgstr "Am Dossier louche scho Bicher, éier PubliLeaf notéiert huet, zu wéi enger Websäit e gehéiert. Eng Kopie vun dëser Websäit, zum Beispill fir ze testen, kéint deeselwechten Dossier benotzen. Bis du bestätegs, hëlt PubliLeaf keng Buchdateien ewech. Wann dës Websäit esou eng Kopie ass, bestäteg net, mee gëff hir en eegenen Dossier."
+msgstr "Am Dossier louche scho Bicher, éier PubliLeaf notéiert huet, zu wéi enger Websäit e gehéiert. Eng Kopie vun dëser Websäit, zum Beispill fir ze testen, kéint deeselwechten Dossier benotzen. Bis du confirméiers, hëlt PubliLeaf keng Buchdateien ewech. Wann dës Websäit esou eng Kopie ass, confirméier net, mee gëff hir en eegenen Dossier."
+
+#. translators: %s: Product name.
+#: src/Commerce/woocommerce.php:480
+#, php-format
+msgid "The product “%s” stays a draft, because only someone who may publish books can put a book on sale."
+msgstr "De Produit „%s“ bleift en Entworf, well nëmmen een, deen Bicher verëffentleche däerf, e Buch an de Verkaf ka ginn."
 
 #. translators: %s: Product name.
 #: src/Commerce/woocommerce.php:472
@@ -2597,7 +2603,7 @@ msgstr "De Produit „%s“ bleift en Entworf, well kee säi Buchfichier kontrol
 #: src/Admin/listing.php:52
 #: src/Catalogue/listings.php:66
 msgid "The book file has changed since the last approval. Check it before you confirm."
-msgstr "De Buchfichier gouf zanter der leschter Fräigab geännert. Kontrolléier en, éier s du bestätegs."
+msgstr "De Buchfichier gouf zanter der leschter Fräigab geännert. Kontrolléier en, éier s du confirméiers."
 
 #: src/Admin/setup.php:566
 msgid "A copy of this website with an older version of PubliLeaf ignores which website the folder belongs to and can delete the original files. Give every copy a folder of its own."
@@ -2615,7 +2621,7 @@ msgstr "Wann dës Websäit eng Kopie vun enger anerer ass, da réckel den Dossie
 
 #: src/Catalogue/listings.php:64
 msgid "PubliLeaf has no note of which book file was there at the last approval. Check the file before you confirm."
-msgstr "PubliLeaf huet net notéiert, wéi ee Buchfichier bei der leschter Fräigab do war. Kontrolléier de Fichier, éier s du bestätegs."
+msgstr "PubliLeaf huet net notéiert, wéi ee Buchfichier bei der leschter Fräigab do war. Kontrolléier de Fichier, éier s du confirméiers."
 
 #: src/Admin/wizard.php
 msgid "This file uses styles that cannot be checked safely or that point outside the book. Change them and export the book again."
@@ -2804,8 +2810,8 @@ msgid "If you change the text size or the colours while reading a sample, or ask
 msgstr "Wann s du beim Liese vun enger Liesprouf d’Schrëftgréisst oder d’Faarwen änners oder deng Plaz an engem Buch verhale léiss, späichert däi Browser dat. Dës Websäit kritt dës Ugaben net a setzt dofir kee Cookie."
 
 #: src/Admin/privacy.php:24
-msgid "If you are asked at checkout to consent to an immediate download, your order records that you did, in some checkouts with the time. This is part of an export of your personal data and stays with the order, also when the order is anonymised."
-msgstr "Wann s du beim Bezuele gefrot gëss, engem direkten Download zouzestëmmen, hält deng Bestellung fest, datt s du dat gemaach hues, bei verschiddene Keesen mat der Zäit. Dat gehéiert zum Export vun denge perséinlechen Donnéeën a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt."
+msgid "If you are asked to agree to the start of a download before the withdrawal period ends, your order records that you did, with the text and the time. It serves as proof. This is part of an export of your personal data and stays with the order, also when the order is anonymised."
+msgstr "Wann s du gefrot gëss, dem Ufank vun engem Download virum Enn vun der Widderruffsfrist zouzestëmmen, hält deng Bestellung fest, datt s du dat gemaach hues, mam Text a mat der Zäit. Dat déngt als Beweis. Et gehéiert zum Export vun denge perséinlechen Donnéeën a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt."
 
 #: src/Admin/privacy.php:26
 msgid "The book software of this website, PubliLeaf, sends none of this to other services."
@@ -2861,7 +2867,7 @@ msgstr "EPUB- a Comic-Dateien kréien um Enn eng Säit mam Code an eng Notiz an 
 
 #: src/Admin/privacy.php
 msgid "If a book is sold with a copy mark, your order gets a random code that is written into the EPUB and comic files you download. The code is stored with the order, is part of an export of your personal data and stays with the order, also when the order is anonymised. For some books the files also show the name from your billing details; the shop says so before you buy. The files do not hold your email or postal address."
-msgstr "Gëtt e Buch mat Kennzeechnung verkaaft, kritt Är Bestellung en zoufällege Code, deen an d’EPUB- a Comic-Dateie geschriwwe gëtt, déi Dir erofluet. De Code gëtt mat der Bestellung gespäichert, gehéiert zum Export vun Äre perséinlechen Daten a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt. Bei verschiddene Bicher weisen d’Dateien och den Numm aus Ärer Rechnungsadress; de Buttek seet dat virum Kaf. Är E-Mail-Adress an Är Postadress stinn net an den Dateien."
+msgstr "Gëtt e Buch mat Kennzeechnung verkaaft, kritt deng Bestellung en zoufällege Code, deen an d’EPUB- a Comic-Fichiere geschriwwe gëtt, déi s du erofluets. De Code gëtt mat der Bestellung gespäichert, gehéiert zum Export vun denge perséinlechen Donnéeën a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt. Bei verschiddene Bicher weisen d’Fichieren och den Numm aus denger Rechnungsadress; de Buttek seet dat virum Kaf. Deng E-Mail-Adress an deng Postadress stinn net an de Fichieren."
 
 #: src/Commerce/copies.php
 msgid "Your copy"
@@ -2932,7 +2938,7 @@ msgstr "Op där Säit och den Numm vum Keefer weisen"
 
 #: src/Admin/commerce.php
 msgid "The name is personal data inside every copy. Say so in your privacy policy. Buyers are told on the product page, in the cart and at checkout. No email or postal address is written into a file."
-msgstr "Den Numm ass eng perséinlech Donnée an all Kopie. Sot dat an Ärer Dateschutzerklärung. D’Keefer gi op der Produktsäit, am Kuerf an un der Keess informéiert. Keng E-Mail- oder Postadress gëtt an eng Datei geschriwwen."
+msgstr "Den Numm ass eng perséinlech Donnée an all Kopie. So dat an denger Dateschutzerklärung. D’Keefer gi op der Produktsäit, am Kuerf an un der Keess informéiert. Keng E-Mail- oder Postadress gëtt an e Fichier geschriwwen."
 
 #: src/Commerce/copies.php
 #, php-format
@@ -2941,7 +2947,7 @@ msgstr "Dëst Exemplar gouf fir %s preparéiert an dréit de Code hei ënnen. W.
 
 #: src/Commerce/copies.php
 msgid "Each downloaded EPUB or comic of this book shows your name and a code of your order."
-msgstr "All erofgeluedenen EPUB oder Comic vun dësem Buch weist Ären Numm an e Code vun Ärer Bestellung."
+msgstr "All erofgeluedenen EPUB oder Comic vun dësem Buch weist däin Numm an e Code vun denger Bestellung."
 
 #: src/Commerce/copies.php
 msgid "Copy mark"
@@ -2949,7 +2955,7 @@ msgstr "Kennzeechnung"
 
 #: src/Commerce/copies.php
 msgid "EPUB and comic files show your name"
-msgstr "EPUB- a Comic-Dateie weisen Ären Numm"
+msgstr "EPUB- a Comic-Fichiere weisen däin Numm"
 
 #: src/Admin/shop-import.php
 msgid "Import from shop"
@@ -3333,7 +3339,7 @@ msgstr "De Shop ass nach net fir Bicher prett."
 #: src/Assistant/sell.php
 #, php-format
 msgid "The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file."
-msgstr "De Shop verkeeft nach e fréiere Fichier vun dësem Buch als „%s“. Wanns du deen neie Fichier zum Verkaf ubitts, féiert d’Buchsäit dohin. Huel duerno dat fréiert Produkt a WooCommerce aus dem Verkaf. Wien et kaaft huet, behält säi Fichier."
+msgstr "De Shop verkeeft nach e fréiere Fichier vun dësem Buch als „%s“. Wann s du deen neie Fichier zum Verkaf ubitts, féiert d’Buchsäit dohin. Huel duerno dat fréiert Produkt a WooCommerce aus dem Verkaf. Wien et kaaft huet, behält säi Fichier."
 
 #. translators: Product name.
 #: src/Assistant/sell.php
@@ -3381,6 +3387,1189 @@ msgstr "Maach de Comic mat enger Comic-App um Handy, Tablet oder Computer op. Ve
 msgid "Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best."
 msgstr "Geet op all Computer, Tablet oder Handy op. D’Säite behalen hir Gréisst, dofir ass e grousse Bildschierm am beschten."
 
+#: src/Reservations/reservations.php:434
+msgid "Agreed to"
+msgstr "Zougestëmmt zu"
+
+#: src/Reservations/reservations.php:431
+msgid "Asked for on (UTC)"
+msgstr "Ugefrot den (UTC)"
+
+#: src/Reservations/reservations.php:429
+msgid "Book"
+msgstr "Buch"
+
+#. translators: %s: Date. */ ?>
+#: src/Reservations/pages.php:69
+#, php-format
+msgid "Coming out on %s"
+msgstr "Erschéngt den %s"
+
+#: src/Reservations/pages.php:231
+msgid "Confirm your address"
+msgstr "Confirméier deng Adress"
+
+#: src/Reservations/reservations.php:432
+msgid "Confirmed on (UTC)"
+msgstr "Confirméiert den (UTC)"
+
+#: src/Admin/reservations.php:47
+msgid "Day the book comes out (optional)"
+msgstr "Dag, wou d’Buch erauskënnt (fräiwëlleg)"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:238
+#, php-format
+msgid "Do you want no message about “%s”? Your address is deleted then."
+msgstr "Wëlls du kee Message iwwer „%s“? Deng Adress gëtt da geläscht."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:233
+#, php-format
+msgid "Do you want one email when “%s” is out?"
+msgstr "Wëlls du eng E-Mail, wann „%s“ erauskënnt?"
+
+#: src/Reservations/reservations.php:430
+msgid "Email address"
+msgstr "E-Mail-Adress"
+
+#: src/Reservations/pages.php:130
+msgid "If the address is right, you get an email in a few minutes. Open the link in it to confirm your address. If nothing arrives, look into the spam folder."
+msgstr "Wann d’Adress stëmmt, kriss du an e puer Minutten eng E-Mail. Maach de Link dran op, fir deng Adress ze confirméieren. Wann näischt ukënnt, kuck am Spam-Dossier no."
+
+#: src/Admin/privacy.php:27
+msgid "If you ask for a message about a book that is not out yet, this website stores your email address, the book, your language, what you agreed to and the times. It is used for one email to confirm your address and one when the book is out. The legal basis is your consent (Article 6(1)(a) GDPR). You can withdraw it at any time with the link in every email; your address is then deleted at once. An address that is not confirmed is deleted after 7 days, a confirmed one 30 days after the message and in any case after 24 months. To prevent abuse, the website counts how often the form is sent. For this it uses check codes made from your internet address and your email address, which are removed after about two days at the latest. The legal basis for this is our legitimate interest in preventing abuse (Article 6(1)(f) GDPR)."
+msgstr "Wann s du e Message iwwer e Buch wëlls, dat nach net erauskomm ass, späichert dës Websäit deng E-Mail-Adress, d’Buch, deng Sprooch, den Text, deem s du zougestëmmt hues, an d’Zäiten. Si schéckt dir domat eng E-Mail fir d’Adress ze confirméieren an eng, wann d’Buch erauskënnt. D’Rechtsgrondlag ass deng Zoustëmmung (Art. 6 Abs. 1 Buschtaf a vun der DSGVO). Du kanns se zu all Moment iwwer de Link an all E-Mail zréckzéien, deng Adress gëtt dann direkt geläscht. Eng net confirméiert Adress gëtt no 7 Deeg geläscht, eng confirméiert 30 Deeg nom Message an op jidde Fall no 24 Méint. Géint Mëssbrauch zielt d’Websäit, wéi dacks de Formulaire geschéckt gëtt. Dofir benotzt si Kontrollcoden aus denger Internetadress an denger E-Mail-Adress, déi spéitstens no ongeféier zwee Deeg ewechgeholl ginn. D’Rechtsgrondlag dofir ass eisen legitimmen Interessi um Schutz géint Mëssbrauch (Art. 6 Abs. 1 Buschtaf f vun der DSGVO)."
+
+#: src/Reservations/pages.php:212
+msgid "It works for 7 days, and only the newest one counts. Enter your address on the page of the book again to get a new link."
+msgstr "E gëllt 7 Deeg, an nëmmen deen neiste zielt. Gëff deng Adress op der Säit vum Buch nach eng Kéier an, fir en neie Link ze kréien."
+
+#: src/Reservations/pages.php:77
+msgid "Leave this field empty"
+msgstr "Looss dëst Feld eidel"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:305
+#, php-format
+msgid "Message about “%s”"
+msgstr "Message iwwer „%s“"
+
+#: src/Admin/reservations.php:32
+msgid "Message when the book is out"
+msgstr "Message, wann d’Buch erauskënnt"
+
+#: src/Admin/reservations.php:28
+msgid "Nothing was saved. Enter the day the book comes out, or leave the field empty."
+msgstr "Et gouf näischt gespäichert. Gëff den Dag an, wou d’Buch erauskënnt, oder looss d’Feld eidel."
+
+#: src/Reservations/pages.php:189
+msgid "Notifications are closed"
+msgstr "Virmierke geet grad net"
+
+#: src/Reservations/reservations.php:433
+msgid "Notified on (UTC)"
+msgstr "Informéiert den (UTC)"
+
+#: src/Reservations/pages.php:88
+msgid "Notify me"
+msgstr "Sot mir Bescheed"
+
+#: src/Admin/reservations.php:46
+msgid "Offer “Notify me” on the book page"
+msgstr "„Sot mir Bescheed“ op der Säit vum Buch ubidden"
+
+#: src/Reservations/pages.php:136
+msgid "Page not found"
+msgstr "Säit net fonnt"
+
+#: src/Reservations/pages.php:178
+msgid "Please check your email address."
+msgstr "Kuck w.e.g. deng E-Mail-Adress no."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:296
+#, php-format
+msgid "Please confirm: message about “%s”"
+msgstr "W.e.g. confirméieren: Message iwwer „%s“"
+
+#: src/Reservations/pages.php:130
+msgid "Please look into your mailbox"
+msgstr "Kuck w.e.g. an deng Mailbox"
+
+#: src/Reservations/pages.php:222
+msgid "Please open the link from the email again."
+msgstr "Maach w.e.g. de Link aus der E-Mail nach eng Kéier op."
+
+#: src/Reservations/reservations.php:396
+msgid "PubliLeaf notifications about books"
+msgstr "PubliLeaf-Virmierkunge fir Bicher"
+
+#: src/Admin/reservations.php:94
+msgid "PubliLeaf: text below “Notify me”"
+msgstr "PubliLeaf: Text ënner „Sot mir Bescheed“"
+
+#: src/Admin/reservations.php:36
+msgid "Readers can leave their email address on the book page. You decide later when the message is sent. The book needs no file for this, only an approved catalogue entry."
+msgstr "D’Lieser kënnen op der Säit vum Buch hir E-Mail-Adress hannerloossen. Du decidéiers spéider, wéini de Message erausgeet. D’Buch brauch dofir kee Fichier, nëmmen eng fräiginne Katalogfiche."
+
+#: src/Admin/reservations.php:38
+msgid "Readers do not see the form yet, because the catalogue entry is not approved."
+msgstr "D’Lieser gesinn de Formulaire nach net, well d’Katalogfiche net fräiginn ass."
+
+#: src/Admin/reservations.php:49
+msgid "Save"
+msgstr "Späicheren"
+
+#: src/Admin/reservations.php:29
+msgid "Saving did not work. Try again. If it happens again, tell the person who manages this website that PubliLeaf could not create its table."
+msgstr "D’Späicheren huet net geklappt. Probéier et nach eng Kéier. Wann et erëm geschitt, so der Persoun, déi sech ëm d’Websäit këmmert, datt PubliLeaf seng Tabell net uleeë konnt."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:298
+#, php-format
+msgid "Somebody entered this address to get one email when the book “%s” is out. If that was you, please confirm it here:"
+msgstr "Iergendeen huet dës Adress aginn, fir eng E-Mail ze kréien, wann d’Buch „%s“ erauskënnt. Wann s du dat waars, confirméier et w.e.g. hei:"
+
+#: src/Reservations/pages.php:222
+msgid "That did not work"
+msgstr "Dat huet net geklappt"
+
+#: src/Reservations/pages.php:181
+msgid "That did not work right now. Please try again later."
+msgstr "Dat huet grad net geklappt. Probéier et méi spéit nach eng Kéier."
+
+#: src/Admin/reservations.php:40
+msgid "The form is hidden, because the book can be bought."
+msgstr "De Formulaire ass verstoppt, well een d’Buch kafe kann."
+
+#: src/Reservations/pages.php:300
+msgid "The link works for 7 days. If it was not you, do nothing. The address is then deleted."
+msgstr "De Link gëllt 7 Deeg. Wann s du et net waars, muss du näischt maachen. D’Adress gëtt da geläscht."
+
+#: src/Reservations/pages.php:179
+msgid "The page was open for a long time. Please send the form again."
+msgstr "D’Säit war laang op. Schéck de Formulaire w.e.g. nach eng Kéier."
+
+#: src/Reservations/pages.php:180
+msgid "The security check did not work. Please send the form again."
+msgstr "D’Sécherheetskontroll huet net geklappt. Schéck de Formulaire w.e.g. nach eng Kéier."
+
+#: src/Reservations/pages.php:136
+msgid "This address does not lead anywhere."
+msgstr "Dës Adress féiert néierens hin."
+
+#: src/Reservations/pages.php:212
+msgid "This link is no longer valid"
+msgstr "Dëse Link gëllt net méi"
+
+#: src/Reservations/pages.php:236
+msgid "Unsubscribe"
+msgstr "Ofmellen"
+
+#: src/Reservations/pages.php:324
+msgid "Unsubscribe and delete the address:"
+msgstr "Ofmellen an d’Adress läschen:"
+
+#: src/Admin/reservations.php:97
+msgid "What readers agree to when they leave their address. Empty means the text that comes with PubliLeaf. Have your wording checked. PubliLeaf does not decide whether it meets your legal duties."
+msgstr "Deem stëmmen d’Lieser zou, wa si hir Adress hannerloossen. Eidel heescht: den Text, dee mat PubliLeaf kënnt. Looss deng Formuléierung kontrolléieren. PubliLeaf decidéiert net, ob si deng gesetzlech Flichten erfëllt."
+
+#: src/Reservations/reservations.php:179
+msgid "By choosing “Notify me” you agree that this website stores your email address and sends you one email when this book is out. Before that you get an email to confirm your address. You can withdraw your consent at any time with the link in every email. Your address is then deleted."
+msgstr "Mat „Sot mir Bescheed“ stëmms du zou, datt dës Websäit deng E-Mail-Adress späichert an dir eng E-Mail schéckt, wann dëst Buch erauskënnt. Virdru kriss du eng E-Mail, fir deng Adress ze confirméieren. Du kanns deng Zoustëmmung zu all Moment iwwer de Link an all E-Mail zréckzéien. Deng Adress gëtt da geläscht."
+
+#: src/Reservations/pages.php:234
+msgid "Yes, notify me"
+msgstr "Jo, sot mir Bescheed"
+
+#: src/Reservations/pages.php:213
+msgid "You are unsubscribed"
+msgstr "Du bass ofgemellt"
+
+#: src/Reservations/pages.php:190
+msgid "You cannot ask for a message about this book at the moment."
+msgstr "Fir dëst Buch kanns du dech grad net virmierke loossen."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:226
+#, php-format
+msgid "You get one email when “%s” is out."
+msgstr "Du kriss eng E-Mail, wann „%s“ erauskënnt."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:226
+msgid "Your address is confirmed"
+msgstr "Deng Adress ass confirméiert"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:307
+#, php-format
+msgid "Your address is on the list for the book “%s” already. You do not have to do anything."
+msgstr "Deng Adress steet fir d’Buch „%s“ schonn op der Lëscht. Du muss näischt maachen."
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:228
+#, php-format
+msgid "Your address was deleted. You will get no message about “%s”."
+msgstr "Deng Adress gouf geläscht. Du kriss kee Message iwwer „%s“."
+
+#: src/Reservations/pages.php:75
+msgid "Your email address"
+msgstr "Deng E-Mail-Adress"
+
+#. translators: %s: Book title.
+#: src/Reservations/notify.php:89
+#, php-format
+msgid "“%s” is out"
+msgstr "„%s“ ass erauskomm"
+
+#. translators: %s: Book title.
+#: src/Reservations/notify.php:91
+#, php-format
+msgid "You asked for a message about the book “%s”. It is out now, and you find it here:"
+msgstr "Du wollts e Message iwwer d’Buch „%s“. Et ass elo erauskomm, an du fënns et hei:"
+
+#: src/Reservations/notify.php:93
+msgid "This is the only message about it. Your address is deleted in 30 days."
+msgstr "Dat ass deen eenzege Message doriwwer. Deng Adress gëtt an 30 Deeg geläscht."
+
+#: src/Admin/reservation-list.php:25
+msgid "Notifications"
+msgstr "Virmierkungen"
+
+#: src/Admin/reservation-list.php:95
+msgid "Form"
+msgstr "Formulaire"
+
+#: src/Admin/reservation-list.php:96
+msgid "Waiting for the message"
+msgstr "Waarden op de Message"
+
+#: src/Admin/reservation-list.php:97
+msgid "Not confirmed yet"
+msgstr "Nach net confirméiert"
+
+#: src/Admin/reservation-list.php:98
+msgid "Notified"
+msgstr "Informéiert"
+
+#: src/Admin/reservation-list.php:104
+msgid "Visible"
+msgstr "Siichtbar"
+
+#: src/Admin/reservation-list.php:104
+msgid "Not visible"
+msgstr "Net siichtbar"
+
+#: src/Admin/reservation-list.php:125
+msgid "The messages are on their way. You can close this page."
+msgstr "D’Messagë sinn ënnerwee. Du kanns dës Säit zoumaachen."
+
+#: src/Admin/reservation-list.php:126
+msgid "Nothing was sent, because nobody is waiting for a message."
+msgstr "Et gouf näischt geschéckt, well keen op e Message waart."
+
+#: src/Admin/reservation-list.php:127
+msgid "Nothing was sent. Approve the catalogue entry first, so that the link in the message leads somewhere."
+msgstr "Et gouf näischt geschéckt. Gëff fir d’éischt d’Katalogfiche fräi, fir datt de Link am Message funktionéiert."
+
+#: src/Admin/reservation-list.php:128
+msgid "Nothing was sent. Try again. If it happens again, tell the person who manages this website."
+msgstr "Et gouf näischt geschéckt. Probéier et nach eng Kéier. Wann et erëm geschitt, so der Persoun Bescheed, déi sech ëm d’Websäit këmmert."
+
+#: src/Admin/reservation-list.php:131
+msgid "All books"
+msgstr "All Bicher"
+
+#: src/Admin/reservation-list.php:164
+msgid "Whoever may publish books sends the message."
+msgstr "De Message schéckt, wien Bicher verëffentleche däerf."
+
+#: src/Admin/reservation-list.php:168
+msgid "The message"
+msgstr "De Message"
+
+#: src/Admin/reservation-list.php:170
+msgid "You can send it once the catalogue entry is approved, because the message leads to the book page."
+msgstr "Du kanns e schécken, soubal d’Katalogfiche fräiginn ass, well de Message op d’Säit vum Buch féiert."
+
+#: src/Admin/reservation-list.php:175
+msgid "Every reader gets it in the language they used on this website, with a link to unsubscribe."
+msgstr "Jiddereen kritt en an der Sprooch, an där en dës Websäit benotzt huet, mat engem Link fir sech ofzemellen."
+
+#: src/Admin/reservation-list.php:182
+msgid "Nobody is waiting for a message at the moment."
+msgstr "Am Moment waart keen op e Message."
+
+#: src/Admin/reservation-list.php:186
+msgid "This book cannot be bought in the shop of this website yet. Put it on sale first, unless readers get it somewhere else."
+msgstr "Dëst Buch kann een am Shop vun dëser Websäit nach net kafen. Setz et fir d’éischt an de Verkaf, ausser d’Lieser kréien et soss anzwousch."
+
+#: src/Admin/reservation-list.php:191
+msgid "A message that was sent cannot be taken back. The form on the book page is switched off with it."
+msgstr "E geschéckte Message kann een net zréckhuelen. De Formulaire op der Säit vum Buch gëtt domat ausgeschalt."
+
+#: src/Admin/reservation-list.php:213
+msgid "Addresses"
+msgstr "Adressen"
+
+#: src/Admin/reservation-list.php:215
+msgid "You see only the numbers. An administrator can let your account read the addresses."
+msgstr "Du gesäis nëmmen d’Zuelen. En Administrateur kann dengem Kont erlaben, d’Adressen ze liesen."
+
+#: src/Admin/reservation-list.php:222
+msgid "Being sent"
+msgstr "Gëtt geschéckt"
+
+#: src/Admin/reservation-list.php:223
+msgid "Could not be sent"
+msgstr "Konnt net geschéckt ginn"
+
+#: src/Admin/reservation-list.php:227
+msgid "Use them only for this message. If somebody asks you to delete an address, use Tools, Erase Personal Data."
+msgstr "Benotz se nëmme fir dëse Message. Wann een dech freet, eng Adress ze läschen, huel „Tools“, „Erase Personal Data“."
+
+#: src/Admin/reservation-list.php:232
+msgid "Date"
+msgstr "Datum"
+
+#: src/Admin/reservations.php:52
+msgid "See who is waiting and send the message"
+msgstr "Kucken, wie waart, an de Message schécken"
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:144
+#, php-format
+msgid "%s message is still to be sent. Reload this page to see how far it is. If the number stays the same for an hour, tell the person who manages this website that planned tasks (WP-Cron) do not run."
+msgid_plural "%s messages are still to be sent. Reload this page to see how far it is. If the number stays the same for an hour, tell the person who manages this website that planned tasks (WP-Cron) do not run."
+msgstr[0] "%s Message gëtt nach geschéckt. Lued dës Säit nei, fir de Stand ze gesinn. Wann d’Zuel eng Stonn laang d’selwecht bleift, so der Persoun, déi sech ëm d’Websäit këmmert, datt geplangten Aufgaben (WP-Cron) net lafen."
+msgstr[1] "%s Messagë ginn nach geschéckt. Lued dës Säit nei, fir de Stand ze gesinn. Wann d’Zuel eng Stonn laang d’selwecht bleift, so der Persoun, déi sech ëm d’Websäit këmmert, datt geplangten Aufgaben (WP-Cron) net lafen."
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:149
+#, php-format
+msgid "%s message could not be sent. Check that this website can send emails, then send again. Whoever got the message already gets no second one."
+msgid_plural "%s messages could not be sent. Check that this website can send emails, then send again. Whoever got the message already gets no second one."
+msgstr[0] "%s Message konnt net geschéckt ginn. Kuck, ob dës Websäit E-Maile schécke kann, a schéck dann nach eng Kéier. Wien de Message schonn huet, kritt keen zweeten."
+msgstr[1] "%s Messagë konnten net geschéckt ginn. Kuck, ob dës Websäit E-Maile schécke kann, a schéck dann nach eng Kéier. Wien de Message schonn huet, kritt keen zweeten."
+
+#. translators: %s: Number of people.
+#: src/Admin/reservation-list.php:189
+#, php-format
+msgid "Send the message to %s person"
+msgid_plural "Send the message to %s people"
+msgstr[0] "Message un %s Persoun schécken"
+msgstr[1] "Message un %s Persoune schécken"
+
+#: src/Admin/reservation-list.php:1
+msgid "Readers can ask for one message when a book is out. No message is sent by itself. Open a book to offer the form, to see the message and to send it."
+msgstr "D’Lieser kënnen e Message ufroen, wann e Buch erauskënnt. Kee Message geet vum selwen eraus. Maach e Buch op, fir de Formulaire unzebidden, de Message ze gesinn an ze schécken."
+
+#: src/Admin/reservation-list.php:1
+msgid "There is no book yet. Add one first."
+msgstr "Et gëtt nach kee Buch. Setz fir d’éischt eent derbäi."
+
+#: src/Admin/reservation-list.php:1
+msgid "Open"
+msgstr "Opmaachen"
+
+#: src/Reservations/pages.php:213
+msgid "Your address is deleted already, or the link was not copied completely. If you still get messages, open the link in the newest email."
+msgstr "Deng Adress ass scho geläscht, oder de Link gouf net ganz kopéiert. Wann s du nach Messagë kriss, maach de Link an der neister E-Mail op."
+
+#: src/Reservations/reservations.php:175
+msgid "this book"
+msgstr "dëst Buch"
+
+#. translators: %s: File format, such as EPUB.
+#: src/Copies/pages.php:77
+#, php-format
+msgid "%s: downloaded as often as this link allows. Ask the person who sent it to you for a new one."
+msgstr "%s: esou dacks erofgelueden, wéi dëse Link erlaabt. Fro déi Persoun, déi en dir geschéckt huet, no engem neien."
+
+#: src/Copies/links.php:272
+msgid "A gift for you"
+msgstr "E Kaddo fir dech"
+
+#: src/Admin/copy-links.php:186
+msgid "Actions"
+msgstr "Aktiounen"
+
+#: src/Admin/copy-links.php:183
+msgid "Code in the file"
+msgstr "Code am Fichier"
+
+#: src/Admin/copy-links.php:96
+msgid "Copy the link now. It is shown only this once."
+msgstr "Kopéier de Link elo. E gëtt nëmmen dës eng Kéier gewisen."
+
+#: src/Admin/copy-links.php:213
+msgid "Delete entry"
+msgstr "Entrée läschen"
+
+#. translators: %s: File format, such as EPUB.
+#: src/Copies/pages.php:83
+#, php-format
+msgid "Download %s"
+msgstr "%s eroflueden"
+
+#: src/Admin/copy-links.php:184
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/Admin/copy-links.php:148
+msgid "EPUB and comic files get a page that names them as a review copy or a gift, with a code of this link. PDF files are sent without a mark."
+msgstr "EPUB- a Comic-Fichiere kréien eng Säit, déi seet, datt et e Rezensiounsexemplar oder e Kaddo ass, mat engem Code vun dësem Link. PDF-Fichiere ginn ouni Markéierung geschéckt."
+
+#: src/Admin/copy-links.php:213
+msgid "End link"
+msgstr "Link ofschalten"
+
+#: src/Admin/copy-links.php:173
+msgid "Ended by you"
+msgstr "Vun dir ofgeschalt"
+
+#: src/Admin/copy-links.php:172
+msgid "Expired"
+msgstr "Ofgelaf"
+
+#: src/Admin/copy-links.php:129
+msgid "Gift"
+msgstr "Kaddo"
+
+#: src/Admin/copy-links.php:55
+msgid "Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for 5 downloads of each file. The book does not have to be public yet."
+msgstr "Gëff enger Persoun en Exemplar vun engem Buch: Du méchs e Link a schécks e selwer. All Link gëllt fir ee Buch, fir eng begrenzten Zäit a fir 5 Downloads pro Fichier. D’Buch muss nach net ëffentlech sinn."
+
+#: src/Admin/privacy.php:28
+msgid "If you get a link to a review copy or a gift, this website stores a random code for the link and how often each file was downloaded, together with a note of the publisher. The EPUB and comic files carry the code. It names no person."
+msgstr "Wann s du e Link op e Rezensiounsexemplar oder e Kaddo kriss, späichert dës Websäit en zoufällege Code fir de Link a wéi dacks all Fichier erofgeluede gouf, zesumme mat enger Notiz vum Verlag. D’EPUB- an d’Comic-Fichieren droen de Code. E nennt keng Persoun."
+
+#: src/Copies/pages.php:52
+msgid "Open the link in the message you got once more. If it still does not work, it has ended or was not copied completely. Then ask the person who sent it to you for a new one."
+msgstr "Maach de Link an der Noriicht, déi s du krut, nach eng Kéier op. Wann en ëmmer nach net geet, ass en ofgelaf oder gouf net ganz kopéiert. Fro dann déi Persoun, déi en dir geschéckt huet, no engem neien."
+
+#: src/Admin/copy-links.php:220
+msgid "Keep an entry as long as you want to know which link a copy came from. The code leads back to it."
+msgstr "Hal en Entrée, soulaang s du wësse wëlls, vu wéi engem Link en Exemplar kënnt. De Code féiert dohinner zréck."
+
+#: src/Admin/copy-links.php:127
+msgid "Kind of copy"
+msgstr "Aart vum Exemplar"
+
+#: src/Admin/copy-links.php:96
+msgid "Link"
+msgstr "Link"
+
+#: src/Admin/copy-links.php:176
+msgid "Links"
+msgstr "Linken"
+
+#: src/Admin/copy-links.php:56
+msgid "Make a link for this book"
+msgstr "Link fir dëst Buch maachen"
+
+#: src/Admin/copy-links.php:149
+msgid "Make link"
+msgstr "Link maachen"
+
+#: src/Admin/copy-links.php:114
+msgid "New link"
+msgstr "Neie Link"
+
+#: src/Admin/copy-links.php:102
+msgid "No link was made, because a book file cannot be read. Check PubliLeaf → Setup."
+msgstr "Et gouf kee Link gemaach, well e Fichier vum Buch net ka gelies ginn. Kuck PubliLeaf → Setup no."
+
+#: src/Admin/copy-links.php:105
+msgid "No link was made. Try again. If it happens again, tell the person who manages this website."
+msgstr "Et gouf kee Link gemaach. Probéier et nach eng Kéier. Wann et erëm geschitt, so der Persoun Bescheed, déi sech ëm d’Websäit këmmert."
+
+#: src/Admin/copy-links.php:133
+msgid "Only accounts that manage this book see it. It helps you to find the link again, for example “Book blog, March”."
+msgstr "Nëmme Konten, déi dëst Buch geréieren, gesinn se. Si hëlleft dir, de Link erëmzefannen, zum Beispill „Buchblog, Mäerz“."
+
+#: src/Copies/pages.php:33
+msgid "Please wait a moment"
+msgstr "Waart w.e.g. ee Moment"
+
+#: src/Admin/copy-links.php:24
+msgid "Review copies and gifts"
+msgstr "Rezensiounsexemplaren a Kaddoen"
+
+#: src/Copies/links.php:272
+msgid "Review copy"
+msgstr "Rezensiounsexemplar"
+
+#: src/Admin/copy-links.php:97
+msgid "Send it to one person only. Whoever has the link can download the book. PubliLeaf sends nothing itself."
+msgstr "Schéck en nëmmen enger Persoun. Wien de Link huet, kann d’Buch eroflueden. PubliLeaf schéckt selwer näischt."
+
+#: src/Admin/copy-links.php:61
+msgid "That did not work. Reload the page and try again."
+msgstr "Dat huet net geklappt. Lued d’Säit nei a probéier et nach eng Kéier."
+
+#: src/Admin/copy-links.php:101
+msgid "The book file was replaced meanwhile. Check the choice below and make the link again."
+msgstr "De Fichier vum Buch gouf an der Tëschenzäit ersat. Kuck d’Auswiel hei ënnen no a maach de Link nach eng Kéier."
+
+#. translators: %s: File format, such as EPUB.
+#: src/Admin/copy-links.php:144
+#, php-format
+msgid "The current file is included: %s"
+msgstr "Den aktuelle Fichier ass derbäi: %s"
+
+#: src/Admin/copy-links.php:60
+msgid "The entry was deleted."
+msgstr "Den Entrée gouf geläscht."
+
+#: src/Copies/pages.php:124
+msgid "The file could not be prepared. Your download was not counted. Try again later, or tell the person who sent you the link."
+msgstr "De Fichier konnt net virbereet ginn. Däin Download gouf net gezielt. Probéier et méi spéit nach eng Kéier oder so der Persoun Bescheed, déi dir de Link geschéckt huet."
+
+#: src/Admin/copy-links.php:59
+msgid "The link has ended. Copies that were downloaded already stay with the person."
+msgstr "De Link ass ofgeschalt. Exemplaren, déi schonn erofgeluede goufen, bleiwen bei der Persoun."
+
+#: src/Admin/copy-links.php:134
+msgid "The link works for"
+msgstr "De Link gëllt"
+
+#. translators: %s: Date.
+#: src/Copies/pages.php:90
+#, php-format
+msgid "The link works until %s."
+msgstr "De Link gëllt bis %s."
+
+#: src/Copies/pages.php:68
+msgid "This book is a gift for you. It is for you alone, please do not pass it on."
+msgstr "Dëst Buch ass e Kaddo fir dech. Et ass nëmme fir dech, gëff et w.e.g. net weider."
+
+#: src/Copies/links.php:275
+msgid "This copy was made as a gift for one person and carries the code below. Please do not pass it on."
+msgstr "Dëst Exemplar gouf als Kaddo fir eng Persoun gemaach an dréit de Code hei ënnen. Gëff et w.e.g. net weider."
+
+#: src/Copies/links.php:274
+msgid "This copy was made for one review and carries the code below. Please do not pass it on or sell it."
+msgstr "Dëst Exemplar gouf fir eng Rezensioun gemaach an dréit de Code hei ënnen. Gëff et w.e.g. net weider a verkaf et net."
+
+#: src/Copies/pages.php:111
+msgid "This file is being prepared already. Wait a moment, then try again."
+msgstr "Dëse Fichier gëtt scho virbereet. Waart ee Moment a probéier et dann nach eng Kéier."
+
+#: src/Copies/pages.php:114
+msgid "This file was downloaded as often as the link allows, or the link has just ended. Ask the person who sent it to you for a new one."
+msgstr "Dëse Fichier gouf esou dacks erofgelueden, wéi de Link erlaabt, oder de Link ass grad ofgelaf. Fro déi Persoun, déi en dir geschéckt huet, no engem neien."
+
+#: src/Copies/pages.php:67
+msgid "This is your review copy. It is for you alone, please do not pass it on."
+msgstr "Dat ass däi Rezensiounsexemplar. Et ass nëmme fir dech, gëff et w.e.g. net weider."
+
+#: src/Copies/pages.php:52
+msgid "This link does not work any more"
+msgstr "Dëse Link funktionéiert net méi"
+
+#: src/Copies/pages.php:107
+msgid "This link has no such file."
+msgstr "Dëse Fichier gehéiert net zu dësem Link."
+
+#: src/Admin/copy-links.php:103
+msgid "This link was made already and cannot be shown again. If you did not copy it, end it below and make a new one."
+msgstr "Dëse Link gouf scho gemaach a kann net nach eng Kéier gewise ginn. Wann s du en net kopéiert hues, schalt en hei ënnen of a maach en neien."
+
+#: src/Copies/pages.php:33
+msgid "This page was opened very often. Try again in 15 minutes."
+msgstr "Dës Säit gouf ganz dacks opgemaach. Probéier et an 15 Minutten nach eng Kéier."
+
+#: src/Admin/copy-links.php:117
+msgid "Upload the book file first. Then you can make a link."
+msgstr "Lued fir d’éischt de Fichier vum Buch erop. Da kanns du e Link maachen."
+
+#: src/Admin/copy-links.php:185
+msgid "Works until"
+msgstr "Gëllt bis"
+
+#: src/Admin/copy-links.php:182
+msgid "Your note"
+msgstr "Deng Notiz"
+
+#: src/Admin/copy-links.php:131
+msgid "Your note (optional)"
+msgstr "Deng Notiz (fräiwëlleg)"
+
+#. translators: %s: Number of days.
+#: src/Admin/copy-links.php:138
+#, php-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s Dag"
+msgstr[1] "%s Deeg"
+
+#. translators: %s: Number of downloads.
+#: src/Copies/pages.php:85
+#, php-format
+msgid "%s download left"
+msgid_plural "%s downloads left"
+msgstr[0] "nach %s Download"
+msgstr[1] "nach %s Downloads"
+
+#: src/Admin/commerce.php:33
+msgid "Another product of this book has the same files already. Delete that product if nobody bought it, then try again."
+msgstr "En anert Produit vun dësem Buch huet schonn déi selwecht Fichieren. Läsch et, wann et keen kaaft huet, a probéier et dann nach eng Kéier."
+
+#: src/Admin/waiting-product.php:46
+msgid "Create product without a file"
+msgstr "Produit ouni Fichier maachen"
+
+#: src/Admin/commerce.php:31
+msgid "Enter a price in WooCommerce first. The product is published, so it is on sale as soon as it has its file."
+msgstr "Dro fir d’éischt e Präis a WooCommerce an. De Produit ass verëffentlecht a gëtt verkaaft, soubal en säi Fichier huet."
+
+#: src/Admin/waiting-product.php:120
+msgid "Give product back"
+msgstr "Produit zréckginn"
+
+#: src/Admin/waiting-product.php:145
+msgid "Let PubliLeaf deliver this product"
+msgstr "Dëse Produit vu PubliLeaf ausliwwere loossen"
+
+#: src/Admin/waiting-product.php:82
+msgid "Nobody can buy it yet. Upload the book file and approve the catalogue entry. Then you can put the file into the product here."
+msgstr "Et kann et nach kee kafen. Lued de Fichier vum Buch erop a gëff d’Katalogfiche fräi. Da kanns du de Fichier hei an de Produit leeën."
+
+#: src/Admin/commerce.php:30
+msgid "Nothing was saved. Enter the price as a number with at most two decimals, such as 12.50."
+msgstr "Et gouf näischt gespäichert. Dro de Präis als Zuel mat héchstens zwou Nokommastellen an, zum Beispill 12,50."
+
+#: src/Admin/waiting-product.php:36
+msgid "Product before the book is finished"
+msgstr "Produit, ier d’Buch fäerdeg ass"
+
+#: src/Admin/commerce.php:35
+msgid "PubliLeaf can deliver only products that are not shipped. If this product is an e-book, tick “Virtual” for it in WooCommerce."
+msgstr "PubliLeaf kann nëmme Produiten ausliwweren, déi net verschéckt ginn. Wann dëse Produit en E-Book ass, setz a WooCommerce d’Heekelche bei „Virtuell“."
+
+#: src/Admin/commerce.php:36
+msgid "PubliLeaf can deliver only simple products, not products with variations or groups."
+msgstr "PubliLeaf kann nëmmen einfach Produiten ausliwweren, keng Produite mat Varianten oder Gruppen."
+
+#: src/Admin/waiting-product.php:113
+msgid "Put the file into the product"
+msgstr "Fichier an de Produit leeën"
+
+#: src/Admin/waiting-product.php:149
+msgid "Take over product"
+msgstr "Produit iwwerhuelen"
+
+#: src/Admin/commerce.php:37
+msgid "The connected product does not exist any more. Disconnect it here."
+msgstr "De verbonnene Produit gëtt et net méi. Trenn d’Verbindung hei."
+
+#: src/Admin/waiting-product.php:111
+msgid "The files of a product cannot be changed afterwards."
+msgstr "D’Fichiere vun engem Produit kënnen duerno net méi geännert ginn."
+
+#: src/Admin/commerce.php:27
+msgid "The product belongs to this book now. Put the book file into it here once it is finished."
+msgstr "De Produit gehéiert elo zu dësem Buch. Lee de Fichier vum Buch hei dran, soubal en fäerdeg ass."
+
+#: src/Admin/commerce.php:26
+msgid "The product draft is ready. Put the book file into it here once it is finished."
+msgstr "De Produitsentworf ass prett. Lee de Fichier vum Buch hei dran, soubal en fäerdeg ass."
+
+#: src/Admin/commerce.php:29
+msgid "The product has its file."
+msgstr "De Produit huet säi Fichier."
+
+#: src/Admin/waiting-product.php:146
+msgid "The product has no file yet. If you take it over, you can put the book file into it here. Its name, price, categories and address stay as they are. Until it has its file, nobody can buy it."
+msgstr "De Produit huet nach kee Fichier. Wann s du en iwwerhëls, kanns du de Fichier vum Buch hei dran leeën. Numm, Präis, Kategorien an Adress bleiwen, wéi se sinn. Bis en säi Fichier huet, kann et kee kafen."
+
+#: src/Admin/waiting-product.php:112
+msgid "The product is published, so it is on sale at once."
+msgstr "De Produit ass verëffentlecht a gëtt direkt verkaaft."
+
+#: src/Admin/commerce.php:28
+msgid "The product is the shop product it was before."
+msgstr "De Produit ass erëm de Shop-Produit vu virdrun."
+
+#: src/Admin/waiting-product.php:112
+msgid "The product stays a draft until you publish it."
+msgstr "De Produit bleift en Entworf, bis du e verëffentlechs."
+
+#: src/Admin/commerce.php:32
+msgid "This book has a product already that waits for its file."
+msgstr "Dëst Buch huet schonn e Produit, deen op säi Fichier waart."
+
+#: src/Admin/commerce.php:34
+msgid "This product has files of its own. Remove them in WooCommerce first if nobody bought it."
+msgstr "Dëse Produit huet eege Fichieren. Huel se fir d’éischt a WooCommerce eraus, wann et kee kaaft huet."
+
+#: src/Admin/waiting-product.php:76
+msgid "This product waits for its file"
+msgstr "Dëse Produit waart op säi Fichier"
+
+#: src/Admin/waiting-product.php:37
+msgid "You can prepare the shop product now and put the book file into it later. Until then nobody can buy it."
+msgstr "Du kanns de Shop-Produit elo virbereeden an de Fichier vum Buch méi spéit dran leeën. Bis dohin kann et kee kafen."
+
+#. translators: %s: Product name.
+#: src/Assistant/sell.php:150
+#, php-format
+msgid "Your shop product “%s” waits for this file. If you put the book on sale, the file goes into it and cannot be changed afterwards."
+msgstr "Däi Shop-Produit „%s“ waart op dëse Fichier. Wann s du d’Buch an de Verkaf bréngs, kënnt de Fichier dran a kann duerno net méi geännert ginn."
+
+#: src/Reservations/pages.php:225
+msgid "The book is out"
+msgstr "D’Buch ass erauskomm"
+
+#. translators: %s: Book title.
+#: src/Reservations/pages.php:225
+#, php-format
+msgid "“%s” is out already, so you need no message. Your address was deleted."
+msgstr "„%s“ ass scho erauskomm, du brauchs also kee Message. Deng Adress gouf geläscht."
+
+#. translators: %s: Number of messages.
+#: src/Admin/reservation-list.php:1
+#, php-format
+msgid "%s message was cut off while it was sent. It may or may not have arrived. You can send it again below."
+msgid_plural "%s messages were cut off while they were sent. They may or may not have arrived. You can send them again below."
+msgstr[0] "%s Message gouf beim Schécken ënnerbrach. Vläicht ass en ukomm, vläicht net. Du kanns en hei ënnen nach eng Kéier schécken."
+msgstr[1] "%s Message goufe beim Schécken ënnerbrach. Vläicht si se ukomm, vläicht net. Du kanns se hei ënnen nach eng Kéier schécken."
+
+#: src/Admin/reservation-list.php:1
+msgid "Send again"
+msgstr "Nach eng Kéier schécken"
+
+#: src/Admin/reservation-list.php:1
+msgid "Also send again where it is unclear. Some people may get the message twice."
+msgstr "Och do nach eng Kéier schécken, wou et onkloer ass. E puer Leit kréien de Message vläicht zweemol."
+
+#: src/Admin/reservation-list.php:1
+msgid "May not have arrived"
+msgstr "Vläicht net ukomm"
+
+#: src/Admin/preorders.php:170
+msgid "Before its day, a book that is offered for preorder can only be preordered. If you take no more preorders, a published book that has its file is on normal sale at once and goes to everybody who preordered it. To keep it back until its day, first set its product to draft in WooCommerce."
+msgstr "Viru sengem Dag kann e Buch, dat fir d’Virbestellung ugebuede gëtt, nëmme virbestallt ginn. Wann s du keng Virbestellunge méi unhëls, ass e publizéiert Buch mat Fichier direkt normal am Verkaf a geet un all déi, déi et virbestallt hunn. Soll et bis zu sengem Dag waarden, setz säi Produit virdrun a WooCommerce op Entworf."
+
+#: src/Admin/preorders.php:78
+msgid "Buyers pay at once and get the book on the day it comes out. The book file can follow until then."
+msgstr "Keefer bezuelen direkt a kréien d’Buch den Dag, wou et erauskënnt. De Fichier vum Buch kann bis dohin nokommen."
+
+#: src/Admin/preorders.php:196
+msgid "Can be preordered"
+msgstr "Kann virbestallt ginn"
+
+#: src/Admin/preorders.php:146
+msgid "Choose"
+msgstr "Auswielen"
+
+#: src/Admin/preorders.php:148
+msgid "Comes out on"
+msgstr "Kënnt eraus den"
+
+#: src/Admin/preorders.php:164
+msgid "Day the ticked books come out"
+msgstr "Dag, wou déi ugekräizte Bicher erauskommen"
+
+#: src/Admin/preorders.php:157
+msgid "Edit book"
+msgstr "Buch änneren"
+
+#: src/Admin/preorders.php:90
+msgid "Everybody"
+msgstr "Jiddereen"
+
+#: src/Admin/preorders.php:100
+msgid "For example how a preorder can be cancelled. Have both texts checked for your shop. PubliLeaf does not decide whether they meet your legal duties."
+msgstr "Zum Beispill, wéi eng Virbestellung annuléiert ka ginn. Looss béid Texter fir däi Shop préiwen. PubliLeaf entscheet net, ob se deng gesetzlech Flichten erfëllen."
+
+#: src/Admin/preorders.php:138
+msgid "No book has a shop product of PubliLeaf yet. You can make one on the page of a book, also before its file is finished."
+msgstr "Nach huet kee Buch e Shop-Produit vu PubliLeaf. Du kanns en op der Säit vun engem Buch maachen, och ier säi Fichier fäerdeg ass."
+
+#: src/Admin/preorders.php:158
+msgid "No day"
+msgstr "Keen Dag"
+
+#: src/Admin/preorders.php:88
+msgid "Nobody"
+msgstr "Keen"
+
+#: src/Admin/preorders.php:69
+msgid "Nobody can preorder yet, because the download settings of WooCommerce do not protect book files. The shop section of a book says what to change."
+msgstr "Nach ka kee virbestellen, well d’Download-Astellunge vu WooCommerce d’Bicherfichieren net schützen. Am Shop-Deel vun engem Buch steet, wat ze änneren ass."
+
+#: src/Admin/preorders.php:66
+msgid "Nobody can preorder yet. Enter the text of the box first."
+msgstr "Nach ka kee virbestellen. Dro fir d’éischt den Text vum Këschtchen an."
+
+#: src/Admin/preorders.php:67
+msgid "Nobody can preorder yet. Publish your terms and conditions and choose the page under WooCommerce, Settings, Advanced."
+msgstr "Nach ka kee virbestellen. Verëffentlech deng AGB a wiel d’Säit ënner WooCommerce, Astellungen, Erweidert aus."
+
+#: src/Admin/preorders.php:68
+msgid "Nobody can preorder yet. This version of WooCommerce cannot show the box. Update WooCommerce."
+msgstr "Nach ka kee virbestellen. Dës Versioun vu WooCommerce kann d’Këschtchen net weisen. Aktualiséier WooCommerce."
+
+#: src/Admin/preorders.php:185
+msgid "Not offered"
+msgstr "Net ugebueden"
+
+#: src/Admin/preorders.php:46
+msgid "Nothing was changed. Enter the day the books come out."
+msgstr "Et gouf näischt geännert. Dro den Dag an, wou d’Bicher erauskommen."
+
+#: src/Admin/preorders.php:45
+msgid "Nothing was changed. Tick at least one book first."
+msgstr "Et gouf näischt geännert. Kräiz fir d’éischt op d’mannst ee Buch un."
+
+#: src/Admin/reservations.php:29
+msgid "Nothing was saved. This book is offered for preorder, so it needs a day. Enter one, or take no more preorders first."
+msgstr "Et gouf näischt gespäichert. Dëst Buch gëtt fir d’Virbestellung ugebueden a brauch dofir en Dag. Dro een an oder huel fir d’éischt keng Virbestellunge méi un."
+
+#: src/Admin/preorders.php:168
+msgid "Offer ticked books for preorder"
+msgstr "Ugekräizte Bicher fir d’Virbestellung ubidden"
+
+#: src/Admin/preorders.php:194
+msgid "Offered once the product has a price"
+msgstr "Gëtt ugebueden, soubal de Produit e Präis huet"
+
+#: src/Admin/preorders.php:191
+msgid "Offered once you publish the product"
+msgstr "Gëtt ugebueden, soubal du de Produit verëffentlechs"
+
+#: src/Admin/preorders.php:185
+msgid "On sale"
+msgstr "Am Verkaf"
+
+#: src/Admin/preorders.php:89
+msgid "Only people who manage this shop, for a test. Set your payment provider to test mode first, otherwise you really pay."
+msgstr "Nëmme Leit, déi dëse Shop geréieren, fir en Test. Stell virdrun däi Bezuel-Ubidder op Testmodus, soss bezils du wierklech."
+
+#: src/Commerce/preorder.php:506
+msgid "Order with obligation to pay"
+msgstr "Käschteflichteg bestellen"
+
+#: src/Admin/preorders.php:188
+msgid "Out"
+msgstr "Erauskomm"
+
+#: src/Admin/preorders.php:188
+msgid "Out, but its file is missing"
+msgstr "Erauskomm, awer säi Fichier feelt"
+
+#: src/Commerce/preorder.php:386
+msgid "Please confirm the note about the preorder."
+msgstr "Confirméier w.e.g. den Hiweis zur Virbestellung."
+
+#: src/Commerce/preorder.php:268
+msgid "Preorder"
+msgstr "Virbestellen"
+
+#: src/Commerce/preorder.php:320
+msgid "Preorder, comes out on"
+msgstr "Virbestellung, kënnt eraus den"
+
+#. translators: 1: Date and time, 2: Text of the box at checkout.
+#: src/Commerce/preorder.php:582
+#, php-format
+msgid "Preorder. The buyer confirmed on %1$s: %2$s"
+msgstr "Virbestellung. Den %1$s gouf confirméiert: %2$s"
+
+#: src/Admin/preorders.php:24
+msgid "Preorders"
+msgstr "Virbestellungen"
+
+#: src/Commerce/preorder.php:304
+msgid "Preorders need an order of their own. Remove either the preordered books or the other items from the cart and order them afterwards."
+msgstr "Virbestellunge brauchen eng eege Bestellung. Huel entweder déi virbestallte Bicher oder déi aner Artikelen aus dem Kuerf a bestell se duerno."
+
+#: src/Admin/preorders.php:51
+msgid "Saving did not work. Try again. If it happens again, tell the person who manages this website."
+msgstr "D’Späicheren huet net geklappt. Probéier et nach eng Kéier. Wann et erëm geschitt, so der Persoun Bescheed, déi sech ëm d’Websäit këmmert."
+
+#: src/Admin/preorders.php:98
+msgid "Sentence below the price and the day (optional)"
+msgstr "Saz no Präis an Dag (fräiwëlleg)"
+
+#: src/Admin/preorders.php:166
+msgid "Set day"
+msgstr "Dag setzen"
+
+#: src/Admin/preorders.php:50
+msgid "Some books were left as they were, because your account may not publish them."
+msgstr "E puer Bicher si bliwwen, wéi se waren, well däi Kont se net verëffentleche däerf."
+
+#: src/Admin/preorders.php:48
+msgid "Some books were left as they were: they are on sale already."
+msgstr "E puer Bicher si bliwwen, wéi se waren: Si si schonn am Verkaf."
+
+#: src/Admin/preorders.php:49
+msgid "Some books were left as they were: they have no shop product of PubliLeaf. Create or take over one on the page of the book."
+msgstr "E puer Bicher si bliwwen, wéi se waren: Si hu kee Shop-Produit vu PubliLeaf. Maach oder iwwerhuel een op der Säit vum Buch."
+
+#: src/Admin/preorders.php:47
+msgid "Some books were left as they were: they need a day in the future first."
+msgstr "E puer Bicher si bliwwen, wéi se waren: Si brauche fir d’éischt en Dag an der Zukunft."
+
+#: src/Admin/preorders.php:169
+msgid "Take no more preorders"
+msgstr "Keng Virbestellunge méi unhuelen"
+
+#: src/Admin/preorders.php:96
+msgid "Text of the box buyers have to tick"
+msgstr "Text vum Këschtchen, dat Keefer mussen ukräizen"
+
+#: src/Admin/reservation-list.php:239
+msgid "This book is not out yet, it can only be preordered. The message says that it is out, so wait until its day."
+msgstr "Dëst Buch ass nach net eraus, et kann nëmme virbestallt ginn. D’Noriicht seet, datt et eraus ass, also waart bis zu sengem Dag."
+
+#: src/Admin/commerce.php:32
+msgid "This book is offered for preorder. Take no more preorders under PubliLeaf, Preorders first."
+msgstr "Dëst Buch gëtt fir d’Virbestellung ugebueden. Huel fir d’éischt ënner PubliLeaf, Virbestellunge keng Virbestellunge méi un."
+
+#: src/Admin/preorders.php:85
+msgid "Who can preorder"
+msgstr "Wee virbestelle kann"
+
+#. translators: %s: Text of the box at checkout.
+#: src/Commerce/preorder.php:564
+#, php-format
+msgid "You confirmed for your preorder: %s"
+msgstr "Zu denger Virbestellung hues du confirméiert: %s"
+
+#. translators: 1: Price, 2: Date.
+#: src/Commerce/preorder.php:229
+#, php-format
+msgid "Preorder: you pay the full price of %1$s now. The e-book comes out on %2$s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the full price of %1$s now. The last of these e-books comes out on %2$s at the latest. You can download each one from its day on."
+msgstr[0] "Virbestellung: Du bezils de Gesamtpräis vun %1$s elo. D’E-Book kënnt spéitstens den %2$s eraus. Vun do u kanns du et eroflueden."
+msgstr[1] "Virbestellung: Du bezils de Gesamtpräis vun %1$s elo. Dat lescht vun dësen E-Books kënnt spéitstens den %2$s eraus. All eenzelt kanns du vu sengem Dag un eroflueden."
+
+#: src/Admin/delete-book.php:47
+msgid "This book took over a shop product that has been ordered before. Give the product back in the shop section of the book first. If it is in the trash, restore it there before."
+msgstr "Dëst Buch huet e Shop-Produit iwwerholl, dee scho bestallt gouf. Gëff de Produit fir d’éischt am Shop-Deel vum Buch zréck. Wann en am Pabeierkuerf läit, huel en do virdrun erëm eraus."
+
+#: src/Admin/delete-book.php:125
+msgid "(It was in the shop before PubliLeaf took it over.)"
+msgstr "(En war schonn am Shop, ier PubliLeaf en iwwerholl huet.)"
+
+#. translators: %s: Product name.
+#: src/Admin/delete-book.php:135
+#, php-format
+msgid "The shop product “%s” stays in the shop, without this book."
+msgstr "De Shop-Produit „%s“ bleift am Shop, ouni dëst Buch."
+
+#: src/Admin/commerce.php:37
+msgid "Nothing was changed. This product does not wait for a file any more. What applies to it now is shown here."
+msgstr "Et gouf näischt geännert. Dëse Produit waart net méi op e Fichier. Wat elo gëllt, gesäis du hei."
+
+#: src/Admin/commerce.php:38
+msgid "This product has sold a file of PubliLeaf before, so it cannot be taken over again. Buyers keep exactly that file. Create a new product for this book."
+msgstr "Dëse Produit huet schonn e Fichier vu PubliLeaf verkaaft a kann dofir net nach eng Kéier iwwerholl ginn. Keefer behale genee dee Fichier. Maach en neie Produit fir dëst Buch."
+
+#: src/Admin/commerce.php:39
+msgid "This book or this product is connected already. Disconnect it first."
+msgstr "Dëst Buch oder dëse Produit ass scho verbonnen. Trenn d’Verbindung fir d’éischt."
+
+#: src/Admin/commerce.php:40
+msgid "This product cannot get this file, because its files are fixed. Create a new product for the new file."
+msgstr "Dëse Produit kann dëse Fichier net kréien, well seng Fichieren feststinn. Maach en neie Produit fir den neie Fichier."
+
+#: src/Admin/commerce.php:41
+msgid "Nothing was changed, because the book has a new file since you opened this page. Check it and try again."
+msgstr "Et gouf näischt geännert, well d’Buch en neie Fichier huet, zënter datt s du dës Säit opgemaach hues. Kuck en no a probéier et nach eng Kéier."
+
+#: src/Admin/waiting-product.php:119
+msgid "Did you take over the wrong product? As long as it has no file, you can give it back. It is then an ordinary shop product again. A price or limit you changed here stays."
+msgstr "Hues du de falsche Produit iwwerholl? Soulaang en kee Fichier huet, kanns du en zréckginn. En ass dann erëm e gewéinleche Shop-Produit. E Präis oder eng Limitt, déi s du hei geännert hues, bleift."
+
+#: src/Admin/waiting-product.php:123
+msgid "If you do not need this product, move it to the trash in WooCommerce."
+msgstr "Wann s du dëse Produit net brauchs, leeë en a WooCommerce an de Pabeierkuerf."
+
+#: src/Admin/waiting-product.php:150
+msgid "This product has been ordered before."
+msgstr "Dëse Produit gouf scho bestallt."
+
+#: src/Admin/waiting-product.php:150
+msgid "Orders that are already paid do not get the book by themselves. Orders that are still open get it once they are paid."
+msgstr "Scho bezuelte Bestellunge kréien d’Buch net vum selwen. Nach oppe Bestellunge kréien et, soubal se bezuelt sinn."
+
+#. translators: %s: Date.
+#: src/Commerce/preorder.php
+#, php-format
+msgid "Preorder: you pay the total of this order now. The e-book comes out on %s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the total of this order now. The last of these e-books comes out on %s at the latest. You can download each one from its day on."
+msgstr[0] "Virbestellung: Du bezils den Total vun dëser Bestellung elo. D’E-Book kënnt spéitstens den %s eraus. Vun do u kanns du et eroflueden."
+msgstr[1] "Virbestellung: Du bezils den Total vun dëser Bestellung elo. Dat lescht vun dësen E-Books kënnt spéitstens den %s eraus. Du kanns all E-Book vu sengem Dag un eroflueden."
+
+#: src/Commerce/preorder.php
+msgid "The details of this preorder have just changed. Reload the page, check them and order again."
+msgstr "D’Informatiounen zu dëser Virbestellung hu sech grad geännert. Lued d’Säit nei, kontrolléier se a bestell nach eng Kéier."
+
+#: src/Admin/preorders.php
+msgid "Offered once preorders are open, see above"
+msgstr "Ugebueden, soubal d’Virbestellungen op sinn, kuck uewen"
+
+#: src/Admin/preorders.php
+msgid "Offered once the product is a simple, virtual product in WooCommerce"
+msgstr "Ugebueden, soubal de Produit an WooCommerce en einfache, virtuelle Produit ass"
+
+#: src/Admin/waiting-product.php
+msgid "The book is offered for preorder, so nobody can download it before its day."
+msgstr "D’Buch gëtt fir d’Virbestellung ugebueden. Virun sengem Dag kann et keen eroflueden."
+
+#. translators: 1: Book title, 2: Text of the box.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%1$s: before the download the buyer confirmed: “%2$s” The confirmation could not be sent by email. Please send it yourself."
+msgstr "%1$s: Virum Download gouf confirméiert: „%2$s“ D’Confirmatioun konnt net per E-Mail geschéckt ginn. Schéck se w.e.g. selwer."
+
+#. translators: 1: Book title, 2: Text of the box.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%1$s: before the download the buyer confirmed: “%2$s” The confirmation was sent by email."
+msgstr "%1$s: Virum Download gouf confirméiert: „%2$s“ D’Confirmatioun gouf per E-Mail geschéckt."
+
+#: src/Commerce/class-release-email.php
+msgid "A book you preordered is out. You can download it with the link below."
+msgstr "E Buch, dat s du virbestallt hues, ass erauskomm. Du kanns et mam Link hei drënner eroflueden."
+
+#: src/Admin/preorders.php
+msgid "A new day is shown for orders that are already paid too, but it does not change what you promised these buyers. PubliLeaf does not write to them. If the book comes out later, tell them the new day and that they can cancel and get their money back. With a day that has come, the books are out, and everybody who paid gets the email with the link, usually within an hour."
+msgstr "En neien Dag gëtt och bei Bestellunge gewisen, déi scho bezuelt sinn, ännert awer näischt un deem, wat s du dëse Keefer zougesot hues. PubliLeaf schreift hinnen net. Kënnt d’Buch méi spéit eraus, so hinnen den neien Dag a bitt hinnen un, datt se annuléiere kënnen an hir Suen zréckkréien. Ass den Dag komm, sinn d’Bicher erauskomm, a jiddereen, dee bezuelt huet, kritt d’E-Mail mam Link, meeschtens bannent enger Stonn."
+
+#: src/Commerce/delivery.php
+msgid "All preordered books are delivered."
+msgstr "All virbestallt Bicher si geliwwert."
+
+#: src/Commerce/delivery.php
+msgid "Before the download"
+msgstr "Virum Download"
+
+#: src/Admin/commerce.php
+msgid "Buyers have preordered this book and wait for it, so its product stays. Give it its file, or cancel or refund these orders in WooCommerce first."
+msgstr "Dëst Buch ass virbestallt a gëtt erwaart, dofir bleift säi Produit. Gëff em säi Fichier oder annuléier oder rembourséier dës Bestellunge fir d’éischt an WooCommerce."
+
+#: src/Commerce/delivery.php
+msgid "Confirmation of your download"
+msgstr "Confirmatioun vun dengem Download"
+
+#: src/Commerce/delivery.php
+msgid "Download now"
+msgstr "Elo eroflueden"
+
+#: src/Commerce/delivery.php
+msgid "Has a book no file yet? Give it its file, or set a new day. If its page was taken off the website, show it again first."
+msgstr "Huet e Buch nach kee Fichier? Gëff him säi Fichier oder setz en neien Dag. Gouf seng Säit vun der Websäit geholl, da weis se fir d’éischt erëm un."
+
+#: src/Commerce/delivery.php
+msgid "These books have their file, but it was changed or is gone, or their product was changed:"
+msgstr "Dës Bicher hunn hire Fichier, mee e gouf geännert oder ass fort, oder hire Produit gouf geännert:"
+
+#: src/Commerce/delivery.php
+msgid "Ask the person who manages this website to restore the private folder and the product from a backup. If that is not possible, refund the orders in WooCommerce."
+msgstr "Fro d’Persoun, déi sech ëm d’Websäit këmmert, de privaten Dossier an de Produit aus enger Sécherung erëmhierzestellen. Geet dat net, da rembourséier d’Bestellungen a WooCommerce."
+
+#: src/Commerce/delivery.php
+msgid "These books have a file that cannot be downloaded, for example after a move of the website:"
+msgstr "Dës Bicher hunn e Fichier, deen net erofgeluede ka ginn, zum Beispill no engem Ëmzuch vun der Websäit:"
+
+#: src/Commerce/delivery.php
+msgid "Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then run “wp publileaf relink-downloads”."
+msgstr "De Fichier nach eng Kéier ze ginn hëlleft net. Fro d’Persoun, déi sech ëm d’Websäit këmmert, de privaten Dossier a WooCommerce fräizeginn an da „wp publileaf relink-downloads“ auszeféieren."
+
+#: src/Commerce/delivery.php
+msgid "The buyers then get their email by themselves."
+msgstr "D’E-Mail geet da vum selwen eraus."
+
+#: src/Commerce/class-release-email.php
+msgid "Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, the link is only in the buyer’s account, and buyers without one do not get it."
+msgstr "Geet mam Link eraus, wann e virbestallt Buch erauskënnt. Schalts du se aus, steet de Link nëmmen am Clientskont. Wien ouni Kont bestallt huet, kritt en dann net."
+
+#: src/Commerce/delivery.php
+msgid "You can withdraw from the purchase until the withdrawal period ends, as long as you have not started the download. The link stays the same, so you can also download the book later."
+msgstr "Soulaang s du den Download net ufänks, kanns du de Kaf bis zum Enn vun der Widderruffsfrist widderruffen. De Link bleift d’selwecht, du kanns d’Buch also och méi spéit eroflueden."
+
+#. translators: 1: Order number, 2: Book title, 3: Date and time.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "Order %1$s, %2$s: you confirmed on %3$s:"
+msgstr "Bestellung %1$s, %2$s: Du hues den %3$s confirméiert:"
+
+#: src/Admin/preorders.php
+msgid "Paid and waiting"
+msgstr "Bezuelt an oppen"
+
+#: src/Commerce/class-release-email.php
+msgid "Preordered book is out (PubliLeaf)"
+msgstr "Virbestallt Buch ass erauskomm (PubliLeaf)"
+
+#: src/Commerce/delivery.php
+msgid "Preorders cannot be delivered"
+msgstr "Virbestellunge kënnen net geliwwert ginn"
+
+#: src/Assistant/sell.php
+msgid "The book can be preordered."
+msgstr "D’Buch kann virbestallt ginn."
+
+#: src/Commerce/delivery.php
+msgid "The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order."
+msgstr "Dat virbestallt Buch ass erauskomm, mee d’E-Mail mam Link konnt net geschéckt ginn. Schreif w.e.g. selwer un d’Adress vun der Bestellung. De Link steet an der Bestellung."
+
+#: src/Commerce/delivery.php
+msgid "The preordered book is out. The buyer got an email with the link."
+msgstr "Dat virbestallt Buch ass erauskomm. D’E-Mail mam Link ass geschéckt."
+
+#: src/Commerce/delivery.php
+msgid "These books were preordered and should be out, but PubliLeaf cannot deliver them because their file is missing or cannot be found:"
+msgstr "Dës Bicher si virbestallt a missten erauskomm sinn. PubliLeaf kann se net liwweren, well hire Fichier feelt oder net fonnt gëtt:"
+
+#: src/Commerce/delivery.php
+msgid "This book is being prepared. You get an email with the link as soon as it is ready."
+msgstr "Dëst Buch gëtt grad virbereet. Du kriss eng E-Mail mam Link, soubal et fäerdeg ass."
+
+#: src/Commerce/delivery.php
+msgid "This book is not out yet. You get an email with the link on the day it comes out."
+msgstr "Dëst Buch ass nach net erauskomm. Du kriss den Dag, wou et erauskënnt, eng E-Mail mam Link."
+
+#: src/Commerce/class-release-email.php
+msgid "You get another email for each book that is still to come."
+msgstr "Fir all Buch, dat nach kënnt, kriss du eng weider E-Mail."
+
+#: src/Commerce/class-release-email.php
+msgid "Your e-book is here"
+msgstr "Däin E-Book ass do"
+
+#: src/Commerce/class-release-email.php
+msgid "Your preordered e-book is out"
+msgstr "Däi virbestallt E-Book ass erauskomm"
+
+#. translators: %d: Number of orders.
+#: src/Commerce/delivery.php
+#, php-format
+msgid "%d paid order is waiting for it."
+msgid_plural "%d paid orders are waiting for them."
+msgstr[0] "%d bezuelt Bestellung waart dorop."
+msgstr[1] "%d bezuelt Bestellunge waarden dorop."
+
+#: src/Commerce/delivery.php
+msgid "Your confirmation could not be saved. Open the link again. If it happens again, write to the shop."
+msgstr "Deng Confirmatioun konnt net gespäichert ginn. Maach de Link nach eng Kéier op. Geschitt et nees, schreif dem Shop."
+
+#: src/Commerce/delivery.php
+msgid "The email with the download link could not be sent for these orders. Please write to the buyers. The link is in the order:"
+msgstr "Bei dëse Bestellunge konnt d’E-Mail mam Download-Link net geschéckt ginn. Schreif w.e.g. selwer un d’Adressen. De Link steet an der Bestellung:"
+
+#: src/Commerce/delivery.php
+msgid "Buyers did not get their download link"
+msgstr "Download-Linke konnten net geschéckt ginn"
+
 #: src/Assistant/screens.php
 msgid "The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below."
 msgstr "De Verkaf vun dësem Buch gouf an der Tëschenzäit geännert. Et gouf näischt gespäichert. Kontrolléier ënnen déi aktuell Donnéeën."
@@ -3391,3 +4580,83 @@ msgstr "Dëst Buch gëtt scho iwwer en anert Produkt vun dengem Shop verkaaft. E
 
 msgid "This book is no longer waiting for approval, so your text was not sent. You can copy it here:"
 msgstr "Dëst Buch waart net méi op eng Fräigab, dofir gouf däin Text net verschéckt. Hei kanns du e kopéieren:"
+
+#: src/Commerce/preorder.php
+msgid "This book is not available any more, so the order cannot be paid. Please contact the shop."
+msgstr "Dëst Buch ass net méi disponibel, dofir kann d’Bestellung net bezuelt ginn. Mell dech w.e.g. beim Shop."
+
+#: src/Admin/delete-book.php
+msgid "all links to review copies and gifts of this book; they stop working"
+msgstr "all Linken op Rezensiounsexemplaren a Kaddoe vun dësem Buch; si funktionéieren dann net méi"
+
+#: src/Admin/delete-book.php
+msgid "the email addresses of readers who want a message about this book"
+msgstr "d’E-Mail-Adresse vun de Leit, déi e Message iwwer dëst Buch wëllen"
+
+#. translators: %d: Number of links.
+#: src/Admin/delete-book.php
+#, php-format
+msgid "%d link to a review copy or gift of this book still works. If it should not, end it under “Review copies and gifts”."
+msgid_plural "%d links to review copies or gifts of this book still work. If they should not, end them under “Review copies and gifts”."
+msgstr[0] "%d Link op e Rezensiounsexemplar oder Kaddo vun dësem Buch funktionéiert weider. Wëlls du dat net, da maach en zou ënner „Rezensiounsexemplaren a Kaddoen“."
+msgstr[1] "%d Linken op Rezensiounsexemplaren oder Kaddoe vun dësem Buch funktionéiere weider. Wëlls du dat net, da maach se zou ënner „Rezensiounsexemplaren a Kaddoen“."
+
+#, php-format
+msgid "The message about “%s” is already on its way to you or has been sent. Your address is deleted 30 days after that."
+msgstr "De Message iwwer „%s“ ass schonn ënnerwee oder verschéckt. Deng Adress gëtt 30 Deeg duerno geläscht."
+
+#: src/Admin/preorders.php
+msgid "Offered once the catalogue entry is approved"
+msgstr "Gëtt ugebueden, soubal d’Katalogfiche fräiginn ass"
+
+#: src/Commerce/delivery.php
+msgid "The shop product of these books was deleted:"
+msgstr "De Produit vun dëse Bicher gouf am Shop geläscht:"
+
+#: src/Commerce/delivery.php
+msgid "Is it still in the trash of WooCommerce? Then restore it. Otherwise refund the orders in WooCommerce. PubliLeaf → Preorders lists them."
+msgstr "Läit en nach am Pabeierkuerf vu WooCommerce? Da stell en erëm hier. Soss rembourséier d’Bestellungen a WooCommerce. Du fënns se ënner PubliLeaf → Virbestellungen."
+
+#: src/Admin/preorders.php
+msgid "This product cannot be deleted, because somebody preordered it and waits for the book. Cancel or refund these orders in WooCommerce first."
+msgstr "Dëse Produit kann net geläscht ginn, well een e virbestallt huet an op d’Buch waart. Annuléier oder rembourséier dës Bestellungen als Éischt a WooCommerce."
+
+#: src/Admin/preorders.php
+msgid "The product of these preorders was deleted, so PubliLeaf cannot deliver them."
+msgstr "De Produit vun dëse Virbestellunge gouf geläscht, dofir kann PubliLeaf se net liwweren."
+
+#: src/Admin/preorders.php
+msgid "If it is still in the trash of WooCommerce, restore it. Otherwise cancel or refund the orders."
+msgstr "Läit en nach am Pabeierkuerf vu WooCommerce, stell en erëm hier. Soss annuléier oder rembourséier d’Bestellungen."
+
+#. translators: 1: Order number, 2: Book title.
+#: src/Admin/preorders.php
+#, php-format
+msgid "Order %1$s: %2$s"
+msgstr "Bestellung %1$s: %2$s"
+
+#. translators: %s: Number of orders.
+#: src/Admin/deactivation-hint.php
+#, php-format
+msgid "%s preorder is waiting for its book."
+msgid_plural "%s preorders are waiting for their books."
+msgstr[0] "%s Virbestellung waart op hiert Buch."
+msgstr[1] "%s Virbestellunge waarden op hir Bicher."
+
+#: src/Admin/deactivation-hint.php
+msgid "While PubliLeaf is deactivated, no preordered book is delivered, and whoever pays then can download the file at once. Deliver, refund or cancel these orders first."
+msgstr "Soulaang PubliLeaf desaktivéiert ass, gëtt kee virbestallt Buch geliwwert, a wien eréischt da bezilt, kann de Fichier direkt eroflueden. Liwwer, rembourséier oder annuléier dës Bestellungen als Éischt."
+
+#. translators: %s: Number of orders.
+#: src/Admin/preorders.php
+#, php-format
+msgid "%s not paid yet"
+msgstr "%s nach net bezuelt"
+
+#: src/Commerce/consent.php
+msgid "You expressly agreed that the download may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal once the download starts."
+msgstr "Du hues ausdrécklech zougestëmmt, datt den Download virum Enn vun der Widderruffsfrist ufänkt. Du hues confirméiert, datt s du däi Widderruffsrecht verléiers, soubal den Download ufänkt."
+
+#: src/Admin/privacy.php
+msgid "If you preorder a book, your order also keeps the text you confirmed with its time, the promised day and the time of delivery. This is needed to deliver the book and to prove what was agreed. On the day the book comes out you get an email with the download link at the address of your order."
+msgstr "Wann s du e Buch virbestells, späichert deng Bestellung och den Text, deen s du confirméiert hues, mat der Zäit, den zougesoten Dag an den Zäitpunkt vun der Liwwerung. Dat ass néideg, fir d’Buch ze liwweren an nozeweisen, wat ofgemaach gouf. Den Dag, wou d’Buch erauskënnt, kriss du eng E-Mail mam Download-Link un d’Adress vun denger Bestellung."

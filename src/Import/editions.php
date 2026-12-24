@@ -511,10 +511,12 @@ function new_upload_draft( string $title ): int {
 		try {
 			edition_directory( $book_id, true );
 		} catch ( Epub_Error $error ) {
+			// Nothing could ever be stored in this draft, so it does not stay behind empty.
+			wp_delete_post( $book_id, true );
 			if ( 'storage_foreign' === $error->getMessage() ) {
-				wp_delete_post( $book_id, true );
 				continue;
 			}
+			throw $error;
 		}
 		return $book_id;
 	}

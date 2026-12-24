@@ -119,8 +119,10 @@ function forget_book_on_copy( $duplicate ): void {
  * a copy of it that sells something else is left alone.
  *
  * @param int $book_id Book.
- * @return array{own: int[], other: int[], marked: int[]} Own products, other products using the folder,
- *                                                       and every product made for the book.
+ * @return array{own: int[], other: int[], marked: int[], adopted: int[], lost: int[]} Own products, other products using the
+ *                                                       folder, every product made for the book, those
+ *                                                       of the shop that only wait for its file, and those
+ *                                                       that the book names without one of these.
  */
 function book_products( int $book_id ): array {
 	$folder = '/site-' . get_current_blog_id() . '-book-' . $book_id . '/';
@@ -159,9 +161,12 @@ function book_products( int $book_id ): array {
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 	$marked = array_map( 'intval', $marked );
 	$using  = array_map( 'intval', $using );
-	$own    = array_values(
+	// A product that waits delivers nothing. One that the shop had before goes back to it, the others go with the book.
+	$waiting = Commerce\waiting_products( $book_id, array_values( get_post_stati() ) );
+	$adopted = array_values( array_filter( $waiting, 'PubliLeaf\\Commerce\\was_adopted' ) );
+	$own     = array_values(
 		array_filter(
-			array_intersect( $using, $marked ),
+			array_diff( array_intersect( $using, $marked ), $waiting ),
 			static function ( int $id ) use ( $folder ): bool {
 				foreach ( (array) get_post_meta( $id, '_downloadable_files', true ) as $file ) {
 					if ( ! str_contains( wp_normalize_path( (string) ( $file['file'] ?? '' ) ), $folder ) ) {
@@ -173,10 +178,47 @@ function book_products( int $book_id ): array {
 		)
 	);
 
+	$own   = array_values( array_unique( array_merge( $own, array_diff( $waiting, $adopted ) ) ) );
+	$other = array_values( array_diff( $using, $own, $adopted ) );
+	$lost  = array_filter(
+		array_diff( Commerce\noted_products( $book_id ), $own, $other, $adopted ),
+		static function ( int $id ) use ( $book_id ): bool {
+			$record = get_post_meta( $id, Commerce\RELEASE_META, true );
+			// The product of another book that names it too is not this book's.
+			$elsewhere = is_array( $record ) && ( $record['book'] ?? null ) !== $book_id
+				&& ( Commerce\sale_recorded( $id, $record ) || Commerce\awaits_file( $id, $record ) );
+			return ! $elsewhere && in_array( get_post_type( $id ), array( 'product', 'product_variation' ), true );
+		}
+	);
+
 	return array(
-		'own'    => $own,
-		'other'  => array_values( array_diff( $using, $own ) ),
-		'marked' => $marked,
+		'own'     => $own,
+		'other'   => $other,
+		'marked'  => $marked,
+		'adopted' => $adopted,
+		'lost'    => array_values( $lost ),
+	);
+}
+
+/**
+ * Products of a book that are sold as a preorder, but not as its own ones: they deliver none of its files yet or no more.
+ *
+ * @param int                                                                         $book_id  Book.
+ * @param array{own: int[], other: int[], marked: int[], adopted: int[], lost: int[]} $products Result of book_products().
+ * @return int[]
+ */
+function preordered_products( int $book_id, array $products ): array {
+	if ( ! Commerce\preorder_book( $book_id ) ) {
+		return array();
+	}
+	return array_values(
+		array_filter(
+			array_diff( $products['marked'], $products['own'], $products['other'] ),
+			static function ( int $id ) use ( $book_id ): bool {
+				$record = get_post_meta( $id, Commerce\RELEASE_META, true );
+				return is_array( $record ) && ( $record['book'] ?? null ) === $book_id;
+			}
+		)
 	);
 }
 
@@ -258,18 +300,36 @@ function book_is_public( int $book_id ): bool {
 /**
  * Why the current user cannot delete a book, or an empty string.
  *
- * @param int                                            $book_id  Editable book.
- * @param array{own: int[], other: int[], marked: int[]} $products Result of book_products().
+ * @param int                                                                         $book_id  Editable book.
+ * @param array{own: int[], other: int[], marked: int[], adopted: int[], lost: int[]} $products Result of book_products().
  * @return string '' or a reason code.
  */
 function deletion_blocker( int $book_id, array $products ): string {
-	$known = array_unique( array_merge( $products['marked'], $products['other'] ) );
+	// Somebody paid for it, although its product is gone.
+	if ( Commerce\stranded_preorders( $book_id ) ) {
+		return 'sold';
+	}
+	$known = array_unique( array_merge( $products['marked'], $products['other'], $products['lost'] ) );
 	if ( $known ) {
 		if ( ! function_exists( 'wc_get_order' ) ) {
 			return 'shop_unavailable';
 		}
-		if ( array_filter( $known, __NAMESPACE__ . '\\product_sold' ) ) {
+		$sold = array_filter( $known, __NAMESPACE__ . '\\product_sold' );
+		if ( array_diff( $sold, $products['adopted'] ) ) {
 			return 'sold';
+		}
+		if ( $sold ) {
+			return 'give_back';
+		}
+		foreach ( $products['adopted'] as $id ) {
+			try {
+				$product = wc_get_product( $id );
+				if ( $product ) {
+					Commerce\require_product_right( $product );
+				}
+			} catch ( Import\Epub_Error ) {
+				return 'shop_right';
+			}
 		}
 		if ( $products['other'] ) {
 			return 'used_elsewhere';
@@ -279,10 +339,11 @@ function deletion_blocker( int $book_id, array $products ): string {
 				return 'shop_right';
 			}
 		}
-		if ( on_sale( $products['own'] ) ) {
+		$ours = array_merge( $products['own'], $products['lost'] );
+		if ( on_sale( $ours ) ) {
 			return 'on_sale';
 		}
-		foreach ( $products['own'] as $id ) {
+		foreach ( $ours as $id ) {
 			if ( (int) get_post_meta( $id, OFF_SALE_META, true ) > time() - OFF_SALE_WAIT ) {
 				return 'recently_on_sale';
 			}
@@ -352,7 +413,8 @@ function take_book_offline( int $book_id ): void {
 		withdraw_approvals( $book_id );
 		remove_derived_pictures( $book_id );
 		$products = book_products( $book_id );
-		foreach ( $products['own'] as $id ) {
+		$ours     = array_merge( $products['own'], $products['lost'], preordered_products( $book_id, $products ) );
+		foreach ( $ours as $id ) {
 			if ( ! on_sale( array( $id ) ) || ! function_exists( 'wc_get_product' ) || ! Commerce\can_manage()
 				|| ! current_user_can( 'edit_post', $id ) ) {
 				continue;
@@ -366,7 +428,7 @@ function take_book_offline( int $book_id ): void {
 				continue;
 			}
 		}
-		$all = array_merge( $products['own'], $products['other'] );
+		$all = array_merge( $ours, $products['other'] );
 		array_map( 'clean_post_cache', $all );
 		if ( on_sale( $all ) ) {
 			throw new Import\Epub_Error( 'still_on_sale' );
@@ -478,6 +540,20 @@ function empty_book_directory( string $directory, string $last = '' ): bool {
 }
 
 /**
+ * Whether a book without an edition had a folder that still holds something, such as a picture
+ * from the shop, or that cannot be looked at now. A private folder that is gone holds nothing.
+ *
+ * @param int $book_id Book.
+ */
+function may_leave_files( int $book_id ): bool {
+	if ( '' === (string) get_post_meta( $book_id, Import\FOLDER_META, true ) ) {
+		return false;
+	}
+	$root = defined( 'PUBLILEAF_PRIVATE_DIR' ) && is_string( PUBLILEAF_PRIVATE_DIR ) ? untrailingslashit( PUBLILEAF_PRIVATE_DIR ) : '';
+	return '' === $root || ( is_dir( $root ) && ! is_readable( $root ) ) || Storage\holds_files( $root . '/site-' . get_current_blog_id() . '-book-' . $book_id );
+}
+
+/**
  * Delete a book for good: public approvals, unsold shop products, private files and the draft.
  *
  * @param int $book_id Book.
@@ -498,6 +574,12 @@ function delete_book( int $book_id ): void {
 		}
 		// Nothing stays public, even if a later step fails.
 		withdraw_approvals( $book_id );
+		foreach ( $products['adopted'] as $id ) {
+			$product = wc_get_product( $id );
+			if ( $product ) {
+				Commerce\detach_product( $book_id, $product );
+			}
+		}
 		foreach ( $products['own'] as $id ) {
 			$product = wc_get_product( $id );
 			if ( $product ) {
@@ -530,7 +612,7 @@ function delete_book( int $book_id ): void {
 
 	// A draft that never received a file can go even where private storage is not set up.
 	if ( null === Storage\writable_directory() ) {
-		if ( Import\edition( $book_id ) ) {
+		if ( Import\edition( $book_id ) || may_leave_files( $book_id ) ) {
 			throw new Import\Epub_Error( null === Storage\verified_directory() ? 'storage_unavailable' : 'storage_elsewhere' );
 		}
 		$delete( null );

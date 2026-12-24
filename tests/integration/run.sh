@@ -340,7 +340,7 @@ generate_sample() {
 
 import_fixture reflowable
 # A form sent after the session has ended leads to the sign-in page, and back to where it came from.
-for action in save_book save_listing save_cover import_epub take_offline; do
+for action in save_book save_listing save_cover import_epub take_offline shop_import shop_unlink; do
     read -r status target <<<"$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -e "$origin/wp-admin/admin.php?page=publileaf" \
         --data "action=publileaf_$action" "$origin/wp-admin/admin-post.php")"
     test "$status" = 302

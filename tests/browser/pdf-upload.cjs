@@ -56,6 +56,37 @@ const state = () => wpEval(`
 		assert.equal(await form.locator('input[name="epub"]').inputValue(), '');
 		assert.equal(state().books, 0);
 
+		// A renderer that stopped answering, also when it is closed, does not hold the form for good.
+		const stuck = await context.newPage();
+		await stuck.clock.install();
+		await stuck.route(/\/Pdf\/render\.js/, (route) => route.fulfill({
+			contentType: 'text/javascript',
+			body: 'const never = () => new Promise(() => {}); export const openPdf = async () => ({ pageCount: 1, renderPage: never, close: never });',
+		}));
+		await stuck.goto(step('upload'));
+		const waiting = stuck.locator('form[data-publileaf-pdf]');
+		await waiting.locator('input[name="epub"]').setInputFiles(original);
+		await waiting.locator('input[data-publileaf-pdf-added]').first().waitFor({ state: 'attached' });
+		const chosen = waiting.locator('input[name="epub"]');
+		// A large page may take minutes, and a page in the background is not drawn at all.
+		await stuck.clock.fastForward(5 * 60000);
+		assert.notEqual(await chosen.inputValue(), '');
+		const show = (hidden) => stuck.evaluate((value) => {
+			Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+			document.dispatchEvent(new Event('visibilitychange'));
+		}, hidden);
+		await show(true);
+		await stuck.clock.fastForward(60 * 60000);
+		await show(false);
+		await stuck.clock.fastForward(60000);
+		assert.notEqual(await chosen.inputValue(), '');
+		assert.equal(await waiting.locator('.pla-busy').isVisible(), true);
+		await stuck.clock.fastForward(5 * 60000);
+		await stuck.waitForFunction(() => document.querySelector('form[data-publileaf-pdf] input[name="epub"]').value === '', null, { timeout: 5000 });
+		assert.equal(await waiting.locator('.pla-busy').isVisible(), false);
+		assert.equal(state().books, 0);
+		await stuck.close();
+
 		// Upload: choosing the file is enough. The draft, its page count and the cover come from the browser.
 		await Promise.all([page.waitForURL(/publileaf_step=details/), form.locator('input[name="epub"]').setInputFiles(original)]);
 		let now = state();
