@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.5.0 =
+Back up first. Variants and variations are optional. Books and products you have stay as they are.
+
 = 1.4.0 =
 Back up first. The book files of one account may now take 5 GB. Change this under Settings, General. Nothing that is already stored is removed.
 
@@ -93,6 +96,14 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* Variants of a book in other languages, each with its own file, sample, cover and release day.
+* The variants are sold as the variations of one WooCommerce product. PubliLeaf connects them by language or makes the variations.
+* A new file of such a book gets a new variation. Earlier buyers keep their download.
+* A printed edition can stand in the shop as not published yet, with its day, beside the e-books on sale.
+* A product that was sold and then got variations keeps serving its buyers, also after LinguaCart converted it.
 
 = 1.4.0 =
 

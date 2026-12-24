@@ -75,7 +75,7 @@ function render_archive_notice(): void {
 	// These arguments only choose a message; the book is checked before it is named.
 	$archived = filter_input( INPUT_GET, 'archived', FILTER_VALIDATE_INT );
 	$restored = filter_input( INPUT_GET, 'restored', FILTER_VALIDATE_INT );
-	$refused  = filter_input( INPUT_GET, 'archive_failed' );
+	$refused  = (string) filter_input( INPUT_GET, 'archive_failed' );
 	$reasons  = array(
 		'public'  => __( 'A book that readers can see cannot be archived. Take it offline first.', 'publileaf' ),
 		'on_sale' => __( 'This book is still on sale in the shop and cannot be archived. Take it off sale first.', 'publileaf' ),

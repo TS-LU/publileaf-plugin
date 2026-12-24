@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.5.0 (2026-12-24)
+
+Everything merged since 1.4.0.
+
+### Variants of a book
+
+- A book can have variants in other languages. Each is a book of its own, with its file, reading sample, cover and release day; the one-page editor of a book adds them, joins books you have already and takes them apart again.
+- The variants are sold as the variations of one WooCommerce product. PubliLeaf connects each to the virtual variation in its language where there is exactly one, or makes the variation, or a new product with variations.
+- A new file of a book that a variation sells gets a new variation. The earlier one is switched off, and who bought it keeps the download.
+- Preorders, download limits, the copy mark and the delivery checks work for a variation as for a simple product.
+- A variation in another language, new or connected, takes the download limits and copy mark of the variation that has them. A connected variation keeps limits of its own. Only a variation on sale is followed.
+
+### What stays with a variation
+
+- A variation that sold a book file cannot be removed, neither can its product.
+- The sale step for a new file starts with the price, download limit and copy mark of the variation before it.
+- A new file takes over the SKU and GTIN (unless it has its own), description, picture, tax setting and discount of the variation before it.
+
+### Printed editions that are not out yet
+
+- A shipped product or variation can be marked **Not published yet**, with the day it comes out if there is one. The shop shows it and says so, and it cannot be bought until then. On the day the page is refreshed.
+
+### Also fixed
+
+- The book library no longer raises a PHP 8.5 deprecation notice.
+- A shop product that was made before its book file, and then sold, takes variations of the shop's own again, such as a paperback; they could not be bought.
+
+### Known limitation
+
+- Do not turn a preordered book that was converted into editions back into one product once its file is uploaded: paid preorders would not be delivered.
+
+### Products that were sold already
+
+- A product that was sold and then got variations keeps serving its earlier buyers.
+- PubliLeaf tells LinguaCart that it goes on serving them, so that LinguaCart can convert such a product into editions and turn it back. This needs a LinguaCart version that asks, newer than 0.1.0.
+
 ## 1.4.0 (2026-12-24)
 
 Everything merged since 1.3.0.

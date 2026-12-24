@@ -1,6 +1,6 @@
 # Plugin reference
 
-Technical reference for PubliLeaf `1.4.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
+Technical reference for PubliLeaf `1.5.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
 
 ## Roles and permissions
 

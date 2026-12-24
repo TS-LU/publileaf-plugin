@@ -127,7 +127,7 @@ function held_book( \WC_Product $product ): int {
  */
 function preorder_release( $product ): int {
 	$book_id = $product instanceof \WC_Product ? held_book( $product ) : 0;
-	if ( ! $book_id || ! preorders_open() || 'publish' !== $product->get_status() || ! $product->is_type( 'simple' )
+	if ( ! $book_id || ! preorders_open() || 'publish' !== shop_status( $product ) || ! sellable_shape( $product )
 		|| ! $product->is_virtual() || (float) $product->get_price() <= 0 || ! Catalogue\public_listing( $book_id ) ) {
 		return 0;
 	}
@@ -201,7 +201,7 @@ function book_product_ids( array $book_ids ): array {
 		'intval',
 		get_posts(
 			array(
-				'post_type'   => 'product',
+				'post_type'   => PRODUCT_TYPES,
 				'post_status' => 'publish',
 				'numberposts' => -1,
 				'fields'      => 'ids',
@@ -609,11 +609,11 @@ function save_block_preorder( \WC_Order $order, \WP_REST_Request $request ): voi
 function note_cart_preorders( \WC_Order $order ): void {
 	$products = array();
 	foreach ( WC()->cart ? WC()->cart->get_cart() : array() as $entry ) {
-		$products[ (int) $entry['product_id'] ] = $entry['data'];
+		$products[ (int) ( empty( $entry['variation_id'] ) ? $entry['product_id'] : $entry['variation_id'] ) ] = $entry['data'];
 	}
 	foreach ( $order->get_items() as $item ) {
-		if ( $item instanceof \WC_Order_Item_Product && isset( $products[ $item->get_product_id() ] ) ) {
-			note_preorder( $item, '', array( 'data' => $products[ $item->get_product_id() ] ) );
+		if ( $item instanceof \WC_Order_Item_Product && isset( $products[ line_product_id( $item ) ] ) ) {
+			note_preorder( $item, '', array( 'data' => $products[ line_product_id( $item ) ] ) );
 			$item->save();
 		}
 	}
@@ -652,7 +652,7 @@ function withdrawn_preorder( \WC_Order $order ): bool {
 	foreach ( $order->get_items() as $item ) {
 		$product = $item instanceof \WC_Order_Item_Product ? $item->get_product() : null;
 		$book_id = $product ? held_book( $product ) : 0;
-		if ( $book_id && ( 'publish' !== $product->get_status() || ! Catalogue\public_listing( $book_id ) ) ) {
+		if ( $book_id && ( 'publish' !== shop_status( $product ) || ! Catalogue\public_listing( $book_id ) ) ) {
 			return true;
 		}
 	}

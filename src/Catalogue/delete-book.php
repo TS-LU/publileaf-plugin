@@ -31,7 +31,7 @@ const LATE_PAYMENT_DAYS = 7;
  * @param \WP_Post $post Post.
  */
 function note_off_sale( string $to, string $from, \WP_Post $post ): void {
-	if ( 'product' === $post->post_type && $to !== $from && in_array( $from, array( 'publish', 'future' ), true )
+	if ( in_array( $post->post_type, Commerce\PRODUCT_TYPES, true ) && $to !== $from && in_array( $from, array( 'publish', 'future' ), true )
 		&& metadata_exists( 'post', $post->ID, Commerce\RELEASE_BOOK_META ) ) {
 		update_post_meta( $post->ID, OFF_SALE_META, time() );
 		Commerce\note_listed( $post->ID );

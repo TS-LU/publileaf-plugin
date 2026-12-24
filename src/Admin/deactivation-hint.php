@@ -17,15 +17,16 @@ defined( 'ABSPATH' ) || exit;
 function products_on_sale(): int {
 	$query = new \WP_Query(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => array( 'product', 'product_variation' ),
 			'post_status'    => 'publish',
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Runs on the plugins screen only.
 			'meta_key'       => Commerce\RELEASE_META,
-			'fields'         => 'ids',
-			'posts_per_page' => 1,
+			'fields'         => 'id=>parent',
+			'posts_per_page' => -1,
 		)
 	);
-	return (int) $query->found_posts;
+	// A variation of a product that is not published is not on sale.
+	return count( array_filter( $query->posts, static fn( $post ): bool => ! $post->post_parent || 'publish' === get_post_status( $post->post_parent ) ) );
 }
 
 /**

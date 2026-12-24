@@ -1,6 +1,6 @@
 # PubliLeaf manual for administrators
 
-Approve books, place them on pages and sell them. Applies to version `1.4.0`. Setup is described in the [installation guide](INSTALLATION.md).
+Approve books, place them on pages and sell them. Applies to version `1.5.0`. Setup is described in the [installation guide](INSTALLATION.md).
 
 ## Set up PubliLeaf
 
@@ -210,6 +210,25 @@ The catalogue then shows formats, price and **View in shop**.
 - After going back to an earlier version and updating again, run `wp publileaf record-sale --list` to find book products that may not sell.
 - The product and order screens of WooCommerce show the path or name of a book file to shop managers.
 - New products show round brackets where a book's title or summary has square ones. Products created earlier keep their texts.
+
+### Sell a book in several languages
+
+One shop product with one variation per language. This needs the right to manage the shop.
+
+1. Open the book in **My books** and go to **Variants of this book**. Choose its language and save it.
+2. Add the other languages: **Add variant** makes a new book for a language, **Add as variant** takes a book you have already. Upload the file, approve the catalogue entry and set the sample of each variant as for any book.
+3. Under **Shop product with variations**, choose your product and **Use and connect**, or **Create a new product**. PubliLeaf connects each variant to the variation in its language where that is clear, and tells you where it is not. Then choose the variation yourself, or **Create variation** with a price.
+4. Put each variant on sale on its own book, as described above. Until then its variation cannot be bought.
+
+When you upload a corrected file and put it on sale, PubliLeaf makes a new variation and switches the earlier one off. Who bought it keeps the download. Leave a replaced variation switched off: switched on again by hand, the shop offers two files of one language. A SKU or GTIN you enter for the new variation before it goes on sale stays; otherwise it takes the one of the variation before.
+
+A product that you sold already stays valid for its buyers when it gets variations. With LinguaCart, convert it there into editions; this needs a LinguaCart version newer than 0.1.0. Once you have uploaded the file of a preordered book, do not turn its editions back into one product: paid preorders would not be delivered.
+
+### Format and language
+
+The product may have more attributes than the language, for example **Format** with E-Book and Print. PubliLeaf connects the variations that are **Virtual**; printed ones stay yours. Create such variations in WooCommerce and then **Use and connect** the product: **Create variation** works only where the language is the one thing they differ in. A variation needs a price and must be enabled, or the shop hides it. One e-book variation delivers all the files of its book, EPUB and PDF together. A converted or new variation that should sell a file must be ticked **Virtual** and have no files of its own.
+
+To show a printed edition before it is out, tick **Not published yet** in the variation (or under **General** of a simple product) and enter the day if you know it. It works only for products that are neither virtual nor downloadable. It is not a preorder: nobody can buy it until the day, or until you remove the tick.
 
 ### Prepare a product before the book is finished
 

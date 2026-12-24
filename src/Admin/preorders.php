@@ -151,7 +151,7 @@ function render_preorder_books(): void {
 	$page  = max( 1, (int) filter_input( INPUT_GET, 'paged', FILTER_VALIDATE_INT ) );
 	$found = get_posts(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => Commerce\PRODUCT_TYPES,
 			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future' ),
 			'posts_per_page' => PREORDERS_PER_PAGE + 1,
 			'offset'         => ( $page - 1 ) * PREORDERS_PER_PAGE,
@@ -242,7 +242,7 @@ function preorder_state( int $book_id, \WC_Product $product ): string {
 	if ( ! Catalogue\public_listing( $book_id ) ) {
 		return __( 'Offered once the catalogue entry is approved', 'publileaf' );
 	}
-	if ( 'publish' !== $product->get_status() ) {
+	if ( 'publish' !== Commerce\shop_status( $product ) ) {
 		return __( 'Offered once you publish the product', 'publileaf' );
 	}
 	if ( (float) $product->get_price() <= 0 ) {

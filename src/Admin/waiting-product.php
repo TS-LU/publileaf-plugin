@@ -71,12 +71,12 @@ function waiting_form_fields( int $book_id ): void {
  * @param array|null  $edition Current file of a listed book.
  */
 function render_file_for_product( int $book_id, \WC_Product $product, ?array $edition ): void {
-	$live = in_array( $product->get_status(), array( 'publish', 'future' ), true );
+	$live = in_array( Commerce\shop_status( $product ), array( 'publish', 'future' ), true );
 	?>
 	<h3><?php esc_html_e( 'This product waits for its file', 'publileaf' ); ?></h3>
 	<p>
 		<?php echo esc_html( $product->get_name() . ' · #' . $product->get_id() ); ?>
-		<a href="<?php echo esc_url( (string) get_edit_post_link( $product->get_id(), 'raw' ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
+		<a href="<?php echo esc_url( Commerce\edit_link( $product->get_id() ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
 	</p>
 	<?php if ( ! $edition ) : ?>
 		<p><?php esc_html_e( 'Nobody can buy it yet. Upload the book file and approve the catalogue entry. Then you can put the file into the product here.', 'publileaf' ); ?></p>

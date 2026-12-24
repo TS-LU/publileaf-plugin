@@ -2,6 +2,10 @@
 
 What PubliLeaf does today and what may come next. There are no dates, and the order can change.
 
+## 1.5.0
+
+- Language variants of a book, sold as the variations of one WooCommerce product.
+
 ## 1.4.0
 
 - Setup without the command line.

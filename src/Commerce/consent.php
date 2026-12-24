@@ -145,7 +145,7 @@ function register_block_consent(): void {
 function published_books(): array {
 	$ids = get_posts(
 		array(
-			'post_type'   => 'product',
+			'post_type'   => PRODUCT_TYPES,
 			'post_status' => 'publish',
 			'numberposts' => -1,
 			'fields'      => 'ids',

@@ -44,7 +44,7 @@ function awaits_file( int $product_id, $record ): bool {
 function waiting_products( int $book_id, array $statuses = array( 'draft', 'pending', 'publish', 'private', 'future' ) ): array {
 	$ids = get_posts(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => PRODUCT_TYPES,
 			'post_status'    => $statuses,
 			'posts_per_page' => 50,
 			'fields'         => 'ids',
@@ -101,7 +101,7 @@ function adoptable_product( int $book_id ): \WC_Product {
 	if ( ! $product instanceof \WC_Product || 'trash' === $product->get_status() ) {
 		throw new Import\Epub_Error( 'product_missing' );
 	}
-	if ( ! $product->is_type( 'simple' ) ) {
+	if ( ! sellable_shape( $product ) ) {
 		throw new Import\Epub_Error( 'product_not_simple' );
 	}
 	if ( ! $product->is_virtual() ) {
@@ -130,8 +130,8 @@ function adoptable_product( int $book_id ): \WC_Product {
  */
 function require_product_right( \WC_Product $product ): void {
 	// phpcs:disable WordPress.WP.Capabilities.Unknown -- WooCommerce's capabilities.
-	if ( ! can_manage() || ! current_user_can( 'edit_product', $product->get_id() )
-		|| ( in_array( $product->get_status(), array( 'publish', 'future' ), true ) && ! current_user_can( 'publish_products' ) ) ) {
+	if ( ! can_manage() || ! can_edit_product( $product->get_id() )
+		|| ( in_array( shop_status( $product ), array( 'publish', 'future' ), true ) && ! current_user_can( 'publish_products' ) ) ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
 	// phpcs:enable WordPress.WP.Capabilities.Unknown
@@ -309,7 +309,7 @@ function strip_release( \WC_Product $product ): void {
 	$downloads = $product->get_downloads();
 	$product->set_downloads( array_filter( $downloads, static fn( $download ): bool => ! private_file( (string) $download->get_file() ) ) );
 	$product->set_downloadable( ! empty( $record['downloadable'] ) );
-	foreach ( array( RELEASE_META, RELEASE_BOOK_META, RELEASE_DIGEST_META ) as $key ) {
+	foreach ( array( RELEASE_META, RELEASE_BOOK_META, RELEASE_DIGEST_META, CONVERTED_META ) as $key ) {
 		$product->delete_meta_data( $key );
 	}
 }
@@ -378,7 +378,7 @@ function give_file( int $book_id, int $product_id, string $expected, array $addi
 			require_store_settings();
 			$product = $product_id > 0 ? wc_get_product( $product_id ) : null;
 			$record  = $product instanceof \WC_Product ? $product->get_meta( RELEASE_META ) : null;
-			if ( ! is_array( $record ) || ( $record['book'] ?? null ) !== $book_id || ! $product->is_type( 'simple' ) ) {
+			if ( ! is_array( $record ) || ( $record['book'] ?? null ) !== $book_id || ! sellable_shape( $product ) ) {
 				throw new Import\Epub_Error( 'product_conflict' );
 			}
 			require_product_right( $product );
@@ -399,7 +399,7 @@ function give_file( int $book_id, int $product_id, string $expected, array $addi
 					throw new Import\Epub_Error( 'product_has_files' );
 				}
 			}
-			$live = in_array( $product->get_status(), array( 'publish', 'future' ), true );
+			$live = in_array( shop_status( $product ), array( 'publish', 'future' ), true );
 			// The product is on sale with its file, and the public page of the book shows it.
 			if ( $live && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) {
 				throw new Import\Epub_Error( 'publish_right' );
@@ -438,7 +438,7 @@ function give_file( int $book_id, int $product_id, string $expected, array $addi
 			delete_post_meta( $book_id, WAITING_META . $product_id );
 			// Left when taking the product over stopped at its last step.
 			delete_post_meta( $book_id, LINKED_META, $product_id );
-			if ( 'publish' === $product->get_status() ) {
+			if ( 'publish' === shop_status( $product ) ) {
 				update_post_meta( $book_id, CURRENT_PRODUCT_META, $product_id );
 			} else {
 				prefer_product( $book_id, $product_id );

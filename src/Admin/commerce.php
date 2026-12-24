@@ -35,7 +35,7 @@ function sale_message( string $status ): string {
 		'file_sold'                => __( 'Another product of this book has the same files already. Delete that product if nobody bought it, then try again.', 'publileaf' ),
 		'product_has_files'        => __( 'This product has files of its own. Remove them in WooCommerce first if nobody bought it.', 'publileaf' ),
 		'product_shipped'          => __( 'PubliLeaf can deliver only products that are not shipped. If this product is an e-book, tick “Virtual” for it in WooCommerce.', 'publileaf' ),
-		'product_not_simple'       => __( 'PubliLeaf can deliver only simple products, not products with variations or groups.', 'publileaf' ),
+		'product_not_simple'       => __( 'PubliLeaf can deliver a simple product or a single variation, not a whole product with variations or a group.', 'publileaf' ),
 		'not_waiting'              => __( 'Nothing was changed. This product does not wait for a file any more. What applies to it now is shown here.', 'publileaf' ),
 		'product_had_files'        => __( 'This product has sold a file of PubliLeaf before, so it cannot be taken over again. Buyers keep exactly that file. Create a new product for this book.', 'publileaf' ),
 		'product_linked'           => __( 'This book or this product is connected already. Disconnect it first.', 'publileaf' ),
@@ -80,7 +80,7 @@ function render_book_commerce( int $book_id ): void {
 	$selected = (int) filter_input( INPUT_GET, 'sale_product', FILTER_VALIDATE_INT );
 	$products = get_posts(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => Commerce\PRODUCT_TYPES,
 			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future' ),
 			'posts_per_page' => 20,
 			'fields'         => 'ids',
@@ -94,7 +94,7 @@ function render_book_commerce( int $book_id ): void {
 		$product = $selected > 0 ? wc_get_product( $selected ) : Commerce\linked_product( $book_id, $digest );
 		if ( $product ) {
 			$record = $product->get_meta( Commerce\RELEASE_META );
-			if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null ) || ! current_user_can( 'edit_product', $product->get_id() ) ) {
+			if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null ) || ! Commerce\can_edit_product( $product->get_id() ) ) {
 				$product = null;
 			}
 		}
@@ -108,7 +108,7 @@ function render_book_commerce( int $book_id ): void {
 		<?php foreach ( $products as $product_id ) : ?>
 			<?php
 			$item = wc_get_product( $product_id );
-			if ( ! $item || ! current_user_can( 'edit_product', $product_id ) ) {
+			if ( ! $item || ! Commerce\can_edit_product( $product_id ) ) {
 				continue;
 			}
 			try {
@@ -150,7 +150,7 @@ function render_book_commerce( int $book_id ): void {
 	</form>
 	<?php if ( $product ) : ?>
 		<h3><?php echo esc_html( $product->get_name() . ' · #' . $product->get_id() ); ?></h3>
-		<p><a href="<?php echo esc_url( get_edit_post_link( $product->get_id(), 'raw' ) ); ?>"><?php esc_html_e( 'Edit price and download settings in WooCommerce', 'publileaf' ); ?></a></p>
+		<p><a href="<?php echo esc_url( Commerce\edit_link( $product->get_id() ) ); ?>"><?php esc_html_e( 'Edit price and download settings in WooCommerce', 'publileaf' ); ?></a></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<?php commerce_form_fields( $book_id, $digest ); ?>
 			<input type="hidden" name="sale_product" value="<?php echo esc_attr( (string) $product->get_id() ); ?>">
@@ -216,7 +216,7 @@ function render_sale_settings( string $id, array $settings, bool $markable ): vo
 function product_has_unchecked_files( int $book_id, \WC_Product $product ): bool {
 	$record = (array) $product->get_meta( Commerce\RELEASE_META );
 	try {
-		return 'publish' !== $product->get_status() && ! Commerce\release_marked( Commerce\ACCEPTED_META, $product->get_id(), $record )
+		return 'publish' !== Commerce\shop_status( $product ) && ! Commerce\release_marked( Commerce\ACCEPTED_META, $product->get_id(), $record )
 			&& Commerce\has_unchecked_files( $book_id, Commerce\release_files( $record ) );
 	} catch ( Import\Epub_Error ) {
 		// A product with a damaged record is refused when it is saved.

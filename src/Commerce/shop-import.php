@@ -478,7 +478,7 @@ function linked_shop_product( int $book_id ): ?\WC_Product {
 	}
 	$id      = (int) get_post_meta( $book_id, LINKED_META, true );
 	$product = $id ? wc_get_product( $id ) : null;
-	if ( ! $product instanceof \WC_Product || 'publish' !== $product->get_status() || '' !== get_post( $id )->post_password
+	if ( ! $product instanceof \WC_Product || 'publish' !== shop_status( $product ) || '' !== get_post( $product->get_parent_id() ? $product->get_parent_id() : $id )->post_password
 		|| '' === $product->get_price() || is_array( $product->get_meta( RELEASE_META ) ) ) {
 		return null;
 	}

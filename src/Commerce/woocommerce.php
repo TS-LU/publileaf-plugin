@@ -20,6 +20,8 @@ const RELEASE_META = '_publileaf_release';
 const RELEASE_BOOK_META = '_publileaf_release_book';
 const RELEASE_DIGEST_META = '_publileaf_release_digest';
 const CURRENT_PRODUCT_META = '_publileaf_current_product';
+// A book is sold by a product of its own or by one variation of a variable product.
+const PRODUCT_TYPES = array( 'product', 'product_variation' );
 
 function available(): bool {
 	return defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '11.4.1', '>=' )
@@ -52,12 +54,69 @@ function can_manage(): bool {
 	return available() && current_user_can( 'manage_woocommerce' ) && current_user_can( 'edit_products' );
 }
 
+/**
+ * Whether a product has a shape a book can be sold in: a simple product, or a variation of a
+ * variable one.
+ *
+ * @param \WC_Product $product Product.
+ */
+function sellable_shape( \WC_Product $product ): bool {
+	if ( $product->is_type( 'simple' ) ) {
+		return true;
+	}
+	$parent = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+	return $parent instanceof \WC_Product && $parent->is_type( 'variable' );
+}
+
+/**
+ * The status under which the public can buy a product, or else what it has. A variation counts only
+ * while the product it belongs to is published too.
+ *
+ * @param \WC_Product $product Product.
+ */
+function shop_status( \WC_Product $product ): string {
+	$status = $product->get_status();
+	if ( 'publish' === $status && $product->is_type( 'variation' ) ) {
+		return (string) get_post_status( $product->get_parent_id() );
+	}
+	return $status;
+}
+
+/**
+ * Whether the current user may edit a product. A variation is part of its product.
+ *
+ * @param int $product_id Product or variation.
+ */
+function can_edit_product( int $product_id ): bool {
+	$parent = 'product_variation' === get_post_type( $product_id ) ? (int) wp_get_post_parent_id( $product_id ) : 0;
+	return current_user_can( 'edit_product', $parent ? $parent : $product_id ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
+}
+
+/**
+ * Where a product is edited in the shop. A variation is edited with its product.
+ *
+ * @param int $product_id Product or variation.
+ */
+function edit_link( int $product_id ): string {
+	$parent = 'product_variation' === get_post_type( $product_id ) ? (int) wp_get_post_parent_id( $product_id ) : 0;
+	return (string) get_edit_post_link( $parent ? $parent : $product_id, 'raw' );
+}
+
+/**
+ * What a line of an order sells: the variation where there is one.
+ *
+ * @param \WC_Order_Item_Product $item Line.
+ */
+function line_product_id( \WC_Order_Item_Product $item ): int {
+	return $item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id();
+}
+
 function linked_product( int $book_id, string $digest ): ?\WC_Product {
 	$ids = get_posts(
 		array(
-			'post_type'              => 'product',
+			'post_type'              => PRODUCT_TYPES,
 			'post_status'            => array( 'draft', 'pending', 'publish', 'private', 'future' ),
-			'posts_per_page'         => 2,
+			'posts_per_page'         => 5,
 			'fields'                 => 'ids',
 			'update_post_term_cache' => false,
 			'meta_query'             => array(
@@ -66,6 +125,8 @@ function linked_product( int $book_id, string $digest ): ?\WC_Product {
 			),
 		)
 	);
+	// What was sold before the product got variations is not the product of the file any more.
+	$ids = array_values( array_filter( $ids, static fn( $id ): bool => ! sold_before_variations( wc_get_product( $id ) ) ) );
 	if ( count( $ids ) > 1 ) {
 		throw new Import\Epub_Error( 'product_conflict' );
 	}
@@ -148,7 +209,9 @@ function format_label( array $files ): string {
 function checked_downloads( \WC_Product $product, array $record, bool $verify_digest, ?string $requested_id = null, bool $remembered = false ): array {
 	$files     = release_files( $record );
 	$downloads = $product->get_downloads();
-	if ( ! sale_recorded( $product->get_id(), $record ) || ! $product->is_type( 'simple' ) || ! $product->is_virtual() || ! $product->is_downloadable()
+	// A product that got variations after it was sold serves its earlier buyers, and sells nothing itself.
+	$earlier = null !== $requested_id && ( $product->is_type( 'variable' ) || $product->meta_exists( CONVERTED_META ) || orphaned_variation( $product ) );
+	if ( ! sale_recorded( $product->get_id(), $record ) || ( ! $earlier && ( ! sellable_shape( $product ) || ! $product->is_virtual() || ! $product->is_downloadable() ) )
 		|| ( null === $requested_id && count( $files ) !== count( $downloads ) )
 		|| ( null !== $requested_id && ! isset( $files[ $requested_id ] ) ) ) {
 		throw new Import\Epub_Error( 'release_invalid' );
@@ -195,7 +258,7 @@ function selected_release( int $book_id, array $edition, array $additional ): ar
 function release_products(): array {
 	return get_posts(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => PRODUCT_TYPES,
 			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future', 'trash' ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
@@ -418,6 +481,26 @@ function require_store_settings(): void {
 }
 
 /**
+ * Put a product on sale. A variation whose product is still a draft takes that one with it.
+ *
+ * @param \WC_Product $product Product or variation.
+ * @throws Import\Epub_Error 'product_not_ready'.
+ */
+function publish_product( \WC_Product $product ): void {
+	$parent = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+	if ( $parent && 'publish' !== $parent->get_status() ) {
+		// Only a plain draft: a scheduled or private product stays as the shop left it.
+		if ( 'draft' !== $parent->get_status() || ! can_edit_product( $parent->get_id() ) ) {
+			throw new Import\Epub_Error( 'product_not_ready' );
+		}
+		$parent->set_status( 'publish' );
+		$parent->save();
+	}
+	$product->set_status( 'publish' );
+	$product->save();
+}
+
+/**
  * Create the product draft of the current file, or publish it.
  *
  * @param int    $book_id     Book.
@@ -460,12 +543,12 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 			// A request that stopped while WooCommerce was creating the product leaves a draft without
 			// the version number WooCommerce writes near the end. Every finished product has one, so a
 			// product whose files a person removed later is not mistaken for an interrupted one.
-			$unfinished = ! $publish && $product && 'draft' === $product->get_status()
+			$unfinished = ! $publish && $product && ( $product->is_type( 'variation' ) ? 'private' : 'draft' ) === $product->get_status()
 				&& ! metadata_exists( 'post', $product->get_id(), '_product_version' ) ? $product : null;
 			// A request that died before all details were written left a product that is not linked yet.
 			$take_stopped = $stopped && ( ! $product || $product->get_id() === $stopped->get_id() );
 			$found        = $take_stopped ? $stopped : $product;
-			if ( $found && ! current_user_can( 'edit_product', $found->get_id() ) ) {
+			if ( $found && ! can_edit_product( $found->get_id() ) ) {
 				throw new Import\Epub_Error( 'forbidden' );
 			}
 			if ( $take_stopped ) {
@@ -483,26 +566,27 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 				checked_downloads( $product, $record, true );
 				if ( $publish ) {
 					if ( ! current_user_can( 'publish_products' ) || '' === $product->get_price() || (float) $product->get_price() < 0
-						|| ! in_array( $product->get_status(), array( 'draft', 'publish' ), true ) ) {
+						|| ! in_array( $product->get_status(), array( 'draft', 'publish', $product->is_type( 'variation' ) ? 'private' : 'draft' ), true ) ) {
 						throw new Import\Epub_Error( 'product_not_ready' );
 					}
 					// A product that is on sale already stays as it is; linking it again sells nothing new.
-					if ( ! $confirmed && 'publish' !== $product->get_status() && ! release_marked( ACCEPTED_META, $product->get_id(), $record )
+					if ( ! $confirmed && 'publish' !== shop_status( $product ) && ! release_marked( ACCEPTED_META, $product->get_id(), $record )
 						&& has_unchecked_files( $book_id, release_files( $record ) ) ) {
 						throw new Import\Epub_Error( 'file_unchecked' );
 					}
-					if ( 'publish' !== $product->get_status() ) {
+					if ( 'publish' !== shop_status( $product ) ) {
 						if ( $confirmed && has_unchecked_files( $book_id, release_files( $record ) ) ) {
 							// Noted before the status changes, so that keep_unchecked_draft() lets it through.
 							mark_release( ACCEPTED_META, $book_id, $product->get_id(), release_files( $record ) );
 						}
-						$product->set_status( 'publish' );
-						$product->save();
+						publish_product( $product );
 					}
+					$previous = (int) get_post_meta( $book_id, CURRENT_PRODUCT_META, true );
 					if ( ! update_post_meta( $book_id, CURRENT_PRODUCT_META, $product->get_id() )
 						&& $product->get_id() !== (int) get_post_meta( $book_id, CURRENT_PRODUCT_META, true ) ) {
 						throw new Import\Epub_Error( 'product_not_ready' );
 					}
+					retire_variation( $previous, $product, $book_id );
 				}
 				return $product->get_id();
 			}
@@ -523,16 +607,35 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 				'filename' => substr( sanitize_title( $listing['title'] ), 0, 100 ) ?: 'publileaf-book',
 				'files'    => $files,
 			);
-			$product = $unfinished ?? new \WC_Product_Simple();
+			// A new file of a book that a variation sells gets a variation of its own.
+			$sold_by = replaced_variation( $book_id );
+			$product = $unfinished ?? ( $sold_by ? new \WC_Product_Variation() : new \WC_Product_Simple() );
+			$type    = $product->is_type( 'variation' ) ? 'product_variation' : 'product';
 			if ( $unfinished ) {
 				record_sale( $book_id, $unfinished->get_id(), $record['files'] );
 			}
-			$product->set_name( shop_text( $listing['title'] ) );
-			$product->set_short_description( shop_text( trim( $listing['summary'] . "\n\n" . format_label( $record['files'] ) ) ) );
+			if ( 'product' === $type ) {
+				$product->set_name( shop_text( $listing['title'] ) );
+				$product->set_short_description( shop_text( trim( $listing['summary'] . "\n\n" . format_label( $record['files'] ) ) ) );
+			} elseif ( $sold_by ) {
+				$product->set_parent_id( $sold_by->get_parent_id() );
+				$product->set_attributes( $sold_by->get_attributes( 'edit' ) );
+				$product->set_regular_price( $sold_by->get_regular_price( 'edit' ) );
+				carry_variation( $sold_by, $product );
+				$language = (string) $sold_by->get_meta( VARIATION_LANGUAGE_META );
+				if ( '' !== $language ) {
+					$product->update_meta_data( VARIATION_LANGUAGE_META, $language );
+				}
+			}
 			$product->set_virtual( true );
 			$product->set_downloadable( true );
-			apply_sale_settings( $product, $settings );
-			$product->set_status( 'draft' );
+			if ( $sold_by ) {
+				// What the variation before allowed stays, unless something else was chosen.
+				apply_sale_settings( $product, $settings + sale_settings( $sold_by ), sale_settings( $sold_by ) );
+			} else {
+				apply_sale_settings( $product, $settings );
+			}
+			$product->set_status( 'product' === $type ? 'draft' : 'private' );
 			$product->set_downloads( $downloads );
 			$meta = array(
 				RELEASE_META        => $record,
@@ -543,7 +646,7 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 			// even when the request stops before WooCommerce has finished.
 			$identify = static function ( array $data ) use ( $meta, $mark, &$identify ): array {
 				// Only for this product, not for one another plugin creates while it is saved.
-				remove_filter( 'woocommerce_new_product_data', $identify );
+				remove_filter( current_filter(), $identify );
 				$data['meta_input'] = wp_slash( $meta ) + ( $data['meta_input'] ?? array() );
 				$data['guid']       = $mark;
 				return $data;
@@ -552,7 +655,7 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 			$prove = static function ( int $post_id ) use ( $book_id, $release_key, $record, &$prove ): void {
 				if ( (int) get_post_meta( $post_id, RELEASE_BOOK_META, true ) === $book_id
 					&& get_post_meta( $post_id, RELEASE_DIGEST_META, true ) === $release_key ) {
-					remove_action( 'save_post_product', $prove, 0 );
+					remove_action( current_action(), $prove, 0 );
 					record_sale( $book_id, $post_id, $record['files'] );
 				}
 			};
@@ -561,14 +664,14 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 					$product->update_meta_data( $key, $value );
 				}
 			} else {
-				add_filter( 'woocommerce_new_product_data', $identify );
-				add_action( 'save_post_product', $prove, 0 );
+				add_filter( "woocommerce_new_{$type}_data", $identify );
+				add_action( "save_post_{$type}", $prove, 0 );
 			}
 			try {
 				$id = $product->save();
 			} finally {
-				remove_filter( 'woocommerce_new_product_data', $identify );
-				remove_action( 'save_post_product', $prove, 0 );
+				remove_filter( "woocommerce_new_{$type}_data", $identify );
+				remove_action( "save_post_{$type}", $prove, 0 );
 			}
 			if ( ! $id ) {
 				throw new Import\Epub_Error( 'product_not_ready' );
@@ -594,7 +697,7 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 function keep_unchecked_draft( array $data, array $postarr ): array {
 	$id     = (int) ( $postarr['ID'] ?? 0 );
 	$before = $id ? get_post( $id ) : null;
-	if ( ! $before || 'product' !== ( $data['post_type'] ?? '' ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true )
+	if ( ! $before || ! in_array( $data['post_type'] ?? '', PRODUCT_TYPES, true ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true )
 		|| 'publish' === $before->post_status ) {
 		return $data;
 	}
@@ -611,9 +714,7 @@ function keep_unchecked_draft( array $data, array $postarr ): array {
 	// Every way of the shop to publish comes through here. A schedule that is due has no user; it
 	// was allowed when it was made.
 	if ( $barred ) {
-		$data['post_status'] = 'draft';
-		set_transient( held_product_key(), $id, 5 * MINUTE_IN_SECONDS );
-		return $data;
+		return hold_back( $data, $id );
 	}
 	// The book says what was decided; the product's own notes can be rewritten in the shop.
 	if ( is_array( $record ) && ( release_marked( ACCEPTED_META, $id, $record ) || release_marked( LISTED_META, $id, $record ) ) ) {
@@ -634,7 +735,17 @@ function keep_unchecked_draft( array $data, array $postarr ): array {
 			return $data;
 		}
 	}
-	$data['post_status'] = 'draft';
+	return hold_back( $data, $id );
+}
+
+/**
+ * Keep a product off sale and remember to say why. A variation is switched off rather than a draft.
+ *
+ * @param array $data Post fields about to be saved.
+ * @param int   $id   Product or variation.
+ */
+function hold_back( array $data, int $id ): array {
+	$data['post_status'] = 'product_variation' === $data['post_type'] ? 'private' : 'draft';
 	set_transient( held_product_key(), $id, 5 * MINUTE_IN_SECONDS );
 	return $data;
 }
@@ -659,7 +770,7 @@ function held_product_location( string $location, int $post_id ): string {
  */
 function render_held_product(): void {
 	$id = (int) get_transient( held_product_key() );
-	if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
+	if ( ! $id || ! can_edit_product( $id ) ) {
 		return;
 	}
 	delete_transient( held_product_key() );
@@ -694,10 +805,14 @@ function purchasable( bool $purchasable, \WC_Product $product ): bool {
 	if ( held_book( $product ) ) {
 		return preorder_release( $product ) > 0;
 	}
+	// Given another type, such a product still serves its buyers and sells nothing.
+	if ( sold_before_variations( $product ) ) {
+		return $product->is_type( 'variable' ) && 'publish' === $product->get_status();
+	}
 	try {
 		require_store_settings();
 		checked_downloads( $product, $record, false );
-		return 'publish' === $product->get_status();
+		return 'publish' === shop_status( $product );
 	} catch ( \Exception ) {
 		return false;
 	}
@@ -753,7 +868,7 @@ function current_product( int $book_id ): ?\WC_Product {
 	$id      = (int) get_post_meta( $book_id, CURRENT_PRODUCT_META, true );
 	$product = $id ? wc_get_product( $id ) : null;
 	$record  = $product instanceof \WC_Product ? $product->get_meta( RELEASE_META ) : null;
-	if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null ) || 'publish' !== $product->get_status() || ! $product->is_purchasable() ) {
+	if ( ! is_array( $record ) || $book_id !== ( $record['book'] ?? null ) || 'publish' !== shop_status( $product ) || ! $product->is_purchasable() ) {
 		return null;
 	}
 	return $product;

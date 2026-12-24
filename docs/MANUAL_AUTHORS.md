@@ -1,6 +1,6 @@
 # PubliLeaf manual for authors
 
-How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.4.0`.
+How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.5.0`.
 
 **Most important first:** everything you upload stays private. Only what is explicitly approved becomes public.
 

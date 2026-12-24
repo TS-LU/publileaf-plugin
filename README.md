@@ -17,9 +17,10 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.4.0** (2026-12-24): setup without a command line, a history for
-> every book, storage limits per account, and checks for accessibility and on
-> more kinds of hosting.
+> **Version 1.5.0** (2026-12-24): variants of a book in several languages,
+> sold as the variations of one WooCommerce product, each with its own file,
+> reading sample and release day. Printed editions can stand beside them as
+> not published yet.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -47,6 +48,7 @@ All books and names in the pictures are invented.
 | [Book files kept outside the web root, with earlier editions](#your-files-stay-private) | – | ✓ |
 | [Book, catalogue and sample blocks with templates](#embeds-for-any-page) | – | ✓ |
 | [A public page for every approved book](#a-page-for-every-book) | – | ✓ |
+| Language variants of a book, each with its own file and sample, sold as variations of one product | – | ✓ |
 
 ### An assistant instead of a blank page
 

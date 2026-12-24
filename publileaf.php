@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
@@ -89,6 +89,9 @@ require_once __DIR__ . '/src/Commerce/buyer-help.php';
 require_once __DIR__ . '/src/Commerce/shop-import.php';
 require_once __DIR__ . '/src/Commerce/waiting-product.php';
 require_once __DIR__ . '/src/Commerce/preorder.php';
+require_once __DIR__ . '/src/Commerce/variations.php';
+require_once __DIR__ . '/src/Commerce/not-yet-out.php';
+require_once __DIR__ . '/src/Admin/variants.php';
 require_once __DIR__ . '/src/Commerce/delivery.php';
 require_once __DIR__ . '/src/Admin/shop-import.php';
 require_once __DIR__ . '/src/Admin/commerce.php';
@@ -107,6 +110,7 @@ require_once __DIR__ . '/src/Admin/preorders.php';
 require_once __DIR__ . '/src/Commerce/consent.php';
 require_once __DIR__ . '/src/Commerce/admin-access.php';
 require_once __DIR__ . '/src/Catalogue/delete-book.php';
+require_once __DIR__ . '/src/Catalogue/variants.php';
 require_once __DIR__ . '/src/Admin/delete-book.php';
 require_once __DIR__ . '/src/Catalogue/history.php';
 require_once __DIR__ . '/src/Admin/history.php';
@@ -214,7 +218,7 @@ add_action( 'admin_post_publileaf_export_watermarked', __NAMESPACE__ . '\\Admin\
 add_action( 'before_woocommerce_init', __NAMESPACE__ . '\\Commerce\\declare_compatibility' );
 add_filter( 'login_redirect', __NAMESPACE__ . '\\Admin\\login_destination', 10, 3 );
 // A form sent after the session has ended leads to the sign-in page instead of an empty error.
-foreach ( array( 'archive_book', 'claim_storage', 'confirm_folder', 'confirm_storage', 'create_catalogue_page', 'create_folder', 'delete_book', 'end_copy', 'export_watermarked', 'hide_setup_hint', 'import_epub', 'make_sample', 'notify_readers', 'preorder_books', 'preorder_settings', 'publish_sample', 'relink', 'restore_edition', 'save_book', 'save_cover', 'save_listing', 'save_product', 'save_reservations', 'save_snippet', 'shop_import', 'shop_unlink', 'support_report', 'take_offline', 'waiting_product' ) as $publileaf_form ) {
+foreach ( array( 'archive_book', 'claim_storage', 'confirm_folder', 'confirm_storage', 'create_catalogue_page', 'create_folder', 'delete_book', 'end_copy', 'export_watermarked', 'hide_setup_hint', 'import_epub', 'make_sample', 'notify_readers', 'preorder_books', 'preorder_settings', 'publish_sample', 'relink', 'restore_edition', 'save_book', 'save_cover', 'save_listing', 'save_product', 'save_reservations', 'save_snippet', 'shop_import', 'shop_unlink', 'support_report', 'take_offline', 'variants', 'waiting_product' ) as $publileaf_form ) {
 	add_action( 'admin_post_nopriv_publileaf_' . $publileaf_form, __NAMESPACE__ . '\\Admin\\send_to_sign_in' );
 }
 add_filter( 'woocommerce_prevent_admin_access', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );
@@ -241,6 +245,26 @@ add_action( 'init', __NAMESPACE__ . '\\Commerce\\record_existing_marks', 6 );
 // The only hook that every way of copying a product runs.
 add_action( 'woocommerce_product_duplicate_before_save', __NAMESPACE__ . '\\Commerce\\record_duplicate_sale', 10, 2 );
 add_action( 'after_delete_post', __NAMESPACE__ . '\\Commerce\\forget_sale', 10, 2 );
+add_filter( 'woocommerce_product_get_downloads', __NAMESPACE__ . '\\Commerce\\earlier_downloads', 10, 2 );
+add_filter( 'woocommerce_is_downloadable', __NAMESPACE__ . '\\Commerce\\earlier_downloadable', 10, 2 );
+add_action( 'linguacart_converted_to_editions', __NAMESPACE__ . '\\Commerce\\adopt_converted_variation', 10, 2 );
+add_filter( 'linguacart_keeps_download_rights', __NAMESPACE__ . '\\Commerce\\keeps_download_rights', 10, 2 );
+add_filter( 'woocommerce_available_variation', __NAMESPACE__ . '\\Commerce\\variation_notes', 10, 3 );
+add_filter( 'woocommerce_is_purchasable', __NAMESPACE__ . '\\Commerce\\not_out_purchasable', 20, 2 );
+add_filter( 'woocommerce_variation_is_purchasable', __NAMESPACE__ . '\\Commerce\\not_out_purchasable', 20, 2 );
+add_filter( 'woocommerce_get_availability', __NAMESPACE__ . '\\Commerce\\not_out_availability', 20, 2 );
+add_action( 'woocommerce_product_options_general_product_data', __NAMESPACE__ . '\\Commerce\\render_not_out_product' );
+add_action( 'woocommerce_product_after_variable_attributes', __NAMESPACE__ . '\\Commerce\\render_not_out_variation', 10, 3 );
+add_action( 'woocommerce_admin_process_product_object', __NAMESPACE__ . '\\Commerce\\save_not_out_product' );
+add_action( 'woocommerce_admin_process_variation_object', __NAMESPACE__ . '\\Commerce\\save_not_out_variation', 10, 2 );
+add_action( 'woocommerce_after_product_object_save', __NAMESPACE__ . '\\Commerce\\plan_edition_out' );
+add_filter( 'linguacart_edition_meta_keys', __NAMESPACE__ . '\\Commerce\\not_out_edition_keys' );
+add_action( 'woocommerce_before_pay_action', __NAMESPACE__ . '\\Commerce\\refuse_payment_before_out' );
+add_action( 'woocommerce_checkout_validate_order_before_payment', __NAMESPACE__ . '\\Commerce\\refuse_block_payment_before_out', 10, 2 );
+add_action( 'publileaf_edition_out', __NAMESPACE__ . '\\Commerce\\refresh_edition_page' );
+add_action( 'linguacart_restored_from_editions', __NAMESPACE__ . '\\Commerce\\restore_converted_product' );
+add_action( 'woocommerce_new_product_variation', __NAMESPACE__ . '\\Commerce\\clean_copied_variation' );
+add_action( 'admin_post_publileaf_variants', __NAMESPACE__ . '\\Admin\\save_variants' );
 add_filter( 'woocommerce_product_export_row_data', __NAMESPACE__ . '\\Commerce\\export_row_without_private_files', 1000, 2 );
 add_filter( 'woocommerce_product_export_skip_meta_keys', __NAMESPACE__ . '\\Commerce\\export_skip_release_keys' );
 add_filter( 'wxr_export_skip_postmeta', __NAMESPACE__ . '\\Commerce\\export_skip_private_meta', 10, 3 );

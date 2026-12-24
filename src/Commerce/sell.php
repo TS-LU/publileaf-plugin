@@ -39,7 +39,7 @@ function read_price( mixed $typed ): ?string {
 function edition_product( int $book_id, string $digest ): ?\WC_Product {
 	$ids = get_posts(
 		array(
-			'post_type'      => 'product',
+			'post_type'      => PRODUCT_TYPES,
 			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future' ),
 			'posts_per_page' => 50,
 			'fields'         => 'ids',
@@ -58,8 +58,7 @@ function edition_product( int $book_id, string $digest ): ?\WC_Product {
 	foreach ( $ids as $id ) {
 		// WooCommerce writes the version last. Without it the product is unfinished, and save_product() completes it.
 		$product = metadata_exists( 'post', $id, '_product_version' ) ? wc_get_product( $id ) : null;
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability for one product.
-		if ( ! $product instanceof \WC_Product || ! current_user_can( 'edit_product', $id ) ) {
+		if ( ! $product instanceof \WC_Product || ! can_edit_product( $id ) || sold_before_variations( $product ) ) {
 			continue;
 		}
 		try {
@@ -141,17 +140,17 @@ function sell_book( int $book_id, string $digest, array $sale ): int {
 			// Before the entries are looked at, or correcting a typo would hide the change. A form sent twice
 			// asks for what is there already.
 			if ( isset( $sale['seen'] ) && sale_state( $target ) !== $sale['seen']
-				&& ! ( $target && null !== $price && '' !== $price && (float) $price === (float) $target->get_regular_price( 'edit' ) && has_sale_settings( $target, $settings ) && ( ! $publish || ( $product && 'publish' === $product->get_status() ) ) ) ) {
+				&& ! ( $target && null !== $price && '' !== $price && (float) $price === (float) $target->get_regular_price( 'edit' ) && has_sale_settings( $target, $settings ) && ( ! $publish || ( $product && 'publish' === shop_status( $product ) ) ) ) ) {
 				throw new Import\Epub_Error( 'sale_changed' );
 			}
 			if ( null === $price ) {
 				throw new Import\Epub_Error( 'invalid_price' );
 			}
-			if ( '' === $price && ( $publish || ( $target && 'publish' === $target->get_status() ) ) ) {
+			if ( '' === $price && ( $publish || ( $target && 'publish' === shop_status( $target ) ) ) ) {
 				throw new Import\Epub_Error( 'price_missing' );
 			}
 			// Asked before the file goes in, because that cannot be undone.
-			if ( $waiting && $publish && ! in_array( $waiting->get_status(), array( 'draft', 'publish' ), true ) ) {
+			if ( $waiting && $publish && ! in_array( $waiting->get_status(), array( 'draft', 'publish', $waiting->is_type( 'variation' ) ? 'private' : 'draft' ), true ) ) {
 				throw new Import\Epub_Error( 'product_not_ready' );
 			}
 			if ( $product && $publish && ! $confirmed && \PubliLeaf\Admin\product_has_unchecked_files( $book_id, $product ) ) {

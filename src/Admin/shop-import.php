@@ -228,7 +228,7 @@ function render_linked_product( int $book_id ): void {
 		echo esc_html( sprintf( __( 'This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there.', 'publileaf' ), $visible ? get_the_title( $id ) : '#' . $id ) );
 		?>
 		<?php if ( $visible ) : ?>
-			<a href="<?php echo esc_url( (string) get_edit_post_link( $id, 'raw' ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
+			<a href="<?php echo esc_url( Commerce\edit_link( $id ) ); ?>"><?php esc_html_e( 'Edit product', 'publileaf' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php

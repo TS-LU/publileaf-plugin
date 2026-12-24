@@ -109,7 +109,7 @@ function save_sale_settings( int $book_id, int $product_id, array $settings ): v
 			$product = $product_id > 0 ? wc_get_product( $product_id ) : null;
 			$record  = $product ? $product->get_meta( RELEASE_META ) : null;
 			// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability for one product.
-			if ( ! is_array( $record ) || ( $record['book'] ?? null ) !== $book_id || ! current_user_can( 'edit_product', $product_id ) ) {
+			if ( ! is_array( $record ) || ( $record['book'] ?? null ) !== $book_id || ! can_edit_product( $product_id ) ) {
 				throw new Import\Epub_Error( 'product_not_ready' );
 			}
 			apply_sale_settings( $product, $settings, sale_settings( $product ) );
@@ -524,11 +524,22 @@ function note_failed_copy( \WC_Order $order ): void {
  */
 function copy_mark_product_note(): void {
 	global $product;
-	if ( $product instanceof \WC_Product && names_buyer( $product ) ) {
-		echo '<p class="publileaf-copy-note">' . esc_html__( 'Each downloaded EPUB or comic of this book shows your name and a code of your order.', 'publileaf' ) . '</p>';
-	} elseif ( $product instanceof \WC_Product && marks_copies( $product ) ) {
-		echo '<p class="publileaf-copy-note">' . esc_html__( 'Each downloaded EPUB or comic of this book carries a code of your order, without your name or address.', 'publileaf' ) . '</p>';
+	$note = $product instanceof \WC_Product ? copy_mark_note( $product ) : '';
+	if ( '' !== $note ) {
+		echo '<p class="publileaf-copy-note">' . esc_html( $note ) . '</p>';
 	}
+}
+
+/**
+ * What the product page says about the mark, or an empty string.
+ *
+ * @param \WC_Product $product Product.
+ */
+function copy_mark_note( \WC_Product $product ): string {
+	if ( names_buyer( $product ) ) {
+		return __( 'Each downloaded EPUB or comic of this book shows your name and a code of your order.', 'publileaf' );
+	}
+	return marks_copies( $product ) ? __( 'Each downloaded EPUB or comic of this book carries a code of your order, without your name or address.', 'publileaf' ) : '';
 }
 
 /**

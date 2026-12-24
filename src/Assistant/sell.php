@@ -180,9 +180,11 @@ function render_sell_step( array $screen ): void {
 
 	echo '<input type="hidden" name="sale_edition" value="' . esc_attr( $digest ) . '">';
 	echo '<input type="hidden" name="sale_seen" value="' . esc_attr( Commerce\sale_state( $product ?? $waiting ) ) . '">';
-	$typed    = typed_sale( $screen );
-	$settings = $typed['settings'] ?? ( $product || $waiting ? Commerce\sale_settings( $product ?? $waiting ) : Commerce\DEFAULT_SALE_SETTINGS );
-	render_price( $typed['price'] ?? null, $product ?? $waiting );
+	$typed = typed_sale( $screen );
+	// A new file of a book that a variation sells starts with what that variation has.
+	$before   = $product ?? $waiting ?? Commerce\replaced_variation( $book_id );
+	$settings = $typed['settings'] ?? ( $before ? Commerce\sale_settings( $before ) : Commerce\DEFAULT_SALE_SETTINGS );
+	render_price( $typed['price'] ?? null, $before );
 	render_sale_files( $book_id, $product, $format, $digest, $typed['formats'] ?? array() );
 	$formats = $product ? array_column( Commerce\release_files( (array) $product->get_meta( Commerce\RELEASE_META ) ), 'format' )
 		: array( $format, ...array_column( Import\edition_inventory( $book_id ), 'format' ) );
@@ -194,7 +196,7 @@ function render_sell_step( array $screen ): void {
 	}
 	// phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability to publish products.
 	$may   = current_user_can( 'publish_products' ) && current_user_can( Catalogue\PUBLISH_BOOKS );
-	$draft = ! $product || 'publish' !== $product->get_status();
+	$draft = ! $product || 'publish' !== Commerce\shop_status( $product );
 	echo '<p class="pla-actions">' . $back; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	// First, so that the Enter key in a field never puts a book on sale.
 	if ( $draft || $on_sale || ! $may ) {
@@ -211,7 +213,7 @@ function render_sell_step( array $screen ): void {
  * Print the price field.
  *
  * @param string|null      $typed   Price of a refused form.
- * @param \WC_Product|null $product Product of the current file.
+ * @param \WC_Product|null $product Product of the current file, or the variation it replaces.
  */
 function render_price( ?string $typed, ?\WC_Product $product ): void {
 	$price = $typed ?? ( $product ? str_replace( '.', wc_get_price_decimal_separator(), (string) $product->get_regular_price( 'edit' ) ) : '' );
@@ -273,6 +275,6 @@ function render_sale_files( int $book_id, ?\WC_Product $product, string $format,
  * @param \WC_Product $product Product.
  */
 function sale_link( \WC_Product $product ): string {
-	$url = (string) get_edit_post_link( $product->get_id(), 'raw' );
+	$url = Commerce\edit_link( $product->get_id() );
 	return '' === $url ? '' : '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Open in WooCommerce', 'publileaf' ) . '</a>';
 }

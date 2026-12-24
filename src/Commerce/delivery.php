@@ -223,13 +223,13 @@ function drop_early_access( $order_id ): void {
 	}
 	$store = \WC_Data_Store::load( 'customer-download' );
 	foreach ( undelivered_items( $order ) as $item ) {
-		if ( ! locked_line( $order, $item->get_product_id() ) ) {
+		if ( ! locked_line( $order, line_product_id( $item ) ) ) {
 			continue;
 		}
 		foreach ( $store->get_downloads(
 			array(
 				'order_id'   => $order->get_id(),
-				'product_id' => $item->get_product_id(),
+				'product_id' => line_product_id( $item ),
 			)
 		) as $permission ) {
 			$permission->delete();
@@ -256,7 +256,7 @@ function drop_double_access( $order_id ): void {
 		foreach ( $store->get_downloads(
 			array(
 				'order_id'   => $order->get_id(),
-				'product_id' => $item->get_product_id(),
+				'product_id' => line_product_id( $item ),
 				'orderby'    => 'permission_id',
 				'order'      => 'ASC',
 			)
@@ -313,7 +313,7 @@ function preorder_needs_processing( $needs, $product, $order_id ): bool {
 		return held_book( $product ) > 0;
 	}
 	// A line that was given back holds nothing up, also when its book is not out.
-	$noted = array_filter( preordered_items( $order ), static fn( $item ): bool => $item->get_product_id() === $product->get_id() );
+	$noted = array_filter( preordered_items( $order ), static fn( $item ): bool => line_product_id( $item ) === $product->get_id() );
 	return (bool) awaited_items( $order ) || ( ! $noted && held_book( $product ) );
 }
 
@@ -374,7 +374,7 @@ function hide_locked_downloads( $downloads ) {
 function locked_line( \WC_Order $order, int $product_id ): ?\WC_Order_Item_Product {
 	$locked = null;
 	foreach ( preordered_items( $order ) as $item ) {
-		if ( $item->get_product_id() !== $product_id ) {
+		if ( line_product_id( $item ) !== $product_id ) {
 			continue;
 		}
 		if ( '' !== (string) $item->get_meta( DELIVERED_META ) ) {
@@ -420,7 +420,7 @@ function guard_preorder_download( $path, string $email, $order, \WC_Product $pro
  * @param int       $product_id Product.
  */
 function download_needs_consent( \WC_Order $order, int $product_id ): bool {
-	$items = array_filter( preordered_items( $order ), static fn( $item ): bool => $item->get_product_id() === $product_id );
+	$items = array_filter( preordered_items( $order ), static fn( $item ): bool => line_product_id( $item ) === $product_id );
 	$made  = max( (int) $order->get_date_created()?->getTimestamp(), (int) $order->get_date_paid()?->getTimestamp() );
 	if ( ! $items || ! $made || ! consent_required() || consent_given( $order ) || isset( download_consents( $order )[ $product_id ] ) ) {
 		return false;
@@ -664,7 +664,7 @@ function deliver_order( int $order_id ): array {
 			$record  = $product ? $product->get_meta( RELEASE_META ) : null;
 			$time    = is_array( $record ) ? release_time( (int) ( $record['book'] ?? 0 ) ) : 0;
 
-			$missing[ $item->get_product_id() . '|' . ( $time ? $time : promised_time( $item ) ) ] = $item->get_name();
+			$missing[ line_product_id( $item ) . '|' . ( $time ? $time : promised_time( $item ) ) ] = $item->get_name();
 		}
 		$open = $open || 'waiting' === $state || 'missing' === $state;
 	}
@@ -917,6 +917,9 @@ function one_mail_for_delivery( $enabled, $order = null ): bool {
 	return true;
 }
 
+// In a query over order lines: the variation of a line where it has one, otherwise its product.
+const SOLD_PRODUCT = "IF( v.meta_value IS NULL OR v.meta_value = '0', p.meta_value, v.meta_value )";
+
 /**
  * How many orders wait for each of these products.
  *
@@ -932,12 +935,13 @@ function open_preorders( array $product_ids, bool $paid = true ): array {
 	list( $lines, $values ) = waiting_lines( $paid );
 	$marks                  = implode( ',', array_fill( 0, count( $product_ids ), '%d' ) );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are put together here.
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.meta_value AS product, COUNT(DISTINCT i.order_id) AS orders $lines AND p.meta_value IN ($marks) GROUP BY p.meta_value", array( ...$values, ...$product_ids ) ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . SOLD_PRODUCT . " AS product, COUNT(DISTINCT i.order_id) AS orders $lines AND " . SOLD_PRODUCT . " IN ($marks) GROUP BY product", array( ...$values, ...$product_ids ) ) );
 	return array_map( 'intval', array_column( $rows, 'orders', 'product' ) );
 }
 
 /**
- * The part of a query that finds the preordered lines nobody delivered or gave back yet: i is the line, p its product.
+ * The part of a query that finds the preordered lines nobody delivered or gave back yet: i is the line,
+ * SOLD_PRODUCT what it sells.
  *
  * @param bool $paid Only orders that are paid, otherwise also those that are not paid yet.
  * @return array{string, array} SQL with placeholders, and their values.
@@ -949,7 +953,7 @@ function waiting_lines( bool $paid ): array {
 	$states   = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
 	// Refunds repeat the lines of their order, so only orders count.
 	return array(
-		"FROM {$wpdb->prefix}woocommerce_order_items i JOIN {$wpdb->prefix}woocommerce_order_itemmeta p ON p.order_item_id = i.order_item_id AND p.meta_key = '_product_id' JOIN {$wpdb->prefix}woocommerce_order_itemmeta d ON d.order_item_id = i.order_item_id AND d.meta_key = %s LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta x ON x.order_item_id = i.order_item_id AND x.meta_key IN (%s, %s) JOIN %i o ON o.%i = i.order_id AND o.%i = 'shop_order' AND o.%i IN ($states) WHERE x.meta_id IS NULL",
+		"FROM {$wpdb->prefix}woocommerce_order_items i JOIN {$wpdb->prefix}woocommerce_order_itemmeta p ON p.order_item_id = i.order_item_id AND p.meta_key = '_product_id' LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta v ON v.order_item_id = i.order_item_id AND v.meta_key = '_variation_id' JOIN {$wpdb->prefix}woocommerce_order_itemmeta d ON d.order_item_id = i.order_item_id AND d.meta_key = %s LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta x ON x.order_item_id = i.order_item_id AND x.meta_key IN (%s, %s) JOIN %i o ON o.%i = i.order_id AND o.%i = 'shop_order' AND o.%i IN ($states) WHERE x.meta_id IS NULL",
 		array( PREORDER_DAY_META, DELIVERED_META, GIVEN_BACK_META, $hpos ? $wpdb->prefix . 'wc_orders' : $wpdb->posts, $hpos ? 'id' : 'ID', $hpos ? 'type' : 'post_type', $hpos ? 'status' : 'post_status', ...$statuses ),
 	);
 }
@@ -984,7 +988,7 @@ function stranded_preorders( int $book_id = 0 ): array {
 		$values = array( ...$values, PREORDER_BOOK_META, (string) $book_id );
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are put together here.
-	return $wpdb->get_results( $wpdb->prepare( "SELECT i.order_item_id AS line, i.order_id, i.order_item_name AS title $lines AND NOT EXISTS (SELECT 1 FROM $wpdb->posts q WHERE q.ID = p.meta_value AND q.post_status <> 'trash') GROUP BY i.order_item_id, i.order_id, i.order_item_name ORDER BY i.order_id LIMIT 100", $values ), OBJECT_K );
+	return $wpdb->get_results( $wpdb->prepare( "SELECT i.order_item_id AS line, i.order_id, i.order_item_name AS title $lines AND NOT EXISTS (SELECT 1 FROM $wpdb->posts q WHERE q.ID = " . SOLD_PRODUCT . " AND q.post_status <> 'trash') GROUP BY i.order_item_id, i.order_id, i.order_item_name ORDER BY i.order_id LIMIT 100", $values ), OBJECT_K );
 }
 
 /**
@@ -1007,7 +1011,55 @@ function keep_awaited_product( $caps, $cap, $user_id, $args ) {
  * @param int $product_id Product.
  */
 function awaited_product( int $product_id ): bool {
-	return get_post_meta( $product_id, RELEASE_BOOK_META, true ) && open_preorders( array( $product_id ), false );
+	// Deleting a variable product deletes its variations with it.
+	$ids = array( $product_id );
+	if ( 'product' === get_post_type( $product_id ) ) {
+		$ids = array_merge(
+			$ids,
+			get_posts(
+				array(
+					'post_type'   => 'product_variation',
+					'post_parent' => $product_id,
+					'post_status' => array( 'any', 'trash' ),
+					'numberposts' => -1,
+					'fields'      => 'ids',
+				)
+			)
+		);
+	}
+	$ids = array_values( array_filter( $ids, static fn( int $id ): bool => (bool) get_post_meta( $id, RELEASE_BOOK_META, true ) ) );
+	return (bool) open_preorders( $ids, false );
+}
+
+/**
+ * Whether a variation sold a book file, or a product has such a variation. Its buyers download
+ * from the variation itself, so deleting it would take their file.
+ *
+ * @param int $product_id Product or variation.
+ */
+function sold_variation( int $product_id ): bool {
+	global $wpdb;
+	$ids = 'product' === get_post_type( $product_id )
+		? get_posts(
+			array(
+				'post_type'   => 'product_variation',
+				'post_parent' => $product_id,
+				'post_status' => array( 'any', 'trash' ),
+				'numberposts' => -1,
+				'fields'      => 'ids',
+			)
+		)
+		: array( $product_id );
+	foreach ( $ids as $id ) {
+		if ( 'product_variation' !== get_post_type( $id ) || ! get_post_meta( $id, RELEASE_BOOK_META, true ) || ! sale_proven( (int) $id ) ) {
+			continue;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WooCommerce has no query for the lines of a variation.
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key = '_variation_id' AND meta_value = %s LIMIT 1", (string) $id ) ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -1017,13 +1069,19 @@ function awaited_product( int $product_id ): bool {
  * @param mixed $post   Post.
  */
 function refuse_awaited_deletion( $delete, $post ) {
-	if ( null !== $delete || ! $post instanceof \WP_Post || 'product' !== $post->post_type || ! awaited_product( $post->ID ) ) {
+	if ( null !== $delete || ! $post instanceof \WP_Post || ! in_array( $post->post_type, PRODUCT_TYPES, true ) ) {
+		return $delete;
+	}
+	$awaited = awaited_product( $post->ID );
+	if ( ! $awaited && ! sold_variation( $post->ID ) ) {
 		return $delete;
 	}
 	// WordPress would only say that something went wrong.
-	if ( did_action( 'load-post.php' ) || did_action( 'load-edit.php' ) ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses whether to explain.
+	$asked = isset( $_REQUEST['delete_all'] ) || 'delete' === sanitize_key( $_REQUEST['action'] ?? '' );
+	if ( $asked && ( did_action( 'load-post.php' ) || did_action( 'load-edit.php' ) ) ) {
 		wp_die(
-			esc_html( \PubliLeaf\Admin\awaited_text() ),
+			esc_html( $awaited ? \PubliLeaf\Admin\awaited_text() : __( 'Somebody bought a book file of this variation. Disable it instead of removing it, or they lose the download.', 'publileaf' ) ),
 			'',
 			array(
 				'response'  => 403,

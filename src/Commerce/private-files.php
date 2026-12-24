@@ -260,7 +260,7 @@ function lost_its_book( \WC_Product $product ): bool {
 		return false;
 	}
 	$record = get_post_meta( $parent, RELEASE_META, true );
-	return ! is_array( $record ) || ! sale_recorded( $parent, $record ) || array_key_exists( 'adopted', $record )
+	return ! is_array( $record ) || ! sale_recorded( $parent, $record ) || ( ! empty( $record['adopted'] ) && ! metadata_exists( 'post', $parent, CONVERTED_META ) )
 		|| preorder_book( $record['book'] ) || ( $product->is_downloadable() && ! $product->get_downloads() );
 }
 
@@ -358,6 +358,10 @@ function record_duplicate_sale( \WC_Product $duplicate, \WC_Product $source ): v
 	$prove    = static function ( \WC_Product $saved ) use ( $duplicate, $record, $accepted, &$prove ): void {
 		if ( $saved === $duplicate && $saved->get_id() ) {
 			remove_action( 'woocommerce_after_product_object_save', $prove );
+			// A copied variation has lost the release by now and gets no proof for it.
+			if ( ! metadata_exists( 'post', $saved->get_id(), RELEASE_META ) ) {
+				return;
+			}
 			record_sale( $record['book'], $saved->get_id(), release_files( $record ) );
 			if ( $accepted ) {
 				mark_release( ACCEPTED_META, $record['book'], $saved->get_id(), release_files( $record ) );
@@ -374,7 +378,7 @@ function record_duplicate_sale( \WC_Product $duplicate, \WC_Product $source ): v
  * @param \WP_Post $post    The deleted post.
  */
 function forget_sale( int $post_id, \WP_Post $post ): void {
-	if ( 'product' !== $post->post_type ) {
+	if ( ! in_array( $post->post_type, PRODUCT_TYPES, true ) ) {
 		return;
 	}
 	foreach ( array( SALE_META, ACCEPTED_META, LISTED_META, WAITING_META ) as $key ) {
@@ -578,7 +582,7 @@ function released_product_ids(): array {
 	$ids = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT DISTINCT p.ID FROM $wpdb->posts p INNER JOIN $wpdb->postmeta m ON m.post_id = p.ID
-			WHERE p.post_type = 'product' AND p.post_status IN ( 'draft', 'pending', 'publish', 'private', 'future', 'trash' )
+			WHERE p.post_type IN ( 'product', 'product_variation' ) AND p.post_status IN ( 'draft', 'pending', 'publish', 'private', 'future', 'trash' )
 			AND m.meta_key = %s",
 			RELEASE_META
 		)
@@ -736,7 +740,7 @@ function export_row_without_private_files( array $row, \WC_Product $product ): a
  * @param array $keys Meta keys the product export leaves out.
  */
 function export_skip_release_keys( array $keys ): array {
-	return array_merge( $keys, array( RELEASE_META, RELEASE_BOOK_META, RELEASE_DIGEST_META ) );
+	return array_merge( $keys, array( RELEASE_META, RELEASE_BOOK_META, RELEASE_DIGEST_META, CONVERTED_META ) );
 }
 
 /**
