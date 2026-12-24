@@ -203,9 +203,13 @@ jobs:
       - name: Verify update, rollback, backup and restore
         if: steps.earlier.outputs.run == ''
         run: |
-          # No earlier public release exists yet: this checks backup and restore.
+          # Update and rollback are checked against the previous public release.
+          rm -rf "$RUNNER_TEMP/previous-release" "$RUNNER_TEMP/previous-dist"
+          mkdir -p "$RUNNER_TEMP/previous-release"
+          git archive v1.0.0 | tar -x -C "$RUNNER_TEMP/previous-release"
+          previous=$("$RUNNER_TEMP/previous-release/bin/build.sh" "$RUNNER_TEMP/previous-dist")
           set -- "$GITHUB_WORKSPACE"/dist/publileaf-*.zip
-          tests/integration/recovery.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$1" "$RUNNER_TEMP/woocommerce.11.4.1.zip"
+          tests/integration/recovery.sh "$RUNNER_TEMP/publileaf-wordpress" "$1" "$previous" "$RUNNER_TEMP/woocommerce.11.4.1.zip"
 
       - name: Check coding standards and Plugin Check against the baseline
         run: |
