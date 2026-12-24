@@ -74,6 +74,7 @@ if ( 'unsold' === getenv( 'PUBLILEAF_DELETION_STEP' ) ) {
 	check_shop_deletion( 'on_sale' === shop_refusal( $book ), 'A product on sale was deleted.' );
 	Catalogue\take_book_offline( $book );
 	check_shop_deletion( 'draft' === get_post_status( $id ) && 'recently_on_sale' === shop_refusal( $book ), 'No waiting time after the sale stopped.' );
+	check_shop_deletion( in_array( 'sale_off', array_column( Catalogue\book_history( $book ), 'event' ), true ), 'The end of the sale is missing in the history.' );
 	// A book with a product on sale is not archived, and selling an archived book brings it back.
 	$archived = static fn(): bool => metadata_exists( 'post', $book, Catalogue\ARCHIVED_META );
 	$sell     = static function ( string $status ) use ( $id ): void {

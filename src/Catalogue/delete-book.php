@@ -423,6 +423,7 @@ function take_book_offline( int $book_id ): void {
 				$product = wc_get_product( $id );
 				$product->set_status( 'draft' );
 				$product->save();
+				note_history( $book_id, 'sale_off' );
 			} catch ( \Throwable ) {
 				// The check below reports what is still on sale.
 				continue;
@@ -549,7 +550,7 @@ function may_leave_files( int $book_id ): bool {
 	if ( '' === (string) get_post_meta( $book_id, Import\FOLDER_META, true ) ) {
 		return false;
 	}
-	$root = defined( 'PUBLILEAF_PRIVATE_DIR' ) && is_string( PUBLILEAF_PRIVATE_DIR ) ? untrailingslashit( PUBLILEAF_PRIVATE_DIR ) : '';
+	$root = untrailingslashit( Storage\configured_folder() );
 	return '' === $root || ( is_dir( $root ) && ! is_readable( $root ) ) || Storage\holds_files( $root . '/site-' . get_current_blog_id() . '-book-' . $book_id );
 }
 

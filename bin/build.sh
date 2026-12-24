@@ -13,7 +13,22 @@ trap 'rm -r -- "$stage"' EXIT
 
 mkdir "$stage/publileaf"
 cp "$repo_dir/publileaf.php" "$repo_dir/LICENSE" "$repo_dir/LICENSE-GPL-3.0.txt" "$repo_dir/NOTICE.txt" "$repo_dir/readme.txt" "$stage/publileaf/"
-cp -R "$repo_dir/src" "$stage/publileaf/"
+# Only files of the project: notes, editor copies and downloads in the checkout stay out.
+# An unpacked release has no list of them and holds nothing else.
+if [[ -e "$repo_dir/.git" ]]; then
+    stray=$(git -C "$repo_dir" ls-files --others --exclude-standard -- src languages)
+    if [[ -n "$stray" ]]; then
+        printf 'Not packed, because git does not know them yet:\n%s\n' "$stray" >&2
+    fi
+fi
+copy_tree() {
+    if [[ -e "$repo_dir/.git" ]]; then
+        (cd "$repo_dir" && git ls-files -z -- "$1" | tar -c --null -T - ) | tar -x -C "$2"
+    else
+        cp -R "$repo_dir/$1" "$2/"
+    fi
+}
+copy_tree src "$stage/publileaf"
 # The directory delivers its own updates and does not allow an Update URI.
 if [[ ${PUBLILEAF_DIRECTORY_BUILD:-} == 1 ]]; then
     sed -i '/^ \* Update URI: /d' "$stage/publileaf/publileaf.php"
@@ -21,9 +36,11 @@ fi
 mkdir "$stage/publileaf/languages"
 # From copies: WP-CLI 2 takes the script texts out of the files it reads and writes MO files without
 # them, and WP-CLI 3 has no switch against that. The MO files are written from the originals after it.
-cp -R "$repo_dir/languages" "$stage/po"
+mkdir "$stage/tracked"
+copy_tree languages "$stage/tracked"
+cp -R "$stage/tracked/languages" "$stage/po"
 wp i18n make-json "$stage/po" "$stage/publileaf/languages" --domain=publileaf >/dev/null
-for catalog in "$repo_dir"/languages/publileaf-*.po; do
+for catalog in "$stage"/tracked/languages/publileaf-*.po; do
     name=$(basename "$catalog" .po)
     msgfmt --check -o "$stage/publileaf/languages/$name.mo" "$catalog"
 done

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keyboard publishing, shortcode copy, sample reader, sample over the book page and block editor in a real browser.
-# Only run against a fresh disposable loopback WordPress. Needs Node with the playwright
-# package and a Chromium (CHROME_EXECUTABLE).
+# Only run against a fresh disposable loopback WordPress. Needs Node with the playwright and axe-core
+# packages and a Chromium (CHROME_EXECUTABLE).
 set -Eeuo pipefail
 
 site=${1:?Usage: keyboard.sh DISPOSABLE_WORDPRESS PUBLILEAF_ZIP}
@@ -25,6 +25,11 @@ fi
 scratch=$(mktemp -d)
 server=
 cleanup() {
+    local status=$?
+    if (( status != 0 )) && [[ -s "$scratch/http.log" ]]; then
+        echo 'Last lines of the PHP server log:' >&2
+        tail -n 40 "$scratch/http.log" >&2
+    fi
     if [[ -n "$server" ]]; then
         kill "$server" 2>/dev/null || true
         wait "$server" 2>/dev/null || true
@@ -52,5 +57,9 @@ read -r text_book comic_book template < "$scratch/books"
 echo 'PASS the activated template shows its book'
 node "$repo_dir/tests/browser/reader.cjs" "$origin" "$text_book" "$comic_book"
 node "$repo_dir/tests/browser/lightbox.cjs" "$origin" "$text_book"
+shelf=$(wp_site post create --post_type=page --post_status=publish --post_title='Shelf check' \
+    --post_content='[publileaf_catalog view="grid"] [publileaf_catalog view="shelf" style="visual"] [publileaf_catalog view="list" style="modern"]' --porcelain)
+node "$repo_dir/tests/browser/accessibility.cjs" "$origin" "$text_book" "$comic_book" "$shelf" \
+    "$(wp_site eval "echo PubliLeaf\\Catalogue\\book_page_url($text_book);")"
 page=$(wp_site post create --post_type=page --post_status=publish --post_title='Block check' --porcelain)
 node "$repo_dir/tests/integration/blocks-editor.cjs" "$origin" "$page" "$text_book"

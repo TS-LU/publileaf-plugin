@@ -1,6 +1,6 @@
 # PubliLeaf manual for administrators
 
-Approve books, place them on pages and sell them. Applies to version `1.3.0`. Setup is described in the [installation guide](INSTALLATION.md).
+Approve books, place them on pages and sell them. Applies to version `1.4.0`. Setup is described in the [installation guide](INSTALLATION.md).
 
 ## Set up PubliLeaf
 
@@ -75,6 +75,12 @@ After a new edition, the old approvals stay visible until you approve again. The
 ## Archive, take offline or delete
 
 **Archive**, behind the **⋯** button of a book in **My books**, puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale. That also ends its preorders; orders that are already paid stay, and their buyers still get the book on its day if the product has its file. If it has none yet, either show the book page again and put the file into the product, which stays off sale, or refund these orders in WooCommerce. Orders for a preorder that are not paid yet cannot be paid any more.
+
+**Signing in:** whoever may approve books can put them online, so protect these accounts with a second step at sign-in, for example with the plugin Two Factor. **PubliLeaf → Setup** names accounts without one when that plugin is active.
+
+**Storage per account:** the book files of one account may take 5 GB, earlier files of a book included; only deleting the book frees their space. On a WordPress network the limit counts for each website by itself. Change this under **Settings → General → PubliLeaf storage per account**; 0 means no limit. Accounts that may edit every book have none. PubliLeaf also refuses a file that would leave less than 256 MB free on the disk, where the host tells how much is free.
+
+**History**, near the end of the one-page editor, shows who put a book online, took it offline, sent it back, archived it or chose another file, and when. **Deleted books**, at the end of **My books**, names the last 50 deleted books; it is shown to accounts that may edit every book.
 
 Deleting a book needs access to the book, the publishing right if it is online, and shop rights if a shop product belongs to it. A product that is on sale has to be taken off sale first, and deletion is possible one hour later, so that a payment already under way keeps its download. An unsold PubliLeaf product is then deleted with the book. Any order, also a failed one, and any download permission protects the book; only cancelled orders and abandoned checkouts older than a week do not. Test orders count until you delete them in WooCommerce. A product you created yourself that delivers a file of the book blocks the deletion until you remove the file from it.
 

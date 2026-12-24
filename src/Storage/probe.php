@@ -33,7 +33,7 @@ function checkable_directory(): ?string {
 	if ( ! in_array( local_directory_status(), array( 'http_unverified', 'ready' ), true ) ) {
 		return null;
 	}
-	$directory = realpath( PUBLILEAF_PRIVATE_DIR );
+	$directory = realpath( configured_folder() );
 	return false === $directory ? null : $directory;
 }
 

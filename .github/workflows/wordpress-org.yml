@@ -36,7 +36,6 @@ defaults:
 jobs:
   test:
     if: github.event_name == 'pull_request'
-    # GitHub-hosted: Subversion has to be installed.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -44,10 +43,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test the transfer against a throwaway SVN repository
+      - name: Install system packages (GitHub-hosted fallback only)
+        if: runner.environment == 'github-hosted'
         run: |
           sudo apt-get update
           sudo apt-get install -y subversion rsync shellcheck
+
+      - name: Check the required tools
+        run: |
+          missing=()
+          for tool in svn svnadmin rsync shellcheck zip unzip realpath; do
+            command -v "$tool" >/dev/null || missing+=("$tool")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Missing on this runner: ${missing[*]}. Ask the runner administration to install them."
+            exit 1
+          fi
+
+      - name: Test the transfer against a throwaway SVN repository
+        run: |
           shellcheck bin/wordpress-org.sh tests/integration/wordpress-org.sh
           tests/integration/wordpress-org.sh
 

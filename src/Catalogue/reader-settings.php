@@ -174,6 +174,21 @@ function policy_source( string $url ): string {
 }
 
 /**
+ * Style sources of a page: exactly the styles written into its head, each by its content.
+ *
+ * @param string $head Markup of the head, as it is sent.
+ */
+function style_policy( string $head ): string {
+	preg_match_all( '~<style\b[^>]*+>((?:[^<]++|<(?!/style[\s/>]))*+)</style[^>]*+>~i', str_replace( array( "\r\n", "\r" ), "\n", $head ), $found );
+	$hashes = array_map(
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The form a content policy asks for.
+		static fn( string $css ): string => "'sha256-" . base64_encode( hash( 'sha256', $css, true ) ) . "'",
+		array_unique( $found[1] )
+	);
+	return 'style-src ' . ( $hashes ? implode( ' ', $hashes ) : "'none'" );
+}
+
+/**
  * Script sources of the standalone reader: this site, and the plugin's own host if it differs.
  */
 function reader_script_policy(): string {

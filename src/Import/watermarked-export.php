@@ -51,6 +51,8 @@ function watermarked_export( int $book_id, string $expected, string $mark, ?stri
 			if ( is_link( $source ) || ! is_file( $source ) || $expected !== @hash_file( 'sha256', $source ) ) {
 				throw new Epub_Error( 'edition_integrity_failed' );
 			}
+			// The copy, and the archive that is written from it. The new pictures are asked for one by one.
+			Storage\require_disk_space( 2 * (int) filesize( $source ) );
 			if ( $started ) {
 				$started( $directory );
 			}
@@ -240,6 +242,7 @@ function replace_export_images( Book_Archive $archive, string $target, string $d
 	$pending = array();
 	$closed  = false;
 	$total   = 0;
+	$before  = (int) filesize( $target );
 	try {
 		foreach ( $images as $path => $resource ) {
 			$bytes = $archive->image( $path );
@@ -288,6 +291,8 @@ function replace_export_images( Book_Archive $archive, string $target, string $d
 				|| ! $zip->setCompressionIndex( $index, \ZipArchive::CM_STORE ) ) {
 				throw new Epub_Error( 'export_failed' );
 			}
+			// Marked pictures can be many times larger. Closing writes all of them once more, into a new archive.
+			Storage\require_disk_space( $before + $total );
 		}
 		$saved  = $zip->close();
 		$closed = true;

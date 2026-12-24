@@ -26,11 +26,13 @@ defaults:
 jobs:
   integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # About 18 minutes alone; more than 25 while the other runner of the machine is busy.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The update check builds the previous release from history.
           fetch-depth: 0
 
       # After a merge, main often holds exactly the files the pull request run has just tested.
@@ -47,13 +49,11 @@ jobs:
             echo "::notice::Run $run already tested these files. Skipping the long tests."
           fi
 
-      - name: Install system packages
+      - name: Install system packages (GitHub-hosted fallback only)
         if: runner.environment == 'github-hosted'
         run: |
           sudo apt-get update
           sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-gd php8.3-xml php8.3-zip gettext zip poppler-utils bubblewrap
-          # Xdebug crashes PHP's built-in server on the oversized upload test.
-          sudo phpdismod -v 8.3 xdebug
 
       - if: steps.earlier.outputs.run == ''
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -71,7 +71,6 @@ jobs:
           ln -s "$(command -v php8.3)" "$RUNNER_TEMP/publileaf-tools/php"
           echo "$RUNNER_TEMP/publileaf-tools" >> "$GITHUB_PATH"
 
-          # Unpack gettext into the job directory if the image lacks it.
           if ! command -v msgfmt >/dev/null; then
             gettext="$RUNNER_TEMP/publileaf-tools/gettext"
             mkdir -p "$gettext"
@@ -119,7 +118,7 @@ jobs:
           # Docker picks the host port, on the loopback interface only. A rootless runner can be
           # handed a port that another program holds; the start then fails, so try again.
           name="publileaf-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          # A runner that died mid-job never removed its database. A job takes 15 minutes at
+          # A runner that died mid-job never removed its database. A job is stopped after 45 minutes at
           # most, so one that is an hour old belongs to nobody.
           for old in $(docker ps -aq --filter label=publileaf-ci); do
             created=$(docker inspect -f '{{.Created}}' "$old") || continue
@@ -181,6 +180,7 @@ jobs:
           for script in tests/browser/*.sh; do bash -n "$script"; done
           for script in tests/browser/*.cjs tests/integration/blocks-editor.cjs; do node --check "$script"; done
           python3 tests/ci/tested-tree-test.py
+          tests/ci/vendor-files.sh
 
       - name: Verify the packaged plugin
         if: steps.earlier.outputs.run == ''
@@ -251,7 +251,8 @@ jobs:
             dist/SHA256SUMS
             dist/BUILD.txt
           if-no-files-found: error
-          retention-days: 30
+          # Stored files count against the account's budget. Those of pull requests are soon outdated.
+          retention-days: ${{ github.event_name == 'pull_request' && 5 || 30 }}
 
       # Reached only when every check above passed.
       - name: Name the tested file state

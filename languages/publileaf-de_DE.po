@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.3.0\n"
+"Project-Id-Version: PubliLeaf 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -1199,14 +1199,6 @@ msgstr "PubliLeaf konnte über die Adressen dieser Website keine Testdatei aus d
 #: src/Admin/setup.php:390
 msgid "PubliLeaf could not try all addresses of this website, so only your own check counts here."
 msgstr "PubliLeaf konnte nicht alle Adressen dieser Website ausprobieren. Hier zählt deshalb nur deine eigene Prüfung."
-
-#: src/Admin/setup.php:401
-msgid "Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Change the path in both PubliLeaf lines of wp-config.php, then choose “Check again”. Until then PubliLeaf accepts no new book files."
-msgstr "Verschiebe den Ordner an einen Ort, den keine Website auf diesem Server ausliefert, oder bitte die Person, die die Website betreut, darum. Ändere den Pfad in beiden PubliLeaf-Zeilen der wp-config.php und wähle dann „Erneut prüfen“. Bis dahin nimmt PubliLeaf keine neuen Buchdateien an."
-
-#: src/Admin/setup.php:403
-msgid "If you sell books, also approve the new folder in WooCommerce and then run “wp publileaf relink-downloads”. Until then those books cannot be bought."
-msgstr "Wenn du Bücher verkaufst, gib außerdem den neuen Ordner in WooCommerce frei und führe danach „wp publileaf relink-downloads“ aus. Bis dahin können diese Bücher nicht gekauft werden."
 
 #: src/Admin/setup.php:405 src/Admin/setup.php:436 src/Admin/setup.php:503
 msgid "Check again"
@@ -4477,10 +4469,6 @@ msgid "These books have a file that cannot be downloaded, for example after a mo
 msgstr "Diese Bücher haben eine Datei, die sich nicht herunterladen lässt, zum Beispiel nach einem Umzug der Website:"
 
 #: src/Commerce/delivery.php
-msgid "Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then run “wp publileaf relink-downloads”."
-msgstr "Die Datei noch einmal zu geben hilft nicht. Bitte die Person, die die Website betreut, den privaten Ordner in WooCommerce freizugeben und dann „wp publileaf relink-downloads“ auszuführen."
-
-#: src/Commerce/delivery.php
 msgid "The buyers then get their email by themselves."
 msgstr "Die E-Mail an alle, die vorbestellt haben, geht dann von selbst raus."
 
@@ -4656,3 +4644,259 @@ msgstr "Du hast ausdrücklich zugestimmt, dass der Download vor Ablauf der Wider
 #: src/Admin/privacy.php
 msgid "If you preorder a book, your order also keeps the text you confirmed with its time, the promised day and the time of delivery. This is needed to deliver the book and to prove what was agreed. On the day the book comes out you get an email with the download link at the address of your order."
 msgstr "Bestellst du ein Buch vor, speichert deine Bestellung auch den Text, den du bestätigt hast, mit Uhrzeit, den zugesagten Tag und den Zeitpunkt der Auslieferung. Das ist nötig, um das Buch zu liefern und nachzuweisen, was vereinbart wurde. Am Erscheinungstag bekommst du eine E-Mail mit dem Download-Link an die Adresse deiner Bestellung."
+
+#: src/Admin/setup.php:401
+msgid "Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Put the new path into both PubliLeaf lines of wp-config.php, or add the lines if they are missing, then choose “Check again”. Until then PubliLeaf accepts no new book files."
+msgstr "Verschiebe den Ordner an einen Ort, den keine Website auf diesem Server ausliefert, oder bitte die Person, die die Website betreut, darum. Trage den neuen Pfad in beide PubliLeaf-Zeilen der wp-config.php ein, oder füge die Zeilen hinzu, wenn sie fehlen, und wähle dann „Erneut prüfen“. Bis dahin nimmt PubliLeaf keine neuen Buchdateien an."
+
+#: src/Admin/setup.php:403
+msgid "If you sell books, also approve the new folder in WooCommerce and then choose “Repair the downloads” on this screen. Until then those books cannot be bought."
+msgstr "Wenn du Bücher verkaufst, gib außerdem den neuen Ordner in WooCommerce frei und wähle danach auf dieser Seite „Downloads reparieren“. Bis dahin können diese Bücher nicht gekauft werden."
+
+#: src/Commerce/delivery.php
+msgid "Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then choose “Repair the downloads” under PubliLeaf → Setup."
+msgstr "Die Datei noch einmal zu geben hilft nicht. Bitte die Person, die die Website betreut, den privaten Ordner in WooCommerce freizugeben und dann unter „PubliLeaf → Einrichtung“ den Knopf „Downloads reparieren“ zu wählen."
+
+#: src/Admin/history.php
+msgid "Book file chosen"
+msgstr "Buchdatei gewählt"
+
+#: src/Admin/history.php
+msgid "Saved for approval"
+msgstr "Zur Freigabe gespeichert"
+
+#: src/Admin/history.php
+msgid "Sent back with a reason"
+msgstr "Mit Begründung zurückgeschickt"
+
+#: src/Admin/history.php
+msgid "Book page put online"
+msgstr "Buchseite online gestellt"
+
+#: src/Admin/history.php
+msgid "Book page changed"
+msgstr "Buchseite geändert"
+
+#: src/Admin/history.php
+msgid "Book page taken offline"
+msgstr "Buchseite offline genommen"
+
+#: src/Admin/history.php
+msgid "Cover put online"
+msgstr "Titelbild online gestellt"
+
+#: src/Admin/history.php
+msgid "Cover changed"
+msgstr "Titelbild geändert"
+
+#: src/Admin/history.php
+msgid "Cover taken offline"
+msgstr "Titelbild offline genommen"
+
+#: src/Admin/history.php
+msgid "Reading sample put online"
+msgstr "Leseprobe online gestellt"
+
+#: src/Admin/history.php
+msgid "Reading sample changed"
+msgstr "Leseprobe geändert"
+
+#: src/Admin/history.php
+msgid "Reading sample taken offline"
+msgstr "Leseprobe offline genommen"
+
+#: src/Admin/history.php
+msgid "Brought back from the archive"
+msgstr "Aus dem Archiv zurückgeholt"
+
+#: src/Admin/history.php
+msgid "The website itself"
+msgstr "Die Website selbst"
+
+#: src/Admin/history.php
+msgid "Deleted account"
+msgstr "Gelöschtes Konto"
+
+#: src/Admin/history.php
+msgid "History"
+msgstr "Verlauf"
+
+#: src/Admin/history.php
+msgid "Nothing noted yet. Approvals, withdrawals and new files will appear here."
+msgstr "Noch nichts notiert. Freigaben, Rücknahmen und neue Dateien erscheinen hier."
+
+#: src/Admin/history.php
+msgid "Show who did what and when"
+msgstr "Zeigen, wer wann was getan hat"
+
+#: src/Admin/history.php
+msgid "Deleted books"
+msgstr "Gelöschte Bücher"
+
+#: src/Admin/history.php
+msgid "Only the note is left. The books and their files are gone."
+msgstr "Nur die Notiz ist geblieben. Die Bücher und ihre Dateien sind weg."
+
+#: src/Admin/history.php
+msgid "Book file approved"
+msgstr "Buchdatei freigegeben"
+
+#: src/Admin/history.php
+msgid "Sale stopped"
+msgstr "Verkauf gestoppt"
+
+#: src/Admin/privacy.php
+msgid "This website notes which account chose, approved, withdrew, archived or deleted a book, and when. The notes go with the book; for the books deleted last, the name of the book stays with the time and the number of the account."
+msgstr "Diese Website notiert, welches Konto ein Buch hochgeladen, freigegeben, zurückgezogen, archiviert oder gelöscht hat und wann. Die Notizen verschwinden mit dem Buch; bei den zuletzt gelöschten Büchern bleibt der Name des Buches mit der Zeit und der Nummer des Kontos."
+
+#: src/Admin/allowance.php
+msgid "PubliLeaf storage per account"
+msgstr "PubliLeaf-Speicher pro Konto"
+
+#: src/Admin/allowance.php
+msgid "How much the book files of one account may take. 0 means no limit. Accounts that may edit every book have no limit."
+msgstr "So viel Platz dürfen die Buchdateien eines Kontos belegen. 0 bedeutet keine Grenze. Konten, die alle Bücher bearbeiten dürfen, haben keine Grenze."
+
+#. translators: translators: 1: Size of the files. 2: Size that is allowed.
+#: src/Admin/allowance.php
+#, php-format
+msgid "Your book files take %1$s of the %2$s you may use. To make room, delete a book you no longer need, or ask the person who manages this website for more."
+msgstr "Deine Buchdateien belegen %1$s von %2$s. Um Platz zu schaffen, lösche ein Buch, das du nicht mehr brauchst, oder bitte die Person, die die Website betreut, um mehr Platz."
+
+#. translators: translators: 1: Free space. 2: Space that is kept free.
+#: src/Admin/allowance.php
+#, php-format
+msgid "Only %1$s are free on the disk. PubliLeaf takes no book file that would leave less than %2$s. Make room or ask your hosting provider for more space."
+msgstr "Auf der Festplatte sind nur noch %1$s frei. PubliLeaf nimmt keine Buchdatei an, nach der weniger als %2$s frei wären. Schaffe Platz oder bitte deinen Hosting-Anbieter um mehr Speicher."
+
+#: src/Admin/messages.php
+msgid "There is not enough of your storage space left for this file, so it was not stored. Delete a book you no longer need, or ask the person who manages this website for more space."
+msgstr "Für diese Datei reicht dein Speicherplatz nicht, deshalb wurde sie nicht gespeichert. Lösche ein Buch, das du nicht mehr brauchst, oder bitte die Person, die die Website betreut, um mehr Platz."
+
+#: src/Admin/messages.php
+msgid "The website has too little free disk space for this, so nothing was saved. Ask the person who manages this website to make room."
+msgstr "Auf der Website ist dafür zu wenig Platz frei, deshalb wurde nichts gespeichert. Bitte die Person, die die Website betreut, Platz zu schaffen."
+
+#: src/Admin/setup.php
+msgid "Signing in"
+msgstr "Anmeldung"
+
+#. translators: translators: %s: Names of accounts.
+#: src/Admin/sign-in.php
+#, php-format
+msgid "These accounts may put books online and sign in with a password alone: %s. Turn on a second step for them in their profile."
+msgstr "Diese Konten dürfen Bücher online stellen und melden sich nur mit einem Passwort an: %s. Schalte für sie im Profil einen zweiten Schritt ein."
+
+#: src/Admin/sign-in.php
+msgid "Accounts that may approve books can put them online. Protect them with a second step at sign-in, for example with the free plugin Two Factor. If you already use another plugin for this, there is nothing to do."
+msgstr "Konten, die Bücher freigeben dürfen, können sie online stellen. Schütze sie mit einem zweiten Schritt bei der Anmeldung, zum Beispiel mit dem kostenlosen Plugin Two Factor. Wenn du dafür schon ein anderes Plugin nutzt, ist nichts zu tun."
+
+#: src/Admin/sign-in.php
+msgid "All accounts that may approve books sign in with a second step."
+msgstr "Alle Konten, die Bücher freigeben dürfen, melden sich mit einem zweiten Schritt an."
+
+#: src/Admin/setup.php
+msgid "The private folder that PubliLeaf created was not found. If your books are in it, have it restored before you set up a new one."
+msgstr "Der private Ordner, den PubliLeaf angelegt hat, wurde nicht gefunden. Wenn deine Bücher darin liegen, lass ihn wiederherstellen, bevor du einen neuen einrichtest."
+
+#: src/Admin/setup-folder.php
+msgid "There is already something else at this place, so PubliLeaf left it alone. Please follow the steps below."
+msgstr "An diesem Ort liegt schon etwas anderes, deshalb hat PubliLeaf nichts verändert. Bitte folge den Schritten unten."
+
+#: src/Admin/setup-folder.php
+msgid "The website showed files from the new folder to everybody, so PubliLeaf does not use it. Please follow the steps below and choose another place."
+msgstr "Die Website hat Dateien aus dem neuen Ordner für alle sichtbar gemacht, deshalb benutzt PubliLeaf ihn nicht. Bitte folge den Schritten unten und wähle einen anderen Ort."
+
+#: src/Admin/setup-folder.php
+msgid "WordPress may not create a protected folder at this place. Please follow the steps below or pass them on."
+msgstr "WordPress darf an diesem Ort keinen geschützten Ordner anlegen. Bitte folge den Schritten unten oder gib sie weiter."
+
+#: src/Admin/setup-folder.php
+msgid "Let PubliLeaf create the folder"
+msgstr "PubliLeaf den Ordner anlegen lassen"
+
+#: src/Admin/setup-folder.php
+msgid "PubliLeaf creates a protected folder outside the website and checks that this website does not show it:"
+msgstr "PubliLeaf legt einen geschützten Ordner außerhalb der Website an und prüft, dass diese Website ihn nicht zeigt:"
+
+#: src/Admin/setup-folder.php
+msgid "Create the folder"
+msgstr "Ordner anlegen"
+
+#: src/Admin/setup-folder.php
+msgid "Or set it up yourself"
+msgstr "Oder selbst einrichten"
+
+#: src/Admin/setup-folder.php
+msgid "Private folder:"
+msgstr "Privater Ordner:"
+
+#: src/Admin/setup-folder.php
+msgid "If other domains or websites lie on the same hosting account, make sure that none of them points to this folder or to one above it. Your hosting provider can tell you."
+msgstr "Wenn auf demselben Hosting-Konto noch andere Domains oder Websites liegen, stelle sicher, dass keine davon auf diesen Ordner oder einen darüber zeigt. Dein Hosting-Anbieter kann dir das sagen."
+
+#: src/Admin/setup-folder.php
+msgid "Neither this website nor any other domain shows this folder."
+msgstr "Weder diese Website noch eine andere Domain zeigt diesen Ordner."
+
+#: src/Admin/setup-folder.php
+msgid "Use this folder"
+msgstr "Diesen Ordner benutzen"
+
+#: src/Admin/setup-folder.php
+msgid "Missing folder:"
+msgstr "Fehlender Ordner:"
+
+#: src/Admin/setup-folder.php
+msgid "Include this folder in your backups. If the website runs in a container, the folder must lie on a volume that stays."
+msgstr "Nimm diesen Ordner in deine Backups auf. Läuft die Website in einem Container, muss der Ordner auf einem dauerhaften Volume liegen."
+
+#: src/Admin/setup-folder.php
+msgid "The missing folder held no books, or they cannot be restored."
+msgstr "Im fehlenden Ordner lagen keine Bücher, oder sie lassen sich nicht wiederherstellen."
+
+#. translators: translators: %s: Names of products.
+#: src/Admin/setup-downloads.php
+#, php-format
+msgid "Buyers cannot download the book files of these products, for example because the private folder was moved: %s"
+msgstr "Die Buchdateien dieser Produkte lassen sich nicht herunterladen, zum Beispiel weil der private Ordner umgezogen ist: %s"
+
+#: src/Admin/setup-downloads.php
+msgid "PubliLeaf can point them at the present folder. It first compares every file with its checksum. Earlier purchases stay valid. First approve the folder in WooCommerce."
+msgstr "PubliLeaf kann sie auf den jetzigen Ordner umstellen. Vorher vergleicht es jede Datei mit ihrer Prüfsumme. Frühere Käufe bleiben gültig. Gib zuerst den Ordner in WooCommerce frei."
+
+#: src/Admin/setup-downloads.php
+msgid "Repair the downloads"
+msgstr "Downloads reparieren"
+
+#: src/Admin/setup-downloads.php
+msgid "The downloads are repaired. Every repaired file matched its checksum."
+msgstr "Die Downloads sind repariert. Jede reparierte Datei stimmt mit ihrer Prüfsumme überein."
+
+#: src/Admin/setup-downloads.php
+msgid "WooCommerce does not allow the present folder yet. Approve it there and try again."
+msgstr "WooCommerce erlaubt den jetzigen Ordner noch nicht. Gib ihn dort frei und versuche es noch einmal."
+
+#: src/Admin/setup-downloads.php
+msgid "PubliLeaf could not repair the products named above: their book files are missing or changed. Put the files back from a backup and try again."
+msgstr "PubliLeaf konnte die oben genannten Produkte nicht reparieren: Ihre Buchdateien fehlen oder wurden verändert. Stelle die Dateien aus einem Backup wieder her und versuche es noch einmal."
+
+#: src/Admin/setup-downloads.php
+msgid "PubliLeaf repaired a part and stopped before the server could cut it off. Choose “Repair the downloads” again to go on."
+msgstr "PubliLeaf hat einen Teil repariert und aufgehört, bevor der Server abbrechen konnte. Wähle noch einmal „Downloads reparieren“, um weiterzumachen."
+
+#: src/Commerce/delivery.php
+msgid "PubliLeaf cannot use the private folder with the files of these books, for example after a move of the website:"
+msgstr "PubliLeaf kann den privaten Ordner mit den Dateien dieser Bücher nicht benutzen, zum Beispiel nach einem Umzug der Website:"
+
+#: src/Commerce/delivery.php
+msgid "Please do not refund these orders yet. Ask the person who manages this website to open PubliLeaf → Setup and set up the private folder there. If something is still missing after that, you get another email."
+msgstr "Erstatte diese Bestellungen bitte noch nicht. Bitte die Person, die die Website betreut, unter „PubliLeaf → Einrichtung“ den privaten Ordner einzurichten. Fehlt danach noch etwas, bekommst du eine weitere E-Mail."
+
+#: src/Commerce/delivery.php
+msgid "WooCommerce does not allow downloads from the private folder with the files of these books:"
+msgstr "WooCommerce erlaubt keine Downloads aus dem privaten Ordner mit den Dateien dieser Bücher:"
+
+#: src/Commerce/delivery.php
+msgid "Ask the person who manages this website to approve the private folder in WooCommerce. PubliLeaf → Setup shows how."
+msgstr "Bitte die Person, die die Website betreut, den privaten Ordner in WooCommerce freizugeben. Wie das geht, steht unter „PubliLeaf → Einrichtung“."

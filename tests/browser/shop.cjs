@@ -44,6 +44,25 @@ async function download(page, link) {
 		page.setDefaultTimeout(30000);
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
+		// The checkout saves what was typed a moment later, in requests of its own. WooCommerce refuses
+		// an order that overlaps with one of them, and 'networkidle' holds only for the first load.
+		const open = new Set();
+		let last = Date.now();
+		const ended = (request) => { if (open.delete(request)) last = Date.now(); };
+		page.on('request', (request) => {
+			if (/wc\/store|wc%2Fstore|wc-ajax|admin-ajax/.test(request.url())) { open.add(request); last = Date.now(); }
+		});
+		page.on('requestfinished', ended);
+		page.on('requestfailed', ended);
+		const settled = async () => {
+			const start = Date.now();
+			await page.waitForLoadState('networkidle');
+			last = Math.max(last, start);
+			while (open.size || Date.now() - last < 2500) {
+				assert.ok(Date.now() - start < 30000, 'The checkout does not come to rest');
+				await page.waitForTimeout(100);
+			}
+		};
 		const shot = async (name) => env.SHOP_SHOTS && page.screenshot({ path: path.join(env.SHOP_SHOTS, `${env.SHOP_CHECKOUT}-${name}.png`), fullPage: true });
 
 		const account = `${origin}/?page_id=${wpEval('echo get_option("woocommerce_myaccount_page_id");').trim()}`;
@@ -68,7 +87,7 @@ async function download(page, link) {
 		const submit = page.locator(block ? '.wc-block-components-checkout-place-order-button' : '#place_order');
 
 		// Without the tick the shop must refuse the order.
-		await page.waitForLoadState('networkidle');
+		await settled();
 		await submit.click();
 		await page.getByText(/dem sofortigen Download zu|consent to the immediate download/i).first().waitFor();
 		assert.ok(!/order-received/.test(page.url()), 'Ordered without consent');

@@ -63,11 +63,11 @@ function normalized_directory( string $path ): string {
 function local_directory_status(): string {
 	// DOCUMENT_ROOT is a hosting signal, not proof of what any site alias serves.
 	$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) : '';
-	$configured    = defined( 'PUBLILEAF_PRIVATE_DIR' ) ? PUBLILEAF_PRIVATE_DIR : '';
-	$status        = check_directory( is_string( $configured ) ? $configured : '', $document_root );
-	$verified      = defined( 'PUBLILEAF_VERIFIED_DIR' ) ? PUBLILEAF_VERIFIED_DIR : null;
+	$configured    = configured_folder();
+	$status        = check_directory( $configured, $document_root );
+	$verified      = confirmed_folder();
 
-	if ( 'http_unverified' === $status && is_string( $verified ) && realpath( $configured ) === $verified ) {
+	if ( 'http_unverified' === $status && null !== $verified && realpath( $configured ) === $verified ) {
 		return 'ready';
 	}
 
@@ -79,10 +79,10 @@ function local_directory_status(): string {
  */
 function configured_directory_status(): string {
 	$status = local_directory_status();
-	if ( in_array( $status, array( 'http_unverified', 'ready' ), true ) && null !== exposed_url( (string) realpath( PUBLILEAF_PRIVATE_DIR ) ) ) {
+	if ( in_array( $status, array( 'http_unverified', 'ready' ), true ) && null !== exposed_url( (string) realpath( configured_folder() ) ) ) {
 		return 'exposed';
 	}
-	if ( 'ready' === $status && 'foreign' === owner_state( PUBLILEAF_VERIFIED_DIR ) ) {
+	if ( 'ready' === $status && 'foreign' === owner_state( (string) confirmed_folder() ) ) {
 		return 'foreign';
 	}
 	return $status;
@@ -92,18 +92,19 @@ function configured_directory_status(): string {
  * The folder for reading and serving what is already stored.
  */
 function verified_directory(): ?string {
-	return 'ready' === local_directory_status() ? PUBLILEAF_VERIFIED_DIR : null;
+	return 'ready' === local_directory_status() ? confirmed_folder() : null;
 }
 
 /**
  * The folder for new book files: none while the website shows it or it belongs to another installation.
  */
 function upload_directory(): ?string {
-	if ( 'ready' !== configured_directory_status() || ! accepts_files( PUBLILEAF_VERIFIED_DIR ) ) {
+	$directory = confirmed_folder();
+	if ( null === $directory || 'ready' !== configured_directory_status() || ! accepts_files( $directory ) ) {
 		return null;
 	}
-	check_new_place( PUBLILEAF_VERIFIED_DIR );
-	return 'ready' === configured_directory_status() ? PUBLILEAF_VERIFIED_DIR : null;
+	check_new_place( $directory );
+	return 'ready' === configured_directory_status() ? $directory : null;
 }
 
 /**

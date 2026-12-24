@@ -69,6 +69,8 @@ PUBLILEAF_NAMES_FIXTURE="$work/fixtures/reflowable.epub" wp_site eval-file "$rep
 draft=$(wp_site option get publileaf_test_draft)
 other=$(wp_site option get publileaf_test_other)
 
+"$repo_dir/tests/integration/setup-folder.sh" "$site"
+
 mkdir -m 700 "$work/private"
 private=$(php -r 'echo realpath($argv[1]);' "$work/private")
 configured_for_test=true
@@ -88,6 +90,7 @@ php -d log_errors=1 -d error_log= -S "127.0.0.1:$port" -t "$site" >"$work/http.l
 server_pid=$!
 wp_site --user=reader_one eval-file "$repo_dir/tests/integration/kept-files.php"
 wp_site eval-file "$repo_dir/tests/integration/file-checksum.php"
+wp_site eval-file "$repo_dir/tests/integration/reader-policy.php"
 if ! curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "$origin/wp-login.php" > /dev/null 2>"$work/start-error"; then
     cat "$work/start-error" "$work/http.log" >&2
     exit 1
@@ -2285,6 +2288,9 @@ assert_status 403 -b "$work/admin.cookies" --data-urlencode 'action=publileaf_de
 echo 'PASS deleting a book needs access to it and the form of its confirmation screen'
 
 wp_site eval-file "$repo_dir/tests/integration/deletion.php" "$work/fixtures/reflowable.epub"
+wp_site eval-file "$repo_dir/tests/integration/book-history.php" "$work/fixtures/reflowable.epub"
+wp_site eval-file "$repo_dir/tests/integration/account-storage.php" "$work/fixtures/reflowable.epub"
+wp_site eval-file "$repo_dir/tests/integration/sign-in-advice.php"
 
 wp_site plugin deactivate publileaf
 wp_site plugin activate publileaf

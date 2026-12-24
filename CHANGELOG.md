@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.4.0 (2026-12-24)
+
+Everything merged since 1.3.0.
+
+### Setup without a command line
+
+- After a move, **PubliLeaf → Setup** names the products that look for their book files in the earlier folder and repairs them with one button. So far this needed `wp publileaf relink-downloads`, which stays.
+- **PubliLeaf → Setup** can create the private folder itself. It chooses a place outside the website, lets only the system account that runs the website open the folder, and tries it from the web. Books are accepted once an administrator has confirmed that no other domain shows it.
+- The email about preorders that cannot be delivered names what helps: set up the private folder again, approve it in WooCommerce, or repair the downloads.
+- Lines in `wp-config.php` keep working and always come first. Existing websites change nothing.
+
+### A history per book
+
+- The one-page editor of a book shows who chose a new file, saved the book for approval, sent it back, put the page, cover or reading sample online, took them offline, or archived the book, and when. The latest 100 notes are kept. It starts with this version; earlier events are not known.
+- **My books** lists the books deleted last, with name, time and account, for accounts that may edit every book.
+
+### Storage limits
+
+- The book files of one account may take 5 GB. **Settings → General → PubliLeaf storage per account** changes this; 0 switches it off. Accounts that may edit every book have no limit. Nothing that is already stored is removed.
+- A file that would leave less than 256 MB free on the disk is refused, and Setup warns below 1 GB.
+
+### Advice on signing in
+
+- Setup recommends a second step at sign-in for accounts that may approve books. With the plugin Two Factor it names the accounts that have none. PubliLeaf changes nothing about signing in.
+
+### Accessibility
+
+- The browser checks look at every screen in PubliLeaf’s menu, the catalogue, the book page and the reading sample with axe-core, on a wide and a narrow screen.
+- In the sample step a preview link is now named by the words it shows, so that people who steer by voice can call it.
+
+### Stricter reader pages and builds
+
+- The sample reader allows only its own styles, each by its content, and sends no forms. Styles that a theme adds through `publileaf_reader_styles` keep working; style attributes written into the page do not. A plugin that rewrites the HTML of whole pages, for example to shrink it, must leave the reader out (`/?publileaf_sample=`), or the reader appears without its styles.
+- The build packs only files that belong to the project, and CI compares the bundled PDF.js with a list of checksums, so that an accidental change is noticed.
+
+### More kinds of hosting
+
+- A new workflow, started by hand before a release, checks PubliLeaf on nginx, MySQL, PHP 8.4 to 8.6, behind a page cache, on a WordPress network with two sites and on a full disk.
+
 ## 1.3.0 (2026-12-24)
 
 Everything merged since 1.2.0.
@@ -43,7 +82,7 @@ Everything merged since 1.2.0.
 - Before a book is deleted, PubliLeaf also looks at products that only the book still names. Taking the book offline takes them off sale too.
 - Variations that a shop adds to a book product, such as a paperback, stay on sale beside the book. A downloadable one without a file cannot be bought, nor can any while the book is offered for preorder. That lasts until someone chooses **Take no more preorders**, not only until the day the book comes out.
 - Whoever ticks a box or changes an address in the block checkout and orders right away no longer reads that the cart changed. With a book in the cart, the order waits until the shop has saved the entry.
-- Putting a book on sale takes the right to publish books, also in the product editor and the other ways of WooCommerce to publish. Without it the product stays a draft, and a scheduled one keeps its date. Preparing a draft and changing a product that is on sale work as before.
+- Putting a book on sale takes the right to publish books. Without it the product stays a draft, and a scheduled one keeps its date.
 - A book that a shop manager gives a buyer by hand, or adds to a paid order, carries the copy mark if its product has it. Several notices of the same payment lead to one copy code.
 - After a move, or on a copy of the website that still names the private folder of the original, marked downloads are made in the server's temporary directory instead of that folder, until the folder is confirmed under **PubliLeaf → Setup**.
 - A product with damaged details no longer breaks the book page and the catalogue. The settings of products made with early versions show the copy mark again.
@@ -99,7 +138,7 @@ Everything merged since 1.0.0.
 
 ### Stricter book check
 
-- When an EPUB is taken in, each page is also checked the way a browser reads it as HTML, and the same rules apply to that reading. A new upload that passed before can be refused now; the message names the page and what to change. Books that are stored already keep working; uploading such a file again is checked like a new one.
+- The check of uploaded EPUB files is stricter. A new upload can be refused now; the message names the page and what to change. Stored books keep working.
 
 ### Import from shop
 

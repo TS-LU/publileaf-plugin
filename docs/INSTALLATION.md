@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.3.0`.
+For the person who runs the WordPress site. Applies to version `1.4.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 
@@ -22,7 +22,7 @@ CI tests WordPress 7.2, PHP 8.3, MariaDB 10.11.14 and WooCommerce 11.4.1 on ever
 | Caching Nginx reverse proxy in front of Apache | 8.3 | MariaDB 10.11 |
 | Apache | 8.3 | MySQL 8.4 |
 
-PDF processing was not part of these runs, and hosting plans differ. Still do the checks in sections 3 and 8. Developers repeat the runs with `tests/integration/hosts.sh`.
+PDF processing was not part of these runs, and hosting plans differ. Still do the checks in sections 3 and 8. The workflow "Hosting checks", started by hand before a release, repeats the runs, with a WordPress network and a full disk as well; developers can use `tests/integration/hosts.sh`.
 
 Optional:
 
@@ -48,6 +48,10 @@ You can also build the ZIP yourself with `bin/build.sh` (needs Bash, Info-ZIP, G
 ## 3. Set up private storage
 
 The original files of your books must never be reachable over the web. Without this step nobody can upload a book file.
+
+**Without a command line:** open **PubliLeaf → Setup** and choose **Create the folder**. PubliLeaf creates the folder it names there, outside the website and readable only by the account that runs PHP, and tries it through the addresses of the website. Then confirm that neither this website nor another domain shows it. PubliLeaf cannot know which folders other domains on the same account serve, so look at that before you confirm. Websites that run under the same system account can read the folder. Include it in your backups, and in a container put it on a permanent volume. That is all; skip to the [upload limits](#upload-limits). The path is kept in the database (`publileaf_storage_folder`). If the host does not allow WordPress to create a folder there, or something else already lies there, PubliLeaf says so and changes nothing. Then use the steps below.
+
+**With a command line**, or to choose the place yourself. These lines in `wp-config.php` always come before the folder that PubliLeaf created:
 
 1. Create a dedicated directory outside WordPress, `wp-content`, the uploads folder and the web root. It must belong to the user that runs PHP, and every WordPress installation needs a folder of its own. The Setup screen suggests a name that differs for each installation. Replace path and user with your values:
 
@@ -163,7 +167,7 @@ tar -C /path/to/wordpress/wp-content -cpzf publileaf-uploads.tar.gz uploads
 
 1. Install WordPress and the same plugin versions.
 2. Import the database, then unpack the private directory and the uploads. The private directory and its subdirectories belong to the PHP user with mode `0700`. With other permissions PubliLeaf serves no covers, samples or downloads and accepts no files. Already approved catalogue texts and book pages stay visible.
-3. Set `PUBLILEAF_PRIVATE_DIR`, repeat the HTTP check from [section 3](#3-set-up-private-storage), then set `PUBLILEAF_VERIFIED_DIR`.
+3. Set `PUBLILEAF_PRIVATE_DIR`, repeat the HTTP check from [section 3](#3-set-up-private-storage), then set `PUBLILEAF_VERIFIED_DIR`. If PubliLeaf created the folder itself and it lies at the same path again, neither line is needed, but repeat the HTTP check: the confirmation comes with the database and says nothing about the new server.
    Before the first upload at the new place, PubliLeaf tries the directory from the web once more. If a web address opens it, uploads stay closed. If that check cannot finish, uploads work, the upload screen asks you to check the directory yourself, and PubliLeaf tries again an hour later. The check counts only when this installation answers at the website address, so it cannot finish while the address still leads to the old server. On hosts that put every release of the website into a new folder, the place counts as new each time, so the check runs again before the first upload after a release. It does not notice a new server made from a disk image of the old one, or a web server configuration that changes while the files stay where they are.
    A book and its folder share a mark. If the database is older than the folder, a new book can get the number of a book that the database no longer knows. PubliLeaf then leaves that folder alone and says that it cannot match the files. Look into `site-<site>-book-<number>`: if the files belong to this book, put its missing selected file back; if they belong to another book, move the folder out of the private directory and keep it.
 
@@ -172,7 +176,7 @@ tar -C /path/to/wordpress/wp-content -cpzf publileaf-uploads.tar.gz uploads
    A directory that already holds books when this note is introduced is not claimed by itself, because a copy of the website made earlier looks the same. Books can be added as before, but PubliLeaf removes no book files until an administrator confirms there once that no other website uses the directory.
 4. If you sell books and the path of the private directory changed, relink the downloads. WooCommerce stores absolute file paths, so until then the affected products cannot be bought and their downloads are refused.
    - Add the new private directory under **WooCommerce → Settings → Products → Approved download directories**.
-   - Check with `wp publileaf relink-downloads --dry-run`, then run `wp publileaf relink-downloads`. This needs [WP-CLI](https://wp-cli.org/). Each file must match its recorded checksum, and earlier purchases keep their permissions.
+   - Open **PubliLeaf → Setup** and choose **Repair the downloads**. With [WP-CLI](https://wp-cli.org/) you can instead check with `wp publileaf relink-downloads --dry-run` and then run `wp publileaf relink-downloads`. Each file must match its recorded checksum, and earlier purchases keep their permissions.
 5. Check one reading sample, one cover and one download.
 
 CI restores a backup of a disposable site onto another path and checks samples, covers, sales and an earlier purchase. Web server rules and permissions differ per host, so try your own restore on a test site.
@@ -199,17 +203,17 @@ This needs [WP-CLI](https://wp-cli.org/) on the server. The command refuses a pr
 
 **Before you deactivate PubliLeaf** on a website with a shop, deliver, refund or cancel open preorders, take the book products offline (set them to draft) and remove the private directory from **WooCommerce → Settings → Products → Approved download directories**. While PubliLeaf is off, WooCommerce goes on selling by itself: nothing checks any more whether a product may sell its book file, and downloads carry no copy mark.
 
-Deactivating and deleting the plugin removes neither drafts nor book files. Drafts and templates are in the database, files in the private directory. Single books can be deleted with their files under **My books** while the plugin is active. To delete everything, remove both yourself. First check whether buyers are still entitled to downloads.
+Deactivating and deleting the plugin removes neither drafts nor book files. Drafts, templates and the notes of deleted books are in the database, files in the private directory. Single books can be deleted with their files under **My books** while the plugin is active. To delete everything, remove both yourself. First check whether buyers are still entitled to downloads.
 
 ## 10. Troubleshooting
 
 | Message or problem | What to do |
 |---|---|
-| “There is no private folder yet …” | The constant `PUBLILEAF_PRIVATE_DIR` is missing in `wp-config.php`. |
+| “There is no private folder yet …” | Choose **Create the folder** under **PubliLeaf → Setup**, or set `PUBLILEAF_PRIVATE_DIR` in `wp-config.php`. |
 | “The folder named in wp-config.php was not found …” | Create the directory and use its full path; do not use a symbolic link. |
 | “The folder is inside the website …” | Move the directory out of the web root and out of WordPress. |
 | “The folder is not protected correctly …” | Correct owner and permissions (0700). |
-| Stays at “… no web address may open it.” | `PUBLILEAF_VERIFIED_DIR` is missing or does not match the `realpath` exactly. |
+| Stays at “… no web address may open it.” | A folder that PubliLeaf created still has to be confirmed under **Setup**. Otherwise `PUBLILEAF_VERIFIED_DIR` is missing or does not match the `realpath` exactly. |
 | “The private folder belongs to another website …” | After a move, confirm under **PubliLeaf → Setup**. A copy of a website needs a directory of its own, see [Copy a website](#copy-a-website). If the message keeps coming back, the website address or `DB_HOST` differs between requests or on the command line, for example because `WP_HOME` is built from the request; set fixed values. |
 | The warning that the folder can be opened stays although the web server is fixed | PubliLeaf takes it back by itself only after it could fetch a test file from the uploads folder through the website address. If the uploads are protected or served from another host, check the folder yourself and choose **I have checked it** under **PubliLeaf → Setup**. The button appears when no address opens the folder. There is no button where the server answers those addresses with something else, such as a password prompt, “too many requests”, a server error or nothing at all. Then move the private directory to a new path. |
 | “Book files are removed only after …” | Confirm once under **PubliLeaf → Setup** that no other website uses the directory. |

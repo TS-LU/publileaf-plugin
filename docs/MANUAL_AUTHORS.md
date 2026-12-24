@@ -1,6 +1,6 @@
 # PubliLeaf manual for authors
 
-How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.3.0`.
+How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.4.0`.
 
 **Most important first:** everything you upload stays private. Only what is explicitly approved becomes public.
 
@@ -29,6 +29,8 @@ If PubliLeaf says **“Books cannot be uploaded yet”**, the setup is not finis
 Use **All**, **Not online yet** and **Online** to narrow the list, or search by **Title or author**.
 
 A book that readers cannot see can be put away: open the **⋯** button next to it and choose **Archive**. Nothing is deleted: it moves to **Archived**, where **Bring back** returns it. Publishing it, or putting its shop product on sale, brings it back by itself.
+
+Your book files may take a certain amount of space, usually 5 GB. When little of it is left, **My books** says so. Earlier files of a book count too. Delete a book you no longer need, or ask the person who manages the website for more space.
 
 ## Delete a book
 

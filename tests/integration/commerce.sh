@@ -38,6 +38,8 @@ cleanup() {
     rm -r -- "$scratch"
 }
 trap cleanup EXIT
+# Most checks are a bare test or grep. Say which one failed.
+trap 'printf "commerce.sh: check failed at line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 mkdir -m 700 "$scratch/private"
 private=$(php -r 'echo realpath($argv[1]);' "$scratch/private")
 wp_site config set PUBLILEAF_PRIVATE_DIR "$private"
@@ -130,6 +132,29 @@ curl -fsS -b "$sell_cookie" "$sell_url" -o "$scratch/body"
 grep -q 'name="publileaf_price"[^>]*value="4[.,]90"' "$scratch/body"
 printf 'PASS a book goes on sale from the assistant\n'
 wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/buyer-help.php"
+
+# After a move the setup points the products at the files in the new folder.
+relink() { PUBLILEAF_RELINK_STEP="$1" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/relink-setup.php"; }
+setup_url="$origin/wp-admin/admin.php?page=publileaf-hosting"
+relink break >/dev/null
+curl -fsS -b "$sell_cookie" "$setup_url" -o "$scratch/body"
+relink_nonce=$(python3 -c '
+import re, sys
+form = re.search(r"value=\"publileaf_relink\".*?name=\"_wpnonce\" value=\"([^\"]+)\"", open(sys.argv[1]).read(), re.S)
+print(form.group(1) if form else "")' "$scratch/body")
+[[ -n "$relink_nonce" ]] || { echo 'The setup does not offer to repair the downloads.' >&2; exit 1; }
+[[ "$(curl -sS -b "$sell_cookie" -o /dev/null -w '%{http_code}' -d action=publileaf_relink "$origin/wp-admin/admin-post.php")" == 403 ]]
+[[ "$(relink check)" == '1 stale' ]]
+relink hide
+[[ "$(curl -sS -b "$sell_cookie" -o /dev/null -w '%{redirect_url}' -d action=publileaf_relink -d "_wpnonce=$relink_nonce" "$origin/wp-admin/admin-post.php")" == *publileaf_relinked=files ]]
+[[ "$(relink check)" == '1 stale' ]]
+relink show
+[[ "$(curl -sS -b "$sell_cookie" -o /dev/null -w '%{http_code}' -d action=publileaf_relink -d "_wpnonce=$relink_nonce" "$origin/wp-admin/admin-post.php")" == 303 ]]
+[[ "$(relink check)" == '0 stale' ]]
+curl -fsS -b "$sell_cookie" "$setup_url" -o "$scratch/body"
+if grep -q 'publileaf_relink' "$scratch/body"; then echo 'The setup still offers the repair.' >&2; exit 1; fi
+printf 'PASS the setup repairs download paths after a move\n'
+
 bash "$repo_dir/tests/integration/reservations.sh" "$site" setup_admin
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" bash "$repo_dir/tests/integration/copy-links.sh" "$site" setup_admin
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" bash "$repo_dir/tests/integration/preorders.sh" "$site" setup_admin
@@ -163,6 +188,16 @@ verify_bundle_downloads() {
     done
 }
 
+left_copies() { find "$private" -name 'watermarked-*'; }
+no_left_copies() {
+    local left
+    left=$(left_copies)
+    if [[ -n "$left" ]]; then
+        printf 'Marked copies stayed in the private folder:\n%s\n' "$left" >&2
+        exit 1
+    fi
+}
+
 # Eight requests at once for a file with two downloads: two get it. A second server with
 # several workers answers them, in its own process group so that all of its workers can be stopped.
 verify_parallel_downloads() {
@@ -177,7 +212,10 @@ verify_parallel_downloads() {
         requests+=($!)
     done
     wait "${requests[@]}"
+    # Stopped too early, a worker could not remove its copy any more. What stays is a fault all the same.
+    for _ in $(seq 50); do [[ -n "$(left_copies)" ]] || break; sleep 0.1; done
     kill -- "-$workers"
+    no_left_copies
     if [[ "$(cat "$scratch"/parallel.[1-8] | grep -c '^200$')" != 2 ]]; then
         echo "Parallel requests passed the download limit: $(cat "$scratch"/parallel.[1-8] | tr '\n' ' ')" >&2
         exit 1
@@ -230,7 +268,7 @@ PY
     fixture copy-failure
     download_status 403 "$(json_value "$scratch/mark.json" spent)"
     ! grep -aq '^PK' "$scratch/body"
-    test -z "$(find "$private" -name 'watermarked-*')"
+    no_left_copies
 }
 
 verify_checkout_order() {
@@ -375,7 +413,7 @@ for hpos in no yes; do
     download_status 200 "$paid"
     cmp "$scratch/fixtures/reflowable.epub" "$scratch/body"
     kept=$(PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" PUBLILEAF_DELETION_STEP=sold \
-        wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/deletion-shop.php")
+        wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/deletion-shop.php") || { printf '%s\n' "$kept" >&2; exit 1; }
     download_status 200 "$kept"
     cmp "$scratch/fixtures/reflowable.epub" "$scratch/body"
     PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" PUBLILEAF_DELETION_STEP=unsold \

@@ -286,6 +286,8 @@ check_foundation( "$host/home/$name" === PubliLeaf\Admin\example_folder( "$host/
 check_foundation( "$host/sites/$name" === PubliLeaf\Admin\example_folder( "$host/sites/main.example/addon.example" ), 'a folder with a start page counts as a website' );
 check_foundation( "$host/sites/$name" === PubliLeaf\Admin\example_folder( "$host/sites/main.example/clients/public_html" ), 'a website further up counts as well' );
 check_foundation( "$host/plain/$name" === PubliLeaf\Admin\example_folder( "$host/plain/site.example/" ), 'otherwise the folder next to the web root is suggested' );
+check_foundation( "/home/deploy/app/$name" === PubliLeaf\Admin\example_folder( '/home/deploy/app/releases/45/public' )
+	&& "/srv/shop/$name" === PubliLeaf\Admin\example_folder( '/srv/shop/releases/20261224' ), 'a folder that goes with an old release is never suggested' );
 check_foundation( "/var/lib/$name" === PubliLeaf\Admin\example_folder( '/var/www/html' ), 'a server of its own gets the documented place' );
 check_foundation( "/var/www/vhosts/a.example/$name" === PubliLeaf\Admin\example_folder( '/var/www/vhosts/a.example/httpdocs' )
 	&& "/var/www/clients/client1/web1/$name" === PubliLeaf\Admin\example_folder( '/var/www/clients/client1/web1/web' ), 'hosting panels keep the folder with the customer' );

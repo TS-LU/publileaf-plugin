@@ -13,6 +13,7 @@ namespace PubliLeaf\Commerce;
 
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
+use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,7 +55,7 @@ function private_file( string $file ): bool {
 	if ( preg_match( '#site-\d+-book-\d+[/\\\\]#i', $path ) ) {
 		return true;
 	}
-	$root = defined( 'PUBLILEAF_PRIVATE_DIR' ) ? realpath( (string) PUBLILEAF_PRIVATE_DIR ) : false;
+	$root = '' !== Storage\configured_folder() ? realpath( Storage\configured_folder() ) : false;
 	$real = false === $root ? false : realpath( $path );
 	return false !== $real && str_starts_with( wp_normalize_path( $real ), rtrim( wp_normalize_path( $root ), '/' ) . '/' );
 }

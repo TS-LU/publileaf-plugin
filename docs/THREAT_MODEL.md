@@ -60,7 +60,11 @@ Written from the code of `main` on 2026-12-22 and updated for the changes up to 
 
 ## Storage check: what it proves
 
-The plugin checks the path and the permissions, and on **Setup** it asks the website's own addresses for a test file. This can only block: it does not try other domains, aliases, redirects, a second virtual host or a CDN origin. A directory counts as ready only when an administrator also sets `PUBLILEAF_VERIFIED_DIR` to the same real path after their own test. So readiness stays an attestation, so check the folder yourself after a move, a restore or a server change. PubliLeaf also tries it before the first upload at a new place.
+The plugin checks the path and the permissions, and on **Setup** it asks the website's own addresses for a test file. This can only block: it does not try other domains, aliases, redirects, a second virtual host or a CDN origin. A directory counts as ready only when an administrator also sets `PUBLILEAF_VERIFIED_DIR` to the same real path after their own test, or, for a folder that PubliLeaf created itself, confirms it on **Setup**. So readiness stays an attestation, so check the folder yourself after a move, a restore or a server change. PubliLeaf also tries it before the first upload at a new place.
+
+## A folder that PubliLeaf creates
+
+Setup can create the private folder and keep its path in the database (`publileaf_storage_folder`). Only an administrator (on a network a network administrator) can start this, with a nonce. The path is PubliLeaf's own suggestion and never part of the request. It creates one folder with mode `0700`, follows no link, changes no folder that exists, and takes only an empty one or this website's own. The checks above apply on every use. `PUBLILEAF_PRIVATE_DIR` in `wp-config.php` always wins. What remains: whoever can write to the database can name another folder that meets the checks. Such a person already controls the website; to rule it out, set both constants.
 
 ## Data that stays
 

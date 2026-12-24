@@ -188,6 +188,93 @@ function selected_release( int $book_id, array $edition, array $additional ): ar
 }
 
 /**
+ * Every product that sells book files.
+ *
+ * @return int[]
+ */
+function release_products(): array {
+	return get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future', 'trash' ),
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+			// Runs only for the setup screen and for an operator.
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_key'       => RELEASE_META,
+		)
+	);
+}
+
+/**
+ * The products whose files are named in another folder than the present one. Reads no book file.
+ *
+ * @return int[]
+ */
+function stale_products(): array {
+	$folder = Storage\verified_directory();
+	if ( null === $folder || ! available() ) {
+		return array();
+	}
+	$folder = trailingslashit( wp_normalize_path( $folder ) );
+	$stale  = array();
+	$ids    = release_products();
+	// One query for all of them instead of loading every product.
+	update_meta_cache( 'post', $ids );
+	foreach ( $ids as $id ) {
+		$record    = get_post_meta( $id, RELEASE_META, true );
+		$downloads = get_post_meta( $id, '_downloadable_files', true );
+		// What still waits for its file gets the right path with the file.
+		if ( ! is_array( $record ) || ! is_array( $downloads ) || 'trash' === get_post_status( $id ) || awaits_file( $id, $record ) ) {
+			continue;
+		}
+		try {
+			$files = release_files( $record );
+		} catch ( Import\Epub_Error ) {
+			continue;
+		}
+		foreach ( array_intersect_key( $downloads, $files ) as $file ) {
+			if ( ! str_starts_with( wp_normalize_path( (string) ( $file['file'] ?? '' ) ), $folder ) ) {
+				$stale[] = $id;
+				break;
+			}
+		}
+	}
+	return $stale;
+}
+
+/**
+ * Repair the products that stale_products() names, for as long as a web request may take.
+ *
+ * Only these are read, so the next call goes on where this one stopped.
+ *
+ * @param int $seconds No further product is begun after this time.
+ * @return string 'all', 'more' if time ran out, 'approve' if WooCommerce does not allow the folder, or 'files'.
+ */
+function relink_stale( int $seconds ): string {
+	$end    = microtime( true ) + $seconds;
+	$done   = 0;
+	$result = 'all';
+	foreach ( stale_products() as $id ) {
+		if ( microtime( true ) >= $end ) {
+			// Without progress, the reason helps more than another try.
+			return $done || 'all' === $result ? 'more' : $result;
+		}
+		try {
+			relink_product( $id, false );
+			++$done;
+		} catch ( \Exception $error ) {
+			if ( 'approve' !== $result ) {
+				$result = 'directory_unapproved' === $error->getMessage() ? 'approve' : 'files';
+			}
+		}
+	}
+	return $result;
+}
+
+/**
  * The value that names one choice of files: the digest of a single file, otherwise a checksum of all.
  *
  * @param array $assets Digests by format, from selected_release().
@@ -239,21 +326,8 @@ function relink_downloads( bool $dry_run ): array {
 	if ( ! available() ) {
 		throw new Import\Epub_Error( 'woocommerce_unavailable' );
 	}
-	$products = get_posts(
-		array(
-			'post_type'      => 'product',
-			'post_status'    => array( 'draft', 'pending', 'publish', 'private', 'future', 'trash' ),
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'orderby'        => 'ID',
-			'order'          => 'ASC',
-			// Runs only when an operator asks for it.
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-			'meta_key'       => RELEASE_META,
-		)
-	);
 	$results = array();
-	foreach ( $products as $id ) {
+	foreach ( release_products() as $id ) {
 		try {
 			$results[ $id ] = relink_product( $id, $dry_run );
 		} catch ( \Exception $error ) {

@@ -166,6 +166,13 @@ remove_filter( 'image_editor_output_format', $convert );
 $picture = Catalogue\shop_picture( $jpeg_book );
 assert_import( 1 === preg_match( '/\A[a-f0-9]{64}\.shop\.jpg\z/', basename( $picture ) ) && "\xFF\xD8" === file_get_contents( $picture, false, null, 0, 2 ), 'The shop picture is no JPEG named after its content.' );
 
+// The picture is only a help, so it leaves the last free space alone. The import goes on without it.
+$reserve = static fn(): int => PHP_INT_MAX;
+add_filter( 'publileaf_disk_reserve', $reserve );
+$full_book = Commerce\import_product( import_fixture_product( 'Synthetic Full Book', array(), import_picture( 'shop-four' ) )->get_id() )['book'];
+remove_filter( 'publileaf_disk_reserve', $reserve );
+assert_import( $full_book > 0 && '' === Catalogue\shop_picture( $full_book ), 'The shop picture took the last free space.' );
+
 // An address of the uploads folder with the other scheme and encoded characters is still the file.
 copy( $epub, $uploads . '/woocommerce_uploads/shop import two.epub' );
 $address = set_url_scheme( wp_get_upload_dir()['baseurl'], 'https' ) . '/woocommerce_uploads/shop%20import%20two.epub';
@@ -200,6 +207,24 @@ Import\with_edition_lock(
 $result = Commerce\import_product( $kept->get_id() );
 assert_import( $half === $result['book'] && $mine === Import\edition( $half )['digest'], 'The import replaced a file that was uploaded later.' );
 assert_import( array( 'shop-import.epub' ) === $result['skipped'], 'The shop file that was left out is not named.' );
+
+// An account with a storage limit takes its turn, so that an upload at the same time cannot use the same space.
+$limited = wp_insert_user( array( 'user_login' => 'shop_limited', 'user_pass' => wp_generate_password(), 'role' => 'shop_manager' ) );
+( new WP_User( $limited ) )->add_cap( Catalogue\EDIT_BOOKS );
+$turn = import_fixture_product( 'Synthetic Turn Book', array( $epub ), import_picture( 'shop-five' ) );
+wp_set_current_user( $limited );
+$taken = null;
+$watch = static function ( array $editors ) use ( $limited, &$taken ): array {
+	$other = fopen( realpath( PUBLILEAF_PRIVATE_DIR ) . '/site-' . get_current_blog_id() . '-user-' . $limited . '.lock', 'c' );
+	$taken = ! flock( $other, LOCK_EX | LOCK_NB );
+	fclose( $other );
+	return $editors;
+};
+add_filter( 'wp_image_editors', $watch );
+$result = Commerce\import_product( $turn->get_id() );
+remove_filter( 'wp_image_editors', $watch );
+assert_import( true === $taken && array() === $result['skipped'], 'An import does not take the turn of its account.' );
+wp_set_current_user( get_user_by( 'login', 'setup_admin' )->ID );
 
 // A half-made draft that went online meanwhile is finished only by whoever may publish.
 $online = import_fixture_product( 'Synthetic Online Book' );

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # PubliLeaf on disposable web server, PHP and database combinations (Docker).
 #
-# Runs on demand, not in CI. Every container, network and volume it creates
-# carries the prefix publileaf-hosts and is removed again.
+# Runs on demand and in the "Hosting checks" workflow before a release, not on every pull request. Every container, network and volume it creates
+# carries the prefix publileaf-hosts (or PUBLILEAF_HOST_PREFIX) and is removed again.
 #
 # Usage: hosts.sh PUBLILEAF_ZIP WOOCOMMERCE_ZIP WP_CLI_PHAR [CELL...]
 # PUBLILEAF_HOST_PORT sets the loopback port (default 8813).
@@ -16,12 +16,14 @@ shift 3
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 port=${PUBLILEAF_HOST_PORT:-8813}
 origin="http://127.0.0.1:$port"
-prefix=publileaf-hosts
+prefix=${PUBLILEAF_HOST_PREFIX:-publileaf-hosts}
+[[ "$prefix" =~ ^[a-z0-9-]+$ ]]
 db_password=disposable-test-database
 private=/var/publileaf-private
 nginx_image=nginx:1.30
 
 # name | web server | PHP | WordPress | database image | required or info
+# "network" is one WordPress network with two sites, "full-disk" has its private folder on a disk of 3 MB.
 # "info" cells are below the plugin's declared minimums. They lift the header
 # check in a copy of the ZIP and never fail the run.
 cells=(
@@ -34,6 +36,8 @@ cells=(
     'php86|apache|8.6|7.2|mariadb:10.11.14|required'
     'php82|apache|8.2|7.2|mariadb:10.11.14|info'
     'wp71|apache|8.3|7.1|mariadb:10.11.14|info'
+    'network|apache|8.3|7.2|mariadb:10.11.14|network'
+    'full-disk|apache|8.3|7.2|mariadb:10.11.14|full-disk'
     # Time and memory with books at the upper limits; runs only when named.
     'limits|apache|8.3|7.2|mariadb:10.11.14|measure'
 )
@@ -85,7 +89,7 @@ server {
         try_files $uri =404;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass publileaf-hosts-web:9000;
+        fastcgi_pass HOST_PREFIX-web:9000;
     }
 }
 NGINX
@@ -96,7 +100,7 @@ server {
     listen 80;
     client_max_body_size 128m;
     location / {
-        proxy_pass http://publileaf-hosts-web:80;
+        proxy_pass http://HOST_PREFIX-web:80;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -107,6 +111,7 @@ server {
     }
 }
 NGINX
+sed -i "s/HOST_PREFIX/$prefix/" "$work/fpm.conf" "$work/proxy.conf"
 chmod 644 "$work/fpm.conf" "$work/proxy.conf"
 
 x() {
@@ -147,20 +152,29 @@ lifted_zip() {
     echo "$work/lifted/publileaf.zip"
 }
 
+no_errors_logged() {
+    if docker exec "$prefix-web" sh -c 'test -f /var/www/html/wp-content/debug.log && grep -E "PHP (Fatal|Parse)|PHP (Warning|Deprecated|Notice).*publileaf" /var/www/html/wp-content/debug.log'; then
+        echo 'PubliLeaf wrote errors to the debug log.' >&2
+        return 1
+    fi
+}
+
 check_host() {
-    local server=$1 php=$2 wordpress=$3 database=$4 zip=$5 kind=$6 variant=apache publish=()
+    local server=$1 php=$2 wordpress=$3 database=$4 zip=$5 kind=$6 variant=apache publish=() disk=()
     [[ "$server" == nginx ]] && variant=fpm
     [[ "$server" == apache ]] && publish=(-p "127.0.0.1:$port:80")
+    # 33 is www-data in these images.
+    [[ "$kind" == full-disk ]] && disk=(--tmpfs "$private:size=3m,mode=0700,uid=33,gid=33")
 
     remove_containers
     rm -f "$work/cover.first"
     docker network create "$prefix" >/dev/null
     docker volume create "$prefix-www" >/dev/null
-    docker run -d --name "$prefix-db" --network "$prefix" \
+    docker run -d --label publileaf-ci --name "$prefix-db" --network "$prefix" \
         -e MARIADB_DATABASE=wordpress -e MARIADB_ROOT_PASSWORD="$db_password" \
         -e MYSQL_DATABASE=wordpress -e MYSQL_ROOT_PASSWORD="$db_password" "$database" >/dev/null
     wait_for database_ready
-    docker run -d --name "$prefix-web" --network "$prefix" ${publish[@]+"${publish[@]}"} \
+    docker run -d --label publileaf-ci --name "$prefix-web" --network "$prefix" ${publish[@]+"${publish[@]}"} ${disk[@]+"${disk[@]}"} \
         -e WORDPRESS_DB_HOST="$prefix-db" -e WORDPRESS_DB_USER=root \
         -e WORDPRESS_DB_PASSWORD="$db_password" -e WORDPRESS_DB_NAME=wordpress \
         -v "$prefix-www:/var/www/html" \
@@ -170,10 +184,10 @@ check_host() {
         "wordpress:$wordpress-php$php-$variant" >/dev/null
     wait_for files_ready
     if [[ "$server" == nginx ]]; then
-        docker run -d --name "$prefix-proxy" --network "$prefix" -p "127.0.0.1:$port:80" \
+        docker run -d --label publileaf-ci --name "$prefix-proxy" --network "$prefix" -p "127.0.0.1:$port:80" \
             -v "$prefix-www:/var/www/html:ro" -v "$work/fpm.conf:/etc/nginx/conf.d/default.conf:ro" "$nginx_image" >/dev/null
     elif [[ "$server" == proxy ]]; then
-        docker run -d --name "$prefix-proxy" --network "$prefix" -p "127.0.0.1:$port:80" \
+        docker run -d --label publileaf-ci --name "$prefix-proxy" --network "$prefix" -p "127.0.0.1:$port:80" \
             -v "$work/proxy.conf:/etc/nginx/conf.d/default.conf:ro" "$nginx_image" >/dev/null
     fi
     wait_for curl -fsS -o /dev/null "$origin/wp-admin/install.php"
@@ -185,9 +199,20 @@ check_host() {
     x config set WP_DEBUG true --raw --quiet
     x config set WP_DEBUG_DISPLAY false --raw --quiet
     x config set WP_DEBUG_LOG true --raw --quiet
+    if [[ "$kind" == network ]]; then
+        check_network
+        no_errors_logged
+        return
+    fi
     docker exec "$prefix-web" install -d -m 700 -o www-data -g www-data "$private"
     x config set PUBLILEAF_PRIVATE_DIR "$private" --quiet
     x config set PUBLILEAF_VERIFIED_DIR "$private" --quiet
+    if [[ "$kind" == full-disk ]]; then
+        x plugin install /zips/publileaf.zip --activate --quiet
+        x --user=host_admin eval-file /repo/tests/integration/full-disk.php /fixtures
+        no_errors_logged
+        return
+    fi
     x plugin install /zips/woocommerce.zip --activate --quiet
     x plugin install /zips/publileaf.zip --activate --quiet
     if [[ "$kind" == measure ]]; then
@@ -216,10 +241,28 @@ check_host() {
     [[ "$(curl -fsS "$origin/?publileaf_status=1")" == overlap\ * ]]
     expect 404 "$(address cover)"
 
-    if docker exec "$prefix-web" sh -c 'test -f /var/www/html/wp-content/debug.log && grep -E "PHP (Fatal|Parse)|publileaf.*(Warning|Deprecated|Notice)" /var/www/html/wp-content/debug.log'; then
-        echo 'PubliLeaf wrote errors to the debug log.' >&2
+    no_errors_logged
+}
+
+# Two sites of one network share the private folder that PubliLeaf makes itself.
+check_network() {
+    local first second
+    x core multisite-convert --title='PubliLeaf network' --quiet
+    first=$(x site list --field=url | head -1)
+    second=$(x site create --slug=second --porcelain)
+    second=$(x site list --site__in="$second" --field=url)
+    x plugin install /zips/publileaf.zip --quiet
+    if x plugin activate publileaf --network >/dev/null 2>&1; then
+        echo 'PubliLeaf was activated for the whole network at once.' >&2
         return 1
     fi
+    x --url="$first" plugin activate publileaf --quiet
+    x --url="$second" plugin activate publileaf --quiet
+    # The folder lies where www-data may write, as the home of a hosting account does.
+    docker exec "$prefix-web" sh -c 'chown www-data /var'
+    x --url="$first" --user=host_admin eval-file /repo/tests/integration/network.php /fixtures create
+    x --url="$first" --user=host_admin eval-file /repo/tests/integration/network.php /fixtures book
+    x --url="$second" --user=host_admin eval-file /repo/tests/integration/network.php /fixtures book
 }
 
 # One heavy operation in its own process, with the PHP web defaults.
@@ -286,6 +329,12 @@ proxy_never_serves_withdrawn_content() {
 
 selected=("$@")
 failed=()
+for name in ${selected[@]+"${selected[@]}"}; do
+    if [[ " $(printf '%s\n' "${cells[@]}" | cut -d'|' -f1 | tr '\n' ' ')" != *" $name "* ]]; then
+        echo "There is no host named $name." >&2
+        exit 1
+    fi
+done
 for cell in "${cells[@]}"; do
     IFS='|' read -r name server php wordpress database kind <<<"$cell"
     if ((${#selected[@]})) && [[ " ${selected[*]} " != *" $name "* ]]; then

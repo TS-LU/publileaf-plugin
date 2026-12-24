@@ -247,6 +247,7 @@ function render_library(): void {
 		<?php render_edition( $book_id ); ?>
 		<?php render_public_cover( $book_id ); ?>
 		<?php render_book_commerce( $book_id ); ?>
+		<?php render_book_history( $book_id ); ?>
 		<?php render_reservation_settings( $book_id ); ?>
 		<?php render_delete_link( $book_id ); ?>
 	</div>
@@ -293,12 +294,14 @@ function render_library_list( int $page, bool $saved, string $error ): void {
 			<div class="notice notice-success"><p><?php esc_html_e( 'The book and its files were deleted.', 'publileaf' ); ?></p></div>
 		<?php endif; ?>
 		<?php render_archive_notice(); ?>
+		<?php render_account_usage(); ?>
 		<?php render_book_list( $page, requested_book_filter(), requested_book_search() ); ?>
 		<p class="description"><?php esc_html_e( 'Your files stay private. Readers only see what has been approved.', 'publileaf' ); ?></p>
 		<details class="publileaf-title-only">
 			<summary><?php esc_html_e( 'Create a draft without a file', 'publileaf' ); ?></summary>
 			<?php render_book_title_form( null ); ?>
 		</details>
+		<?php render_deleted_books(); ?>
 	</div>
 	<?php
 }

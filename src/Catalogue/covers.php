@@ -161,21 +161,27 @@ function approve_cover( int $book_id, string $expected, string $alt, int $page =
 			if ( ! $size ) {
 				throw new Import\Epub_Error( 'invalid_image' );
 			}
-			$temp = Storage\temporary_file( $directory, 'cover-' );
-			if ( false === $temp ) {
-				throw new Import\Epub_Error( 'cover_save_failed' );
-			}
-			try {
-				if ( dirname( $temp ) !== $directory || strlen( $jpeg ) !== file_put_contents( $temp, $jpeg )
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-					|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
-					throw new Import\Epub_Error( 'cover_save_failed' );
+			Storage\with_room(
+				$path,
+				strlen( $jpeg ),
+				static function () use ( $directory, $path, $jpeg ): void {
+					$temp = Storage\temporary_file( $directory, 'cover-' );
+					if ( false === $temp ) {
+						throw new Import\Epub_Error( 'cover_save_failed' );
+					}
+					try {
+						if ( dirname( $temp ) !== $directory || strlen( $jpeg ) !== file_put_contents( $temp, $jpeg )
+							// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+							|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
+							throw new Import\Epub_Error( 'cover_save_failed' );
+						}
+					} finally {
+						if ( is_file( $temp ) ) {
+							wp_delete_file( $temp );
+						}
+					}
 				}
-			} finally {
-				if ( is_file( $temp ) ) {
-					wp_delete_file( $temp );
-				}
-			}
+			);
 
 			$public = array(
 				'digest'   => $expected,
@@ -355,7 +361,10 @@ function smaller_cover( int $id, array $cover, int $width ): string {
 function keep_derived_picture( string $path, string $bytes, string $prefix ): void {
 	$directory = dirname( $path );
 	// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
-	$temp = 'foreign' !== Storage\owner_state( dirname( $directory ) ) ? @tempnam( $directory, $prefix ) : false;
+	// Without room for it, the picture is made anew for every request.
+	$free = Storage\free_disk_space();
+	$room = null === $free || $free - strlen( $bytes ) >= Storage\disk_reserve();
+	$temp = $room && 'foreign' !== Storage\owner_state( dirname( $directory ) ) ? @tempnam( $directory, $prefix ) : false;
 	if ( $temp ) {
 		if ( dirname( $temp ) !== $directory || strlen( $bytes ) !== file_put_contents( $temp, $bytes )
 			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {

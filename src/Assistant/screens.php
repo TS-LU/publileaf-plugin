@@ -837,13 +837,15 @@ function render_peek( array $unit ): void {
 	$address = $epub
 		? page_preview_url( $unit['book'], $unit['digest'], $unit['position'] )
 		: Admin\private_cover_url( $unit['book'], $unit['digest'], $unit['position'] );
+	// The first words are part of what the link shows, so they belong to its name as well.
+	$words = $text && ! $unit['pictured'] && '' !== $unit['excerpt'];
 	printf(
-		'<a class="pla-peek%1$s" href="%2$s" target="_blank" data-peek="%3$s" data-name="%4$s" aria-label="%5$s">',
+		'<a class="pla-peek%1$s" href="%2$s" target="_blank" data-peek="%3$s" data-name="%4$s"%5$s>',
 		$text ? ' is-text' : '',
 		esc_url( $address ),
 		$text ? 'frame' : 'image',
 		esc_attr( $unit['name'] ),
-		esc_attr( $label )
+		$words ? '' : ' aria-label="' . esc_attr( $label ) . '"'
 	);
 	if ( ! $text ) {
 		printf( '<img src="%s" alt="" loading="lazy" decoding="async">', esc_url( $address ) );
@@ -856,7 +858,11 @@ function render_peek( array $unit ): void {
 			esc_html( $unit['excerpt'] )
 		);
 	}
-	printf( '<span class="pla-peek-open">%s</span></a>', esc_html__( 'Preview', 'publileaf' ) );
+	printf(
+		' <span class="pla-peek-open">%1$s%2$s</span></a>',
+		esc_html__( 'Preview', 'publileaf' ),
+		$words ? '<span class="pla-hidden-text">: ' . esc_html( $unit['name'] ) . '</span>' : ''
+	);
 }
 
 /**

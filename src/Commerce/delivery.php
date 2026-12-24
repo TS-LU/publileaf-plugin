@@ -12,6 +12,7 @@
 namespace PubliLeaf\Commerce;
 
 use PubliLeaf\Import;
+use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -791,7 +792,10 @@ function tell_unsent_mails(): void {
 }
 
 /**
- * Why a book that is out cannot be delivered: its product is 'gone', it has 'no_file' yet, 'moved' when its path can be repaired, otherwise 'broken'.
+ * Why a book that is out cannot be delivered.
+ *
+ * Its product is 'gone', it has 'no_file' yet, there is 'no_folder' to look in, WooCommerce has the folder 'unapproved',
+ * it was 'moved' and its path can be repaired, or it is 'broken'.
  *
  * @param int $product_id Product.
  */
@@ -804,30 +808,54 @@ function missing_cause( int $product_id ): string {
 	if ( is_array( $record ) && awaits_file( $product_id, $record ) ) {
 		return 'no_file';
 	}
+	// Without the folder every file looks lost.
+	if ( null === Storage\verified_directory() ) {
+		return 'no_folder';
+	}
 	try {
 		return 'outdated' === relink_product( $product_id, true ) ? 'moved' : 'broken';
 	} catch ( Import\Epub_Error $error ) {
-		return 'directory_unapproved' === $error->getMessage() ? 'moved' : 'broken';
+		if ( 'directory_unapproved' !== $error->getMessage() ) {
+			return 'broken';
+		}
+		// Setup has the button for the repair only where there is something to repair.
+		return in_array( $product_id, stale_products(), true ) ? 'moved' : 'unapproved';
 	}
 }
 
 /**
- * Tell the shop once about files that are missing although the day has come.
+ * Tell the shop once about files that are missing although the day has come. What a missing folder hides is told after it.
  *
  * @param array<string, string> $missing Titles by product and day, see deliver_order().
  */
 function tell_missing_files( array $missing ): void {
 	$known = (array) get_option( FILE_ALERTS, array() );
 	$new   = array_diff_key( $missing, array_flip( $known ) );
+	// A product that has its file already never takes another one, so the shop needs other advice.
+	$causes = array();
+	$told   = array();
+	foreach ( $new as $key => $title ) {
+		$cause = missing_cause( (int) $key );
+		$note  = 'no_folder' === $cause ? $key . '|no_folder' : $key;
+		if ( in_array( $note, $known, true ) ) {
+			unset( $new[ $key ] );
+			continue;
+		}
+		$causes[ $cause ][] = $title;
+		$told[]             = $note;
+	}
 	if ( ! $new ) {
 		return;
 	}
-	// A product that has its file already never takes another one, so the shop needs other advice.
-	$causes = array();
-	foreach ( $new as $key => $title ) {
-		$causes[ missing_cause( (int) $key ) ][] = $title;
-	}
 	$advice = array();
+	if ( isset( $causes['no_folder'] ) ) {
+		$advice[] = __( 'PubliLeaf cannot use the private folder with the files of these books, for example after a move of the website:', 'publileaf' ) . "\n\n- " . implode( "\n- ", array_unique( $causes['no_folder'] ) );
+		$advice[] = __( 'Please do not refund these orders yet. Ask the person who manages this website to open PubliLeaf → Setup and set up the private folder there. If something is still missing after that, you get another email.', 'publileaf' );
+	}
+	if ( isset( $causes['unapproved'] ) ) {
+		$advice[] = __( 'WooCommerce does not allow downloads from the private folder with the files of these books:', 'publileaf' ) . "\n\n- " . implode( "\n- ", array_unique( $causes['unapproved'] ) );
+		$advice[] = __( 'Ask the person who manages this website to approve the private folder in WooCommerce. PubliLeaf → Setup shows how.', 'publileaf' );
+	}
 	if ( isset( $causes['no_file'] ) ) {
 		$advice[] = __( 'Has a book no file yet? Give it its file, or set a new day. If its page was taken off the website, show it again first.', 'publileaf' );
 	}
@@ -837,7 +865,7 @@ function tell_missing_files( array $missing ): void {
 	}
 	if ( isset( $causes['moved'] ) ) {
 		$advice[] = __( 'These books have a file that cannot be downloaded, for example after a move of the website:', 'publileaf' ) . "\n\n- " . implode( "\n- ", array_unique( $causes['moved'] ) );
-		$advice[] = __( 'Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then run “wp publileaf relink-downloads”.', 'publileaf' );
+		$advice[] = __( 'Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then choose “Repair the downloads” under PubliLeaf → Setup.', 'publileaf' );
 	}
 	if ( isset( $causes['broken'] ) ) {
 		$advice[] = __( 'These books have their file, but it was changed or is gone, or their product was changed:', 'publileaf' ) . "\n\n- " . implode( "\n- ", array_unique( $causes['broken'] ) );
@@ -852,7 +880,7 @@ function tell_missing_files( array $missing ): void {
 		. implode( "\n\n", $advice ) . "\n"
 		. admin_url( 'admin.php?page=publileaf-preorders' );
 	if ( wp_mail( (string) get_option( 'admin_email' ), __( 'Preorders cannot be delivered', 'publileaf' ), $text ) ) {
-		update_option( FILE_ALERTS, array_slice( array( ...$known, ...array_keys( $new ) ), -500 ), false );
+		update_option( FILE_ALERTS, array_slice( array( ...$known, ...$told ), -500 ), false );
 	}
 }
 

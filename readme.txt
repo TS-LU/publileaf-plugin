@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -50,8 +50,8 @@ The script bin/vendor-pdfjs.sh in the PubliLeaf source repository downloads the 
 PubliLeaf needs the PHP extensions ZIP, DOM and GD with FreeType.
 
 1. Upload the ZIP under Plugins, Add Plugin, Upload Plugin, and activate it.
-2. Create a folder outside the web root and set `PUBLILEAF_PRIVATE_DIR` in `wp-config.php`.
-3. Check that no web address opens the folder, then set `PUBLILEAF_VERIFIED_DIR` to the same path.
+2. Open PubliLeaf, Setup, and choose "Create the folder". It keeps your original book files outside the website.
+3. Confirm that no other domain shows this folder. If your host does not allow PubliLeaf to create it, Setup lists the steps for `wp-config.php`.
 4. Open PubliLeaf, New book.
 
 PDF pages are prepared in the author's browser, or on a Linux server with Poppler, Bubblewrap and prlimit.
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.4.0 =
+Back up first. The book files of one account may now take 5 GB. Change this under Settings, General. Nothing that is already stored is removed.
+
 = 1.3.0 =
 Back up first. Preorders and the message to readers stay off until you switch them on. Both need scheduled tasks (WP-Cron) to run.
 
@@ -90,6 +93,15 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.4.0 =
+
+* Setup can make the private folder itself, without a change to wp-config.php.
+* After a move, Setup repairs the downloads of book products with one button.
+* A history per book: who changed the file, sent it for approval or put it online, and when.
+* A storage limit per account, 5 GB at first, and a reserve that always stays free on the disk.
+* Setup recommends a second step at sign-in for accounts that may approve books.
+* The sample reader allows only its own styles. A plugin that rewrites the HTML of whole pages must leave it out.
 
 = 1.3.0 =
 

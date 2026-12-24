@@ -98,7 +98,8 @@ function figure_tag( int $id, int $page, string $revision ): \Closure {
 function unavailable_sample(): never {
 	status_header( 404 );
 	header( 'Content-Type: text/html; charset=UTF-8' );
-	header( "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'self'" );
+	$style = '<style>:root{color-scheme:light dark}body{font:1.125rem/1.6 system-ui,sans-serif;padding:1rem}</style>';
+	header( "Content-Security-Policy: default-src 'none'; " . style_policy( $style ) . "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" );
 	$switched_locale = switch_to_locale( get_locale() );
 	$message         = __( 'This reading sample is not available.', 'publileaf' );
 
@@ -106,9 +107,10 @@ function unavailable_sample(): never {
 	$inline = in_array( filter_input( INPUT_GET, 'view' ), array( 'inline', 'overlay' ), true );
 	$link   = $inline ? '' : sprintf( '<p><a href="%s">%s</a></p>', esc_url( home_url( '/' ) ), esc_html__( 'Go to the website', 'publileaf' ) );
 	printf(
-		'<!doctype html><html %s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>:root{color-scheme:light dark}body{font:1.125rem/1.6 system-ui,sans-serif;padding:1rem}</style></head><body><main><p>%s</p>%s</main></body></html>',
+		'<!doctype html><html %s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title>%s</head><body><main><p>%s</p>%s</main></body></html>',
 		Localization\LUXEMBOURGISH === Localization\public_language() ? 'lang="lb-LU" dir="ltr"' : get_language_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed or escaped by WordPress.
 		esc_html( $message ),
+		$style, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed above.
 		esc_html( $message ),
 		$link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	);
@@ -172,11 +174,31 @@ function send_sample( mixed $id ): never {
 		$sample   = array( $section => $sample[ $section ] );
 	}
 
+	// The policy names each style by its content, so they are written before the headers.
+	ob_start();
+	?>
+	<style>
+		:root { color-scheme:light dark; }
+		body { background:Canvas; color:CanvasText; font:1.125rem/1.6 system-ui,sans-serif; margin:0; padding:1rem; overflow-wrap:anywhere; }
+		main { max-width:42rem; margin-inline:auto; }
+		img { display:block; max-width:100%; height:auto; }
+		nav { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-block:1rem; }
+		.publileaf-mark { display:inline-block; border:1px solid; margin:0; padding:0 .5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+	</style>
+	<?php
+	if ( ! $inline ) {
+		reader_style();
+	}
+	reader_theme_style();
+	?>
+	<?php
+	$styles = (string) ob_get_clean();
+
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	header( 'X-Frame-Options: ' . ( $inline || $overlay ? 'SAMEORIGIN' : 'DENY' ) );
 	// Only the standalone reader runs a script; the framed sample stays sandboxed without one.
 	$ancestors = $overlay ? "'self'" : "'none'";
-	header( "Content-Security-Policy: default-src 'none'; img-src 'self'" . policy_source( home_url() ) . "; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; " . ( $inline ? "frame-ancestors 'self'" : reader_script_policy() . "; frame-ancestors $ancestors" ) );
+	header( "Content-Security-Policy: default-src 'none'; img-src 'self'" . policy_source( home_url() ) . "; font-src 'self'; " . style_policy( $styles ) . "; base-uri 'none'; form-action 'none'; " . ( $inline ? "frame-ancestors 'self'" : reader_script_policy() . "; frame-ancestors $ancestors" ) );
 	if ( 'head' === sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		exit;
 	}
@@ -201,20 +223,7 @@ function send_sample( mixed $id ): never {
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?php echo esc_html( $listing ? $listing['title'] . ' – ' . $sample_of : $sample_of ); ?></title>
-	<style>
-		:root { color-scheme:light dark; }
-		body { background:Canvas; color:CanvasText; font:1.125rem/1.6 system-ui,sans-serif; margin:0; padding:1rem; overflow-wrap:anywhere; }
-		main { max-width:42rem; margin-inline:auto; }
-		img { display:block; max-width:100%; height:auto; }
-		nav { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-block:1rem; }
-		.publileaf-mark { display:inline-block; border:1px solid; margin:0; padding:0 .5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
-	</style>
-	<?php
-	if ( ! $inline ) {
-		reader_style();
-	}
-	reader_theme_style();
-	?>
+	<?php echo $styles; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Printed above by the reader itself. ?>
 </head>
 <body>
 	<main>

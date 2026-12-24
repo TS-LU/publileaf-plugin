@@ -53,21 +53,27 @@ function approve_sample( int $book_id, string $edition_digest, string $expected 
 			if ( is_link( $path ) ) {
 				throw new Import\Epub_Error( 'storage_unavailable' );
 			}
-			$temp = Storage\temporary_file( $directory, 'approved-sample-' );
-			if ( false === $temp ) {
-				throw new Import\Epub_Error( 'sample_save_failed' );
-			}
-			try {
-				if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-					|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
-					throw new Import\Epub_Error( 'sample_save_failed' );
+			Storage\with_room(
+				$path,
+				strlen( $json ),
+				static function () use ( $directory, $path, $json ): void {
+					$temp = Storage\temporary_file( $directory, 'approved-sample-' );
+					if ( false === $temp ) {
+						throw new Import\Epub_Error( 'sample_save_failed' );
+					}
+					try {
+						if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
+							// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+							|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
+							throw new Import\Epub_Error( 'sample_save_failed' );
+						}
+					} finally {
+						if ( is_file( $temp ) ) {
+							wp_delete_file( $temp );
+						}
+					}
 				}
-			} finally {
-				if ( is_file( $temp ) ) {
-					wp_delete_file( $temp );
-				}
-			}
+			);
 
 			$record   = array(
 				'revision' => $revision,

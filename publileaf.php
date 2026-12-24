@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,15 +20,17 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
 require_once __DIR__ . '/src/Storage/preflight.php';
+require_once __DIR__ . '/src/Storage/folder.php';
 require_once __DIR__ . '/src/Storage/temporary.php';
 require_once __DIR__ . '/src/Storage/checksum.php';
 require_once __DIR__ . '/src/Storage/probe.php';
 require_once __DIR__ . '/src/Storage/owner.php';
+require_once __DIR__ . '/src/Storage/allowance.php';
 require_once __DIR__ . '/src/Import/book-archive.php';
 require_once __DIR__ . '/src/Import/epub-inspector.php';
 require_once __DIR__ . '/src/Import/class-style-check.php';
@@ -58,6 +60,8 @@ require_once __DIR__ . '/src/Admin/messages.php';
 require_once __DIR__ . '/src/Admin/book-list.php';
 require_once __DIR__ . '/src/Admin/archive.php';
 require_once __DIR__ . '/src/Admin/setup.php';
+require_once __DIR__ . '/src/Admin/setup-folder.php';
+require_once __DIR__ . '/src/Admin/setup-downloads.php';
 require_once __DIR__ . '/src/Admin/support-report.php';
 require_once __DIR__ . '/src/Admin/help.php';
 require_once __DIR__ . '/src/Admin/privacy.php';
@@ -104,6 +108,10 @@ require_once __DIR__ . '/src/Commerce/consent.php';
 require_once __DIR__ . '/src/Commerce/admin-access.php';
 require_once __DIR__ . '/src/Catalogue/delete-book.php';
 require_once __DIR__ . '/src/Admin/delete-book.php';
+require_once __DIR__ . '/src/Catalogue/history.php';
+require_once __DIR__ . '/src/Admin/history.php';
+require_once __DIR__ . '/src/Admin/allowance.php';
+require_once __DIR__ . '/src/Admin/sign-in.php';
 add_filter( 'gettext_with_context_default', __NAMESPACE__ . '\\Catalogue\\translate_role_name', 10, 3 );
 add_action( 'transition_post_status', __NAMESPACE__ . '\\Catalogue\\note_off_sale', 10, 3 );
 add_action( 'transition_post_status', __NAMESPACE__ . '\\Catalogue\\note_on_sale', 10, 3 );
@@ -114,6 +122,13 @@ add_action( 'added_post_meta', __NAMESPACE__ . '\\Catalogue\\restore_worked_book
 add_action( 'updated_post_meta', __NAMESPACE__ . '\\Catalogue\\restore_worked_book', 10, 3 );
 add_action( 'admin_post_publileaf_delete_book', __NAMESPACE__ . '\\Admin\\handle_delete_book' );
 add_action( 'admin_post_publileaf_take_offline', __NAMESPACE__ . '\\Admin\\handle_take_offline' );
+foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $publileaf_change ) {
+	add_action( $publileaf_change, __NAMESPACE__ . '\\Catalogue\\note_book_change', 10, 3 );
+}
+add_action( 'added_post_meta', __NAMESPACE__ . '\\Catalogue\\note_first_file', 10, 4 );
+add_action( 'update_post_meta', __NAMESPACE__ . '\\Catalogue\\note_next_file', 10, 4 );
+add_action( 'before_delete_post', __NAMESPACE__ . '\\Catalogue\\begin_deletion', 10, 2 );
+add_action( 'after_delete_post', __NAMESPACE__ . '\\Catalogue\\note_deletion', 10, 2 );
 
 register_activation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\activate' );
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\deactivate' );
@@ -127,6 +142,7 @@ add_action(
 		load_plugin_textdomain( 'publileaf', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 		Localization\register_translation_hooks();
 		Catalogue\register_book_type();
+		Catalogue\register_deletion_type();
 		Embeds\register_snippet_type();
 		Embeds\register_appearance_style();
 		Embeds\register_blocks();
@@ -155,7 +171,11 @@ add_action( 'admin_notices', __NAMESPACE__ . '\\Admin\\render_storage_warning' )
 add_action( 'admin_post_publileaf_confirm_storage', __NAMESPACE__ . '\\Admin\\confirm_storage' );
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), __NAMESPACE__ . '\\Admin\\plugin_links' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Localization\\register_site_setting' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\register_account_limit_setting' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Storage\\claim_storage' );
+add_action( 'admin_post_publileaf_create_folder', __NAMESPACE__ . '\\Admin\\create_private_folder' );
+add_action( 'admin_post_publileaf_confirm_folder', __NAMESPACE__ . '\\Admin\\confirm_private_folder' );
+add_action( 'admin_post_publileaf_relink', __NAMESPACE__ . '\\Admin\\relink_from_setup' );
 add_action( 'admin_post_publileaf_claim_storage', __NAMESPACE__ . '\\Admin\\take_over_storage' );
 add_action( 'show_user_profile', __NAMESPACE__ . '\\Localization\\profile_field' );
 add_action( 'personal_options_update', __NAMESPACE__ . '\\Localization\\save_profile_language' );
@@ -194,7 +214,7 @@ add_action( 'admin_post_publileaf_export_watermarked', __NAMESPACE__ . '\\Admin\
 add_action( 'before_woocommerce_init', __NAMESPACE__ . '\\Commerce\\declare_compatibility' );
 add_filter( 'login_redirect', __NAMESPACE__ . '\\Admin\\login_destination', 10, 3 );
 // A form sent after the session has ended leads to the sign-in page instead of an empty error.
-foreach ( array( 'archive_book', 'claim_storage', 'confirm_storage', 'create_catalogue_page', 'delete_book', 'end_copy', 'export_watermarked', 'hide_setup_hint', 'import_epub', 'make_sample', 'notify_readers', 'publish_sample', 'restore_edition', 'save_book', 'save_cover', 'save_listing', 'save_product', 'save_reservations', 'save_snippet', 'shop_import', 'shop_unlink', 'support_report', 'take_offline', 'waiting_product', 'preorder_settings', 'preorder_books' ) as $publileaf_form ) {
+foreach ( array( 'archive_book', 'claim_storage', 'confirm_folder', 'confirm_storage', 'create_catalogue_page', 'create_folder', 'delete_book', 'end_copy', 'export_watermarked', 'hide_setup_hint', 'import_epub', 'make_sample', 'notify_readers', 'preorder_books', 'preorder_settings', 'publish_sample', 'relink', 'restore_edition', 'save_book', 'save_cover', 'save_listing', 'save_product', 'save_reservations', 'save_snippet', 'shop_import', 'shop_unlink', 'support_report', 'take_offline', 'waiting_product' ) as $publileaf_form ) {
 	add_action( 'admin_post_nopriv_publileaf_' . $publileaf_form, __NAMESPACE__ . '\\Admin\\send_to_sign_in' );
 }
 add_filter( 'woocommerce_prevent_admin_access', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );

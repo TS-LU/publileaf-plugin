@@ -241,6 +241,7 @@ function save_step( int $book_id, string $operation, string $revision, array $in
 				unset( $progress['requested'] );
 				$progress['returned'] = array( 'reason' => $reason );
 				store_progress( $book_id, $progress );
+				Catalogue\note_history( $book_id, 'returned' );
 				return 'returned';
 			}
 			if ( 'publish' === $operation ) {
@@ -272,7 +273,11 @@ function save_step( int $book_id, string $operation, string $revision, array $in
 				unset( $progress['returned'] );
 			}
 			store_progress( $book_id, $progress );
-			return 'request' === $operation && ! $waiting ? 'requested' : '';
+			if ( 'request' !== $operation || $waiting ) {
+				return '';
+			}
+			Catalogue\note_history( $book_id, 'requested' );
+			return 'requested';
 		}
 	);
 }

@@ -17,9 +17,9 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.3.0** (2026-12-24): paid preorders that are delivered on the day a
-> book comes out, shop products before the file is finished, links for review
-> copies and gifts, and a message to readers when a book is out.
+> **Version 1.4.0** (2026-12-24): setup without a command line, a history for
+> every book, storage limits per account, and checks for accessibility and on
+> more kinds of hosting.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -180,8 +180,8 @@ external accounts, cloud services, analytics, ads or paid tiers.
    with `bin/build.sh`.
 2. In WordPress, upload it under **Plugins → Add Plugin → Upload Plugin** and
    activate it.
-3. Set up [private storage](docs/INSTALLATION.md#3-set-up-private-storage)
-   in `wp-config.php`.
+3. Open **PubliLeaf → Setup** and create the
+   [private folder](docs/INSTALLATION.md#3-set-up-private-storage).
 4. Open **PubliLeaf → New book**.
 
 The step-by-step guide is the [installation guide](docs/INSTALLATION.md).

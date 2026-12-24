@@ -2,7 +2,14 @@
 
 What PubliLeaf does today and what may come next. There are no dates, and the order can change.
 
-## 1.3.0, released
+## 1.4.0
+
+- Setup without the command line.
+- A history per book and storage limits per account.
+- Tests on more kinds of hosting.
+- Further accessibility checks.
+
+## 1.3.0
 
 - Readers can ask for a message when a book appears.
 - Paid preorders: buyers pay at once and get the book on its day.
@@ -41,14 +48,6 @@ A mark or a limit discourages sharing. Neither is DRM, and neither can prevent c
 
 See the [manual for administrators](MANUAL_ADMIN.md), the [manual for authors](MANUAL_AUTHORS.md) and the [changelog](../CHANGELOG.md).
 
-## 1.4.0: ready for more websites
-
-- Setup without the command line.
-- A history per book and storage limits per account.
-- Tests on more kinds of hosting.
-- Further accessibility checks.
-- Code cleanup.
-
 ## Later
 
 Ideas in no particular order. None of them is promised; feedback decides.
@@ -57,6 +56,7 @@ Ideas in no particular order. None of them is promised; feedback decides.
 - A fixed-layout EPUB made from a PDF, and EPUB made from a manuscript.
 - Downloadable EPUB or PDF sample files.
 - CBR and CB7.
+- Code cleanup.
 - Audio previews, MP3 and M4B.
 - Marking sold PDF copies.
 - OPDS or metadata export, and bulk import.

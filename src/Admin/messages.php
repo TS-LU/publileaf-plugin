@@ -108,6 +108,8 @@ function known_error_message( string $code ): ?string {
 		'missing_extensions'            => $server,
 		'missing_freetype'              => $server,
 		'missing_image_extension'       => $server,
+		'account_full'                  => __( 'There is not enough of your storage space left for this file, so it was not stored. Delete a book you no longer need, or ask the person who manages this website for more space.', 'publileaf' ),
+		'disk_full'                     => __( 'The website has too little free disk space for this, so nothing was saved. Ask the person who manages this website to make room.', 'publileaf' ),
 		'storage_unavailable'           => __( 'The private folder cannot be used at the moment. Ask the person who manages this website to look at PubliLeaf → Setup.', 'publileaf' ),
 		'storage_foreign'               => __( 'The private folder of this book holds files that PubliLeaf cannot match to it. Ask the person who manages this website to look at the folder before you delete or upload anything.', 'publileaf' ),
 		'storage_elsewhere'             => __( 'The private folder belongs to another website or an earlier address of this one, so nothing in it was changed. Ask the person who manages this website to look at PubliLeaf → Setup.', 'publileaf' ),

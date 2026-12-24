@@ -65,10 +65,11 @@ Tools that CI and the test scripts run. Downloads are pinned by version and, whe
 | WooCommerce | 11.4.1 | GPL-3.0-or-later |
 | MariaDB container | 10.11.14 | GPL-2.0-only |
 | Eclipse Temurin JDK | 21 | GPL-2.0-only WITH Classpath-exception-2.0 |
+| axe-core | 4.14.1 | MPL-2.0 |
 | GNU gettext | Runner version | GPL-3.0-or-later |
 | GitHub Actions `checkout`, `setup-java`, `upload-artifact` | Pinned commits | MIT |
 
-`tests/integration/hosts.sh` also uses the official `wordpress`, `nginx` and `mysql` container images on a developer machine.
+`tests/integration/hosts.sh` also uses the official `wordpress`, `nginx` and `mysql` container images, on a developer machine and in the "Hosting checks" workflow.
 
 ## Content
 

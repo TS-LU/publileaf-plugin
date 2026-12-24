@@ -101,12 +101,23 @@ final class Browser_Pdf {
 	}
 
 	/**
-	 * Keep what the browser reported next to a newly stored edition.
+	 * Bytes that remember() will keep for the PDF of this request.
 	 *
-	 * @param string $master Stored PDF, named after its digest.
+	 * @throws Epub_Error When what the browser sent cannot be used.
+	 */
+	public static function bytes_to_keep(): int {
+		$facts = Pdf_Process::available() ? null : self::sent();
+		return null === $facts ? 0 : strlen( (string) wp_json_encode( $facts ) );
+	}
+
+	/**
+	 * Keep what the browser reported next to an edition.
+	 *
+	 * @param string $master  PDF in the folder of the book, named after its digest. It may follow later.
+	 * @param bool   $counted Whether the account was asked for this room already, or a repair needs no asking.
 	 * @throws Epub_Error When the facts cannot be saved.
 	 */
-	public static function remember( string $master ): void {
+	public static function remember( string $master, bool $counted = false ): void {
 		$facts = self::sent();
 		if ( null === $facts ) {
 			self::facts( $master );
@@ -114,7 +125,29 @@ final class Browser_Pdf {
 		}
 		$path = self::facts_path( $master );
 		$json = wp_json_encode( $facts );
-		$temp = is_link( $path ) || ! $json ? false : Storage\temporary_file( dirname( $path ), 'pages-' );
+		if ( ! $json ) {
+			throw new Epub_Error( 'storage_unavailable' );
+		}
+		$write = static function () use ( $path, $json ): void {
+			self::write_facts( $path, $json );
+		};
+		if ( $counted ) {
+			Storage\require_disk_space( strlen( $json ) );
+			$write();
+		} else {
+			Storage\with_room( $path, strlen( $json ), $write );
+		}
+	}
+
+	/**
+	 * Put the facts in their place.
+	 *
+	 * @param string $path Where they are kept.
+	 * @param string $json The facts.
+	 * @throws Epub_Error 'storage_unavailable'.
+	 */
+	private static function write_facts( string $path, string $json ): void {
+		$temp = is_link( $path ) ? false : Storage\temporary_file( dirname( $path ), 'pages-' );
 		if ( false === $temp ) {
 			throw new Epub_Error( 'storage_unavailable' );
 		}

@@ -43,3 +43,6 @@ cp "$work/liberation-fonts-ttf-$fonts/LICENSE" "$target/standard_fonts/LICENSE_L
 grep -q "version:\"$corejs\"" "$target/pdf.min.js"
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/zloirock/core-js/v$corejs/LICENSE" -o "$target/LICENSE_CORE_JS"
 printf '%s  %s\n' "$corejs_sha256" "$target/LICENSE_CORE_JS" | sha256sum --check --quiet
+
+# CI compares the bundled files with this list, so that a changed or added one is noticed.
+(cd "$target" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$repo_dir/bin/pdfjs.sha256"

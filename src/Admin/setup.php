@@ -49,7 +49,7 @@ function storage_explanation( string $status ): string {
 	return match ( $status ) {
 		'ready'       => __( 'Your original book files are stored privately.', 'publileaf' ),
 		'missing'     => __( 'There is no private folder yet. PubliLeaf needs one to keep your original book files.', 'publileaf' ),
-		'invalid'     => __( 'The folder named in wp-config.php was not found, is not a full path or is only a link to another folder.', 'publileaf' ),
+		'invalid'     => Storage\uses_stored_folder() ? __( 'The private folder that PubliLeaf created was not found. If your books are in it, have it restored before you set up a new one.', 'publileaf' ) : __( 'The folder named in wp-config.php was not found, is not a full path or is only a link to another folder.', 'publileaf' ),
 		'overlap'     => __( 'The folder is inside the website, so visitors might be able to open your files. Choose a folder outside it.', 'publileaf' ),
 		'permissions' => __( 'The folder is not protected correctly. WordPress must be able to write to it, and nobody else may read it.', 'publileaf' ),
 		'foreign'     => __( 'The private folder belongs to another website, or to this one under an earlier address. Until you decide, PubliLeaf changes and deletes nothing in it. Downloads and reading samples keep working.', 'publileaf' ),
@@ -101,10 +101,10 @@ function is_dedicated_folder( string $folder ): bool {
  * @param string $status Status code from Storage\configured_directory_status().
  */
 function kept_folder( string $status ): ?string {
-	if ( ! in_array( $status, array( 'permissions', 'http_unverified' ), true ) || ! defined( 'PUBLILEAF_PRIVATE_DIR' ) || ! is_string( PUBLILEAF_PRIVATE_DIR ) ) {
+	if ( ! in_array( $status, array( 'permissions', 'http_unverified' ), true ) || '' === Storage\configured_folder() ) {
 		return null;
 	}
-	$folder = realpath( PUBLILEAF_PRIVATE_DIR );
+	$folder = realpath( Storage\configured_folder() );
 	// The permissions command changes the owner, so it must never name a folder that something else uses.
 	if ( false === $folder || ( 'permissions' === $status && ! is_dedicated_folder( $folder ) ) ) {
 		return null;
@@ -149,6 +149,10 @@ function example_folder( string $web_root ): string {
 			break;
 		}
 	}
+	// Tools that keep every release in a folder of its own delete the old ones with all that is in them.
+	if ( preg_match( '#\A(.*?)/releases/#', $parent . '/', $found ) ) {
+		$parent = $found[1];
+	}
 	// Climb above every folder on the way up that looks like a website.
 	$folder = $parent;
 	$above  = dirname( $folder );
@@ -186,7 +190,7 @@ function setup_folder( string $status ): string {
 	}
 	$example = example_folder( $web_root );
 	// The folder in use belongs to someone else, so it is not the one to suggest.
-	return 'foreign' === $status && realpath( $example ) === PUBLILEAF_VERIFIED_DIR ? $example . '-copy' : $example;
+	return 'foreign' === $status && realpath( $example ) === Storage\confirmed_folder() ? $example . '-copy' : $example;
 }
 
 /**
@@ -206,6 +210,13 @@ function php_account(): array {
 }
 
 /**
+ * How a person checks the folder from the web.
+ */
+function own_check_text(): string {
+	return __( 'Check that no web address opens the folder: put harmless test files into it, named like your books, for example test.epub and test.jpg, and try to open them in a browser while signed out. Also check that no other website or redirect points to the folder. Then delete the test files.', 'publileaf' );
+}
+
+/**
  * The steps that lead from the current storage status to a usable private folder.
  *
  * @param string $status Status code from Storage\configured_directory_status().
@@ -218,7 +229,7 @@ function storage_steps( string $status ): array {
 	$value                = addcslashes( $folder, "'\\" );
 	$configured           = null !== kept_folder( $status );
 
-	return array(
+	$steps = array(
 		array(
 			__( 'Create a folder for this WordPress installation alone. It must not lie inside any website on this server, and nothing else may use it, so never a shared one such as /tmp. Only the account that runs WordPress may read and write it (permissions 0700). On a server with a command line:', 'publileaf' ),
 			sprintf( 'sudo install -d -m 0700 -o %s -g %s %s', $user, $group, $argument ),
@@ -230,7 +241,7 @@ function storage_steps( string $status ): array {
 			$configured,
 		),
 		array(
-			__( 'Check that no web address opens the folder: put harmless test files into it, named like your books, for example test.epub and test.jpg, and try to open them in a browser while signed out. Also check that no other website or redirect points to the folder. Then delete the test files.', 'publileaf' ),
+			own_check_text(),
 			'',
 			false,
 		),
@@ -245,6 +256,8 @@ function storage_steps( string $status ): array {
 			false,
 		),
 	);
+	// The folder that PubliLeaf made needs no lines in wp-config.php, only its permissions back.
+	return $configured && Storage\uses_stored_folder() ? array( $steps[0], $steps[4] ) : $steps;
 }
 
 /**
@@ -256,7 +269,7 @@ function folder_warning( string $status ): string {
 	if ( 'permissions' !== $status || null !== kept_folder( $status ) ) {
 		return '';
 	}
-	return is_readable( PUBLILEAF_PRIVATE_DIR )
+	return is_readable( Storage\configured_folder() )
 		? __( 'Other things may be using this folder, so choose a new one for PubliLeaf.', 'publileaf' )
 		: __( 'WordPress cannot look into this folder. If your books are already in it, give it back to the account that runs WordPress. Otherwise choose a new folder.', 'publileaf' );
 }
@@ -447,9 +460,9 @@ function render_exposed_folder( string $state ): void {
 	<?php if ( 'unknown' === $state ) : ?>
 		<p data-publileaf-check="web" data-state="unknown"><?php esc_html_e( 'The last check could not try all addresses of this website, so this warning stays.', 'publileaf' ); ?></p>
 	<?php endif; ?>
-	<p><?php esc_html_e( 'Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Change the path in both PubliLeaf lines of wp-config.php, then choose “Check again”. Until then PubliLeaf accepts no new book files.', 'publileaf' ); ?></p>
+	<p><?php esc_html_e( 'Move the folder to a place that no website on this server serves, or ask the person who manages this website to do it. Put the new path into both PubliLeaf lines of wp-config.php, or add the lines if they are missing, then choose “Check again”. Until then PubliLeaf accepts no new book files.', 'publileaf' ); ?></p>
 	<?php if ( Commerce\available() ) : ?>
-		<p><?php esc_html_e( 'If you sell books, also approve the new folder in WooCommerce and then run “wp publileaf relink-downloads”. Until then those books cannot be bought.', 'publileaf' ); ?></p>
+		<p><?php esc_html_e( 'If you sell books, also approve the new folder in WooCommerce and then choose “Repair the downloads” on this screen. Until then those books cannot be bought.', 'publileaf' ); ?></p>
 	<?php endif; ?>
 	<p><a class="button button-primary" href="<?php echo esc_url( setup_url() ); ?>"><?php esc_html_e( 'Check again', 'publileaf' ); ?></a></p>
 	<?php if ( 'unproven' === $state ) : ?>
@@ -622,7 +635,7 @@ function render_foreign_folder( bool $exposed = false ): void {
 	<h3><?php esc_html_e( 'This website is a copy', 'publileaf' ); ?></h3>
 	<p><?php esc_html_e( 'Give the copy a folder of its own, so that nothing done here can remove a file of the original. If the copy is to keep the books, copy everything in the old folder into the new one and then confirm above that no other website uses it.', 'publileaf' ); ?></p>
 	<?php if ( Commerce\available() ) : ?>
-		<p><?php esc_html_e( 'If you sell books, also approve the new folder in WooCommerce and then run “wp publileaf relink-downloads”. Until then those books cannot be bought.', 'publileaf' ); ?></p>
+		<p><?php esc_html_e( 'If you sell books, also approve the new folder in WooCommerce and then choose “Repair the downloads” on this screen. Until then those books cannot be bought.', 'publileaf' ); ?></p>
 	<?php endif; ?>
 	<?php
 	render_storage_steps( 'foreign' );
@@ -734,12 +747,18 @@ function render_setup(): void {
 			if ( $ready ) {
 				render_place_confirmation();
 			}
-			if ( ! $ready ) {
+			if ( 'http_unverified' === $status && Storage\uses_stored_folder() ) {
+				render_confirm_folder( $checked );
+			} elseif ( ! $ready ) {
+				if ( can_create_folder( $status ) ) {
+					render_create_folder();
+				}
 				render_storage_steps( $status );
 			} elseif ( 'unconfirmed' === $owner ) {
 				render_unconfirmed_folder();
 			}
 		}
+		render_disk_space();
 		?>
 
 		<h2><?php esc_html_e( 'Server requirements', 'publileaf' ); ?></h2>
@@ -767,10 +786,17 @@ function render_setup(): void {
 		}
 		?>
 
+		<h2><?php esc_html_e( 'Signing in', 'publileaf' ); ?></h2>
+		<?php
+		list( $state, $text ) = sign_in_check();
+		render_setup_result( 'sign-in', $state, $text );
+		?>
+
 		<h2><?php esc_html_e( 'Selling books', 'publileaf' ); ?></h2>
 		<?php
 		list( $state, $text ) = store_check();
 		render_setup_result( 'store', $state, $text );
+		render_relink();
 		?>
 		<p class="description"><?php esc_html_e( 'Payment providers charge their own fees for each sale. PubliLeaf adds none.', 'publileaf' ); ?></p>
 		<?php if ( Commerce\available() && 'ready' !== $state ) : ?>

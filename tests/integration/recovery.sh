@@ -111,7 +111,7 @@ same_state() {
 # shellcheck source=tests/integration/site-checks.sh
 source "$repo_dir/tests/integration/site-checks.sh"
 no_log_errors() {
-    if [[ -f "$site/wp-content/debug.log" ]] && grep -E 'PHP (Fatal|Parse)|publileaf.*(Warning|Deprecated|Notice)' "$site/wp-content/debug.log" >&2; then
+    if [[ -f "$site/wp-content/debug.log" ]] && grep -E 'PHP (Fatal|Parse)|PHP (Warning|Deprecated|Notice).*publileaf' "$site/wp-content/debug.log" >&2; then
         echo 'PubliLeaf wrote errors to the debug log.' >&2
         exit 1
     fi

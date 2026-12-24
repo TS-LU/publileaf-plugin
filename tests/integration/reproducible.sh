@@ -14,6 +14,18 @@ if ! cmp "$first" "$second"; then
 fi
 echo 'PASS two builds of the same sources are identical'
 
+# A file that lies around in the checkout does not get into the archive.
+stray="$repo_dir/src/publileaf-stray-$$.txt"
+trap 'rm -rf -- "$work" "$stray"' EXIT
+echo 'fictional note' > "$stray"
+third=$("$repo_dir/bin/build.sh" "$work/third")
+if ! cmp "$first" "$third"; then
+    echo 'The build packs files that are not part of the project.' >&2
+    exit 1
+fi
+rm -- "$stray"
+echo 'PASS the build packs only files of the project'
+
 # The ZIP includes PDF.js (Apache-2.0), so it is distributed under GPL-3.0-or-later and needs that text too.
 listed=$(unzip -Z1 "$first")
 for file in LICENSE LICENSE-GPL-3.0.txt NOTICE.txt src/Import/fonts/OFL.txt src/Pdf/vendor/pdfjs/LICENSE \

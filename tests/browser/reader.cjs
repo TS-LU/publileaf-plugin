@@ -20,6 +20,12 @@ async function run() {
 		page.setDefaultTimeout(15000);
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
+		// The content policy must not hold back anything of the reader itself.
+		page.on('console', (message) => {
+			if (/Content.Security.Policy/i.test(message.text())) {
+				errors.push(message.text());
+			}
+		});
 
 		// Zoom, focus and keyboard access on page images.
 		await page.goto(sample(imageBook));

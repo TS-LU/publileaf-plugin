@@ -102,13 +102,15 @@ function render_section_preview( array $record, int $position, array $unit ): ne
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	header( 'X-Content-Type-Options: nosniff' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
-	header( "Content-Security-Policy: default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" );
+	$style = '<style>body{margin:0;padding:16px 20px;font:17px/1.6 system-ui,sans-serif;color:#172c27;background:#fff;overflow-wrap:anywhere}h1{font-size:20px;line-height:1.3}img{max-width:100%;height:auto}table{display:block;overflow-x:auto}pre{white-space:pre-wrap}</style>';
+	header( "Content-Security-Policy: default-src 'none'; img-src data:; " . Catalogue\style_policy( $style ) . "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" );
 	printf(
-		'<!doctype html><html %1$s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%2$s</title><style>body{margin:0;padding:16px 20px;font:17px/1.6 system-ui,sans-serif;color:#172c27;background:#fff;overflow-wrap:anywhere}h1{font-size:20px;line-height:1.3}img{max-width:100%%;height:auto}table{display:block;overflow-x:auto}pre{white-space:pre-wrap}</style></head><body><main data-publileaf-preview%3$s dir="auto"><h1>%2$s</h1>%4$s</main></body></html>',
+		'<!doctype html><html %1$s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%2$s</title>%5$s</head><body><main data-publileaf-preview%3$s dir="auto"><h1>%2$s</h1>%4$s</main></body></html>',
 		get_language_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed by WordPress.
 		esc_html( $name ),
 		'' !== $language ? ' lang="' . esc_attr( $language ) . '"' : '',
-		$markup // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped and filtered above.
+		$markup, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped and filtered above.
+		$style // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed above.
 	);
 	exit;
 }

@@ -27,23 +27,43 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    services:
-      database:
-        image: mariadb:10.11.14
-        env:
-          MARIADB_ROOT_PASSWORD: disposable-test-database
-          MARIADB_DATABASE: publileaf_browser
-        ports:
-          - 3306
-        options: >-
-          --health-cmd "healthcheck.sh --connect --innodb_initialized"
-          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install system packages
+      - name: Start the disposable database
+        run: |
+          # As in foundation.yml: loopback only, and a few tries, because a rootless runner can be
+          # handed a host port that another program holds. Databases older than an hour belong
+          # to a runner that died mid-job.
+          name="publileaf-browser-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for old in $(docker ps -aq --filter label=publileaf-ci); do
+            created=$(docker inspect -f '{{.Created}}' "$old") || continue
+            if (( $(date +%s) - $(date -d "$created" +%s) > 3600 )); then docker rm -f -v "$old" || true; fi
+          done
+          for attempt in 1 2 3 4 5; do
+            docker rm -f -v "$name" >/dev/null 2>&1 || true
+            if docker run -d --name "$name" --label publileaf-ci -p 127.0.0.1::3306 \
+              -e MARIADB_DATABASE=publileaf_browser -e MARIADB_ROOT_PASSWORD=disposable-test-database \
+              --health-cmd 'healthcheck.sh --connect --innodb_initialized' \
+              --health-interval 5s --health-timeout 5s --health-retries 12 \
+              mariadb:10.11.14; then break; fi
+            [[ $attempt -lt 5 ]]
+          done
+          for _ in $(seq 60); do
+            [[ $(docker inspect -f '{{.State.Health.Status}}' "$name") == healthy ]] && break
+            sleep 2
+          done
+          if [[ $(docker inspect -f '{{.State.Health.Status}}' "$name") != healthy ]]; then
+            docker logs --tail 50 "$name"
+            exit 1
+          fi
+          port=$(docker port "$name" 3306/tcp)
+          echo "PUBLILEAF_DB_PORT=${port##*:}" >> "$GITHUB_ENV"
+
+      - name: Install system packages (GitHub-hosted fallback only)
+        if: runner.environment == 'github-hosted'
         run: |
           sudo apt-get update
           sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-gd php8.3-xml php8.3-zip gettext zip
@@ -57,13 +77,17 @@ jobs:
           chmod +x "$tools/wp"
           ln -s "$(command -v php8.3)" "$tools/php"
           echo "$tools" >> "$GITHUB_PATH"
-          npm install --prefix "$tools/node" --no-save --ignore-scripts playwright@1.64.1
-          "$tools/node/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --prefix "$tools/node" --no-save --ignore-scripts playwright@1.64.1 axe-core@4.14.1
+          if [[ "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+            "$tools/node/node_modules/.bin/playwright" install --with-deps chromium
+          else
+            "$tools/node/node_modules/.bin/playwright" install chromium
+          fi
           echo "NODE_PATH=$tools/node/node_modules" >> "$GITHUB_ENV"
 
       - name: Build and check in a browser
         env:
-          PUBLILEAF_DB_HOST: 127.0.0.1:${{ job.services.database.ports['3306'] }}
+          PUBLILEAF_DB_HOST: 127.0.0.1:${{ env.PUBLILEAF_DB_PORT }}
           PUBLILEAF_DB_PASSWORD: disposable-test-database
           PUBLILEAF_DB_NAME: publileaf_browser
         run: |
@@ -72,3 +96,7 @@ jobs:
           printf '%s  %s\n' 6070f03b539574e8f74e1fecbe46f310f8319bdc5b75e67f2c080c1f0834b478 "$woo_zip" | sha256sum --check
           plugin_zip=$(bin/build.sh "$RUNNER_TEMP/dist")
           tests/browser/run.sh "$RUNNER_TEMP/browser" "$plugin_zip" "$woo_zip"
+
+      - name: Remove the disposable database
+        if: always()
+        run: docker rm -f -v "publileaf-browser-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >/dev/null 2>&1 || true

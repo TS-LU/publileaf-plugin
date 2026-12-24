@@ -90,6 +90,7 @@ fixture pending >/dev/null
 fixture replace >/dev/null
 PUBLILEAF_BLOCK_CART="$default_block_cart" PUBLILEAF_BLOCK_CHECKOUT="$default_block_checkout" \
     fixture checkout-pages > "$scratch/pages.json"
+node "$repo_dir/tests/browser/accessibility.cjs" "$origin"
 wp_site option update publileaf_digital_consent 1 --quiet
 # WooCommerce's withdrawal form, tested together with the download consent.
 wp_site option update woocommerce_feature_order_withdrawal_enabled yes --quiet

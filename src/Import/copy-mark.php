@@ -23,7 +23,7 @@ const MAX_MARKED_PAGE_BYTES = 33554432;
  * @param string $heading  Heading of the added page.
  * @param string $notice   Sentences on the added page.
  * @param string $language Language of both, such as 'de-DE'.
- * @throws Epub_Error 'copy_mark_failed' or 'missing_freetype'.
+ * @throws Epub_Error 'copy_mark_failed', 'missing_freetype' or 'disk_full'.
  */
 function marked_copy( string $path, string $format, string $code, string $heading, string $notice, string $language ): string {
 	$folder  = dirname( $path );
@@ -31,14 +31,15 @@ function marked_copy( string $path, string $format, string $code, string $headin
 	if ( $foreign ) {
 		// This website has moved, or it is a copy that must not touch the folder of the original.
 		$folder = Storage\temporary_directory();
+	} else {
+		// A copy left by a stopped request may name its buyer; it does not wait for the next edit of the book.
+		tidy_up( static fn() => remove_abandoned_files( $folder, '/\Awatermarked-/', HOUR_IN_SECONDS ) );
+		// The copy, and the archive that is written anew beside it.
+		Storage\require_disk_space( 2 * (int) filesize( $path ) );
 	}
 	$temporary = null === $folder ? false : Storage\temporary_file( $folder, 'watermarked-' );
 	if ( false === $temporary || dirname( $temporary ) !== $folder ) {
 		throw new Epub_Error( 'copy_mark_failed' );
-	}
-	// A copy left by a stopped request may name its buyer; it does not wait for the next edit of the book.
-	if ( ! $foreign ) {
-		tidy_up( static fn() => remove_abandoned_files( $folder, '/\Awatermarked-/', HOUR_IN_SECONDS ) );
 	}
 	tidy_up( static fn() => Storage\remove_left_copies( (int) fileowner( $temporary ) ) );
 	// The shop takes the name and type of the download from the ending.

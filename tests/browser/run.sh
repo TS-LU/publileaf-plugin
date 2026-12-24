@@ -2,7 +2,7 @@
 # Every real-browser check, each on a fresh disposable WordPress. Run by the "Browser checks"
 # workflow before a release, not on every pull request.
 #
-# Needs PHP, WP-CLI, gettext (for the build), Docker, Node with the playwright package and its
+# Needs PHP, WP-CLI, gettext (for the build), Docker, Node with the playwright and axe-core packages and its
 # Chromium, and a disposable MariaDB or MySQL server: PUBLILEAF_DB_HOST (host:port),
 # PUBLILEAF_DB_PASSWORD (of root), with an existing database PUBLILEAF_DB_NAME.
 set -Eeuo pipefail

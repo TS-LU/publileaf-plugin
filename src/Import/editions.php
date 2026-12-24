@@ -27,6 +27,9 @@ const SAMPLE_SUGGEST_REACH = 48;
 // Twelve page images of up to 400 kB each, base64 encoded.
 const SAMPLE_MAX_BYTES = 6500000;
 
+// Files in the folder of a book that exist only while something is being made.
+const WORKING_FILES = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages)-/';
+
 // The mark that a book shares with its private folder.
 const FOLDER_META = '_publileaf_folder';
 
@@ -153,7 +156,7 @@ function remove_root_leftovers( string $root ): void {
  * @param string $names     Pattern of the names that PubliLeaf gives its working files there.
  * @param int    $age       Seconds a file must have rested.
  */
-function remove_abandoned_files( string $directory, string $names = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages)-/', int $age = DAY_IN_SECONDS ): void {
+function remove_abandoned_files( string $directory, string $names = WORKING_FILES, int $age = DAY_IN_SECONDS ): void {
 	try {
 		foreach ( new \FilesystemIterator( $directory ) as $file ) {
 			try {
@@ -293,6 +296,7 @@ function checked_upload( array $upload ): array {
  * @throws Epub_Error When the file cannot be stored.
  */
 function receive_upload( string $directory, string $file, int $size ): array {
+	Storage\require_disk_space( Storage\bytes_to_add( $file, $directory, $size ) );
 	$temporary = Storage\temporary_file( $directory, 'publication-' );
 	if ( false === $temporary ) {
 		throw new Epub_Error( 'storage_unavailable' );
@@ -390,6 +394,7 @@ function store_edition( int $book_id, string $directory, string $temporary, stri
 			throw new Epub_Error( ! $current && count( $stored ) > 1 ? 'format_ambiguous' : 'format_mismatch' );
 		}
 		if ( ! $intact ) {
+			Storage\require_account_space( (int) filesize( $temporary ) + ( 'pdf' === $format ? Browser_Pdf::bytes_to_keep() : 0 ) );
 			check_signature( $temporary, $format );
 		}
 	}
@@ -420,13 +425,14 @@ function store_edition( int $book_id, string $directory, string $temporary, stri
  */
 function keep_edition( int $book_id, string $temporary, string $master, bool $intact, string $digest, string $format, ?array $checked = null ): void {
 	$metadata = $checked ?? edition_inspector( $format )::inspect( $temporary );
+	// First, so that a refusal leaves no file behind that nothing names.
+	if ( 'pdf' === $format && ! Pdf_Process::available() ) {
+		Browser_Pdf::remember( $master, ! $intact );
+	}
 	// The temporary file may live in the storage root, on the same filesystem.
 	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
 	if ( ! $intact && ! @rename( $temporary, $master ) ) {
 		throw new Epub_Error( 'storage_unavailable' );
-	}
-	if ( 'pdf' === $format && ! Pdf_Process::available() ) {
-		Browser_Pdf::remember( $master );
 	}
 
 	save_edition(
@@ -454,23 +460,33 @@ function import_uploaded_book( int $book_id, array $upload ): void {
 	list( $file, $size, $format ) = checked_upload( $upload );
 	edition_inspector( $format );
 	// A form that was open before a finding must not get a new file in either.
-	if ( null === Storage\upload_directory() ) {
+	$root = Storage\upload_directory();
+	if ( null === $root ) {
 		throw new Epub_Error( 'storage_unavailable' );
 	}
 
-	with_edition_lock(
-		$book_id,
-		static function ( string $directory ) use ( $book_id, $file, $size, $format ): void {
-			list( $temporary, $digest ) = receive_upload( $directory, $file, $size );
-			try {
-				store_edition( $book_id, $directory, $temporary, $digest, $format );
-			} finally {
-				if ( is_file( $temporary ) ) {
-					wp_delete_file( $temporary );
+	// Only an account with a limit has to wait for its other uploads.
+	$turn = Storage\account_limit( get_current_user_id() ) ? Storage\account_lock( $root ) : null;
+	try {
+		with_edition_lock(
+			$book_id,
+			static function ( string $directory ) use ( $book_id, $file, $size, $format ): void {
+				list( $temporary, $digest ) = receive_upload( $directory, $file, $size );
+				try {
+					store_edition( $book_id, $directory, $temporary, $digest, $format );
+				} finally {
+					if ( is_file( $temporary ) ) {
+						wp_delete_file( $temporary );
+					}
 				}
 			}
+		);
+	} finally {
+		if ( null !== $turn ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			fclose( $turn );
 		}
-	);
+	}
 }
 
 /**
@@ -512,7 +528,7 @@ function new_upload_draft( string $title ): int {
 			edition_directory( $book_id, true );
 		} catch ( Epub_Error $error ) {
 			// Nothing could ever be stored in this draft, so it does not stay behind empty.
-			wp_delete_post( $book_id, true );
+			Catalogue\drop_unused_draft( $book_id );
 			if ( 'storage_foreign' === $error->getMessage() ) {
 				continue;
 			}
@@ -554,14 +570,8 @@ function start_book( array $upload, string $token, bool $separate_copy ): array 
 	$lock                       = false;
 	try {
 		// Reject unsupported files before a draft exists.
-		$metadata  = $inspector::inspect( $temporary );
-		$lock_path = $root . '/site-' . get_current_blog_id() . '-user-' . get_current_user_id() . '.lock';
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		$lock = is_link( $lock_path ) ? false : @fopen( $lock_path, 'c' );
-		// Waiting lets a resent request find the draft of the one still running.
-		if ( false === $lock || ! flock( $lock, LOCK_EX ) ) {
-			throw new Epub_Error( 'storage_unavailable' );
-		}
+		$metadata = $inspector::inspect( $temporary );
+		$lock     = Storage\account_lock( $root );
 
 		$key     = hash( 'sha256', $token . $digest );
 		$status  = 'saved';
@@ -595,6 +605,8 @@ function start_book( array $upload, string $token, bool $separate_copy ): array 
 		}
 		if ( ! $book_id ) {
 			check_signature( $temporary, $format );
+			// Asked before there is a draft, so that a refusal leaves none behind.
+			Storage\require_account_space( $size + ( 'pdf' === $format ? Browser_Pdf::bytes_to_keep() : 0 ) );
 			$title   = $metadata['title'] ? $metadata['title'] : pathinfo( (string) $upload['name'], PATHINFO_FILENAME );
 			$name    = mb_substr( sanitize_text_field( $title ), 0, 200 );
 			$book_id = new_upload_draft( '' !== $name ? $name : __( 'Untitled book', 'publileaf' ) );
@@ -904,22 +916,28 @@ function write_sample( int $book_id, string $directory, array $record, array $po
 	if ( ! $json || strlen( $json ) > SAMPLE_MAX_BYTES ) {
 		throw new Epub_Error( 'sample_limit' );
 	}
-	$temp = Storage\temporary_file( $directory, 'sample-' );
-	if ( false === $temp ) {
-		throw new Epub_Error( 'sample_save_failed' );
-	}
+	Storage\with_room(
+		$path,
+		strlen( $json ),
+		static function () use ( $directory, $path, $json ): void {
+			$temp = Storage\temporary_file( $directory, 'sample-' );
+			if ( false === $temp ) {
+				throw new Epub_Error( 'sample_save_failed' );
+			}
 
-	try {
-		if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
-			throw new Epub_Error( 'sample_save_failed' );
+			try {
+				if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+					|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
+					throw new Epub_Error( 'sample_save_failed' );
+				}
+			} finally {
+				if ( is_file( $temp ) ) {
+					wp_delete_file( $temp );
+				}
+			}
 		}
-	} finally {
-		if ( is_file( $temp ) ) {
-			wp_delete_file( $temp );
-		}
-	}
+	);
 	// The sample lives in a file, so no saved value moves the book's time.
 	Catalogue\mark_edited( $book_id );
 }

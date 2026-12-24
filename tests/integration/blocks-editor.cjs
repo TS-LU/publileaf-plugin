@@ -28,6 +28,14 @@ async function run() {
 	try {
 		const page = await browser.newPage();
 		page.setDefaultTimeout(60000);
+		// Kept for the failure report: an editor that never loads says why.
+		const problems = [];
+		page.on('console', (message) => message.type() === 'error' && problems.push('console: ' + message.text()));
+		page.on('pageerror', (error) => problems.push('page error: ' + error.message));
+		page.on('requestfailed', (request) => new URL(request.url()).origin === url.origin
+			&& problems.push('request failed: ' + request.url() + ' ' + (request.failure()?.errorText || '')));
+		page.on('response', (response) => response.status() >= 400 && new URL(response.url()).origin === url.origin
+			&& problems.push('HTTP ' + response.status() + ': ' + response.url()));
 		await page.route('**/*', (route) => new URL(route.request().url()).origin === url.origin ? route.continue() : route.abort());
 		await page.goto(origin + '/wp-login.php');
 		await page.locator('#user_login').fill('setup_admin');
@@ -47,7 +55,19 @@ async function run() {
 		const waitForEditor = () => page.waitForFunction((names) =>
 			names.every((name) => window.wp?.blocks?.getBlockType(name)) && wp.data.select('core/block-editor'), blockNames
 		);
-		await waitForEditor();
+		try {
+			await waitForEditor();
+		} catch (error) {
+			const state = await page.evaluate((names) => ({
+				readyState: document.readyState,
+				blocks: Boolean(window.wp?.blocks),
+				blockEditor: Boolean(window.wp?.data?.select('core/block-editor')),
+				missing: names.filter((name) => !window.wp?.blocks?.getBlockType(name)),
+			}), blockNames).catch((reason) => ({ unavailable: String(reason) }));
+			console.error('Editor did not load:', JSON.stringify(state));
+			problems.slice(0, 30).forEach((line) => console.error(line));
+			throw error;
+		}
 		console.log('Gutenberg blocks registered');
 		await page.evaluate((names) => {
 			wp.data.dispatch('core/block-editor').resetBlocks(names.map((name) => wp.blocks.createBlock(name)));

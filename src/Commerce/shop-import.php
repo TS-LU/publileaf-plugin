@@ -298,8 +298,17 @@ function import_product( int $product_id ): array {
 				}
 				Assistant\store_progress( $book, array( 'details' => $details ) );
 			}
-			$skipped = import_sale_files( $book, $product );
-			import_picture( $book, (int) $product->get_image_id() );
+			// Only an account with a limit has to wait for its uploads.
+			$turn = Storage\account_limit( get_current_user_id() ) ? Storage\account_lock( (string) Storage\upload_directory() ) : null;
+			try {
+				$skipped = import_sale_files( $book, $product );
+				import_picture( $book, (int) $product->get_image_id() );
+			} finally {
+				if ( null !== $turn ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					fclose( $turn );
+				}
+			}
 			// Connected last: until then the product stays on the list.
 			if ( ! add_post_meta( $book, LINKED_META, $product_id, true ) ) {
 				throw new Import\Epub_Error( 'save_failed' );
@@ -378,6 +387,7 @@ function import_sale_files( int $book_id, \WC_Product $product ): array {
 			Import\with_edition_lock(
 				$book_id,
 				static function ( string $directory ) use ( $book_id, $path, $format ): void {
+					Storage\require_disk_space( (int) filesize( $path ) );
 					$temporary = Storage\temporary_file( $directory, 'publication-' );
 					try {
 						if ( false === $temporary || dirname( $temporary ) !== $directory || ! copy( $path, $temporary )
@@ -417,6 +427,7 @@ function import_picture( int $book_id, int $image ): void {
 		Import\with_edition_lock(
 			$book_id,
 			static function ( string $directory ) use ( $source ): void {
+				Storage\require_disk_space( (int) filesize( $source ) );
 				$editor = wp_get_image_editor( $source );
 				if ( is_wp_error( $editor ) ) {
 					return;

@@ -1,6 +1,6 @@
 # Plugin reference
 
-Technical reference for PubliLeaf `1.3.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
+Technical reference for PubliLeaf `1.4.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
 
 ## Roles and permissions
 
@@ -22,7 +22,7 @@ On multisite, activate the plugin on each site. Network activation is refused.
 
 ## Configuration
 
-Set these constants in `wp-config.php`.
+Set these constants in `wp-config.php`. The first two are not needed when PubliLeaf created its folder itself (**PubliLeaf → Setup**, network option `publileaf_storage_folder`); once `PUBLILEAF_PRIVATE_DIR` is defined, that option is ignored.
 
 | Constant | Required | Purpose |
 |---|---|---|
@@ -171,6 +171,8 @@ The admin screens explain in words why a file cannot be processed and what to do
 |---|---|
 | `storage_unavailable` | Private storage is not ready or not writable |
 | `upload_invalid` | No file, incomplete upload or over the size limit |
+| `account_full` | The file would take the account over its storage limit (**Settings → General**, filter `publileaf_account_storage_bytes`) |
+| `disk_full` | Less than 256 MB would stay free on the disk (filter `publileaf_disk_reserve`). Marked copies for buyers are not made then either, so a host that always has less free needs a smaller value |
 | `upload_busy` | Another action on this book is still running |
 | `storage_elsewhere` | The private folder is noted as belonging to another website or an earlier address of this one |
 | `storage_unconfirmed` | The private folder holds books, and nobody has confirmed yet that no other website uses it |
