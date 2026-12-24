@@ -1,6 +1,6 @@
 # PubliLeaf manual for authors
 
-How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.0.0`.
+How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.1.0`.
 
 **Most important first:** everything you upload stays private. Only what is explicitly approved becomes public.
 
@@ -23,11 +23,11 @@ If PubliLeaf says **“Books cannot be uploaded yet”**, the setup is not finis
 
 ## Your books
 
-**PubliLeaf** opens with your books. Each one shows its cover and whether it is **Online** or **Not online yet**. An online book says how much of it can be read and, if it is for sale, its price. The others say what comes next.
+**PubliLeaf** opens with your books. Those that are **Not online yet** come first, each with its four steps, what is still missing and a button for the next step. The **Online** books follow; each says how much of it can be read and, if it is for sale, its price.
 
-The card above the list takes you back into the latest unfinished book and tells you how long the next step takes. Use **All**, **Online** and **Not online yet** to narrow the list, or search by **Title or author**.
+Use **All**, **Not online yet** and **Online** to narrow the list, or search by **Title or author**.
 
-A book that readers cannot see can be put away with **Archive**. Nothing is deleted: it moves to **Archived**, where **Bring back** returns it. Publishing it, or putting its shop product on sale, brings it back by itself.
+A book that readers cannot see can be put away: open the **⋯** button next to it and choose **Archive**. Nothing is deleted: it moves to **Archived**, where **Bring back** returns it. Publishing it, or putting its shop product on sale, brings it back by itself.
 
 ## Delete a book
 
@@ -66,6 +66,8 @@ Your cover picture from the file is shown next to the fields. If the file has no
 Tap the sections that everyone may read for free. The rest stays private. In text books a section is usually a chapter, in comics and PDF a page, shown with its picture. The title page or imprint can be sections of their own.
 
 A few sections or pages are already ticked as a suggestion. In a text book these are the first sections that have text: about a tenth of the book, at most 2 chapters, plus up to three short pages before them such as the title page. If every section is very short, as in many children’s books, and in picture books, the first pages are suggested as for comics. The suggestion stays in the first half of a book; in a book of fewer than twelve sections it may go up to the sixth. A chapter too long for a sample is passed over, and if most of the text is in such chapters PubliLeaf says so. In comics and PDF they are the first pages: about a tenth of the book, at least three where that is no more than half of it, and at most 12. A section marked **No text**, such as a cover page, has nothing to read in the sample. **Take our suggestion** brings the suggestion back. Click **Save sample and continue**, or **Continue without a sample**. If a sample of an earlier file is online, that button reads **Keep the sample that is online**; to take the sample down, untick it in the last step.
+
+**Look before you tick.** Each section or page has a **Preview**: a small picture, or the first words of a text section. Click it to see it large, move on with **Previous page** and **Next page** (in text books **Previous section** and **Next section**) and tick **Free to read** without leaving the preview. Only people who may edit the book see these previews. For a large PDF your browser may load the whole file first, which takes a moment.
 
 If you tick more than half of the pages of a comic or PDF, PubliLeaf says so; you can still continue.
 
@@ -108,7 +110,7 @@ If you last used **More settings**, **Change** opens the one-page editor instead
 
 ## Continue later
 
-Open **PubliLeaf → My books** and click **Continue** on the card or next to the book. You land on the step that is due. **PubliLeaf → Help** sums up the steps.
+Open **PubliLeaf → My books** and click the button next to the book, for example **Choose sample**. You land on the step that is due. **PubliLeaf → Help** sums up the steps.
 
 ## More settings
 

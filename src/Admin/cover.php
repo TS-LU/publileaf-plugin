@@ -21,20 +21,24 @@ function render_public_cover( int $book_id ): void {
 
 	$edition   = Import\edition( $book_id );
 	$published = get_post_meta( $book_id, Catalogue\PUBLIC_COVER_META, true );
-	if ( empty( $edition['metadata']['cover'] ) && ! $published ) {
+	$has_picture = Catalogue\has_cover_picture( $book_id, $edition );
+
+	if ( ! $has_picture && ! $published ) {
 		return;
 	}
 	$status = filter_input( INPUT_GET, 'cover_status', FILTER_UNSAFE_RAW );
 	$format     = Import\edition_format( $edition );
-	$can_preview = ! empty( $edition['metadata']['cover'] ) && null !== Storage\verified_directory();
+	$digest = Catalogue\cover_digest( $book_id, $edition );
+
+	$can_preview = $has_picture && null !== Storage\verified_directory();
 	$unprepared = $can_preview && 'pdf' === $format && pdf_renders_in_browser()
-		&& ! Import\Browser_Pdf::knows( $book_id, $edition['digest'] );
+		&& ! Import\Browser_Pdf::knows( $book_id, $digest );
 	$can_preview = $can_preview && ! $unprepared;
 	// Without a PDF renderer only the first page was kept at upload.
-	$page_count = 'epub' === $format || ( 'pdf' === $format && pdf_renders_in_browser() ) ? 1 : count( $edition['metadata']['spine'] );
+	$page_count = 'epub' === $format || ( 'pdf' === $format && pdf_renders_in_browser() ) ? 1 : count( $edition['metadata']['spine'] ?? array() );
 	$page       = filter_input( INPUT_GET, 'cover_page', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => $page_count ) ) );
 	if ( ! is_int( $page ) ) {
-		$page = ( $edition['digest'] ?? '' ) === ( $published['digest'] ?? null ) ? ( $published['page'] ?? 1 ) : 1;
+		$page = ( $published['digest'] ?? null ) === $digest ? ( $published['page'] ?? 1 ) : 1;
 		$page = min( $page, max( 1, $page_count ) );
 	}
 	?>
@@ -46,7 +50,7 @@ function render_public_cover( int $book_id ): void {
 	<?php endif; ?>
 	<?php if ( $published ) : ?>
 		<p><?php esc_html_e( 'Use this shortcode to place the approved cover on a page.', 'publileaf' ); ?> <code><?php echo esc_html( '[publileaf_cover id="' . $book_id . '"]' ); ?></code></p>
-		<?php if ( ( $edition['digest'] ?? '' ) !== $published['digest'] ) : ?>
+		<?php if ( $digest !== $published['digest'] ) : ?>
 			<p><?php esc_html_e( 'The approved cover is from the previous edition.', 'publileaf' ); ?></p>
 		<?php endif; ?>
 	<?php endif; ?>
@@ -65,13 +69,13 @@ function render_public_cover( int $book_id ): void {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="publileaf_save_cover">
 		<input type="hidden" name="book_id" value="<?php echo esc_attr( (string) $book_id ); ?>">
-		<input type="hidden" name="edition" value="<?php echo esc_attr( $edition['digest'] ?? '' ); ?>">
+		<input type="hidden" name="edition" value="<?php echo esc_attr( $digest ); ?>">
 		<input type="hidden" name="cover_page" value="<?php echo esc_attr( (string) $page ); ?>">
-		<input type="hidden" name="cover_seen" value="<?php echo esc_attr( Import\Browser_Pdf::cover_mark( $book_id, $edition['digest'] ?? '' ) ); ?>">
+		<input type="hidden" name="cover_seen" value="<?php echo esc_attr( Import\Browser_Pdf::cover_mark( $book_id, $digest ) ); ?>">
 		<?php wp_nonce_field( 'publileaf_save_cover_' . $book_id ); ?>
 		<?php if ( $can_preview ) : ?>
 			<?php
-			$preview_url = private_cover_url( $book_id, $edition['digest'], $page );
+			$preview_url = private_cover_url( $book_id, $digest, $page );
 			?>
 			<p><a href="<?php echo esc_url( $preview_url ); ?>"><?php esc_html_e( 'Preview the cover privately', 'publileaf' ); ?></a></p>
 			<p><?php esc_html_e( 'This approval makes only the cover image publicly accessible.', 'publileaf' ); ?></p>

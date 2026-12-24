@@ -61,8 +61,8 @@ function watermarked_export( int $book_id, string $expected, string $mark, ?stri
 			}
 			$complete = false;
 			try {
-				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- The copy of a buyer's file must be readable by the server only.
-				if ( dirname( $target ) !== $directory || ! @copy( $source, $target ) || ! chmod( $target, 0600 ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The copy of a buyer's file must be readable by the server only.
+				if ( dirname( $target ) !== $directory || ! @copy( $source, $target ) || ! Storage\owner_only( $target ) ) {
 					throw new Epub_Error( 'export_failed' );
 				}
 				Book_Archive::read(
@@ -77,7 +77,8 @@ function watermarked_export( int $book_id, string $expected, string $mark, ?stri
 					},
 					$format
 				);
-				edition_inspector( $format )::inspect( $target, Book_Archive::MAX_COPY_BYTES );
+				// A copy of a stored book.
+				edition_inspector( $format )::inspect( $target, Book_Archive::MAX_COPY_BYTES, true );
 				$complete = true;
 				return $target;
 			} finally {

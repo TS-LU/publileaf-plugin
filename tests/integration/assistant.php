@@ -88,19 +88,32 @@ $list_html = static function (): string {
 	return ob_get_clean();
 };
 $summary   = static fn(): array => Assistant\book_summary( get_post( $book ) );
-/* translators: 1: Current step number, 2: Number of steps, 3: Name of the step. */
-$step_line = sprintf( __( 'Step %1$d of %2$d · %3$s', 'publileaf' ), 4, 4, __( 'Publish', 'publileaf' ) );
-// Other drafts of the author may get the card. What matters is whether it names this book.
-$resumes = static fn(): bool => str_contains( $list_html(), sprintf( esc_html__( 'Continue: “%s”', 'publileaf' ), esc_html( $details['title'] ) ) );
+// A sample made in the one-page editor is not called missing while the details are due.
+$editor = Catalogue\save_draft( 0, 'Editor fixture' );
+Import\with_edition_lock(
+	$editor,
+	static function ( string $directory ) use ( $editor, $fixture ): void {
+		$temporary = tempnam( $directory, 'publication-' );
+		copy( $fixture, $temporary );
+		Import\store_edition( $editor, $directory, $temporary, hash_file( 'sha256', $temporary ), 'epub' );
+	}
+);
+Import\generate_sample( $editor, Assistant\read_state( $editor )['digest'], array( 1 ) );
+/* translators: %s: Names of the steps that are still open, separated by commas. */
+$still_open = sprintf( __( 'Still missing: %s', 'publileaf' ), __( 'Details', 'publileaf' ) . ', ' . __( 'Publish', 'publileaf' ) );
+check_assistant( str_contains( $list_html(), esc_html( $still_open ) ), 'a sample made in the editor is not called missing' );
+wp_delete_post( $editor, true );
+// The button of this book, named after what it does next.
+$offers = static fn( string $label ): bool => str_contains( $list_html(), '>' . esc_html( $label ) . '<span class="screen-reader-text">: ' . esc_html( $details['title'] ) . '</span></a>' );
 check_assistant(
-	$summary()['ready'] && $resumes() && '' !== $summary()['next'] && str_contains( $list_html(), esc_html( $step_line ) )
-		&& str_contains( $list_html(), '>' . esc_html__( 'Check', 'publileaf' ) . '<span' ),
-	'a book that only needs publishing says so, names its step and offers to check it'
+	$summary()['ready'] && '' !== $summary()['next'] && str_contains( $list_html(), esc_html( $summary()['hint'] ) )
+		&& $offers( __( 'Save for approval', 'publileaf' ) ),
+	'a book that only needs publishing says so and offers to save it for approval'
 );
 $boss = get_user_by( 'login', 'admin_test' )->ID;
 act_as( $boss );
 check_assistant(
-	! $resumes() && str_contains( $list_html(), '>' . esc_html( $details['title'] ) . '</h2>' ),
+	! $offers( __( 'Save for approval', 'publileaf' ) ) && ! $offers( __( 'Publish', 'publileaf' ) ) && str_contains( $list_html(), '>' . esc_html( $details['title'] ) . '</h3>' ),
 	'somebody else is shown the draft in the list, but is not offered to go on with it'
 );
 /* translators: %s: Name of the account that owns the draft. */
@@ -118,12 +131,12 @@ check_assistant( str_contains( ob_get_clean(), esc_html( sprintf( __( 'Delete �
 act_as( $author );
 check_assistant( '' === $save( 'request' ) && $state()['progress']['requested'] === $state()['revision'], 'a book can be saved for approval' );
 $notice = sprintf( _n( '%d book waits for your approval.', '%d books wait for your approval.', 1, 'publileaf' ), 1 );
-check_assistant( 0 === Assistant\waiting_count() && ! $summary()['ready'] && ! $resumes(), 'the author sees a waiting book without anything left to do' );
+check_assistant( 0 === Assistant\waiting_count() && ! $summary()['ready'] && ! $offers( __( 'Save for approval', 'publileaf' ) ), 'the author sees a waiting book without anything left to do' );
 act_as( $boss );
 check_assistant( 1 === Assistant\waiting_count() && $summary()['ready'] && str_contains( $list_html(), esc_html( $notice ) ), 'an administrator sees how many books wait for approval' );
 /* translators: %s: Name of the account that saved the book for approval. */
 $submitted = sprintf( __( 'Submitted by %s, waiting for your approval', 'publileaf' ), get_user_by( 'id', $author )->display_name );
-check_assistant( $submitted === $summary()['hint'] && str_contains( $list_html(), esc_html( $submitted ) ) && ! $resumes(), 'a submitted book says who submitted it and stays in the list' );
+check_assistant( $submitted === $summary()['hint'] && str_contains( $list_html(), esc_html( $submitted ) ) && $offers( __( 'Check', 'publileaf' ) ), 'a submitted book says who submitted it and stays in the list' );
 get_user_by( 'id', $author )->add_cap( Catalogue\PUBLISH_BOOKS );
 act_as( $author );
 check_assistant(
@@ -606,7 +619,7 @@ act_as( 0 );
 act_as( $boss );
 $row      = static function ( array $item ): string {
 	ob_start();
-	PubliLeaf\Admin\render_book_row( $item );
+	$item['online'] ? PubliLeaf\Admin\render_book_card( $item ) : PubliLeaf\Admin\render_book_row( $item );
 	return html_entity_decode( ob_get_clean() );
 };
 $shelved  = Catalogue\save_draft( 0, 'View fixture' );
@@ -764,6 +777,47 @@ ob_start();
 Assistant\render_sample_step( $screen_of( $titled, 'sample' ) );
 check_assistant( ! str_contains( html_entity_decode( ob_get_clean() ), $plain ), 'pictures of pages keep their design' );
 wp_delete_post( $titled, true );
+
+// Before choosing the sample, every page and section can be looked at, by the author only.
+$seen = Catalogue\save_draft( 0, 'Preview fixture' );
+$look = static function ( string $name ) use ( $seen, $store, $step, $details, $screen_of ): array {
+	$store( $seen, $name );
+	$step( $seen, 'details', $details );
+	ob_start();
+	Assistant\render_sample_step( $screen_of( $seen, 'sample' ) );
+	$record = Import\edition( $seen );
+	return array( html_entity_decode( (string) ob_get_clean() ), $record, count( $record['metadata']['spine'] ), Import\edition_directory( $seen ) . '/' . $record['digest'] . '.' . Import\edition_format( $record ) );
+};
+list( $html, $record, $count, $source ) = $look( 'reflowable.epub' );
+$outline = Import\section_outline( $seen, $record );
+check_assistant(
+	$count === substr_count( $html, 'data-peek="frame"' ) && str_contains( $html, 'action=publileaf_page_preview' )
+		&& $count === count( array_filter( $outline['excerpts'] ) ) && str_contains( $html, 'class="pla-excerpt"' ),
+	'every section of text shows its first words and opens a preview'
+);
+$words = array();
+for ( $position = 1; $position <= $count; $position++ ) {
+	$words[] = Import\Epub_Inspector::preview( $source, $position )['text'] ?? '';
+}
+check_assistant( count( array_filter( $words ) ) === $count, 'every section can be previewed, also beyond what a sample may hold' );
+list( $html, $record, $count, $source ) = $look( 'fixed-layout.epub' );
+$pages = Import\section_outline( $seen, $record )['pages'];
+check_assistant(
+	$count === substr_count( $html, 'data-peek="image"' ) && $count === count( $pages )
+		&& str_starts_with( Import\Epub_Inspector::picture( $source, $pages[ $count ][0], $pages[ $count ][1] ), "\xFF\xD8" ),
+	'every page of a fixed layout has a picture'
+);
+list( $html, $record, $count, $source ) = $look( 'picture-book.epub' );
+$outline = Import\section_outline( $seen, $record );
+$first   = $outline['pictured'][0] ?? 0;
+check_assistant(
+	$first && str_contains( $html, 'thumbnail=1' )
+		&& str_starts_with( Import\Epub_Inspector::picture( $source, $outline['pages'][ $first ][0], $outline['pages'][ $first ][1] ), "\xFF\xD8" ),
+	'a section without text shows its picture'
+);
+list( $html, , $count ) = $look( 'comic.cbz' );
+check_assistant( $count === substr_count( $html, 'data-peek="image"' ) && str_contains( $html, 'action=publileaf_preview_cover' ), 'every comic page has a picture' );
+wp_delete_post( $seen, true );
 
 // Going on without a sample is only offered while there is none, also from a page shown earlier.
 $online = Catalogue\save_draft( 0, 'Online sample fixture' );

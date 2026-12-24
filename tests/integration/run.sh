@@ -134,7 +134,8 @@ nonce=$(sed -n 's/.*name="_wpnonce" value="\([^"]*\)".*/\1/p' "$work/body" | hea
 test -n "$nonce"
 grep -q 'class="wrap publileaf-books"' "$work/body"
 grep -Fq 'Noch nicht online' "$work/body"
-grep -Fq 'Als Nächstes: Buchdatei wählen' "$work/body"
+grep -Fq 'Es fehlen: Datei, Angaben, Leseprobe, Veröffentlichen' "$work/body"
+grep -Fq '>Datei wählen<' "$work/body"
 grep -Fq 'Entwurf ohne Datei anlegen' "$work/body"
 test "$(grep -o '>Buch hinzufügen</a>' "$work/body" | wc -l)" = 1
 grep -q 'src/Admin/library.css' "$work/body"
@@ -740,7 +741,7 @@ listing_action approve
 echo 'PASS book page exists only for approved entries, keeps one address and disappears on withdrawal'
 assert_status 200 -b "$work/creator.cookies" "$library&show=online"
 grep -Fq 'Freigegebener Testtitel' "$work/body"
-grep -q 'publileaf-state is-online' "$work/body"
+grep -q 'class="publileaf-online"' "$work/body"
 # What readers can see cannot be put away.
 if grep -A40 'Freigegebener Testtitel' "$work/body" | grep -q '>Archivieren<'; then
     echo 'An online book offered archiving.' >&2
@@ -1994,9 +1995,23 @@ if ( ! PubliLeaf\Storage\accepts_files( $folder ) || 'mine' !== PubliLeaf\Storag
 }
 unlink( $note );
 rmdir( $folder );
+// A book is stored all the same.
+$book = PubliLeaf\Catalogue\save_draft( 0, 'Fixture without chmod' );
+PubliLeaf\Import\with_edition_lock(
+	$book,
+	static function ( string $directory ) use ( $book, $args ): void {
+		$temporary = tempnam( $directory, 'publication-' );
+		copy( $args[0], $temporary );
+		PubliLeaf\Import\store_edition( $book, $directory, $temporary, hash_file( 'sha256', $temporary ), 'epub' );
+	}
+);
+if ( ! PubliLeaf\Import\edition( $book ) ) {
+	WP_CLI::error( 'No book is stored where chmod is switched off.' );
+}
+wp_delete_post( $book, true );
 PHPTEST
-PHP_INI_SCAN_DIR=":$work/no-links" wp_site --user=admin_test eval-file "$work/no-links.php"
-echo 'PASS the folder is noted on a host that switched off link, chown and chmod'
+PHP_INI_SCAN_DIR=":$work/no-links" wp_site --user=admin_test eval-file "$work/no-links.php" "$work/fixtures/no-cover.epub"
+echo 'PASS the folder is noted and a book stored on a host that switched off link, chown and chmod'
 
 # A folder noted for another installation: only an administrator takes it over, and only with the box ticked.
 owner="$private/publileaf-owner.json"

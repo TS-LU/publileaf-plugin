@@ -150,8 +150,9 @@ configure_storage "$work/first-host/private"
 install_site "$new_zip"
 step seed
 serve
-fingerprint before
 check_all
+# The checks download bought books, which counts against the limit: note the state the backup holds.
+fingerprint before
 stop_server
 mkdir "$work/backup"
 docker exec -e MYSQL_PWD="$db_password" "$container" mariadb-dump -u"$db_user" --single-transaction "$database" >"$work/backup/database.sql"

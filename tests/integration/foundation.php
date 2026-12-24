@@ -131,8 +131,25 @@ $list_html = ob_get_clean();
 foreach ( $newer as $book_id ) {
 	wp_delete_post( $book_id, true );
 }
+// Newer unfinished books of somebody else do not push the own one off the start page.
+$theirs = array();
+wp_set_current_user( $second );
+for ( $index = 0; $index < 20; $index++ ) {
+	$theirs[] = Catalogue\save_draft( 0, "Newer draft of somebody else $index" );
+}
+wp_set_current_user( $admin );
+ob_start();
+PubliLeaf\Admin\render_book_list( 1, '' );
+$crowded_html = ob_get_clean();
+foreach ( $theirs as $book_id ) {
+	wp_delete_post( $book_id, true );
+}
+check_foundation( str_contains( $crowded_html, 'Unfinished fixture of the administrator' ) && 1 === substr_count( $crowded_html, 'publileaf-row is-next' ), 'the own unfinished book stays in front of newer drafts of others' );
 wp_delete_post( $mine, true );
-check_foundation( str_contains( $list_html, 'publileaf-resume' ) && str_contains( $list_html, 'Unfinished fixture of the administrator' ), 'resume card finds unfinished work beyond the first page' );
+check_foundation( str_contains( $list_html, 'Unfinished fixture of the administrator' ), 'unfinished work stays in front of a full page of newer online books' );
+check_foundation( 1 === substr_count( $list_html, 'publileaf-row is-next' ), 'exactly one book is marked as the one to go on with' );
+check_foundation( strpos( $list_html, 'class="publileaf-list"' ) < strpos( $list_html, 'class="publileaf-online"' ), 'books that are not online come first' );
+check_foundation( str_contains( $list_html, '>23 Bücher · 21 online · 2 noch nicht online<' ), 'the list counts all books, not only those on the page' );
 check_foundation( Catalogue\withdraw_listing( $draft ), 'fixture listing is withdrawn again' );
 global $wpdb;
 foreach ( array( $draft => '2020-01-01 00:00:00', $other => '2020-01-02 00:00:00' ) as $book_id => $time ) {

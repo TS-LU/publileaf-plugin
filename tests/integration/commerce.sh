@@ -75,6 +75,8 @@ fixture() {
     PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" PUBLILEAF_COMMERCE_STEP="$1" \
         wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/commerce.php"
 }
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/shop-import.php"
+if [[ -n "${PUBLILEAF_ONLY_SHOP_IMPORT:-}" ]]; then exit 0; fi
 download_status() {
     local expected=$1 url=$2 status
     status=$(curl -sS --max-time 10 -D "$scratch/headers" -o "$scratch/body" -w '%{http_code}' "$url")
@@ -105,6 +107,76 @@ verify_bundle_downloads() {
         cmp "$scratch/fixtures/$source" "$scratch/body"
         grep -qi "^Content-Disposition: attachment;.*\.$format" "$scratch/headers"
     done
+}
+
+# Eight requests at once for a file with two downloads: two get it. A second server with
+# several workers answers them, in its own process group so that all of its workers can be stopped.
+verify_parallel_downloads() {
+    local url=$1 other=$((port + 1)) workers request
+    test -n "$url"
+    PHP_CLI_SERVER_WORKERS=8 setsid php -d sendmail_path=/usr/bin/true -S "127.0.0.1:$other" -t "$site" >"$scratch/parallel.log" 2>&1 &
+    workers=$!
+    curl -fsS --retry 5 --retry-connrefused --retry-delay 1 --connect-to "127.0.0.1:$port:127.0.0.1:$other" "$origin/wp-login.php" >/dev/null
+    local requests=()
+    for request in 1 2 3 4 5 6 7 8; do
+        curl -sS --max-time 40 -o /dev/null -w '%{http_code}\n' --connect-to "127.0.0.1:$port:127.0.0.1:$other" "$url" >"$scratch/parallel.$request" &
+        requests+=($!)
+    done
+    wait "${requests[@]}"
+    kill -- "-$workers"
+    if [[ "$(cat "$scratch"/parallel.[1-8] | grep -c '^200$')" != 2 ]]; then
+        echo "Parallel requests passed the download limit: $(cat "$scratch"/parallel.[1-8] | tr '\n' ' ')" >&2
+        exit 1
+    fi
+}
+
+# Marked copies differ from the file, carry the code, keep the file usable and repeat byte for byte.
+verify_copy_mark() {
+    local code format url source
+    fixture copy-mark > "$scratch/mark.json"
+    code=$(json_value "$scratch/mark.json" code)
+    for format in epub cbz; do
+        url=$(json_value "$scratch/mark.json" "$format")
+        source=reflowable.epub
+        [[ "$format" == epub ]] || source=comic.cbz
+        test -n "$url"
+        download_status 200 "$url"
+        grep -qi "^Content-Disposition: attachment;.*\.$format" "$scratch/headers"
+        cp "$scratch/body" "$scratch/marked.$format"
+        python3 "$repo_dir/tests/integration/copy-mark.py" "$scratch/fixtures/$source" "$scratch/marked.$format" "$code"
+        # Times in the archive have a resolution of two seconds.
+        sleep 2
+        download_status 200 "$url"
+        cmp "$scratch/marked.$format" "$scratch/body"
+    done
+    download_status 200 "$(json_value "$scratch/mark.json" named)"
+    python3 - "$scratch/body" <<'PY'
+import sys, zipfile
+from xml.dom import minidom
+
+with zipfile.ZipFile(sys.argv[1]) as book:
+    for name in book.namelist():
+        text = book.read(name)
+        if name.endswith("publileaf-owner.xhtml"):
+            minidom.parseString(text)
+            assert b"Synthetic Reader &amp; &lt;Friend&gt;" in text, "owner page lacks the name"
+        else:
+            assert b"Synthetic Reader" not in text, "name outside the owner page: " + name
+PY
+    verify_parallel_downloads "$(json_value "$scratch/mark.json" raced)"
+    verify_parallel_downloads "$(json_value "$scratch/mark.json" plain)"
+    url=$(json_value "$scratch/mark.json" unmarked)
+    download_status 200 "$url"
+    cmp "$scratch/fixtures/reflowable.epub" "$scratch/body"
+    url=$(json_value "$scratch/mark.json" broken)
+    download_status 503 "$url"
+    ! grep -aq '^PK' "$scratch/body"
+    grep -aq -e 'could not be prepared' -e 'nicht vorbereitet' "$scratch/body"
+    download_status 503 "$url"
+    fixture copy-failure
+    download_status 403 "$(json_value "$scratch/mark.json" spent)"
+    ! grep -aq '^PK' "$scratch/body"
+    test -z "$(find "$private" -name 'watermarked-*')"
 }
 
 verify_checkout_order() {
@@ -245,6 +317,7 @@ for hpos in no yes; do
     fixture replace > "$scratch/urls.json"
     verify_bundle_downloads "$scratch/urls.json"
     verify_checkout_routes
+    verify_copy_mark
     download_status 200 "$paid"
     cmp "$scratch/fixtures/reflowable.epub" "$scratch/body"
     kept=$(PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" PUBLILEAF_DELETION_STEP=sold \

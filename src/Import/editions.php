@@ -109,7 +109,7 @@ function claim_directory( int $book_id, string $path, bool $create ): void {
 	}
 	$handle  = @fopen( $owner_path, 'c+' );
 	$written = false;
-	if ( false !== $handle && flock( $handle, LOCK_EX ) && chmod( $owner_path, 0600 ) ) {
+	if ( false !== $handle && flock( $handle, LOCK_EX ) && Storage\owner_only( $owner_path ) ) {
 		// Another request may have added its mark; this request still has the old answer.
 		wp_cache_delete( $book_id, 'post_meta' );
 		$mark = (string) get_post_meta( $book_id, FOLDER_META, true );
@@ -146,17 +146,18 @@ function remove_root_leftovers( string $root ): void {
 /**
  * Remove working files that a stopped request left behind.
  *
- * Only files older than a day go, so a request that is still running keeps its own.
+ * Only files older than $age seconds, a day unless said otherwise, go, so a request that is still running keeps its own.
  * Editions, samples and covers are named after their digest and never match.
  *
  * @param string $directory Private directory.
  * @param string $names     Pattern of the names that PubliLeaf gives its working files there.
+ * @param int    $age       Seconds a file must have rested.
  */
-function remove_abandoned_files( string $directory, string $names = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages)-/' ): void {
+function remove_abandoned_files( string $directory, string $names = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages)-/', int $age = DAY_IN_SECONDS ): void {
 	try {
 		foreach ( new \FilesystemIterator( $directory ) as $file ) {
 			try {
-				if ( ! $file->isLink() && $file->isFile() && $file->getMTime() < time() - DAY_IN_SECONDS
+				if ( ! $file->isLink() && $file->isFile() && $file->getMTime() < time() - $age
 					&& preg_match( $names, $file->getFilename() ) ) {
 					wp_delete_file( $file->getPathname() );
 				}
@@ -299,8 +300,8 @@ function receive_upload( string $directory, string $file, int $size ): array {
 
 	$digest = false;
 	// Failures surface as one storage error without leaking private paths.
-	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod, Generic.PHP.ForbiddenFunctions.Found -- The book must stay outside the web root, which wp_handle_upload() cannot do.
-	if ( dirname( $temporary ) === $directory && @move_uploaded_file( $file, $temporary ) && chmod( $temporary, 0600 ) && filesize( $temporary ) === $size ) {
+	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.ForbiddenFunctions.Found -- The book must stay outside the web root, which wp_handle_upload() cannot do.
+	if ( dirname( $temporary ) === $directory && @move_uploaded_file( $file, $temporary ) && Storage\owner_only( $temporary ) && filesize( $temporary ) === $size ) {
 		$digest = hash_file( 'sha256', $temporary );
 	}
 	if ( false === $digest ) {
@@ -664,28 +665,33 @@ function sample_text_limit( int $total ): int {
 }
 
 /**
- * Bytes of text and name of every section of a text book, by position. Both are empty if they
- * cannot be read now. Only the screen that offers the sections uses them; the sample checks itself.
+ * Bytes of text, name and first words of every section of a text book and the picture of every
+ * page of a fixed layout, by position. All are empty if they cannot be read now. Only the screen
+ * that offers the sections and its previews use them; the sample checks itself.
  *
  * @param int   $book_id Draft the caller checked.
  * @param array $record  Edition record.
- * @return array{sizes: array<int, int>, names: array<int, string>, pictured: int[]} Pass a name to
- *         section_name() as 'title'. 'pictured' lists the sections with a picture and no text.
+ * @return array{sizes: array<int, int>, names: array<int, string>, pictured: int[], excerpts: array<int, string>, pages: array<int, string[]>}
+ *         Pass a name to section_name() as 'title'. 'pictured' lists the sections with a picture and
+ *         no text, 'pages' gives book path and media type.
  */
 function section_outline( int $book_id, array $record ): array {
 	$none   = array(
 		'sizes'    => array(),
 		'names'    => array(),
 		'pictured' => array(),
+		'excerpts' => array(),
+		'pages'    => array(),
 	);
 	$digest = $record['digest'] ?? '';
-	if ( 'reflowable' !== ( $record['metadata']['profile'] ?? '' ) || 'epub' !== edition_format( $record )
+	if ( ! in_array( $record['metadata']['profile'] ?? '', array( 'reflowable', 'fixed-layout' ), true ) || 'epub' !== edition_format( $record )
 		|| ! preg_match( '/\A[a-f0-9]{64}\z/', (string) $digest ) ) {
 		return $none;
 	}
 	// The key names the file's content, so a stored result cannot go stale.
 	$outline = get_transient( 'publileaf_outline_' . $digest );
-	if ( is_array( $outline ) ) {
+	// An empty entry stands for a failed read. One without first words is from an earlier version.
+	if ( is_array( $outline ) && ( ! $outline || isset( $outline['excerpts'] ) ) ) {
 		return $outline + $none;
 	}
 	try {
@@ -903,8 +909,8 @@ function write_sample( int $book_id, string $directory, array $record, array $po
 
 	try {
 		if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-			|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
 			throw new Epub_Error( 'sample_save_failed' );
 		}
 	} finally {
@@ -974,7 +980,8 @@ function restore_previous_edition( int $book_id, string $expected_current, strin
 				throw new Epub_Error( 'edition_integrity_failed' );
 			}
 
-			$metadata = edition_inspector( $format )::inspect( $master );
+			// Kept earlier, so read with the rules it was taken in with.
+			$metadata = edition_inspector( $format )::inspect( $master, Book_Archive::MAX_ARCHIVE_BYTES, true );
 			save_edition( $book_id, array( 'digest' => $digest, 'format' => $format, 'metadata' => $metadata ) );
 			// An older note would now speak of a file that is not the selected one.
 			delete_post_meta( $book_id, JOB_META );

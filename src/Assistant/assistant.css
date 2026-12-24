@@ -392,14 +392,203 @@
 }
 
 .publileaf-assistant .has-pictures .pla-section {
-	flex-direction: column;
-	gap: 8px;
+	min-height: 52px;
+	gap: 10px;
+	padding: 8px 12px;
 }
 
-.publileaf-assistant .pla-section img {
+/* A page: the picture on top, its tick box underneath. */
+.publileaf-assistant .has-pictures li {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.publileaf-assistant .pla-peek {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	padding: 6px;
+	border: 1px solid var(--pla-line);
+	border-radius: var(--pla-radius);
+	background: var(--pla-surface);
+	font: inherit;
+	color: var(--pla-accent);
+	text-decoration: none;
+	cursor: zoom-in;
+}
+
+.publileaf-assistant .pla-peek img,
+.publileaf-assistant .pla-peek canvas {
 	width: 100%;
 	height: 180px;
 	object-fit: contain;
+}
+
+.publileaf-assistant .pla-peek-picture:empty {
+	display: none;
+}
+
+.publileaf-assistant .pla-peek-picture {
+	width: 100%;
+}
+
+.publileaf-assistant .pla-peek-open {
+	font-size: 14px;
+	text-decoration: underline;
+}
+
+/* A section of text: its first words under the tick box. */
+.publileaf-assistant .pla-peek.is-text {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 4px;
+	padding: 6px 12px;
+}
+
+.publileaf-assistant .pla-peek.is-text img {
+	width: 90px;
+	height: 64px;
+}
+
+.publileaf-assistant .pla-excerpt {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	font-size: 14px;
+	color: var(--pla-muted);
+	overflow-wrap: anywhere;
+}
+
+.publileaf-assistant .pla-peek.is-text .pla-peek-open {
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+/* Pages drawn in the browser share the grid even before their pictures are there. */
+.publileaf-assistant .pla-sections:has([data-peek="canvas"]) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.publileaf-assistant .pla-sections:has([data-peek="canvas"]) li {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.publileaf-assistant .pla-lightbox {
+	width: min(760px, calc(100vw - 24px));
+	height: min(92vh, 1100px);
+	height: min(92dvh, 1100px);
+	max-width: none;
+	max-height: none;
+	padding: 14px;
+	border: 0;
+	border-radius: var(--pla-radius);
+	background: var(--pla-surface);
+	color: var(--pla-text);
+}
+
+.publileaf-assistant .pla-lightbox[open] {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.publileaf-assistant .pla-lightbox::backdrop {
+	background: rgb(0 0 0 / 70%);
+}
+
+.publileaf-assistant .pla-lightbox-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.publileaf-assistant .pla-lightbox-title {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	font: 700 19px/1.3 var(--pla-font-heading);
+	color: var(--pla-text);
+	overflow-wrap: anywhere;
+}
+
+.publileaf-assistant .pla-lightbox-stage {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.publileaf-assistant .pla-lightbox-stage :is(img, canvas) {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.publileaf-assistant .pla-lightbox-stage iframe {
+	width: 100%;
+	height: 100%;
+	border: 1px solid var(--pla-line);
+	background: #fff;
+}
+
+.publileaf-assistant .pla-lightbox p:empty {
+	position: absolute;
+}
+
+.publileaf-assistant .pla-lightbox p {
+	margin: 0;
+	text-align: center;
+}
+
+.publileaf-assistant .pla-lightbox-warning {
+	color: var(--pla-problem);
+}
+
+.publileaf-assistant .pla-lightbox .pla-tick {
+	min-height: 48px;
+	padding: 6px 14px;
+}
+
+.publileaf-assistant .pla-lightbox [aria-disabled="true"] {
+	opacity: 0.4;
+}
+
+@media (max-width: 600px) {
+	.publileaf-assistant .pla-lightbox {
+		width: 100vw;
+		height: 100vh;
+		height: 100dvh;
+		border-radius: 0;
+		padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+	}
+
+	.publileaf-assistant .pla-lightbox-bar:last-child .pla-tick {
+		order: -1;
+		flex-basis: 100%;
+		justify-content: center;
+	}
+
+	.publileaf-assistant .pla-lightbox-bar:last-child > .pla-button {
+		flex: 1;
+	}
+
+	.publileaf-assistant .pla-sections:has([data-peek="canvas"]),
+	.publileaf-assistant .pla-sections.has-pictures {
+		grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+	}
 }
 
 .publileaf-assistant .pla-section:has(input:checked) {

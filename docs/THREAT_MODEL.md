@@ -53,9 +53,10 @@ Written from the code of `main` on 2026-12-22 and updated for the changes up to 
 | An author sends page images that are not from the PDF (hosts without PDF tools) | Images are checked, re-encoded and marked; the person approves what they see | The server cannot prove the images come from the file. The author already controls the content |
 | A shop account that may edit products, but not the book, tries to get its file | A private file is sold and delivered only through a product recorded on the book with a per-site signature. Product exports and the shop REST API leave out file locations for everyone but an administrator, webhooks and the point of sale catalogue never carry them, and books are not part of WordPress exports | Product and order screens in wp-admin show file path or name to a shop manager. Administrators and people with database access are trusted |
 | Deleting a book takes away a purchase | A book with an order or a download permission is kept, except for cancelled and abandoned checkout orders older than a week without access; test orders count | A file that another product delivers blocks deletion; a single old edition is removed only by hand |
+| A buyer passes a bought file or its link on | Download links have a number and an expiry date (5 and 365 days for new products); optionally each EPUB and comic carries a code of the order | A deterrent only: the file is not encrypted, the mark can be edited out, PDF files carry none |
 | Server-side request forgery | PubliLeaf's own code sends requests only to test the private folder, to addresses the website is configured with. Redirects are followed only within those host names | Requests made by WordPress, WooCommerce and other plugins are outside this |
 | Diagnostics leak data | The support report has versions and check results only; no own log | Web server logs hold page addresses with book numbers |
-| Load from anonymous requests | Responses are bounded in size | The plugin has no rate limit. On a busy site use a page cache or a limit at the web server |
+| Load from anonymous requests | Responses are bounded in size | The plugin has no rate limit. Each allowed request of a marked download link first writes a copy of the file. On a busy site use a page cache or a limit at the web server |
 
 ## Storage check: what it proves
 

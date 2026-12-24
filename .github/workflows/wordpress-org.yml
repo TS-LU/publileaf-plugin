@@ -1,0 +1,135 @@
+name: WordPress.org
+# Publishing a release on GitHub transfers that version to the WordPress.org plugin directory.
+# It runs only in the public repository, and only once the SVN password is stored there.
+# The release on GitHub does not depend on it. See docs/WORDPRESS_ORG.md.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag, for example v1.1.0'
+        required: true
+        type: string
+      dry_run:
+        description: 'Only show the changes, transfer nothing'
+        default: true
+        type: boolean
+  pull_request:
+    paths:
+      - '.github/workflows/wordpress-org.yml'
+      - 'bin/wordpress-org.sh'
+      - 'tests/integration/wordpress-org.sh'
+
+# Never two transfers at once, and never stop one halfway.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'transfer' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    # GitHub-hosted: Subversion has to be installed.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test the transfer against a throwaway SVN repository
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y subversion rsync shellcheck
+          shellcheck bin/wordpress-org.sh tests/integration/wordpress-org.sh
+          tests/integration/wordpress-org.sh
+
+  transfer:
+    if: github.repository == 'TS-LU/publileaf-plugin' && github.event_name != 'pull_request' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    # Holds the secret WORDPRESS_ORG_PASSWORD.
+    environment: wordpress-org
+    permissions:
+      contents: read
+      # To wait for the checks of this version.
+      actions: read
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - name: Look for the SVN password
+        id: password
+        env:
+          WORDPRESS_ORG_PASSWORD: ${{ secrets.WORDPRESS_ORG_PASSWORD }}
+        run: |
+          if [[ -n "$WORDPRESS_ORG_PASSWORD" || "$DRY_RUN" == true ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::No WORDPRESS_ORG_PASSWORD is stored, so nothing is transferred to WordPress.org.'
+          fi
+
+      - if: steps.password.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+
+      - name: Wait until the checks of this version have passed
+        if: steps.password.outputs.ready == 'true' && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          # The browser checks start together with the tag and take several minutes.
+          for workflow in foundation.yml browser.yml; do
+            result=''
+            for ((attempt = 0; attempt < 60; attempt++)); do
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$sha&per_page=20" \
+                --jq '[.workflow_runs[] | select(.event != "pull_request")][0] | if . == null then "missing" elif .status == "completed" then .conclusion else "running" end') || result=unknown
+              if [[ "$result" != running && "$result" != unknown ]] && [[ "$result" != missing || "$attempt" -ge 10 ]]; then break; fi
+              sleep 30
+            done
+            echo "$workflow: $result"
+            if [[ "$result" != success ]]; then
+              echo "::error::$workflow has not passed for $TAG ($result). Nothing was transferred. Let it pass, then run this workflow again."
+              exit 1
+            fi
+          done
+
+      - name: Install build tools
+        if: steps.password.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-xml gettext zip subversion rsync
+          mkdir -p "$RUNNER_TEMP/tools"
+          curl -fsSL --retry 3 https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/tools/wp"
+          printf '%s  %s\n' ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c "$RUNNER_TEMP/tools/wp" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/tools/wp"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Build the directory ZIP
+        if: steps.password.outputs.ready == 'true'
+        run: |
+          version=$(sed -n 's/^ \* Version: //p' publileaf.php)
+          test "$TAG" = "v$version"
+          zip=$(PUBLILEAF_DIRECTORY_BUILD=1 bin/build.sh "$RUNNER_TEMP/directory")
+          echo "DIRECTORY_ZIP=$zip" >> "$GITHUB_ENV"
+
+      - name: Show the changes
+        if: steps.password.outputs.ready == 'true' && env.DRY_RUN == 'true'
+        run: bin/wordpress-org.sh --dry-run "$DIRECTORY_ZIP" .wordpress-org
+
+      - name: Transfer to WordPress.org
+        if: steps.password.outputs.ready == 'true' && env.DRY_RUN != 'true'
+        env:
+          WORDPRESS_ORG_USERNAME: tslu
+          WORDPRESS_ORG_PASSWORD: ${{ secrets.WORDPRESS_ORG_PASSWORD }}
+        run: bin/wordpress-org.sh "$DIRECTORY_ZIP" .wordpress-org

@@ -156,7 +156,7 @@ test "$(draft_count)" = "$((before + 2))"
 echo 'PASS upload creates one draft, survives resent requests and explains rejected and oversized files'
 
 assert_status 200 -b "$creator" "$library"
-grep -q 'class="publileaf-resume"' "$work/body"
+grep -q 'publileaf-row is-next' "$work/body"
 cover_url=$(grep -o 'src="[^"]*action=publileaf_preview_cover[^"]*"' "$work/body" | head -n 1 | sed 's/^src="//; s/"$//; s/&#038;/\&/g; s/&amp;/\&/g')
 test -n "$cover_url"
 assert_status 200 -b "$creator" "$cover_url"

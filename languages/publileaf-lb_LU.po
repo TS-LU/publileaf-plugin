@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.0.0\n"
+"Project-Id-Version: PubliLeaf 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -35,18 +35,6 @@ msgstr "En Aarbechtsberäich a WordPress fir onofhängeg Kreativer, déi hir Wie
 #: publileaf.php
 msgid "Tom Schockmel"
 msgstr "Tom Schockmel"
-
-#. translators: %s: Book title.
-#: src/Admin/book-list.php:86
-#, php-format
-msgid "Continue: “%s”"
-msgstr "Weidermaachen: „%s“"
-
-#. translators: 1: Current step number, 2: Number of steps, 3: Name of the step.
-#: src/Admin/book-list.php:99
-#, php-format
-msgid "Step %1$d of %2$d · %3$s"
-msgstr "Schrëtt %1$d vun %2$d · %3$s"
 
 #: src/Admin/book-list.php:103 src/Admin/book-list.php:118
 #: src/Assistant/screens.php:372
@@ -106,10 +94,6 @@ msgstr "Viregt Säit"
 #: src/Catalogue/listings.php:229
 msgid "Next page"
 msgstr "Nächst Säit"
-
-#: src/Admin/book-list.php:217
-msgid "Draft pages"
-msgstr "Säite mat Entwërf"
 
 #: src/Admin/catalogue-page.php:46
 msgid "Books"
@@ -2661,6 +2645,30 @@ msgstr "d’CSS-Reegel %s gëtt net ënnerstëtzt"
 msgid "the styles are incomplete or damaged"
 msgstr "d’Formatvirlage sinn net komplett oder futti"
 
+#: src/Admin/messages.php
+#. translators: 1: File inside the book. 2: Name of an element.
+#, php-format
+msgid "File %1$s: remove the element <%2$s> or write it in the usual way. If you do not see it, look inside comments."
+msgstr "Datei %1$s: Huel d’Element <%2$s> ewech oder schreif et an der üblecher Form. Wann s du et net gesäis, kuck an de Kommentaren no."
+
+#: src/Admin/messages.php
+#. translators: 1: File inside the book. 2: Name of an attribute.
+#, php-format
+msgid "File %1$s: remove the attribute %2$s."
+msgstr "Datei %1$s: Huel d’Attribut %2$s ewech."
+
+#: src/Admin/messages.php
+#. translators: %s: File inside the book.
+#, php-format
+msgid "File %s: remove the comment or processing instruction that could be read as page content."
+msgstr "Datei %s: Huel de Kommentar oder d’Veraarbechtungsuweisung ewech, déi als Inhalt vun der Säit gelies kéint ginn."
+
+#: src/Admin/messages.php
+#. translators: %s: File inside the book.
+#, php-format
+msgid "File %s: remove the empty <style/> element."
+msgstr "Datei %s: Huel dat eidelt Element <style/> ewech."
+
 #: src/Admin/wizard.php
 msgid "File %1$s: %2$s."
 msgstr "Datei %1$s: %2$s."
@@ -2823,6 +2831,76 @@ msgstr "Dem direkten Download mat der Bestellung zougestëmmt."
 msgid "The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf."
 msgstr "De Produit „%s“ bleift en Entworf, well en net méi bei de Buchfichier passt, fir deen en ugeluecht gouf, an PubliLeaf kann en esou net verkafen. Geheit en an d’Dreckskëscht a maach a PubliLeaf vum Buch aus en neien."
 
+#: src/Admin/commerce.php
+msgid "Download limits and copy mark saved."
+msgstr "Download-Limitten a Kennzeechnung gespäichert."
+
+#: src/Admin/commerce.php
+msgid "Save download settings"
+msgstr "Downloadastellunge späicheren"
+
+#: src/Admin/commerce.php
+msgid "Downloads per bought book file"
+msgstr "Downloads pro kaafte Buchfichier"
+
+#: src/Admin/commerce.php
+msgid "Days a download stays available"
+msgstr "Deeg, an deenen en Download disponibel bleift"
+
+#: src/Admin/commerce.php
+msgid "0 means no limit. Changes apply to orders paid from now on."
+msgstr "0 heescht keng Limitt. Ännerunge gëlle fir Bestellungen, déi vun elo u bezuelt ginn."
+
+#: src/Admin/commerce.php
+msgid "Mark purchased copies individually (optional)"
+msgstr "All verkaaften Exemplar mat engem Bestellcode kennzeechnen (fakultativ)"
+
+#: src/Admin/commerce.php
+msgid "EPUB and comic files get a page with the code at the end and a note inside the file. PDF files are delivered without a mark. A mark discourages passing a book on but cannot prevent it."
+msgstr "EPUB- a Comic-Dateien kréien um Enn eng Säit mam Code an eng Notiz an der Datei. PDF-Dateie ginn ouni Kennzeechnung geliwwert. Eng Kennzeechnung schreckt vum Weiderginn of, kann et awer net verhënneren."
+
+#: src/Admin/privacy.php
+msgid "If a book is sold with a copy mark, your order gets a random code that is written into the EPUB and comic files you download. The code is stored with the order, is part of an export of your personal data and stays with the order, also when the order is anonymised. For some books the files also show the name from your billing details; the shop says so before you buy. The files do not hold your email or postal address."
+msgstr "Gëtt e Buch mat Kennzeechnung verkaaft, kritt Är Bestellung en zoufällege Code, deen an d’EPUB- a Comic-Dateie geschriwwe gëtt, déi Dir erofluet. De Code gëtt mat der Bestellung gespäichert, gehéiert zum Export vun Äre perséinlechen Daten a bleift bei der Bestellung, och wann d’Bestellung anonymiséiert gëtt. Bei verschiddene Bicher weisen d’Dateien och den Numm aus Ärer Rechnungsadress; de Buttek seet dat virum Kaf. Är E-Mail-Adress an Är Postadress stinn net an den Dateien."
+
+#: src/Commerce/copies.php
+msgid "Your copy"
+msgstr "Däin Exemplar"
+
+#: src/Commerce/copies.php
+msgid "This copy was made for one order and carries the code below. It names no person. Please do not pass it on."
+msgstr "Dëst Exemplar gouf fir eng Bestellung preparéiert an dréit de Code hei ënnen. Et nennt keng Persoun. W.e.g. gëff et net weider."
+
+#: src/Commerce/copies.php
+msgid "PubliLeaf could not prepare a marked copy for a download of this order, so no file was sent. Check the free disk space of the server and PubliLeaf → Setup. If it keeps failing, send the buyer the file yourself."
+msgstr "PubliLeaf konnt fir en Download vun dëser Bestellung kee gekennzeechent Exemplar preparéieren, dofir gouf kee Fichier geschéckt. Kontrolléier de fräie Späicherplaz um Server an PubliLeaf → Ariichtung. Wann et weider net geet, schéck de Fichier selwer."
+
+#: src/Commerce/copies.php
+msgid "Each downloaded EPUB or comic of this book carries a code of your order, without your name or address."
+msgstr "All erofgeluedenen EPUB- oder Comicfichier vun dësem Buch dréit e Code vun denger Bestellung, ouni däin Numm an deng Adress."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "Marked books of this order carry the code %s in their EPUB and comic files."
+msgstr "Déi gekennzeechent Bicher vun dëser Bestellung droen de Code %s an hiren EPUB- a Comicfichieren."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "Copy code: %s"
+msgstr "Code vum Exemplar: %s"
+
+#: src/Commerce/copies.php
+msgid "Copy code"
+msgstr "Code vum Exemplar"
+
+#: src/Commerce/woocommerce.php
+msgid "Your copy of this book could not be prepared. Please try again later or contact the shop."
+msgstr "Däin Exemplar vun dësem Buch konnt net preparéiert ginn. Probéier w.e.g. méi spéit nach eng Kéier oder mell dech beim Shop."
+
+#: src/Admin/commerce.php
+msgid "This product already exists, so its download settings were not changed. Change them below it and save."
+msgstr "Dëst Produit gëtt et schonn, dofir goufen seng Downloadastellungen net geännert. Änner se drënner a späicher."
+
 msgid "Close"
 msgstr "Zoumaachen"
 
@@ -2847,3 +2925,206 @@ msgstr "Dës ISBN stëmmt net. Schreif all 10 oder 13 Ziffere genee esou of, wé
 #, php-format
 msgid "Your changes take the ISBN %s off the book page."
 msgstr "Mat dengen Ännerungen verschwënnt d’ISBN %s vun der Buchsäit."
+
+#: src/Admin/commerce.php
+msgid "Also show the name of the buyer on that page"
+msgstr "Op där Säit och den Numm vum Keefer weisen"
+
+#: src/Admin/commerce.php
+msgid "The name is personal data inside every copy. Say so in your privacy policy. Buyers are told on the product page, in the cart and at checkout. No email or postal address is written into a file."
+msgstr "Den Numm ass eng perséinlech Donnée an all Kopie. Sot dat an Ärer Dateschutzerklärung. D’Keefer gi op der Produktsäit, am Kuerf an un der Keess informéiert. Keng E-Mail- oder Postadress gëtt an eng Datei geschriwwen."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "This copy was made for %s and carries the code below. Please do not pass it on."
+msgstr "Dëst Exemplar gouf fir %s preparéiert an dréit de Code hei ënnen. W.e.g. gëff et net weider."
+
+#: src/Commerce/copies.php
+msgid "Each downloaded EPUB or comic of this book shows your name and a code of your order."
+msgstr "All erofgeluedenen EPUB oder Comic vun dësem Buch weist Ären Numm an e Code vun Ärer Bestellung."
+
+#: src/Commerce/copies.php
+msgid "Copy mark"
+msgstr "Kennzeechnung"
+
+#: src/Commerce/copies.php
+msgid "EPUB and comic files show your name"
+msgstr "EPUB- a Comic-Dateie weisen Ären Numm"
+
+#: src/Admin/shop-import.php
+msgid "Import from shop"
+msgstr "Aus dem Buttek iwwerhuelen"
+
+#: src/Admin/shop-import.php
+msgid "Title and description"
+msgstr "Titel a Beschreiwung"
+
+#: src/Admin/shop-import.php
+msgid "picture"
+msgstr "Bild"
+
+#: src/Admin/shop-import.php
+#. translators: %s: File format names.
+#, php-format
+msgid "book file (%s)"
+msgstr "Buchfichier (%s)"
+
+#: src/Admin/shop-import.php
+msgid "Tick the products that are books. Each becomes a private draft. The product stays as it is: its price, files and orders do not change. Nothing becomes public until you approve it."
+msgstr "Kräiz d’Produiten un, déi Bicher sinn. Aus jidderengem gëtt e privaten Entworf. De Produit bleift wéi en ass: Präis, Fichieren a Bestellunge änneren net. Näischt gëtt ëffentlech, bis du et fräigëss."
+
+#: src/Admin/shop-import.php
+msgid "There is no product without a book."
+msgstr "Et gëtt kee Produit ouni Buch."
+
+#: src/Admin/shop-import.php
+msgid "Product"
+msgstr "Produit"
+
+#: src/Admin/shop-import.php
+msgid "What happens"
+msgstr "Wat geschitt"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Book title.
+#, php-format
+msgid "Connect with your book “%s”. No new book is made."
+msgstr "Mat dengem Buch „%s“ verbannen. Et entsteet keen neit Buch."
+
+#: src/Admin/shop-import.php
+msgid "Import the ticked products"
+msgstr "Ugekräizte Produiten iwwerhuelen"
+
+#: src/Admin/shop-import.php
+msgid "These drafts were made. Add the author and check the details:"
+msgstr "Dës Entwërf goufen ugeluecht. Schreif den Auteur an an iwwerpréif d’Informatiounen:"
+
+#: src/Admin/shop-import.php
+#. translators: %s: File names.
+#, php-format
+msgid "These sale files could not be copied into the book. Upload them in the book if you need them: %s"
+msgstr "Dës Verkafsfichiere konnten net an d’Buch kopéiert ginn. Lued se beim Buch erop, wann s du se brauchs: %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product names.
+#, php-format
+msgid "Another account started to import these products and did not finish. Ask that person or an administrator to import them: %s"
+msgstr "Fir dës Produiten huet en anere Kont en Import ugefaangen an net fäerdeg gemaach. Fro déi Persoun oder en Administrateur, se z’iwwerhuelen: %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product names.
+#, php-format
+msgid "These products were not imported. Reload the list and try again: %s"
+msgstr "Dës Produite goufen net iwwerholl. Lued d’Lëscht nei a probéier nach eng Kéier: %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product name.
+#, php-format
+msgid "This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there."
+msgstr "Dëst Buch ass mam Produit „%s“ aus dem Buttek verbonnen. Soubal de Produit verëffentlecht an d’Buchsäit fräiginn ass, weist d’Säit de Präis a féiert dohin."
+
+#: src/Admin/shop-import.php
+msgid "Edit product"
+msgstr "Produit änneren"
+
+#: src/Admin/shop-import.php
+msgid "Disconnect product"
+msgstr "Verbindung mam Produit léisen"
+
+#. translators: %d: Number of products.
+#: src/Admin/shop-import.php
+#, php-format
+msgid "%d product was connected with its book."
+msgid_plural "%d products were connected with their books."
+msgstr[0] "%d Produit gouf mat sengem Buch verbonnen."
+msgstr[1] "%d Produite goufe mat hire Bicher verbonnen."
+
+#: src/Assistant/previews.php
+msgid "This section has no text or picture that a reading sample could show."
+msgstr "Dësen Abschnitt huet weder Text nach eng Bild, déi eng Liesprouf weise kéint."
+
+#: src/Assistant/screens.php
+msgid "For a preview your browser loads the whole PDF. With a large file this takes a moment."
+msgstr "Fir eng Virschau lued däi Browser de ganze PDF. Bei engem grousse Fichier dauert dat e Moment."
+
+#: src/Assistant/screens.php
+msgid "Loading the preview."
+msgstr "D’Virschau gëtt gelueden."
+
+#: src/Assistant/screens.php
+msgid "The preview cannot be shown right now."
+msgstr "D’Virschau kann elo net gewise ginn."
+
+#: src/Assistant/screens.php
+msgid "Free to read"
+msgstr "Gratis liesen"
+
+#: src/Assistant/screens.php
+#, php-format
+msgid "Show preview: %s"
+msgstr "Virschau weisen: %s"
+
+#: src/Assistant/screens.php
+msgid "Preview"
+msgstr "Virschau"
+
+#: src/Admin/book-list.php
+msgid "Choose file"
+msgstr "Fichier wielen"
+
+#: src/Admin/book-list.php
+msgid "Check details"
+msgstr "Informatiounen iwwerpréiwen"
+
+#: src/Admin/book-list.php
+msgid "Choose sample"
+msgstr "Liesprouf wielen"
+
+#: src/Admin/book-list.php
+#, php-format
+msgid "Still missing: %s"
+msgstr "Et feelen nach: %s"
+
+#: src/Admin/book-list.php
+msgid "More actions"
+msgstr "Méi Aktiounen"
+
+#: src/Admin/book-list.php
+msgid "Show all books that are not online yet"
+msgstr "All d’Bicher weisen, déi nach net online sinn"
+
+#: src/Admin/book-list.php
+msgid "Something is left to do here"
+msgstr "Hei ass nach eppes ze maachen"
+
+#: src/Admin/book-list.php
+msgid "This is what your readers see"
+msgstr "Dat gesinn deng Lieser"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d book"
+msgid_plural "%d books"
+msgstr[0] "%d Buch"
+msgstr[1] "%d Bicher"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d online"
+msgid_plural "%d online"
+msgstr[0] "%d online"
+msgstr[1] "%d online"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d not online yet"
+msgid_plural "%d not online yet"
+msgstr[0] "%d nach net online"
+msgstr[1] "%d nach net online"
+
+#: src/Admin/book-list.php
+msgid "Pages of the book list"
+msgstr "Säite vun der Bicherlëscht"

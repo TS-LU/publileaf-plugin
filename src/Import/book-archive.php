@@ -229,7 +229,7 @@ final class Book_Archive {
 				// A second name must be the same in both headers and belong to the first.
 				$second = $extra[0x7075] ?? null;
 				if ( ( $other[0x7075] ?? null ) !== $second || ( null !== $second
-					&& ( substr( $second, 0, 5 ) !== "\x01" . pack( 'V', crc32( $name ) ) || ( preg_match( '//u', $name ) && substr( $second, 5 ) !== $name ) ) ) ) {
+					&& ( substr( $second, 0, 5 ) !== "\x01" . pack( 'V', crc32( $name ) ) || substr( $second, 5 ) !== ( preg_match( '//u', $name ) ? $name : self::code_page( $name ) ) ) ) ) {
 					throw new Epub_Error( 'invalid_path' );
 				}
 				// ASi Unix and libarchive fields can each turn an entry into a link.
@@ -237,7 +237,12 @@ final class Book_Archive {
 				if ( isset( $extra[0x756E] ) || isset( $extra[0x6C78] ) ) {
 					throw new Epub_Error( 'unsupported_resource' );
 				}
-				$data              = $start + 30 + $local['name'] + $local['extra'];
+				$data = $start + 30 + $local['name'] + $local['extra'];
+				// With a size of zero the check reads nothing, so there must be nothing an unpacker could write.
+				if ( 0 === $central['size'] && 0 !== $central['packed'] && 0 === ( $central['flags'] & 1 )
+					&& ! ( 8 === $central['method'] && $central['packed'] <= 5 && in_array( $read( $data, $central['packed'] ), array( "\x03\x00", "\x01\x00\x00\xff\xff" ), true ) ) ) {
+					throw new Epub_Error( 'invalid_archive' );
+				}
 				$entries[ $start ] = array( $data + $central['packed'], $later, $central, $data );
 				// Programs that ignore the Unicode name or flag read the first name as code page 437.
 				$decoded = 0 !== ( $central['flags'] & 0x800 ) ? $name : self::code_page( $name );
@@ -463,9 +468,20 @@ final class Book_Archive {
 		}
 		$mimetype = $this->entries['mimetype'] ?? array();
 		if ( ( $mimetype['index'] ?? null ) !== 0 || $mimetype['comp_method'] !== \ZipArchive::CM_STORE
-			|| 20 !== $mimetype['size'] || 'application/epub+zip' !== $this->zip->getFromIndex( 0, 20 ) ) {
+			|| 20 !== $mimetype['size'] || 'application/epub+zip' !== $this->entry_bytes( $mimetype ) ) {
 			throw new Epub_Error( 'invalid_mimetype' );
 		}
+	}
+
+	/**
+	 * The content of an entry, if it is as long as the archive says.
+	 *
+	 * @param array $entry Entry as ZipArchive describes it.
+	 */
+	private function entry_bytes( array $entry ): string|false {
+		// One byte more than declared is asked for, so that a size that is too small shows.
+		$bytes = $this->zip->getFromIndex( $entry['index'], $entry['size'] + 1 );
+		return false !== $bytes && strlen( $bytes ) === $entry['size'] ? $bytes : false;
 	}
 
 	public function file_names(): array {
@@ -491,11 +507,21 @@ final class Book_Archive {
 		if ( $entry['size'] < 1 || $entry['size'] > 12 * 1024 * 1024 ) {
 			throw new Epub_Error( 'image_limit' );
 		}
-		$image = $this->zip->getFromIndex( $entry['index'], $entry['size'] );
-		if ( false === $image || strlen( $image ) !== $entry['size'] ) {
+		$image = $this->entry_bytes( $entry );
+		if ( false === $image ) {
 			throw new Epub_Error( 'invalid_image' );
 		}
 		return $image;
+	}
+
+	/**
+	 * The bytes of a file that xml() has read and checked, without counting them again.
+	 *
+	 * @param string $path Book path.
+	 */
+	public function source( string $path ): string {
+		self::check_time();
+		return (string) $this->entry_bytes( $this->entries[ $path ] );
 	}
 
 	/**
@@ -513,9 +539,9 @@ final class Book_Archive {
 		if ( $entry['size'] > self::MAX_MARKUP_BYTES || $this->xml_bytes > self::MAX_XML_TOTAL ) {
 			throw new Epub_Error( 'markup_limit' );
 		}
-		$text = 0 === $entry['size'] ? '' : $this->zip->getFromIndex( $entry['index'], $entry['size'] );
+		$text = 0 === $entry['size'] ? '' : $this->entry_bytes( $entry );
 		// Another encoding could hide addresses from the checks that read this text.
-		if ( false === $text || strlen( $text ) !== $entry['size'] || ! preg_match( '//u', $text ) || str_contains( $text, "\x00" ) ) {
+		if ( false === $text || ! preg_match( '//u', $text ) || str_contains( $text, "\x00" ) ) {
 			throw new Epub_Error( 'unsupported_reference' );
 		}
 		return $text;
@@ -533,8 +559,8 @@ final class Book_Archive {
 			throw new Epub_Error( 'markup_limit' );
 		}
 
-		$xml = $this->zip->getFromIndex( $entry['index'], $entry['size'] );
-		if ( false === $xml || strlen( $xml ) !== $entry['size'] || ! preg_match( '//u', $xml ) || str_contains( $xml, "\x00" ) ) {
+		$xml = $this->entry_bytes( $entry );
+		if ( false === $xml || ! preg_match( '//u', $xml ) || str_contains( $xml, "\x00" ) ) {
 			throw new Epub_Error( 'invalid_xml' );
 		}
 		// The limits below read the bytes, so the parser may not be told to read them otherwise.

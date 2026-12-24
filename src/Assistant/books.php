@@ -285,7 +285,7 @@ function publish_preview_url( int $book_id, array $state ): string {
  * @param int   $page    Page of a comic or PDF.
  */
 function private_preview_url( int $book_id, array $edition, int $page = 1 ): string {
-	if ( empty( $edition['metadata']['cover'] ) || null === Storage\verified_directory() ) {
+	if ( null === Storage\verified_directory() || ! Catalogue\has_cover_picture( $book_id, $edition ) ) {
 		return '';
 	}
 	// Without a renderer on the host only the cover the browser supplied exists.
@@ -293,5 +293,5 @@ function private_preview_url( int $book_id, array $edition, int $page = 1 ): str
 		&& ( 1 !== $page || ! Import\Browser_Pdf::knows( $book_id, $edition['digest'] ) ) ) {
 		return '';
 	}
-	return \PubliLeaf\Admin\private_cover_url( $book_id, $edition['digest'], $page );
+	return \PubliLeaf\Admin\private_cover_url( $book_id, Catalogue\cover_digest( $book_id, $edition ), $page );
 }

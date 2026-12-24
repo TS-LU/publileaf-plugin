@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
@@ -39,6 +39,7 @@ require_once __DIR__ . '/src/Import/editions.php';
 require_once __DIR__ . '/src/Import/jobs.php';
 require_once __DIR__ . '/src/Import/watermark.php';
 require_once __DIR__ . '/src/Import/watermarked-export.php';
+require_once __DIR__ . '/src/Import/copy-mark.php';
 require_once __DIR__ . '/src/Import/sample-image.php';
 require_once __DIR__ . '/src/Admin/pdf-upload.php';
 require_once __DIR__ . '/src/Assistant/progress.php';
@@ -46,6 +47,7 @@ require_once __DIR__ . '/src/Assistant/books.php';
 require_once __DIR__ . '/src/Import/section-names.php';
 require_once __DIR__ . '/src/Assistant/screens.php';
 require_once __DIR__ . '/src/Assistant/request.php';
+require_once __DIR__ . '/src/Assistant/previews.php';
 require_once __DIR__ . '/src/Admin/edition.php';
 require_once __DIR__ . '/src/Admin/edition-history.php';
 require_once __DIR__ . '/src/Admin/library.php';
@@ -74,6 +76,9 @@ require_once __DIR__ . '/src/Catalogue/book-discovery.php';
 require_once __DIR__ . '/src/Embeds/blocks.php';
 require_once __DIR__ . '/src/Commerce/woocommerce.php';
 require_once __DIR__ . '/src/Commerce/private-files.php';
+require_once __DIR__ . '/src/Commerce/copies.php';
+require_once __DIR__ . '/src/Commerce/shop-import.php';
+require_once __DIR__ . '/src/Admin/shop-import.php';
 require_once __DIR__ . '/src/Admin/commerce.php';
 require_once __DIR__ . '/src/Commerce/consent.php';
 require_once __DIR__ . '/src/Commerce/admin-access.php';
@@ -133,6 +138,7 @@ add_action( 'show_user_profile', __NAMESPACE__ . '\\Localization\\profile_field'
 add_action( 'personal_options_update', __NAMESPACE__ . '\\Localization\\save_profile_language' );
 add_action( 'admin_post_publileaf_save_book', __NAMESPACE__ . '\\Admin\\save_book' );
 add_action( 'admin_post_publileaf_sample_image', __NAMESPACE__ . '\\Assistant\\serve_sample_image' );
+add_action( 'admin_post_publileaf_page_preview', __NAMESPACE__ . '\\Assistant\\serve_page_preview' );
 add_filter( 'wp_refresh_nonces', __NAMESPACE__ . '\\Assistant\\refresh_form_nonce', 10, 2 );
 add_filter( 'heartbeat_received', __NAMESPACE__ . '\\Assistant\\refresh_form_nonce', 10, 2 );
 
@@ -171,6 +177,8 @@ foreach ( array( 'archive_book', 'claim_storage', 'confirm_storage', 'create_cat
 add_filter( 'woocommerce_prevent_admin_access', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );
 add_filter( 'woocommerce_disable_admin_bar', __NAMESPACE__ . '\\Commerce\\creator_admin_access', 1 );
 add_action( 'admin_post_publileaf_save_product', __NAMESPACE__ . '\\Admin\\save_book_product' );
+add_action( 'admin_post_publileaf_shop_import', __NAMESPACE__ . '\\Admin\\save_shop_import' );
+add_action( 'admin_post_publileaf_shop_unlink', __NAMESPACE__ . '\\Admin\\save_shop_unlink' );
 add_filter( 'woocommerce_downloadable_file_allowed_mime_types', __NAMESPACE__ . '\\Commerce\\downloadable_mimes' );
 // Late, so that no other filter turns a refused product back on.
 add_filter( 'woocommerce_is_purchasable', __NAMESPACE__ . '\\Commerce\\purchasable', 1000, 2 );
@@ -179,6 +187,7 @@ add_filter( 'redirect_post_location', __NAMESPACE__ . '\\Commerce\\held_product_
 add_action( 'admin_notices', __NAMESPACE__ . '\\Commerce\\render_held_product' );
 add_filter( 'woocommerce_download_product_filepath', __NAMESPACE__ . '\\Commerce\\verify_download_path', 1000, 5 );
 add_filter( 'woocommerce_file_download_method', __NAMESPACE__ . '\\Commerce\\download_method', 1000, 2 );
+add_filter( 'woocommerce_file_download_method', __NAMESPACE__ . '\\Commerce\\release_download_lock', PHP_INT_MAX );
 add_filter( 'woocommerce_file_download_filename', __NAMESPACE__ . '\\Commerce\\download_filename', 20, 2 );
 add_action( 'woocommerce_check_cart_items', __NAMESPACE__ . '\\Commerce\\validate_cart' );
 // Before WooCommerce serves a download, which it does on init as well.
@@ -194,6 +203,21 @@ add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\\Commerce\\hide_private_file
 // Webhooks and the point of sale catalogue send products away without passing that filter.
 add_filter( 'woocommerce_webhook_payload', __NAMESPACE__ . '\\Commerce\\without_private_files', 1000 );
 add_filter( 'woocommerce_pos_catalog_map_product', __NAMESPACE__ . '\\Commerce\\without_private_files', 1000 );
+// Before WooCommerce grants access at priority 10, so that no access exists without the decision;
+// and again when access is granted by another way.
+add_action( 'woocommerce_order_status_processing', __NAMESPACE__ . '\\Commerce\\note_order_copy', 9 );
+add_action( 'woocommerce_order_status_completed', __NAMESPACE__ . '\\Commerce\\note_order_copy', 9 );
+add_action( 'woocommerce_grant_product_download_permissions', __NAMESPACE__ . '\\Commerce\\note_order_copy' );
+add_action( 'woocommerce_single_product_summary', __NAMESPACE__ . '\\Commerce\\copy_mark_product_note', 25 );
+add_filter( 'woocommerce_get_item_data', __NAMESPACE__ . '\\Commerce\\copy_mark_cart_note', 10, 2 );
+add_action( 'woocommerce_checkout_create_order_line_item', __NAMESPACE__ . '\\Commerce\\note_announced_name', 10, 3 );
+add_action( 'woocommerce_email_order_meta', __NAMESPACE__ . '\\Commerce\\copy_mark_email_note', 10, 3 );
+add_action( 'woocommerce_admin_order_data_after_billing_address', __NAMESPACE__ . '\\Commerce\\copy_mark_admin_note' );
+add_filter( 'woocommerce_order_table_search_query_meta_keys', __NAMESPACE__ . '\\Commerce\\search_copy_codes' );
+add_filter( 'woocommerce_shop_order_search_fields', __NAMESPACE__ . '\\Commerce\\search_copy_codes' );
+add_filter( 'woocommerce_hpos_admin_search_filters', __NAMESPACE__ . '\\Commerce\\copy_search_choice' );
+add_filter( 'woocommerce_hpos_generate_where_for_search_filter', __NAMESPACE__ . '\\Commerce\\copy_search_condition', 10, 4 );
+add_filter( 'woocommerce_privacy_export_order_personal_data', __NAMESPACE__ . '\\Commerce\\export_copy_code', 10, 2 );
 add_action( 'admin_init', __NAMESPACE__ . '\\Commerce\\register_consent_setting' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\add_privacy_policy_content' );
 // After WooCommerce has started and after the translation hooks, which run at the default priority.

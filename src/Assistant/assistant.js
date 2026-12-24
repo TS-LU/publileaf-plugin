@@ -114,6 +114,163 @@
 		}
 	}
 
+	// The large preview over the page. Looking never ticks anything; only the box in it does.
+	function previews( root, list ) {
+		var template = root.querySelector( '.pla-lightbox-template' );
+		if ( ! template || ! window.HTMLDialogElement ) {
+			return;
+		}
+		var box = document.importNode( template.content, true ).firstElementChild;
+		root.appendChild( box );
+		var title = box.querySelector( '.pla-lightbox-title' );
+		var stage = box.querySelector( '.pla-lightbox-stage' );
+		var status = box.querySelector( '.pla-lightbox-status' );
+		var warning = box.querySelector( '.pla-lightbox-warning' );
+		var tick = box.querySelector( '.pla-lightbox-tick' );
+		var previous = box.querySelector( '.pla-lightbox-previous' );
+		var next = box.querySelector( '.pla-lightbox-next' );
+		var peeks = Array.from( list.querySelectorAll( '[data-peek]' ) );
+		var at = 0;
+		var shown = 0;
+		var waiting;
+
+		function checkbox() {
+			return peeks[ at ].closest( 'li' ).querySelector( 'input[type="checkbox"]' );
+		}
+		function say( text ) {
+			status.textContent = text;
+		}
+		function show( index ) {
+			at = index;
+			var peek = peeks[ at ];
+			var call = ++shown;
+			title.textContent = peek.dataset.name;
+			tick.checked = checkbox().checked;
+			warning.textContent = '';
+			// A button that stops working would drop the focus out of the box.
+			previous.setAttribute( 'aria-disabled', String( 0 === at ) );
+			next.setAttribute( 'aria-disabled', String( at === peeks.length - 1 ) );
+			stage.textContent = '';
+			// The name is read out with it: the focus stays where it is.
+			say( peek.dataset.name + '. ' + stage.dataset.loading );
+			// Paging quickly must not queue the work for every page on the way.
+			clearTimeout( waiting );
+			waiting = setTimeout( function () {
+				if ( call === shown ) {
+					load( peek, call );
+				}
+			}, 150 );
+		}
+		function load( peek, call ) {
+			var done = function () {
+				if ( call === shown ) {
+					say( '' );
+				}
+			};
+			var failed = function () {
+				if ( call === shown ) {
+					stage.textContent = '';
+					say( stage.dataset.failed );
+				}
+			};
+			if ( 'canvas' === peek.dataset.peek ) {
+				var form = peek.closest( 'form' );
+				if ( ! form.publileafPage ) {
+					failed();
+					return;
+				}
+				form.publileafPage( Number( peek.dataset.page ) ).then( function ( canvas ) {
+					if ( call === shown ) {
+						canvas.setAttribute( 'role', 'img' );
+						canvas.setAttribute( 'aria-label', peek.dataset.name );
+						stage.appendChild( canvas );
+						done();
+					}
+				}, failed );
+				return;
+			}
+			var view = document.createElement( 'frame' === peek.dataset.peek ? 'iframe' : 'img' );
+			view.addEventListener( 'load', function () {
+				// A frame also "loads" an error page.
+				if ( 'frame' === peek.dataset.peek && ! ( view.contentDocument && view.contentDocument.querySelector( '[data-publileaf-preview]' ) ) ) {
+					failed();
+					return;
+				}
+				if ( 'frame' === peek.dataset.peek ) {
+					// Keys pressed in the frame do not reach the box.
+					view.contentDocument.addEventListener( 'keydown', function ( event ) {
+						if ( 'Escape' === event.key ) {
+							event.preventDefault();
+							box.close();
+						}
+					} );
+				}
+				done();
+			} );
+			view.addEventListener( 'error', failed );
+			if ( 'frame' === peek.dataset.peek ) {
+				view.title = peek.dataset.name;
+				// No script runs in it.
+				view.setAttribute( 'sandbox', 'allow-same-origin' );
+			} else {
+				view.alt = peek.dataset.name;
+			}
+			view.src = peek.href;
+			stage.appendChild( view );
+		}
+		function step( by ) {
+			if ( peeks[ at + by ] ) {
+				show( at + by );
+			}
+		}
+
+		list.addEventListener( 'click', function ( event ) {
+			var peek = event.target.closest( '[data-peek]' );
+			// A new tab or window stays the browser's business.
+			if ( ! peek || event.ctrlKey || event.metaKey || event.shiftKey ) {
+				return;
+			}
+			event.preventDefault();
+			show( peeks.indexOf( peek ) );
+			box.showModal();
+		} );
+		previous.addEventListener( 'click', function () {
+			step( -1 );
+		} );
+		next.addEventListener( 'click', function () {
+			step( 1 );
+		} );
+		box.addEventListener( 'keydown', function ( event ) {
+			if ( 'ArrowLeft' === event.key || 'ArrowRight' === event.key ) {
+				event.preventDefault();
+				step( 'ArrowLeft' === event.key ? -1 : 1 );
+			}
+		} );
+		box.querySelector( '.pla-lightbox-close' ).addEventListener( 'click', function () {
+			box.close();
+		} );
+		// A click beside the box lands on the dialog itself.
+		box.addEventListener( 'click', function ( event ) {
+			var area = box.getBoundingClientRect();
+			if ( event.target === box && ( event.clientX < area.left || event.clientX > area.right || event.clientY < area.top || event.clientY > area.bottom ) ) {
+				box.close();
+			}
+		} );
+		box.addEventListener( 'close', function () {
+			shown++;
+			stage.textContent = '';
+			peeks[ at ].focus();
+		} );
+		// The box on the card decides, with its limits.
+		tick.addEventListener( 'change', function () {
+			var original = checkbox();
+			original.checked = tick.checked;
+			original.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			tick.checked = original.checked;
+			warning.textContent = root.querySelector( '.pla-limit' ).textContent;
+		} );
+	}
+
 	// Signing in again changes the key of the form. WordPress's heartbeat brings the new one, so
 	// that nothing has to be typed twice.
 	function keepKey( root, form ) {
@@ -279,6 +436,7 @@
 		var list = root.querySelector( '.pla-sections' );
 		if ( list ) {
 			sample( root, list );
+			previews( root, list );
 		}
 	} );
 }() );

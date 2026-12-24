@@ -59,8 +59,8 @@ function approve_sample( int $book_id, string $edition_digest, string $expected 
 			}
 			try {
 				if ( dirname( $temp ) !== $directory || strlen( $json ) !== file_put_contents( $temp, $json )
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-					|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+					|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
 					throw new Import\Epub_Error( 'sample_save_failed' );
 				}
 			} finally {
@@ -213,7 +213,7 @@ function sample_image( int $book_id, int $page, ?int $figure = null ): string {
 	$temp = 'foreign' !== Storage\owner_state( dirname( $directory ) ) ? @tempnam( $directory, 'sample-image-' ) : false;
 	if ( $temp ) {
 		if ( dirname( $temp ) !== $directory || strlen( $jpeg['bytes'] ) !== file_put_contents( $temp, $jpeg['bytes'] )
-			|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
+			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
 			wp_delete_file( $temp );
 		}
 	}

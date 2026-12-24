@@ -87,7 +87,7 @@ function known_error_message( string $code ): ?string {
 		'unsupported_fixed_styles'      => __( 'This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file.', 'publileaf' ),
 		'unsupported_format'            => $format,
 		'unsupported_resource'          => __( 'The file contains something PubliLeaf cannot use yet, for example scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content.', 'publileaf' ),
-		'unsupported_markup'            => __( 'A page of the book uses something PubliLeaf cannot use yet, for example scripts, forms or media. Export the book as simply as possible.', 'publileaf' ),
+		'unsupported_markup'            => unsupported_markup_message(),
 		'unsupported_layout'            => __( 'The page layout of this book is not supported yet. Export it as a normal flowing book or with one fixed layout for all pages.', 'publileaf' ),
 		'unsupported_fixed_page'        => __( 'In a fixed-layout book, every page needs a page size and must be exactly one picture without text. Export the book again with these settings.', 'publileaf' ),
 		'viewport_mismatch'             => __( 'A picture does not have the same shape as its page. Correct the page size in your program and export the book again.', 'publileaf' ),
@@ -176,4 +176,28 @@ function outside_reference_message(): string {
 	};
 	/* translators: 1: File inside the book. 2: What is wrong with it. */
 	return $message . ' ' . sprintf( __( 'File %1$s: %2$s.', 'publileaf' ), $file, $reason );
+}
+
+/**
+ * Explain a page that cannot be accepted, and name what to change where it is known.
+ */
+function unsupported_markup_message(): string {
+	$message = __( 'A page of the book uses something PubliLeaf cannot use yet, for example scripts, forms or media. Export the book as simply as possible.', 'publileaf' );
+	$detail  = get_transient( 'publileaf_rejection_' . get_current_user_id() );
+	if ( ! is_array( $detail ) || 3 !== count( $detail ) ) {
+		return $message;
+	}
+	list( $file, $cause, $subject ) = $detail;
+	$reason                         = match ( $cause ) {
+		/* translators: 1: File inside the book. 2: Name of an element. */
+		'element'     => sprintf( __( 'File %1$s: remove the element <%2$s> or write it in the usual way. If you do not see it, look inside comments.', 'publileaf' ), $file, $subject ),
+		/* translators: 1: File inside the book. 2: Name of an attribute. */
+		'attribute'   => sprintf( __( 'File %1$s: remove the attribute %2$s.', 'publileaf' ), $file, $subject ),
+		/* translators: %s: File inside the book. */
+		'comment'     => sprintf( __( 'File %s: remove the comment or processing instruction that could be read as page content.', 'publileaf' ), $file ),
+		/* translators: %s: File inside the book. */
+		'empty_style' => sprintf( __( 'File %s: remove the empty <style/> element.', 'publileaf' ), $file ),
+		default       => '',
+	};
+	return trim( $message . ' ' . $reason );
 }

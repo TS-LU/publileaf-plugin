@@ -119,8 +119,8 @@ final class Browser_Pdf {
 			throw new Epub_Error( 'storage_unavailable' );
 		}
 		try {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename
-			if ( strlen( $json ) !== @file_put_contents( $temp, $json ) || ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.WP.AlternativeFunctions.rename_rename
+			if ( strlen( $json ) !== @file_put_contents( $temp, $json ) || ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
 				throw new Epub_Error( 'storage_unavailable' );
 			}
 		} finally {

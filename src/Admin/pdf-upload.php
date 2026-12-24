@@ -67,7 +67,23 @@ function pdf_form_attributes( string $mode, string $digest = '', int $book_id = 
 			admin_url( 'admin-post.php' )
 		);
 		printf( ' data-publileaf-pdf-source="%s"', esc_url( $source ) );
+		printf( ' data-publileaf-pdf-bytes="%d"', (int) stored_pdf_bytes( $book_id, $digest ) );
 	}
+}
+
+/**
+ * Size of the stored PDF, so that the browser can decide whether to load it unasked. 0 if unknown.
+ *
+ * @param int    $book_id Draft.
+ * @param string $digest  Digest of its stored edition.
+ */
+function stored_pdf_bytes( int $book_id, string $digest ): int {
+	try {
+		$path = Import\edition_directory( $book_id ) . '/' . $digest . '.pdf';
+	} catch ( Import\Epub_Error ) {
+		return 0;
+	}
+	return is_file( $path ) && ! is_link( $path ) ? (int) filesize( $path ) : 0;
 }
 
 /**

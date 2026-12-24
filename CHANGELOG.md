@@ -1,10 +1,48 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-24)
+
+Everything merged since 1.0.0.
+
+### Stricter book check
+
+- When an EPUB is taken in, each page is also checked the way a browser reads it as HTML, and the same rules apply to that reading. A new upload that passed before can be refused now; the message names the page and what to change. Books that are stored already keep working; uploading such a file again is checked like a new one.
+
+### Import from shop
+
+- **PubliLeaf → Import from shop** makes private drafts from existing WooCommerce products: title, description, ISBN, private copies of EPUB, CBZ or PDF sale files that lie in the uploads folder, and the product picture as a cover to approve when the file has none. The author is added by hand.
+- The product stays unchanged and keeps selling its own files. An approved book page shows its price and leads to it. Copies sold through such a product are not marked.
+- A product gets one book. A book with the same title is connected instead of doubled, and the connection can be undone on the book. Other plugins can name an existing book through the `publileaf_product_book` filter. An import that was cut off goes on with its draft, whoever starts it again.
+
+### A clearer list of your books
+
+- **My books** is easier to read. Books that are not online come first, with their four steps, what is still missing and one button for the next step. Online books follow in a compact list. The search and filter line shows how many books there are. **Archive** moved behind the **⋯** button of a book, and the separate "Continue" card is gone.
+
+### See what you unlock
+
+- The step "Reading sample" shows a preview for every page or section: a small picture, or the first words of a text section. A click opens it large, with previous and next and a tick to make it free to read without leaving the preview.
+- This now also works for text EPUB, fixed-layout EPUB and PDF files over 20 MB that your browser draws. Previews are shown only to people who may edit the book.
+
+### WordPress.org plugin directory
 
 - `PUBLILEAF_DIRECTORY_BUILD=1 bin/build.sh` builds the ZIP for the WordPress.org plugin directory, without the `Update URI` header.
 - Plugin Check reports no errors for that ZIP. Temporary files are removed with WordPress functions.
 - Icon, banner and screenshots for the directory are in `.wordpress-org/`.
+- A release published on GitHub can be transferred to the WordPress.org directory automatically. This stays off until the directory has approved the plugin and the password is stored.
+
+### Protection for sold copies
+
+- New book products allow 5 downloads per bought file for 365 days. Both numbers are fields in the sales section of a book and can be changed there later; 0 means no limit.
+- Optionally, per product, every bought EPUB and comic is marked with a random code of the order: a page with the code at the end of the book and notes inside the file. A second option per product also shows the buyer's billing name on that page; buyers are told before they order. No email or postal address is written into a file. The page takes the cover of the book and, in reflowable EPUB, its stylesheets. The stored file stays unchanged; PDF files are delivered unmarked.
+- The code is shown on the order, in order emails and in the export of a buyer's personal data, and the order search finds the order by it.
+- The download limit holds for requests that arrive together, and a second request does not wait for a running transfer. It discourages repeated downloads but does not strictly prevent them, because WooCommerce lets an interrupted download finish.
+
+### Robustness
+
+- The check of uploaded books is stricter. It can now refuse an EPUB or comic whose ZIP data contradicts itself, or a page that names another encoding than UTF-8; packing or exporting the book again usually helps.
+- Uploading, reading samples, covers and export work on hosts that switch `chmod()` off.
+- **Import from shop** works without the PHP extension `mbstring`.
+- A second click while a PDF is prepared in the browser no longer drops the prepared pages.
 
 ## 1.0.0 (2026-12-23)
 

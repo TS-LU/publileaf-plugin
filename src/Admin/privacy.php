@@ -22,6 +22,7 @@ function privacy_policy_content(): string {
 		__( 'People who publish books on this website upload book files and enter details such as the title and the name of the author. The files are kept in a private folder on the web server. Visitors see only what was approved for publication, such as a cover, a description and a reading sample.', 'publileaf' ),
 		__( 'If you change the text size or the colours while reading a sample, or ask to keep your place in a book, your browser stores this. This website does not receive it and sets no cookie for it.', 'publileaf' ),
 		__( 'If you are asked at checkout to consent to an immediate download, your order records that you did, in some checkouts with the time. This is part of an export of your personal data and stays with the order, also when the order is anonymised.', 'publileaf' ),
+		__( 'If a book is sold with a copy mark, your order gets a random code that is written into the EPUB and comic files you download. The code is stored with the order, is part of an export of your personal data and stays with the order, also when the order is anonymised. For some books the files also show the name from your billing details; the shop says so before you buy. The files do not hold your email or postal address.', 'publileaf' ),
 		$accounts,
 		__( 'The book software of this website, PubliLeaf, sends none of this to other services.', 'publileaf' ),
 	);

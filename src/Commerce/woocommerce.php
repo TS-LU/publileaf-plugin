@@ -311,15 +311,16 @@ function require_store_settings(): void {
  * @param array  $additional  Digests of further files, by format.
  * @param int    $selected_id Product to publish.
  * @param bool   $confirmed   The person wants to sell a file that nobody checked.
+ * @param array  $settings    Download 'limit', 'expiry' and copy 'mark' of a new product.
  * @throws Import\Epub_Error Among others 'file_unchecked'.
  */
-function save_product( int $book_id, string $expected, bool $publish, array $additional = array(), int $selected_id = 0, bool $confirmed = false ): int {
+function save_product( int $book_id, string $expected, bool $publish, array $additional = array(), int $selected_id = 0, bool $confirmed = false, array $settings = array() ): int {
 	if ( ! can_manage() ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
 	return Import\with_edition_lock(
 		$book_id,
-		static function () use ( $book_id, $expected, $publish, $additional, $selected_id, $confirmed ): int {
+		static function () use ( $book_id, $expected, $publish, $additional, $selected_id, $confirmed, $settings ): int {
 			$edition = Import\edition( $book_id );
 			if ( $expected !== ( $edition['digest'] ?? null ) ) {
 				throw new Import\Epub_Error( 'edition_changed' );
@@ -422,6 +423,7 @@ function save_product( int $book_id, string $expected, bool $publish, array $add
 			$product->set_short_description( shop_text( trim( $listing['summary'] . "\n\n" . format_label( $record['files'] ) ) ) );
 			$product->set_virtual( true );
 			$product->set_downloadable( true );
+			apply_sale_settings( $product, $settings );
 			$product->set_status( 'draft' );
 			$product->set_downloads( $downloads );
 			$meta = array(
@@ -579,8 +581,11 @@ function verify_download_path( $path, string $email, $order, \WC_Product $produc
 		if ( $canonical !== $path ) {
 			throw new Import\Epub_Error( 'release_invalid' );
 		}
-		return $canonical;
-	} catch ( \Exception ) {
+		return marked_download( $canonical, $order, $product, $download );
+	} catch ( \Exception $error ) {
+		if ( 'copy_mark_failed' === $error->getMessage() ) {
+			wp_die( esc_html__( 'Your copy of this book could not be prepared. Please try again later or contact the shop.', 'publileaf' ), '', array( 'response' => 503 ) );
+		}
 		wp_die( esc_html__( 'This book download is currently unavailable. Please contact the shop.', 'publileaf' ), '', array( 'response' => 404 ) );
 	}
 }
@@ -619,23 +624,34 @@ function current_product( int $book_id ): ?\WC_Product {
 }
 
 /**
+ * What the book page leads to: the product made from the book, otherwise a connected one.
+ *
+ * @param int $book_id Book.
+ */
+function sale_product( int $book_id ): ?\WC_Product {
+	return current_product( $book_id ) ?? linked_shop_product( $book_id );
+}
+
+/**
  * The price of that product as plain text, or an empty string.
  *
  * @param int $book_id Book.
  */
 function shop_price( int $book_id ): string {
-	$product = current_product( $book_id );
+	$product = sale_product( $book_id );
 	return $product ? html_entity_decode( wp_strip_all_tags( wc_price( $product->get_price() ) ), ENT_QUOTES, 'UTF-8' ) : '';
 }
 
 function purchase_markup( int $book_id ): string {
-	$product = current_product( $book_id );
+	$product = sale_product( $book_id );
 	if ( ! $product ) {
 		return '';
 	}
-	$record = $product->get_meta( RELEASE_META );
+	// A product that existed before the book says nothing about the files it sells.
+	$record  = $product->get_meta( RELEASE_META );
+	$formats = is_array( $record ) ? ' <small class="publileaf-book-formats">' . esc_html( format_label( release_files( $record ) ) ) . '</small>' : '';
 	return '<p class="publileaf-book-purchase"><span class="publileaf-book-price">' . wp_kses_post( $product->get_price_html() ) . '</span>'
-		. ' <small class="publileaf-book-formats">' . esc_html( format_label( release_files( $record ) ) ) . '</small>'
+		. $formats
 		. ' <a class="wp-element-button"' . Localization\ui_language_attribute() . ' href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View in shop', 'publileaf' ) . '</a></p>';
 }
 

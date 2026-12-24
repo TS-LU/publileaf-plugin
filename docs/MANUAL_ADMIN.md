@@ -1,6 +1,6 @@
 # PubliLeaf manual for administrators
 
-Approve books, place them on pages and sell them. Applies to version `1.0.0`. Setup is described in the [installation guide](INSTALLATION.md).
+Approve books, place them on pages and sell them. Applies to version `1.1.0`. Setup is described in the [installation guide](INSTALLATION.md).
 
 ## Set up PubliLeaf
 
@@ -31,7 +31,7 @@ There are three **independent** approvals. None implies another.
 | Cover | Only the cover image |
 | Reading sample | Exactly the checked excerpt |
 
-Authors tell you, and **PubliLeaf** shows above your books how many wait for your approval, and each of these books says who submitted it. A draft of another account that was not submitted for approval says whose it is; **Change** opens its details. The large **Continue** card only offers your own books. Open a book with **Check**, or with **Change** if it is already online. **Change** opens the view you used last, the steps or the one-page editor; **Check** always opens the steps. The step “Publish” shows what readers will see. Tick what may become public and click **Publish now** (**Save changes** for a book that is online):
+Authors tell you, and **PubliLeaf** shows above your books how many wait for your approval, and each of these books says who submitted it. A draft of another account that was not submitted for approval says whose it is; **Change** opens its details. Open a book with **Check**, or with **Change** if it is already online. **Change** opens the view you used last, the steps or the one-page editor; **Check** always opens the steps. The step “Publish” shows what readers will see. Tick what may become public and click **Publish now** (**Save changes** for a book that is online):
 
 1. **Show the book page:** title, author credit, summary.
 2. **Show the cover:** open the line below it to enter a short image description. A cover is only offered if the file contains one. To use another page as the cover of a comic or PDF, approve that page under **More settings**; publishing again keeps it.
@@ -70,7 +70,7 @@ After a new edition, the old approvals stay visible until you approve again. The
 
 ## Archive, take offline or delete
 
-**Archive** in **My books** puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale.
+**Archive**, behind the **⋯** button of a book in **My books**, puts away a book that readers cannot see, without deleting anything. **Take offline**, offered when a book cannot be deleted, removes it from the website and from sale.
 
 Deleting a book needs access to the book, the publishing right if it is online, and shop rights if a shop product belongs to it. A product that is on sale has to be taken off sale first, and deletion is possible one hour later, so that a payment already under way keeps its download. An unsold PubliLeaf product is then deleted with the book. Any order, also a failed one, and any download permission protects the book; only cancelled orders and abandoned checkouts older than a week do not. Test orders count until you delete them in WooCommerce. A product you created yourself that delivers a file of the book blocks the deletion until you remove the file from it.
 
@@ -137,21 +137,24 @@ Requirements: see the [installation guide](INSTALLATION.md#7-selling-with-woocom
 
 1. On the book, go to **WooCommerce book sale**.
 2. The current edition is included. If available, add one earlier file in each other format (for example the PDF next to the EPUB).
-3. **Create WooCommerce draft**. If the request stops on the way, use the same button again: it completes that product instead of adding a second one. If a file was not there when you approved the catalogue entry, PubliLeaf says so: check it and approve the entry again, or tick **Sell it although a file was not checked.** A new product draft with a file that nobody checked stays a draft, also when you publish it in WooCommerce. A product that no longer matches the book file it was made for stays a draft too: move it to the trash and make a new one.
-4. **Edit price and download settings in WooCommerce** and save.
-5. Back in PubliLeaf: **Publish and link WooCommerce product**.
+3. Choose **Downloads per bought book file** (5 unless changed) and **Days a download stays available** (365). 0 means no limit. Tick **Mark purchased copies individually (optional)** if each EPUB and comic a buyer downloads should carry a code of their order.
+4. **Create WooCommerce draft**. If the request stops on the way, use the same button again: it completes that product instead of adding a second one. If a file was not there when you approved the catalogue entry, PubliLeaf says so: check it and approve the entry again, or tick **Sell it although a file was not checked.** A new product draft with a file that nobody checked stays a draft, also when you publish it in WooCommerce. A product that no longer matches the book file it was made for stays a draft too: move it to the trash and make a new one.
+5. **Edit price and download settings in WooCommerce** to set the price, and save.
+6. Back in PubliLeaf: **Publish and link WooCommerce product**.
+
+**Save download settings** on a product changes its limits and its mark later. This counts for orders paid from then on; earlier orders keep what they got.
 
 The catalogue then shows formats, price and **View in shop**.
 
 **Sell a new edition:** create a new product and link it. Earlier purchases keep their files. Do not delete files in private storage while downloads are still owed.
 
-There are no per-buyer copies with a personal watermark. The original file is delivered.
+**Copy mark:** a marked EPUB or comic has one extra page at the end with the code and carries it in the file data. It names nobody unless you also tick the box for the buyer's name, which you then have to mention in your privacy policy. The order screen shows the code, and the order search finds the order by it, so a passed-on copy can be traced to its order. PDF files are delivered unmarked. The mark discourages passing a book on but can be removed by someone who edits the file. Without the mark, the original file is delivered. Details: [Download limits and copy mark](COMMERCE.md#download-limits-and-copy-mark).
 
 **A buyer from before the update cannot download:** whoever has access to the server can list and record the missed sale, see the [installation guide](INSTALLATION.md#a-buyer-cannot-download-a-book-bought-before-the-update).
 
 **Forwarded download links:** switch on **WooCommerce → Settings → Products → Downloadable products → Downloads require login**, so that a link only works for a signed-in buyer. It is off by default. Buyers then need an account.
 
-**Products must come from PubliLeaf.** A book file is sold and delivered only through a product that PubliLeaf created for that book, or a copy of it made in the shop. A product set up or imported by hand cannot be bought; delete it and create it again with PubliLeaf. WordPress exports contain neither books nor embed templates, so move a site with a database and file backup.
+**Products must come from PubliLeaf.** A book file is sold and delivered only through a product that PubliLeaf created for that book, or a copy of it made in the shop. A product set up or imported by hand that names a book file in the private folder cannot be bought; delete it and create it again with PubliLeaf. A product you already sell with files of its own keeps delivering them, see [Take over products you already sell](#take-over-products-you-already-sell). WordPress exports contain neither books nor embed templates, so move a site with a database and file backup.
 
 **Good to know:**
 
@@ -159,6 +162,19 @@ There are no per-buyer copies with a personal watermark. The original file is de
 - After going back to an earlier version and updating again, run `wp publileaf record-sale --list` to find book products that may not sell.
 - The product and order screens of WooCommerce show the path or name of a book file to shop managers.
 - New products show round brackets where a book's title or summary has square ones. Products created earlier keep their texts.
+
+### Take over products you already sell
+
+**PubliLeaf → Import from shop** lists the shop products that have no book yet. It is shown to accounts that may manage the shop and add books. Tick the products that are books and select **Import the ticked products**.
+
+- Each becomes a private draft with the title, the description and the ISBN of the product. Add the author yourself.
+- EPUB, CBZ and PDF sale files that lie in the uploads folder of this website are copied into the private folder, so that you can make a reading sample. Files elsewhere are named after the import; upload them in the book if you need them.
+- If the book file has no cover, the product picture is offered as cover. Approve it like any cover.
+- If exactly one of your books has the same title, the product is connected with it and no new book is made.
+
+Nothing is imported while PubliLeaf takes no new files, and an import that was cut off is completed when you run it again. Connecting a book whose page is already public needs the right to publish, because the price appears there at once.
+
+The product itself does not change: price, sale files and orders stay as they are, and nothing becomes public until you approve it. An approved book page then shows the price of the published product and leads to it. PubliLeaf does not mark the copies sold through such a product and does not limit its downloads. **Disconnect product** on the book screen removes the link.
 
 ## Accounts and language
 

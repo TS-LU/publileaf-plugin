@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.0.0`.
+For the person who runs the WordPress site. Applies to version `1.1.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 
@@ -115,6 +115,8 @@ To ask buyers for consent to the immediate download, turn on **Settings → Gene
 3. In the same area, enable **approved download directories** and add your private directory as a rule.
 4. Make a test purchase before the first real sale.
 
+If products mark their copies, each download writes a marked copy into the private directory and removes it afterwards, so keep free space there for several copies of your largest book. A large book needs longer [time limits](#upload-limits). If copies also show the buyer’s name, say so in your privacy policy. See [Download limits and copy mark](COMMERCE.md#download-limits-and-copy-mark).
+
 Check the legal duties for selling digital content (for example the right of withdrawal) yourself.
 
 ## 8. Check after installation
@@ -215,6 +217,7 @@ Deactivating and deleting the plugin removes neither drafts nor book files. Draf
 | “Warning: files in your private folder can be opened on the web …” | Move the folder out of everything the web server delivers, update `wp-config.php` and click **Check again**. Until then no new book files are accepted. |
 | Upload stops or `upload_invalid` | If the file is larger than the limit, raise the [upload limits](#upload-limits). Otherwise check the PHP error log, the temporary directory and free disk space. |
 | Creating a marked copy of a large book ends in a 502 or 504 page | Allow at least 300 seconds in the web server and PHP, see [upload limits](#upload-limits). |
+| A buyer gets an error page instead of a marked book | The copy could not be made; the order has a note. Check free disk space and the PHP error log, then let the buyer download again. |
 | Reading sample does not appear for visitors | `wp-admin/admin-post.php` must be reachable without logging in. |
 
 More error codes: [Plugin reference](PLUGIN.md#error-codes).

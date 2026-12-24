@@ -15,7 +15,9 @@ const buttons = new WeakMap();
 const MAX_SAMPLE_PAGES = 12;
 // Twice the height of a section card, for sharp pictures on phones.
 const PICTURE_SIDE = 360;
-// Above this size the file is only fetched when a sample is saved: phones may be on mobile data.
+const LONGER_SIDE = 960;
+// Above this size the file is only fetched for a preview somebody opens or to save a sample:
+// phones may be on mobile data.
 const PICTURE_BYTES = 20 * 1024 * 1024;
 const RENDER_MILLISECONDS = 30000;
 // Fetching and opening the stored file may take much longer on a slow phone, but not for ever.
@@ -53,16 +55,11 @@ function selection(form) {
 }
 
 // The stored edition is fetched again, so the person chooses the file only once.
-async function storedPdf(url, limit) {
+async function storedPdf(url) {
 	try {
 		const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(LOAD_MILLISECONDS) });
 		if (response.ok && response.headers.get('content-type')?.startsWith('application/pdf')) {
-			// Without a stated length the size is unknown, so only a request without a limit takes the file.
-			const length = response.headers.get('content-length');
-			if (limit === Infinity || (length !== null && Number(length) <= limit)) {
-				return await response.blob();
-			}
-			await response.body?.cancel();
+			return await response.blob();
 		}
 	} catch {
 		// A dropped connection is reported like a refusal.
@@ -79,9 +76,9 @@ function inTime(promise, milliseconds = RENDER_MILLISECONDS) {
 	return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
-async function openStored(url, limit) {
+async function openStored(url) {
 	const { openPdf } = await import('../Pdf/render.js');
-	const book = await inTime(openPdf(await storedPdf(url, limit)), LOAD_MILLISECONDS);
+	const book = await inTime(openPdf(await storedPdf(url)), LOAD_MILLISECONDS);
 	let last = Promise.resolve();
 	// One page at a time keeps the memory use low on phones.
 	const renderPage = (number, side) => {
@@ -92,10 +89,10 @@ async function openStored(url, limit) {
 	return { ...book, renderPage };
 }
 
-function storedBook(form, limit = Infinity) {
+function storedBook(form) {
 	let book = books.get(form);
 	if (!book) {
-		book = openStored(form.dataset.publileafPdfSource, limit);
+		book = openStored(form.dataset.publileafPdfSource);
 		books.set(form, book);
 		// A failed load is tried again when the sample is saved.
 		book.catch(() => books.delete(form));
@@ -109,65 +106,54 @@ function dropBook(form) {
 	books.delete(form);
 }
 
-// Small pictures on the section cards, each drawn when its card comes near.
-// Without them the cards keep their page numbers.
+// Drawn on a canvas, which every security policy of a website allows.
+async function canvasOf(blob) {
+	const bitmap = await createImageBitmap(blob);
+	const canvas = document.createElement('canvas');
+	canvas.width = bitmap.width;
+	canvas.height = bitmap.height;
+	canvas.getContext('2d').drawImage(bitmap, 0, 0);
+	bitmap.close();
+	return canvas;
+}
+
+// Small pictures on the section cards, each drawn when its card comes near, and the large one
+// for the preview. A small file is loaded at once; a large one, or with data saving, only when
+// somebody opens a preview. Without pictures the cards keep their page numbers.
 function showPages(form) {
-	const list = form.querySelector('.pla-sections');
-	const boxes = [...(list?.querySelectorAll('[name="publileaf_sections[]"]') ?? [])];
-	if (!boxes.length || !('IntersectionObserver' in globalThis) || navigator.connection?.saveData) {
+	const peeks = [...form.querySelectorAll('[data-peek="canvas"]')];
+	if (!peeks.length) {
 		return;
 	}
+	const size = Number(form.dataset.publileafPdfBytes || 0);
+	let automatic = size > 0 && size <= PICTURE_BYTES && !navigator.connection?.saveData;
 	const waiting = new Set();
 	const drawn = new WeakSet();
 	let drawing = false;
-	const giveUp = () => {
-		observer.disconnect();
-		waiting.clear();
-		list.querySelectorAll('img[data-page]').forEach((image) => image.remove());
-		list.classList.remove('has-pictures');
-	};
-	// The cards only make room once the file is here, so a failed load moves nothing.
-	const makeRoom = () => {
-		if (list.classList.contains('has-pictures')) {
-			return;
-		}
-		list.classList.add('has-pictures');
-		for (const box of boxes) {
-			const image = document.createElement('img');
-			image.alt = '';
-			image.dataset.page = box.value;
-			box.after(image);
-		}
-	};
 	const draw = async () => {
-		if (drawing || busy.has(form) || !waiting.size) {
+		if (!automatic || drawing || busy.has(form) || !waiting.size) {
 			return;
 		}
 		drawing = true;
 		try {
 			// Cards that come near meanwhile join this round; those that leave drop out.
-			for (const card of waiting) {
-				const book = await storedBook(form, PICTURE_BYTES);
-				makeRoom();
+			for (const peek of waiting) {
+				const book = await storedBook(form);
 				// A sample on its way goes first.
 				if (busy.has(form)) {
 					return;
 				}
-				waiting.delete(card);
-				observer.unobserve(card);
-				const image = card.querySelector('img[data-page]');
-				if (!image || drawn.has(image)) {
+				waiting.delete(peek);
+				observer?.unobserve(peek);
+				if (drawn.has(peek)) {
 					continue;
 				}
 				try {
-					const url = URL.createObjectURL(await book.renderPage(Number(image.dataset.page), PICTURE_SIDE));
-					drawn.add(image);
-					image.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
-					// A website whose security policy refuses such pictures keeps the page numbers.
-					image.addEventListener('error', giveUp, { once: true });
-					image.src = url;
+					const canvas = await canvasOf(await book.renderPage(Number(peek.dataset.page), PICTURE_SIDE));
+					canvas.setAttribute('aria-hidden', 'true');
+					peek.querySelector('.pla-peek-picture').replaceChildren(canvas);
+					drawn.add(peek);
 				} catch (error) {
-					image.remove();
 					// Only a stuck renderer needs a new copy. A save that is running looks after its own.
 					if (error.message === 'timeout' && !busy.has(form)) {
 						dropBook(form);
@@ -175,19 +161,35 @@ function showPages(form) {
 				}
 			}
 		} catch {
-			giveUp();
+			// The file cannot be loaded now; opening a preview tries again.
+			automatic = false;
 		} finally {
 			drawing = false;
 		}
 	};
-	const observer = new IntersectionObserver((entries) => {
+	const observer = 'IntersectionObserver' in globalThis ? new IntersectionObserver((entries) => {
 		for (const entry of entries) {
 			waiting[entry.isIntersecting ? 'add' : 'delete'](entry.target);
 		}
 		draw();
-	}, { rootMargin: '200px' });
+	}, { rootMargin: '200px' }) : null;
+	form.publileafPage = async (page) => {
+		try {
+			const book = await storedBook(form);
+			const canvas = await canvasOf(await book.renderPage(page, LONGER_SIDE));
+			// The file is here now, so the small pictures cost nothing more.
+			automatic = true;
+			draw();
+			return canvas;
+		} catch (error) {
+			if (error.message === 'timeout' && !busy.has(form)) {
+				dropBook(form);
+			}
+			throw error;
+		}
+	};
 	resume.set(form, draw);
-	boxes.forEach((box) => observer.observe(box.closest('li')));
+	peeks.forEach((peek) => observer?.observe(peek));
 }
 
 function add(form, input) {
@@ -216,7 +218,7 @@ function addImage(form, page, blob) {
 
 // Without a chosen file the stored edition is prepared.
 async function prepare(form, file) {
-	// A load for the pictures may have stopped at its size limit; the second call has none.
+	// A load for the pictures may have failed; the second call tries once more.
 	const book = file ? await (await import('../Pdf/render.js')).openPdf(file) : await storedBook(form).catch(() => storedBook(form));
 	try {
 		// The first page serves as cover, also for an edition stored before the host lost its renderer.
@@ -244,10 +246,12 @@ document.addEventListener('submit', async (event) => {
 	if (event.defaultPrevented || !form.matches('form[data-publileaf-pdf]') || prepared.has(form)) {
 		return;
 	}
-	// Fields from an earlier attempt must not travel with another file.
-	form.querySelectorAll('[data-publileaf-pdf-added]').forEach((input) => input.remove());
+	// Fields from an earlier attempt must not travel with another file. A second click while the
+	// pages are prepared leaves them alone, because the form still waits for them.
+	const forget = () => form.querySelectorAll('[data-publileaf-pdf-added]').forEach((input) => input.remove());
 	// Buttons that leave the step without the file, such as "without a reading sample".
 	if (event.submitter?.hasAttribute('data-publileaf-pdf-skip')) {
+		forget();
 		skipped.add(form);
 		return;
 	}
@@ -255,10 +259,12 @@ document.addEventListener('submit', async (event) => {
 	const source = upload ? form.querySelector('input[type="file"][name="epub"]') : null;
 	const chosen = source?.files[0];
 	if (upload && !/\.pdf$/i.test(chosen?.name ?? '')) {
+		forget();
 		return;
 	}
 	// "Later" keeps a sample only when there is a choice to make it from.
 	if (event.submitter?.hasAttribute('data-publileaf-pdf-later') && !selection(form)) {
+		forget();
 		skipped.add(form);
 		return;
 	}
@@ -267,6 +273,7 @@ document.addEventListener('submit', async (event) => {
 	if (busy.has(form)) {
 		return;
 	}
+	forget();
 	const messages = JSON.parse(form.dataset.publileafPdfMessages);
 	const status = form.querySelector('[data-publileaf-pdf-status]');
 	const say = (key) => {

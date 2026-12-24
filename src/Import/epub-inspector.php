@@ -73,7 +73,9 @@ final class Epub_Inspector {
 	private const STYLE_TYPES = array( 'text/css', 'application/vnd.adobe-page-template+xml' );
 	private const PAINT       = array( 'clip-path', 'color-profile', 'cursor', 'fill', 'filter', 'marker', 'marker-end', 'marker-mid', 'marker-start', 'mask', 'stroke' );
 	// Styles are read token by token, so their size bounds the time an import takes.
-	private const MAX_STYLE_BYTES    = 1048576;
+	private const MAX_STYLE_BYTES = 1048576;
+	// Elements that run, load or move something, by the names an HTML reader knows.
+	private const ACTIVE_HTML        = array( 'animate', 'animatemotion', 'animatetransform', 'applet', 'audio', 'base', 'embed', 'foreignobject', 'form', 'frame', 'frameset', 'iframe', 'input', 'math', 'noscript', 'object', 'plaintext', 'script', 'select', 'set', 'source', 'video', 'xmp' );
 	private const MAX_TEMPLATE_BYTES = 262144;
 	private const MAX_REFERENCES     = 100000;
 	// Section ids are stored with the book, so lists of many books must be able to load them.
@@ -118,8 +120,13 @@ final class Epub_Inspector {
 	private const MAX_FIGURE_BYTES = 5000000;
 	private const MIN_FIGURE_SIDE  = 64;
 
-	public static function inspect( string $file, int $max_bytes = Book_Archive::MAX_ARCHIVE_BYTES ): array {
-		return Book_Archive::read( $file, self::inspect_archive( ... ), 'epub', $max_bytes );
+	public static function inspect( string $file, int $max_bytes = Book_Archive::MAX_ARCHIVE_BYTES, bool $stored = false ): array {
+		return Book_Archive::read(
+			$file,
+			static fn( Book_Archive $archive ): array => self::inspect_archive( $archive, array(), '', false, false, false, false, $stored ),
+			'epub',
+			$max_bytes
+		);
 	}
 
 	public static function sample( string $file, array $positions, string $mark ): array {
@@ -185,11 +192,41 @@ final class Epub_Inspector {
 		return $result['jpeg'];
 	}
 
+	/**
+	 * One section as a sample would hold it, without the limits of a sample: only for the person
+	 * who chooses what goes into it. Nothing when it has neither text nor a picture to show.
+	 *
+	 * @param string $file     Stored book.
+	 * @param int    $position Position in reading order.
+	 */
+	public static function preview( string $file, int $position ): array {
+		$result = Book_Archive::read(
+			$file,
+			static fn( Book_Archive $archive ): array => self::inspect_archive( $archive, array( $position ), '', false, false, false, true )
+		);
+		return $result['sample'][ $position ] ?? array();
+	}
+
+	/**
+	 * A small copy of one picture of a stored book, named by the outline of the same file.
+	 *
+	 * @param string $file Stored book.
+	 * @param string $path Book path of the picture.
+	 * @param string $type Declared media type.
+	 */
+	public static function picture( string $file, string $path, string $type ): string {
+		$result = Book_Archive::read(
+			$file,
+			static fn( Book_Archive $archive ): array => array( 'jpeg' => Sample_Image::jpeg( $archive->image( $path ), $type ) )
+		);
+		return $result['jpeg'];
+	}
+
 	public static function fixed_images( Book_Archive $archive ): array {
 		return self::inspect_archive( $archive, array(), '', false, true );
 	}
 
-	private static function inspect_archive( Book_Archive $archive, array $positions = array(), string $mark = '', bool $cover_only = false, bool $watermark_edition = false, bool $measure = false ): array {
+	private static function inspect_archive( Book_Archive $archive, array $positions = array(), string $mark = '', bool $cover_only = false, bool $watermark_edition = false, bool $measure = false, bool $preview = false, bool $stored = false ): array {
 		$container = self::root( $archive->xml( 'META-INF/container.xml' ), self::OCF, 'container' );
 		$roots     = self::children( self::one( $container, self::OCF, 'rootfiles' ), self::OCF, 'rootfile' );
 		if ( 1 !== count( $roots ) || 'application/oebps-package+xml' !== $roots[0]->getAttribute( 'media-type' ) ) {
@@ -313,6 +350,8 @@ final class Epub_Inspector {
 			}
 		}
 
+		// Books that are stored already stay usable: rules added later hold only for a file that is taken in.
+		$taking_in    = ! $stored && ! $positions && ! $cover_only && ! $watermark_edition && ! $measure && ! $preview;
 		$sample       = array();
 		$text_total   = 0;
 		$sample_bytes = 0;
@@ -326,6 +365,8 @@ final class Epub_Inspector {
 		$sizes        = array();
 		$names        = array();
 		$pictured     = array();
+		$excerpts     = array();
+		$pages        = array();
 		$usable       = array();
 		$toc          = array();
 		$parsed       = array();
@@ -343,7 +384,7 @@ final class Epub_Inspector {
 				continue;
 			}
 			$fixed                   = 'pre-paginated' === $layout;
-			list( $body, $viewport ) = self::inspect_page( $archive, $resource['path'], $by_path, $fixed && isset( $seen[ $id ] ), ! $fixed, $parsed[ $resource['path'] ] ?? null );
+			list( $body, $viewport ) = self::inspect_page( $archive, $resource['path'], $by_path, $fixed && isset( $seen[ $id ] ), ! $fixed, $parsed[ $resource['path'] ] ?? null, $taking_in );
 			if ( $watermark_edition && isset( $seen[ $id ] ) ) {
 				$image    = $body->getElementsByTagNameNS( self::XHTML, 'img' )->item( 0 );
 				$source   = Book_Archive::resolve( $resource['path'], $image->getAttribute( 'src' ) );
@@ -358,9 +399,25 @@ final class Epub_Inspector {
 				$position              = $order[ $id ] + 1;
 				$sizes[ $position ]    = strlen( self::collapsed( $text ) );
 				$names[ $position ]    = $toc[ $resource['path'] ] ?? first_heading( $markup );
+				$excerpts[ $position ] = Book_Archive::clip( self::collapsed( str_replace( "\x02", '', $text ) ), 220 );
 				// Told apart from an empty page, since a sample shows pictures without any text.
 				if ( ! $sizes[ $position ] && self::has_picture( $archive, $body, $resource['path'], $by_path, $usable ) ) {
 					$pictured[] = $position;
+					foreach ( $body->getElementsByTagNameNS( self::XHTML, 'img' ) as $image ) {
+						// Only a picture that made the section count as pictured can stand for it.
+						$found = $image->hasAttribute( 'src' ) ? Book_Archive::resolve( $resource['path'], $image->getAttribute( 'src' ) ) : '';
+						if ( ! empty( $usable[ $found ] ) ) {
+							$pages[ $position ] = array( $found, $by_path[ $found ]['type'] );
+							break;
+						}
+					}
+				}
+			}
+			if ( $measure && $fixed && isset( $linear[ $id ] ) ) {
+				$image = $body->getElementsByTagNameNS( self::XHTML, 'img' )->item( 0 );
+				$found = $image ? Book_Archive::resolve( $resource['path'], $image->getAttribute( 'src' ) ) : '';
+				if ( isset( $by_path[ $found ] ) ) {
+					$pages[ $order[ $id ] + 1 ] = array( $found, $by_path[ $found ]['type'] );
 				}
 			}
 			if ( ! $positions || ! isset( $linear[ $id ] ) ) {
@@ -446,14 +503,16 @@ final class Epub_Inspector {
 				'sizes'    => $sizes,
 				'names'    => $names,
 				'pictured' => $pictured,
+				'excerpts' => $excerpts,
+				'pages'    => $pages,
 			);
 		}
 
-		if ( $sample_bytes > sample_text_limit( $text_total ) ) {
+		if ( ! $preview && $sample_bytes > sample_text_limit( $text_total ) ) {
 			throw new Epub_Error( 'sample_limit' );
 		}
 		if ( $positions ) {
-			if ( ! $sample ) {
+			if ( ! $sample && ! $preview ) {
 				throw new Epub_Error( 'empty_sample' );
 			}
 			ksort( $sample, SORT_NUMERIC );
@@ -468,7 +527,6 @@ final class Epub_Inspector {
 			}
 			return array( 'jpeg' => Sample_Image::jpeg( $archive->image( $item['path'] ), $item['type'] ) );
 		}
-
 
 		return array(
 			'profile'  => 'pre-paginated' === $layout ? 'fixed-layout' : 'reflowable',
@@ -875,15 +933,22 @@ final class Epub_Inspector {
 		}
 	}
 
-	private static function inspect_page( Book_Archive $archive, string $path, array $resources, bool $fixed, bool $reflowable, ?\DOMDocument $document = null ): array {
+	private static function inspect_page( Book_Archive $archive, string $path, array $resources, bool $fixed, bool $reflowable, ?\DOMDocument $document = null, bool $strict = true ): array {
 		$html = self::root( $document ?? $archive->xml( $path ), self::XHTML, 'html' );
 		$head = self::one( $html, self::XHTML, 'head' );
 		$body = self::one( $html, self::XHTML, 'body' );
+		$seen = self::$references;
 
 		foreach ( self::nodes( $html->ownerDocument ) as $node ) {
 			Book_Archive::check_time();
 			if ( $node instanceof \DOMProcessingInstruction && 'xml-stylesheet' === $node->target ) {
 				throw new Epub_Error( 'unsupported_markup' );
+			}
+			// An HTML reader ends an instruction at its first ">", and a short comment at once.
+			if ( $strict && ( ( $node instanceof \DOMProcessingInstruction && str_contains( $node->data, '<' ) )
+				|| ( $node instanceof \DOMComment && 0 !== preg_match( '~\A-?>|\A(?=.*</(?:style|title)).*<(?:svg|math)~is', $node->data ) )
+				|| ( $node instanceof \DOMCdataSection && 0 !== preg_match( '~<(?:svg|math)~i', $node->data ) ) ) ) {
+				self::refuse_markup( $path, 'comment' );
 			}
 		}
 
@@ -900,6 +965,9 @@ final class Epub_Inspector {
 					}
 				}
 			}
+			if ( $strict ) {
+				self::check_spelling( $element, $head, $path );
+			}
 			// This static fill rule is recognized but never rendered or copied to a derivative.
 			$fill_style = $fixed && 'style' === $element->localName && $element->parentNode === $head
 				&& 0 === $element->attributes->length
@@ -910,8 +978,8 @@ final class Epub_Inspector {
 			$svg = $reflowable && 'http://www.w3.org/2000/svg' === $element->namespaceURI && in_array( $element->localName, self::SVG_ELEMENTS, true );
 			if ( ! $svg && ( self::XHTML !== $element->namespaceURI || in_array( $element->localName, array( 'script', 'iframe', 'object', 'embed', 'audio', 'video', 'source', 'form', 'base', 'input' ), true )
 				|| ( ! $reflowable && in_array( $element->localName, array( 'style', 'link' ), true ) )
-				|| ( $element->hasAttribute( 'http-equiv' ) && ! ( $reflowable && self::is_encoding_declaration( $element ) ) ) ) ) {
-				throw new Epub_Error( 'unsupported_markup' );
+				|| ( $element->hasAttribute( 'http-equiv' ) && ! ( $reflowable && self::is_encoding_declaration( $element->getAttribute( 'http-equiv' ), $element->getAttribute( 'content' ) ) ) ) ) ) {
+				self::refuse_markup( $path, 'element', $element->nodeName );
 			}
 			$stylesheet = ! $svg && 'link' === $element->localName;
 			if ( $stylesheet ) {
@@ -947,12 +1015,19 @@ final class Epub_Inspector {
 				}
 				if ( in_array( $name, array( 'srcset', 'base', 'background', 'action', 'formaction', 'ping', 'poster', 'data' ), true )
 					|| ( 'style' === $name && ! $reflowable ) || str_starts_with( $name, 'on' ) ) {
-					throw new Epub_Error( 'unsupported_markup' );
+					self::refuse_markup( $path, 'attribute', $attribute->nodeName );
 				}
 				if ( ! $stylesheet && in_array( $name, array( 'src', 'href' ), true ) ) {
 					self::validate_page_reference( $path, $element->localName, $name, $attribute->value, $resources, $reflowable, $svg );
 				}
 			}
+		}
+		if ( $strict ) {
+			// The same links again, so they do not count twice against the limit.
+			$counted          = self::$references;
+			self::$references = $seen;
+			self::check_as_html( $archive->source( $path ), $path, $resources, $reflowable );
+			self::$references = $counted;
 		}
 		if ( ! $fixed ) {
 			return array( $body, null );
@@ -970,6 +1045,169 @@ final class Epub_Inspector {
 		}
 
 		return array( $body, array( (int) $dimensions[1], (int) $dimensions[2] ) );
+	}
+
+	/**
+	 * Refuses a page and says what to change in it.
+	 *
+	 * @param string $path    Book path of the page.
+	 * @param string $cause   Kind of thing that is refused.
+	 * @param string $subject Its name.
+	 * @throws Epub_Error Always.
+	 */
+	private static function refuse_markup( string $path, string $cause, string $subject = '' ): never {
+		// Shown only through esc_html().
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+		throw new Epub_Error( 'unsupported_markup', $path, $cause, Book_Archive::clip( $subject, 80 ) );
+	}
+
+	/**
+	 * HTML ignores the case of names and the namespace, so only the spelling and place that the
+	 * checks here read are allowed.
+	 *
+	 * @param \DOMElement $element Element of a page.
+	 * @param \DOMElement $head    Head of the page.
+	 * @param string      $path    Book path of the page.
+	 * @throws Epub_Error When an HTML reader could read it otherwise.
+	 */
+	private static function check_spelling( \DOMElement $element, \DOMElement $head, string $path ): void {
+		$svg    = 'http://www.w3.org/2000/svg';
+		$name   = $element->localName;
+		$parent = $element->parentNode;
+		if ( self::XHTML === $element->namespaceURI ) {
+			// An HTML reader leaves a drawing at markup of the page, and reads some elements as text.
+			$refused = strtolower( $name ) !== $name || 'svg' === $name || self::inside_drawing( $element )
+				|| in_array( $name, array( 'noembed', 'noframes', 'textarea' ), true )
+				|| ( 'title' === $name && $parent !== $head )
+				|| ( 'col' === $name && ! in_array( $parent->localName, array( 'colgroup', 'table' ), true ) );
+		} else {
+			$refused = $svg === $element->namespaceURI && ( ( 'svg' !== $name && $svg !== $parent->namespaceURI )
+				|| ( in_array( $name, array( 'title', 'desc' ), true ) && $element->firstElementChild ) );
+		}
+		if ( $refused ) {
+			self::refuse_markup( $path, 'element', $element->nodeName );
+		}
+		foreach ( $element->attributes as $attribute ) {
+			if ( 0 === strcasecmp( $attribute->nodeName, 'http-equiv' ) && 'http-equiv' !== $attribute->nodeName ) {
+				self::refuse_markup( $path, 'attribute', $attribute->nodeName );
+			}
+			// A reader that takes the page for HTML would switch to the encoding named here.
+			if ( 'meta' === $name && 0 === strcasecmp( $attribute->localName, 'charset' ) && 0 !== strcasecmp( trim( $attribute->value ), 'utf-8' ) ) {
+				self::refuse_markup( $path, 'attribute', $attribute->nodeName );
+			}
+		}
+	}
+
+	/**
+	 * Whether an element lies inside an SVG drawing.
+	 *
+	 * @param \DOMElement $element Element.
+	 */
+	private static function inside_drawing( \DOMElement $element ): bool {
+		for ( $parent = $element->parentNode; $parent instanceof \DOMElement; $parent = $parent->parentNode ) {
+			if ( 'http://www.w3.org/2000/svg' === $parent->namespaceURI ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Some readers take a page for HTML. Reads it that way, with WordPress' HTML tokenizer, and
+	 * applies the rules of the page to what such a reader would find.
+	 *
+	 * @param string $source    Page as it is in the book.
+	 * @param string $path      Book path of the page.
+	 * @param array  $resources Files of the book, keyed by path.
+	 * @param bool   $reflowable Whether the book is reflowable.
+	 * @throws Epub_Error When the page holds something that is not allowed in that reading.
+	 */
+	private static function check_as_html( string $source, string $path, array $resources, bool $reflowable ): void {
+		// A style that closes itself takes the rest of an HTML page as its text.
+		if ( 0 !== preg_match( '~<style(?=[\s/>])(?:"[^"]*+"|\'[^\']*+\'|[^>"\'/]|/(?!>))*+/>~i', $source ) ) {
+			self::refuse_markup( $path, 'empty_style' );
+		}
+		$depth    = 0;
+		$template = 0;
+		$tags     = new \WP_HTML_Tag_Processor( $source );
+		while ( $tags->next_token() ) {
+			Book_Archive::check_time();
+			if ( '#tag' !== $tags->get_token_type() ) {
+				continue;
+			}
+			$tag = strtolower( (string) $tags->get_tag() );
+			// An HTML reader leaves a drawing at markup of the page, also at an end tag.
+			if ( $depth && ! str_contains( $tag, ':' ) && ! in_array( $tag, array_map( 'strtolower', self::SVG_ELEMENTS ), true ) && 'a' !== $tag ) {
+				self::refuse_markup( $path, 'element', $tag );
+			}
+			if ( 'template' === $tag ) {
+				$template = max( 0, $template + ( $tags->is_tag_closer() ? -1 : 1 ) );
+			}
+			// A <col> in a template makes an HTML reader skip tags this reading takes as text.
+			if ( $template && 'col' === $tag ) {
+				self::refuse_markup( $path, 'element', $tag );
+			}
+			if ( $tags->is_tag_closer() ) {
+				if ( 'svg' === $tag && $depth && ! --$depth ) {
+					$tags->change_parsing_namespace( 'html' );
+				}
+				continue;
+			}
+			$svg = $depth > 0 || 'svg' === $tag;
+			if ( 'svg' === $tag && ! $tags->has_self_closing_flag() ) {
+				++$depth;
+				$tags->change_parsing_namespace( 'svg' );
+			}
+			// HTML reads <image> as a picture; its reference is checked like the one of a drawing.
+			self::check_html_tag( $tags, $tag, $svg || 'image' === $tag, $path, $resources, $reflowable );
+		}
+	}
+
+	/**
+	 * Checks one start tag of a page as an HTML reader sees it.
+	 *
+	 * @param \WP_HTML_Tag_Processor $tags Tokenizer at the tag.
+	 * @param string                 $tag  Name in lower case.
+	 * @param bool                   $svg  Whether the tag is part of a drawing.
+	 * @param string                 $path Book path of the page.
+	 * @param array                  $resources Files of the book, keyed by path.
+	 * @param bool                   $reflowable Whether the book is reflowable.
+	 * @throws Epub_Error When the tag is not allowed.
+	 */
+	private static function check_html_tag( \WP_HTML_Tag_Processor $tags, string $tag, bool $svg, string $path, array $resources, bool $reflowable ): void {
+		if ( in_array( $tag, self::ACTIVE_HTML, true ) ) {
+			self::refuse_markup( $path, 'element', $tag );
+		}
+		$value = static function ( string $name ) use ( $tags ): string {
+			$found = $tags->get_attribute( $name );
+			return is_string( $found ) ? $found : '';
+		};
+		if ( 'style' === $tag && ! $svg ) {
+			self::check_styles( $tags->get_modifiable_text(), $path, $resources );
+		}
+		$stylesheet = 'link' === $tag && ! $svg;
+		if ( $stylesheet && ( 'stylesheet' !== $value( 'rel' )
+			|| ! in_array( $resources[ Book_Archive::resolve( $path, $value( 'href' ) ) ]['type'] ?? null, self::STYLE_TYPES, true ) ) ) {
+			self::refuse_markup( $path, 'element', $tag );
+		}
+		foreach ( (array) $tags->get_attribute_names_with_prefix( '' ) as $name ) {
+			if ( 'style' === $name || ( $svg && in_array( $name, self::PAINT, true ) ) ) {
+				self::check_styles( $value( $name ), $path, $resources );
+			}
+			if ( 'http-equiv' === $name && $reflowable && self::is_encoding_declaration( $value( $name ), $value( 'content' ) ) ) {
+				continue;
+			}
+			if ( 'meta' === $tag && 'charset' === $name && 0 !== strcasecmp( trim( $value( $name ) ), 'utf-8' ) ) {
+				self::refuse_markup( $path, 'attribute', $name );
+			}
+			if ( in_array( $name, array( 'http-equiv', 'srcset', 'background', 'action', 'formaction', 'ping', 'poster', 'data' ), true ) || str_starts_with( $name, 'on' ) ) {
+				self::refuse_markup( $path, 'attribute', $name );
+			}
+			// A name with a prefix means nothing to an HTML reader, so it holds no link.
+			if ( ! $stylesheet && ! str_contains( $tag, ':' ) && ( 'src' === $name || 'href' === $name || ( $svg && 'xlink:href' === $name ) ) ) {
+				self::validate_page_reference( $path, $tag, 'src' === $name ? 'src' : 'href', $value( $name ), $resources, $reflowable, $svg );
+			}
+		}
 	}
 
 	/**
@@ -1076,9 +1314,9 @@ final class Epub_Inspector {
 		}
 	}
 
-	private static function is_encoding_declaration( \DOMElement $element ): bool {
-		return 'meta' === $element->localName && 0 === strcasecmp( $element->getAttribute( 'http-equiv' ), 'content-type' )
-			&& 1 === preg_match( '~\A\s*(?:text/html|application/xhtml\+xml)\s*;\s*charset\s*=\s*utf-8\s*\z~i', $element->getAttribute( 'content' ) );
+	private static function is_encoding_declaration( string $equiv, string $content ): bool {
+		return 0 === strcasecmp( $equiv, 'content-type' )
+			&& 1 === preg_match( '~\A\s*(?:text/html|application/xhtml\+xml)\s*;\s*charset\s*=\s*utf-8\s*\z~i', $content );
 	}
 
 	private static function validate_page_reference( string $path, string $tag, string $attribute, string $value, array $resources, bool $reflowable, bool $svg ): void {

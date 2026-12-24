@@ -17,23 +17,26 @@ function render_book_commerce( int $book_id ): void {
 	if ( ! Commerce\can_manage() ) {
 		return;
 	}
-	$edition = Import\edition( $book_id );
-	$digest  = $edition['digest'] ?? '';
-	$status  = filter_input( INPUT_GET, 'commerce_status' );
+	$edition  = Import\edition( $book_id );
+	$digest   = $edition['digest'] ?? '';
+	$status   = filter_input( INPUT_GET, 'commerce_status' );
 	$messages = array(
 		'created'                  => __( 'WooCommerce product draft is ready.', 'publileaf' ),
 		'published'                => __( 'WooCommerce product is published and linked to this book.', 'publileaf' ),
+		'saved'                    => __( 'Download limits and copy mark saved.', 'publileaf' ),
+		'settings_kept'            => __( 'This product already exists, so its download settings were not changed. Change them below it and save.', 'publileaf' ),
 		'directory_unapproved'     => __( 'Approve the private folder in WooCommerce before offering this edition. PubliLeaf → Setup shows how.', 'publileaf' ),
 		'force_downloads_required' => __( 'Select Force Downloads in WooCommerce before offering this edition.', 'publileaf' ),
 		'product_not_ready'        => __( 'Check the product price and publication permissions in WooCommerce.', 'publileaf' ),
-		'listing_required'          => __( 'Approve the catalogue entry before offering this edition.', 'publileaf' ),
+		'listing_required'         => __( 'Approve the catalogue entry before offering this edition.', 'publileaf' ),
 		'storage_elsewhere'        => __( 'The private folder belongs to another website or an earlier address of this one, so nothing was changed. Ask the person who manages this website to look at PubliLeaf → Setup.', 'publileaf' ),
 		'file_unchecked'           => __( 'Nothing was changed, because a file was not checked when the catalogue entry was approved. Check it and approve the entry again, or tick the box to sell it anyway.', 'publileaf' ),
 	);
 	?>
 	<h2 id="publileaf-shop"><?php esc_html_e( 'WooCommerce book sale', 'publileaf' ); ?></h2>
+	<?php render_linked_product( $book_id ); ?>
 	<?php if ( is_string( $status ) && '' !== $status ) : ?>
-		<div class="notice <?php echo in_array( $status, array( 'created', 'published' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( $messages[ $status ] ?? __( 'The product could not be updated. Check the edition and store settings.', 'publileaf' ) ); ?></p></div>
+		<div class="notice <?php echo in_array( $status, array( 'created', 'published', 'saved' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( $messages[ $status ] ?? __( 'The product could not be updated. Check the edition and store settings.', 'publileaf' ) ); ?></p></div>
 	<?php endif; ?>
 	<?php if ( '' === $digest || ! Catalogue\public_listing( $book_id ) ) : ?>
 		<p><?php esc_html_e( 'Upload a private book edition and approve its catalogue entry before creating a product.', 'publileaf' ); ?></p>
@@ -102,11 +105,27 @@ function render_book_commerce( int $book_id ): void {
 			render_unchecked_box( 'publileaf-sale-unchecked' );
 		}
 		?>
+		<?php
+		render_sale_settings(
+			'publileaf-sale',
+			Commerce\DEFAULT_SALE_SETTINGS,
+			(bool) array_intersect( Commerce\MARKED_FORMATS, array( Import\edition_format( $edition ), ...array_column( Import\edition_inventory( $book_id ), 'format' ) ) )
+		);
+		?>
 		<button class="button" name="product_operation" value="create"><?php esc_html_e( 'Create WooCommerce draft', 'publileaf' ); ?></button>
 	</form>
 	<?php if ( $product ) : ?>
 		<h3><?php echo esc_html( $product->get_name() . ' · #' . $product->get_id() ); ?></h3>
 		<p><a href="<?php echo esc_url( get_edit_post_link( $product->get_id(), 'raw' ) ); ?>"><?php esc_html_e( 'Edit price and download settings in WooCommerce', 'publileaf' ); ?></a></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<?php commerce_form_fields( $book_id, $digest ); ?>
+			<input type="hidden" name="sale_product" value="<?php echo esc_attr( (string) $product->get_id() ); ?>">
+			<?php
+			$included = array_column( (array) ( $product->get_meta( Commerce\RELEASE_META )['files'] ?? array() ), 'format' );
+			render_sale_settings( 'publileaf-product', Commerce\sale_settings( $product ), (bool) array_intersect( Commerce\MARKED_FORMATS, $included ) );
+			?>
+			<button class="button" name="product_operation" value="settings"><?php esc_html_e( 'Save download settings', 'publileaf' ); ?></button>
+		</form>
 		<?php if ( current_user_can( 'publish_products' ) ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php commerce_form_fields( $book_id, $digest ); ?>
@@ -122,6 +141,32 @@ function render_book_commerce( int $book_id ): void {
 		<?php endif; ?>
 	<?php endif; ?>
 	<?php
+}
+
+/**
+ * The download limits and the copy mark of a book product.
+ *
+ * @param string $id       Start of the IDs of the fields.
+ * @param array  $settings 'limit', 'expiry', 'mark' and 'name' as they are now.
+ * @param bool   $markable Whether there is a file that can carry a mark.
+ */
+function render_sale_settings( string $id, array $settings, bool $markable ): void {
+	$numbers = array(
+		'limit'  => __( 'Downloads per bought book file', 'publileaf' ),
+		'expiry' => __( 'Days a download stays available', 'publileaf' ),
+	);
+	foreach ( $numbers as $name => $label ) {
+		echo '<p><label for="' . esc_attr( $id . '-' . $name ) . '">' . esc_html( $label ) . '</label> ';
+		echo '<input type="number" min="0" max="3650" step="1" class="small-text" id="' . esc_attr( $id . '-' . $name ) . '" name="sale_' . esc_attr( $name ) . '" value="' . esc_attr( (string) $settings[ $name ] ) . '"></p>';
+	}
+	echo '<p class="description">' . esc_html__( '0 means no limit. Changes apply to orders paid from now on.', 'publileaf' ) . '</p>';
+	if ( ! $markable ) {
+		return;
+	}
+	echo '<p><label><input type="checkbox" id="' . esc_attr( $id ) . '-mark" name="sale_mark" value="1"' . checked( $settings['mark'], true, false ) . '> ' . esc_html__( 'Mark purchased copies individually (optional)', 'publileaf' ) . '</label></p>';
+	echo '<p class="description">' . esc_html__( 'EPUB and comic files get a page with the code at the end and a note inside the file. PDF files are delivered without a mark. A mark discourages passing a book on but cannot prevent it.', 'publileaf' ) . '</p>';
+	echo '<p><label><input type="checkbox" id="' . esc_attr( $id ) . '-name" name="sale_name" value="1"' . checked( $settings['name'], true, false ) . '> ' . esc_html__( 'Also show the name of the buyer on that page', 'publileaf' ) . '</label></p>';
+	echo '<p class="description">' . esc_html__( 'The name is personal data inside every copy. Say so in your privacy policy. Buyers are told on the product page, in the cart and at checkout. No email or postal address is written into a file.', 'publileaf' ) . '</p>';
 }
 
 /**
@@ -219,18 +264,37 @@ function save_book_product(): never {
 	$formats   = filter_input( INPUT_POST, 'sale_formats', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ) ?? array();
 	$product   = 0;
 	$status    = 'failed';
-	if ( is_string( $digest ) && is_array( $formats ) && in_array( $operation, array( 'create', 'publish' ), true ) ) {
+	if ( is_string( $digest ) && is_array( $formats ) && in_array( $operation, array( 'create', 'publish', 'settings' ), true ) ) {
 		$confirmed = '1' === filter_input( INPUT_POST, 'sale_unchecked' );
+		$settings  = array(
+			'limit'  => filter_input( INPUT_POST, 'sale_limit' ),
+			'expiry' => filter_input( INPUT_POST, 'sale_expiry' ),
+			'mark'   => '1' === filter_input( INPUT_POST, 'sale_mark' ),
+			'name'   => '1' === filter_input( INPUT_POST, 'sale_name' ),
+		);
 		try {
-			$product = Commerce\save_product( $id, $digest, 'publish' === $operation, $formats, $selected, $confirmed );
-			$status = 'publish' === $operation ? 'published' : 'created';
+			if ( 'settings' === $operation ) {
+				Commerce\save_sale_settings( $id, $selected, $settings );
+				$status = 'saved';
+			} else {
+				$product = Commerce\save_product( $id, $digest, 'publish' === $operation, $formats, $selected, $confirmed, $settings );
+				$status  = 'publish' === $operation ? 'published' : 'created';
+				// An existing product is returned as it is, whatever the form to create one said.
+				if ( 'create' === $operation && ! Commerce\has_sale_settings( wc_get_product( $product ), $settings ) ) {
+					$status = 'settings_kept';
+				}
+			}
 		} catch ( Import\Epub_Error $error ) {
 			$status = $error->getMessage();
 		} catch ( \Exception ) {
 			// Native exceptions can include internal paths. Do not send them to the browser.
 		}
 	}
-	$args = array( 'book' => $id, 'commerce_status' => $status, 'sale_product' => $product ?: $selected );
+	$args = array(
+		'book'            => $id,
+		'commerce_status' => $status,
+		'sale_product'    => $product ?: $selected,
+	);
 	wp_safe_redirect( library_url( $args ) . '#publileaf-shop', 303 );
 	exit;
 }

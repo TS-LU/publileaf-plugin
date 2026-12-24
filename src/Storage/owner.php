@@ -136,7 +136,7 @@ function write_owner( string $directory, bool $replace ): bool {
 		// Hosts switch off chmod(), chown() and link(), and calling a missing one ends the request.
 		// tempnam() makes a file that only its owner reads even without chmod().
 		if ( dirname( $temp ) !== $directory || strlen( $note ) !== file_put_contents( $temp, $note )
-			|| ( function_exists( 'chmod' ) && ! chmod( $temp, 0600 ) ) ) {
+			|| ! owner_only( $temp ) ) {
 			return false;
 		}
 		// The website could not read a note that another user wrote, such as a command run as root.

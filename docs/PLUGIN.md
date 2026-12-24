@@ -1,6 +1,6 @@
 # Plugin reference
 
-Technical reference for PubliLeaf `1.0.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
+Technical reference for PubliLeaf `1.1.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
 
 ## Roles and permissions
 
@@ -88,6 +88,8 @@ Books themselves are not exposed through the REST API.
 ## Shop setting
 
 **Settings → General → PubliLeaf download consent** (off by default) adds a required checkbox to the checkout for carts with a PubliLeaf product. See [Consent to the immediate download](COMMERCE.md#consent-to-the-immediate-download).
+
+The `publileaf_product_book` filter (book ID or 0, product ID) lets another plugin say that a shop product has a book already, so that **Import from shop** makes no second one.
 
 ## Public endpoints and caching
 
@@ -180,4 +182,4 @@ The admin screens explain in words why a file cannot be processed and what to do
 
 ## Not in this version
 
-There is no per-buyer watermark. Updates are not installed automatically. See the [roadmap](ROADMAP.md).
+Sold PDF files carry no copy mark, and no per-buyer watermark is burned into pictures (see [Download limits and copy mark](COMMERCE.md#download-limits-and-copy-mark)). Updates are not installed automatically. See the [roadmap](ROADMAP.md).

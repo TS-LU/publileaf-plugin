@@ -30,3 +30,13 @@ function temporary_file( string $directory, string $prefix ): string|false {
 	}
 	return $file;
 }
+
+/**
+ * Let only the website's own user read a file. Hosts switch chmod() off, and calling a missing
+ * function ends the request; the private folder alone then keeps others out.
+ *
+ * @param string $file File in the private folder.
+ */
+function owner_only( string $file ): bool {
+	return ! function_exists( 'chmod' ) || chmod( $file, 0600 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+}

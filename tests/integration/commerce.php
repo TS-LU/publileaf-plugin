@@ -214,6 +214,136 @@ if ( 'plain-product' === $step ) {
 	echo (int) $plain->save();
 	return;
 }
+if ( 'copy-mark' === $step ) {
+	// With the mark switched on for a product, each paid copy carries the code of its order.
+	$seller  = get_current_user_id();
+	$fixture = get_option( 'publileaf_commerce_fixture' );
+	$book    = $fixture['book'];
+	$product = (int) get_post_meta( $book, Commerce\CURRENT_PRODUCT_META, true );
+	$set     = static function ( array $settings ) use ( $seller, $book, $product ): WC_Product {
+		wp_set_current_user( $seller );
+		Commerce\save_sale_settings( $book, $product, $settings );
+		return wc_get_product( $product );
+	};
+	$urls    = static function ( WC_Order $order ): array {
+		$found = array();
+		foreach ( wc_get_order( $order->get_id() )->get_downloadable_items() as $item ) {
+			$found[ pathinfo( $item['file']['file'], PATHINFO_EXTENSION ) ] = $item['download_url'];
+		}
+		return $found;
+	};
+
+	$before = fixture_order( $product );
+	assert_commerce( $before->payment_complete() && '' === Commerce\copy_code( $before ), 'An order was marked with marking off.' );
+
+	// An empty field keeps what the product has.
+	$expiry = wc_get_product( $product )->get_download_expiry();
+	$saved  = $set( array( 'limit' => '4', 'expiry' => '', 'mark' => true ) );
+	assert_commerce( 'publish' === $saved->get_status() && 4 === $saved->get_download_limit() && $expiry === $saved->get_download_expiry() && Commerce\marks_copies( $saved ), 'Sale settings were not saved.' );
+	assert_commerce( Commerce\has_sale_settings( $saved, array( 'limit' => '4', 'expiry' => (string) $expiry, 'mark' => true ) ) && ! Commerce\has_sale_settings( $saved, array() ), 'A difference in the sale settings goes unnoticed.' );
+	$order = fixture_order( $product );
+	assert_commerce( '' === Commerce\copy_code( $order ), 'An unpaid order already has a code.' );
+	$mails = array();
+	assert_commerce( $order->payment_complete(), 'Test payment could not complete.' );
+	$code = Commerce\copy_code( $order );
+	assert_commerce( 1 === preg_match( '/\A[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\z/', $code ), 'A paid order has no copy code.' );
+	assert_commerce( (bool) array_filter( $mails, static fn( array $mail ): bool => str_contains( $mail['message'], $code ) ), 'No order email names the code.' );
+	Commerce\note_order_copy( $order->get_id() );
+	assert_commerce( $code === Commerce\copy_code( $order ), 'The code of an order changed.' );
+	foreach ( $order->get_downloadable_items() as $item ) {
+		assert_commerce( 4 === (int) $item['downloads_remaining'] && ! empty( $item['access_expires'] ), 'The order did not get the limits of the product.' );
+	}
+
+	// Switching the mark off changes nothing for this order and leaves new orders unmarked.
+	$set( array( 'mark' => false ) );
+	Commerce\note_order_copy( $order->get_id() );
+	$after = fixture_order( $product );
+	assert_commerce( $after->payment_complete() && '' === Commerce\copy_code( $after ), 'An order was marked after marking was switched off.' );
+
+	$search = wc_get_orders( array( 's' => $code, 'limit' => -1, 'return' => 'ids' ) );
+	$search = $search ?: wc_order_search( $code );
+	assert_commerce( array( $order->get_id() ) === array_map( 'intval', array_values( $search ) ), 'The shop cannot find an order by its code.' );
+	if ( Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) {
+		$search = wc_get_orders( array( 's' => $code, 'search_filter' => Commerce\COPY_SEARCH_FILTER, 'limit' => -1, 'return' => 'ids' ) );
+		assert_commerce( array( $order->get_id() ) === array_map( 'intval', array_values( $search ) ), 'The search for a copy code finds another result.' );
+	}
+	$export = apply_filters( 'woocommerce_privacy_export_order_personal_data', array(), wc_get_order( $order->get_id() ) );
+	assert_commerce( in_array( $code, array_column( $export, 'value' ), true ), 'The data export lacks the copy code.' );
+	ob_start();
+	Commerce\copy_mark_admin_note( wc_get_order( $order->get_id() ) );
+	assert_commerce( str_contains( (string) ob_get_clean(), $code ), 'The order screen lacks the copy code.' );
+
+	// A copy that cannot be made sends no file at all.
+	$set( array( 'mark' => true ) );
+	$broken = fixture_order( $product );
+	assert_commerce( $broken->payment_complete(), 'Test payment could not complete.' );
+	$broken = wc_get_order( $broken->get_id() );
+	$broken->update_meta_data( Commerce\COPY_CODE_META, 'not a code' );
+	$broken->save();
+	update_option( 'publileaf_commerce_broken_order', $broken->get_id() );
+
+	// A used up download: no copy is written, and the shop answers as it always does.
+	$spent = fixture_order( $product );
+	assert_commerce( $spent->payment_complete(), 'Test payment could not complete.' );
+	foreach ( WC_Data_Store::load( 'customer-download' )->get_downloads( array( 'order_id' => $spent->get_id() ) ) as $permission ) {
+		$permission->set_downloads_remaining( 0 );
+		$permission->save();
+	}
+	// A bought file with two downloads, for requests that arrive together.
+	$set( array( 'limit' => '2' ) );
+	$raced = fixture_order( $product );
+	assert_commerce( $raced->payment_complete(), 'Test payment could not complete.' );
+	// The same for a file that is sent as it is.
+	$set( array( 'limit' => '2', 'mark' => false ) );
+	$plain = fixture_order( $product );
+	assert_commerce( $plain->payment_complete(), 'Test payment could not complete.' );
+	$set( array( 'limit' => '4', 'mark' => true ) );
+	// The lock that orders such requests is given back once the shop counted, before it sends.
+	global $wpdb;
+	assert_commerce( Commerce\lock_download( 999999 ), 'A download could not be locked.' );
+	apply_filters( 'woocommerce_file_download_method', 'force', $product, '' );
+	assert_commerce( '1' === $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK( %s )', Commerce\download_lock_name( 999999 ) ) ), 'The download stays locked while it is sent.' );
+	// With the name switched on as well, the owner page names the buyer and the cart says so before.
+	$item  = array( 'data' => $set( array( 'name' => true ) ) );
+	$named = fixture_order( $product );
+	$named->set_billing_first_name( 'Synthetic' );
+	$named->set_billing_last_name( 'Reader & <Friend>' );
+	$named->save();
+	// The checkout noted on the line that the name was announced; a line without that note gets none.
+	$silent = fixture_order( $product );
+	foreach ( $silent->get_items() as $line ) {
+		$line->delete_meta_data( Commerce\NAME_ANNOUNCED_META );
+		$line->save();
+	}
+	assert_commerce( $silent->payment_complete(), 'Test payment could not complete.' );
+	assert_commerce( 'yes' === ( wc_get_order( $silent->get_id() )->get_meta( Commerce\COPY_PRODUCTS_META )[ $product ] ?? '' ), 'A name is shown that was never announced.' );
+	assert_commerce( $named->payment_complete(), 'Test payment could not complete.' );
+	assert_commerce( 'name' === ( wc_get_order( $named->get_id() )->get_meta( Commerce\COPY_PRODUCTS_META )[ $product ] ?? '' ), 'The checkout did not note the announced name.' );
+	assert_commerce( 1 === count( Commerce\copy_mark_cart_note( array(), $item ) ), 'The cart does not announce the name.' );
+	// The steps that follow expect the files as they are.
+	$item = array( 'data' => $set( array( 'mark' => false, 'name' => false ) ) );
+	assert_commerce( array() === Commerce\copy_mark_cart_note( array(), $item ), 'The cart announces a name that is not shown.' );
+
+	echo wp_json_encode(
+		array(
+			'code'     => $code,
+			'named'    => $urls( $named )['epub'],
+			'raced'    => $urls( $raced )['cbz'],
+			'plain'    => $urls( $plain )['epub'],
+			'unmarked' => $urls( $before )['epub'],
+			'broken'   => $urls( $broken )['cbz'],
+			// WooCommerce no longer lists a used up download, so its address is put together here.
+			'spent'    => str_replace( 'order=' . $broken->get_order_key(), 'order=' . $spent->get_order_key(), $urls( $broken )['cbz'] ),
+		) + $urls( $order )
+	);
+	return;
+}
+if ( 'copy-failure' === $step ) {
+	$notes = wc_get_order_notes( array( 'order_id' => get_option( 'publileaf_commerce_broken_order' ) ) );
+	$notes = array_filter( $notes, static fn( $note ): bool => str_contains( $note->content, 'marked copy' ) || str_contains( $note->content, 'gekennzeichnetes Exemplar' ) );
+	assert_commerce( 1 === count( $notes ), 'The shop was not told exactly once about the failed copy.' );
+	return;
+}
 if ( 'paid' === $step ) {
 	$fixture = get_option( 'publileaf_commerce_fixture' );
 	$order   = wc_get_order( $fixture['id'] );
@@ -360,6 +490,12 @@ $product = wc_get_product( $id );
 assert_commerce( $product && $product->is_type( 'simple' ) && $product->is_virtual() && $product->is_downloadable(), 'Wrong product flags.' );
 assert_commerce( 'draft' === $product->get_status() && '' === Commerce\purchase_markup( $book ) && '' === Commerce\shop_price( $book ), 'Draft exposed publicly.' );
 assert_commerce( 1 === count( $product->get_downloads() ) && $id === Commerce\save_product( $book, $digest, false ), 'Draft creation is not idempotent.' );
+assert_commerce( 5 === $product->get_download_limit() && 365 === $product->get_download_expiry(), 'A new book product lacks the default limits.' );
+assert_commerce( 5 === Commerce\copy_number( '', 5 ) && 5 === Commerce\copy_number( '-2', 5 ) && 0 === Commerce\copy_number( '0', 5 ) && 3650 === Commerce\copy_number( '999999', 5 ), 'Limit input is not checked.' );
+$unlimited = wc_get_product( $id );
+Commerce\apply_sale_settings( $unlimited, array( 'limit' => '0', 'expiry' => '7', 'mark' => true ) );
+assert_commerce( -1 === $unlimited->get_download_limit() && 7 === $unlimited->get_download_expiry() && Commerce\marks_copies( $unlimited ), 'Chosen limits or mark are not applied.' );
+assert_commerce( ! Commerce\marks_copies( $product ), 'A new book product marks copies without being asked to.' );
 
 // R08: the request dies while WooCommerce is still writing the product; the same action again completes it.
 $count_products = static fn() => count( get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) ) );

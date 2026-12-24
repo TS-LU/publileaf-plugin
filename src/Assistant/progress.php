@@ -328,7 +328,7 @@ function cover_source( int $book_id, array $state ): string {
 		return 'online';
 	}
 	if ( ( $public && $public['digest'] === $state['digest'] )
-		|| ( ! empty( $state['edition']['metadata']['cover'] ) && '' === cover_problem( $book_id, $state ) ) ) {
+		|| ( Catalogue\has_cover_picture( $book_id, $state['edition'] ) && '' === cover_problem( $book_id, $state ) ) ) {
 		return 'file';
 	}
 	return $public ? 'online' : '';
@@ -624,7 +624,7 @@ function cover_to_approve( int $book_id, array $state, mixed $alt ): ?array {
 			'page' => $current['page'] ?? 1,
 		);
 	}
-	if ( empty( $state['edition']['metadata']['cover'] ) ) {
+	if ( ! Catalogue\has_cover_picture( $book_id, $state['edition'] ) ) {
 		return null;
 	}
 	$problem = cover_problem( $book_id, $state );

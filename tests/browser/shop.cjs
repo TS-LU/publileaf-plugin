@@ -77,7 +77,12 @@ async function download(page, link) {
 		await consent.check();
 		await page.waitForLoadState('networkidle');
 		await submit.click();
-		await page.waitForURL(/order-received/);
+		await page.waitForURL(/order-received/).catch(async (error) => {
+			// Say what the checkout showed: a bare timeout does not tell why the order stayed open.
+			const notices = await page.locator('.wc-block-components-notice-banner, .woocommerce-error, .wc-block-components-validation-error').allInnerTexts();
+			console.error('Checkout stayed open:', JSON.stringify({ url: page.url(), consent: await consent.isChecked().catch(() => null), submit: await submit.getAttribute('class').catch(() => null), notices, errors }));
+			throw error;
+		});
 		const key = new URL(page.url()).searchParams.get('key');
 		assert.match(key, /^wc_order_[A-Za-z0-9]+$/);
 		await shot('received');

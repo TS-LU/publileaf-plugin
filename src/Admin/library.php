@@ -26,6 +26,16 @@ function register_menu(): void {
 	// Name the first entry after its screen instead of repeating the plugin name.
 	add_submenu_page( 'publileaf', __( 'My books', 'publileaf' ), __( 'My books', 'publileaf' ), Catalogue\EDIT_BOOKS, 'publileaf' );
 	add_submenu_page( 'publileaf', __( 'New book', 'publileaf' ), __( 'New book', 'publileaf' ), Catalogue\EDIT_BOOKS, new_book_page() );
+	if ( \PubliLeaf\Commerce\can_import() ) {
+		add_submenu_page(
+			'publileaf',
+			__( 'Import from shop', 'publileaf' ),
+			__( 'Import from shop', 'publileaf' ),
+			Catalogue\EDIT_BOOKS,
+			'publileaf-shop-import',
+			__NAMESPACE__ . '\\render_shop_import'
+		);
+	}
 	add_submenu_page(
 		'publileaf',
 		__( 'Help', 'publileaf' ),

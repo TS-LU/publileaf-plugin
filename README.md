@@ -17,7 +17,9 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.0.0** (2026-12-23).
+> **Version 1.1.0** (2026-12-24): previews while you choose the reading sample,
+> a clearer list of your books, import of existing shop products, marks and
+> download limits for sold copies, and a stricter check of EPUB files.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -65,6 +67,7 @@ yourself.
 
 **With PubliLeaf:** you pick the sections or pages, up to 12 and never the whole book. Readers get exactly
 that excerpt, every section or page with a visible mark, and you see it privately first.
+While you pick, a preview shows what is on each page or in each section.
 In the full sample reader they can change text size or zoom and colors, and
 have their browser remember where they were.
 
@@ -102,14 +105,22 @@ website for a test file from that folder. If it can be opened, no new book files
 are accepted until a later check no longer finds it. It cannot try other domains
 or aliases. Earlier editions are kept, and buyers keep the edition they bought.
 
-**My books** can be searched, and a book that is not online can be archived.
+**My books** lists the books that are not online first, with the next step for each.
+It can be searched, and a book that is not online can be archived.
 You can also delete a book together with its files. A book that was ordered in the
 shop cannot be deleted, only taken offline.
 
 ### Selling, if you want to
 
 With WooCommerce, an approved book becomes a virtual, downloadable product,
-optionally with several formats. Buyers download the approved file unchanged.
+optionally with several formats. New book products allow 5 downloads per bought
+file for 365 days. Per product you can also mark every bought EPUB and comic
+with a code of the order; without the mark, and for PDF files, buyers download
+the approved file unchanged. Neither is DRM, and neither can prevent copying.
+
+Products you already sell can be taken over as books with **Import from shop**.
+They stay unchanged and keep delivering their own files, without mark or limit
+from PubliLeaf.
 An optional checkbox at checkout asks for consent to the immediate download.
 
 ### Watermarked copies by hand

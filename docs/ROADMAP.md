@@ -2,7 +2,17 @@
 
 What PubliLeaf does today and what may come next. There are no dates, and the order can change.
 
-## 1.0.0, released
+## 1.1.0, released
+
+- Page previews while choosing the reading sample.
+- A clearer list of your own books.
+- Import of existing WooCommerce products.
+- A mark in each sold EPUB and comic that ties it to its order, and limits on how often a purchase can be downloaded.
+- A stricter check of EPUB files.
+
+A mark or a limit discourages sharing. Neither is DRM, and neither can prevent copying.
+
+## 1.0.0
 
 - A publishing assistant in four steps for a finished, DRM-free EPUB 3, CBZ or PDF file: file, details, sample, publish.
 - A limited reading sample made from the file, with a visible mark, and a sample reader for visitors.
@@ -14,19 +24,6 @@ What PubliLeaf does today and what may come next. There are no dates, and the or
 
 See the [manual for administrators](MANUAL_ADMIN.md), the [manual for authors](MANUAL_AUTHORS.md) and the [changelog](../CHANGELOG.md).
 
-## 1.1.0, next
-
-Not released yet:
-
-- A mark in each sold copy that ties it to its order.
-- Limits on how often a purchase can be downloaded.
-- Page previews while choosing the reading sample.
-- A clearer list of your own books.
-- Import of existing WooCommerce products.
-- Small improvements to the sample reader, translations and PDF guidance.
-
-A mark or a limit discourages sharing. Neither is DRM, and neither can prevent copying.
-
 ## 1.2.0: publishing and selling made easier
 
 - Upload progress and EPUB 2 files.
@@ -34,6 +31,9 @@ A mark or a limit discourages sharing. Neither is DRM, and neither can prevent c
 - Setting up sales inside the publishing assistant, and help for buyers to get a book onto their device.
 - Faster delivery of covers and samples.
 - A history per book and storage limits per account.
+- The end of a reading sample leads to the book page.
+- The nearest translation for regional and formal language variants.
+- Better advice on PDF files.
 
 ## 1.3.0: reservations and review copies
 

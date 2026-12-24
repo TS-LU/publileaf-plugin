@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.0.0\n"
+"Project-Id-Version: PubliLeaf 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -35,18 +35,6 @@ msgstr "Un espace de publication WordPress pour les créateurs indépendants."
 #: publileaf.php
 msgid "Tom Schockmel"
 msgstr "Tom Schockmel"
-
-#. translators: %s: Book title.
-#: src/Admin/book-list.php:86
-#, php-format
-msgid "Continue: “%s”"
-msgstr "Continuer : « %s »"
-
-#. translators: 1: Current step number, 2: Number of steps, 3: Name of the step.
-#: src/Admin/book-list.php:99
-#, php-format
-msgid "Step %1$d of %2$d · %3$s"
-msgstr "Étape %1$d sur %2$d · %3$s"
 
 #: src/Admin/book-list.php:103 src/Admin/book-list.php:118
 #: src/Assistant/screens.php:372
@@ -106,10 +94,6 @@ msgstr "Page précédente"
 #: src/Catalogue/listings.php:229
 msgid "Next page"
 msgstr "Page suivante"
-
-#: src/Admin/book-list.php:217
-msgid "Draft pages"
-msgstr "Pages de brouillons"
 
 #: src/Admin/catalogue-page.php:46
 msgid "Books"
@@ -2685,6 +2669,30 @@ msgstr "la règle CSS %s n’est pas prise en charge"
 msgid "the styles are incomplete or damaged"
 msgstr "les styles sont incomplets ou endommagés"
 
+#: src/Admin/messages.php
+#. translators: 1: File inside the book. 2: Name of an element.
+#, php-format
+msgid "File %1$s: remove the element <%2$s> or write it in the usual way. If you do not see it, look inside comments."
+msgstr "Fichier %1$s : supprimez l’élément <%2$s> ou écrivez-le sous sa forme habituelle. Si vous ne le voyez pas, regardez dans les commentaires."
+
+#: src/Admin/messages.php
+#. translators: 1: File inside the book. 2: Name of an attribute.
+#, php-format
+msgid "File %1$s: remove the attribute %2$s."
+msgstr "Fichier %1$s : supprimez l’attribut %2$s."
+
+#: src/Admin/messages.php
+#. translators: %s: File inside the book.
+#, php-format
+msgid "File %s: remove the comment or processing instruction that could be read as page content."
+msgstr "Fichier %s : supprimez le commentaire ou l’instruction de traitement qui pourrait être lu comme contenu de la page."
+
+#: src/Admin/messages.php
+#. translators: %s: File inside the book.
+#, php-format
+msgid "File %s: remove the empty <style/> element."
+msgstr "Fichier %s : supprimez l’élément <style/> vide."
+
 #: src/Admin/wizard.php
 msgid "File %1$s: %2$s."
 msgstr "Fichier %1$s : %2$s."
@@ -2823,6 +2831,76 @@ msgstr "A consenti au téléchargement immédiat avec la commande."
 msgid "The product “%s” stays a draft, because it no longer matches the book file it was made for, and PubliLeaf cannot sell it like this. Move it to the trash and make a new one from the book in PubliLeaf."
 msgstr "Le produit « %s » reste un brouillon, car il ne correspond plus au fichier de livre pour lequel il a été créé, et PubliLeaf ne peut pas le vendre ainsi. Mettez-le à la corbeille et créez-en un nouveau depuis le livre dans PubliLeaf."
 
+#: src/Admin/commerce.php
+msgid "Download limits and copy mark saved."
+msgstr "Limites de téléchargement et marquage enregistrés."
+
+#: src/Admin/commerce.php
+msgid "Save download settings"
+msgstr "Enregistrer les réglages de téléchargement"
+
+#: src/Admin/commerce.php
+msgid "Downloads per bought book file"
+msgstr "Téléchargements par fichier de livre acheté"
+
+#: src/Admin/commerce.php
+msgid "Days a download stays available"
+msgstr "Nombre de jours pendant lesquels un téléchargement reste disponible"
+
+#: src/Admin/commerce.php
+msgid "0 means no limit. Changes apply to orders paid from now on."
+msgstr "0 signifie aucune limite. Les changements s’appliquent aux commandes payées à partir de maintenant."
+
+#: src/Admin/commerce.php
+msgid "Mark purchased copies individually (optional)"
+msgstr "Marquer chaque exemplaire vendu avec un code de commande (facultatif)"
+
+#: src/Admin/commerce.php
+msgid "EPUB and comic files get a page with the code at the end and a note inside the file. PDF files are delivered without a mark. A mark discourages passing a book on but cannot prevent it."
+msgstr "Les fichiers EPUB et BD reçoivent à la fin une page avec le code et une mention dans le fichier. Les fichiers PDF sont livrés sans marquage. Un marquage dissuade de transmettre un livre, mais ne peut pas l’empêcher."
+
+#: src/Admin/privacy.php
+msgid "If a book is sold with a copy mark, your order gets a random code that is written into the EPUB and comic files you download. The code is stored with the order, is part of an export of your personal data and stays with the order, also when the order is anonymised. For some books the files also show the name from your billing details; the shop says so before you buy. The files do not hold your email or postal address."
+msgstr "Si un livre est vendu avec un marquage, votre commande reçoit un code aléatoire inscrit dans les fichiers EPUB et BD que vous téléchargez. Le code est conservé avec la commande, fait partie de l’export de vos données personnelles et reste avec la commande, même lorsqu’elle est anonymisée. Pour certains livres, les fichiers affichent aussi le nom figurant dans vos coordonnées de facturation ; la boutique le signale avant l’achat. Les fichiers ne contiennent ni votre adresse e-mail ni votre adresse postale."
+
+#: src/Commerce/copies.php
+msgid "Your copy"
+msgstr "Votre exemplaire"
+
+#: src/Commerce/copies.php
+msgid "This copy was made for one order and carries the code below. It names no person. Please do not pass it on."
+msgstr "Cet exemplaire a été préparé pour une commande et porte le code ci-dessous. Il ne nomme personne. Merci de ne pas le transmettre."
+
+#: src/Commerce/copies.php
+msgid "PubliLeaf could not prepare a marked copy for a download of this order, so no file was sent. Check the free disk space of the server and PubliLeaf → Setup. If it keeps failing, send the buyer the file yourself."
+msgstr "PubliLeaf n’a pas pu préparer d’exemplaire marqué pour un téléchargement de cette commande, aucun fichier n’a donc été envoyé. Vérifiez l’espace disque libre du serveur et PubliLeaf → Configuration. Si l’erreur persiste, envoyez vous-même le fichier à la personne qui a acheté."
+
+#: src/Commerce/copies.php
+msgid "Each downloaded EPUB or comic of this book carries a code of your order, without your name or address."
+msgstr "Chaque fichier EPUB ou bande dessinée téléchargé pour ce livre porte un code de votre commande, sans votre nom ni votre adresse."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "Marked books of this order carry the code %s in their EPUB and comic files."
+msgstr "Les livres marqués de cette commande portent le code %s dans leurs fichiers EPUB et bandes dessinées."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "Copy code: %s"
+msgstr "Code de l’exemplaire : %s"
+
+#: src/Commerce/copies.php
+msgid "Copy code"
+msgstr "Code de l’exemplaire"
+
+#: src/Commerce/woocommerce.php
+msgid "Your copy of this book could not be prepared. Please try again later or contact the shop."
+msgstr "Votre exemplaire de ce livre n’a pas pu être préparé. Veuillez réessayer plus tard ou contacter la boutique."
+
+#: src/Admin/commerce.php
+msgid "This product already exists, so its download settings were not changed. Change them below it and save."
+msgstr "Ce produit existe déjà, ses réglages de téléchargement n’ont donc pas été modifiés. Modifiez-les en dessous et enregistrez."
+
 msgid "Close"
 msgstr "Fermer"
 
@@ -2847,3 +2925,206 @@ msgstr "Cet ISBN n’est pas correct. Recopiez les 10 ou 13 chiffres exactement 
 #, php-format
 msgid "Your changes take the ISBN %s off the book page."
 msgstr "Vos modifications retirent l’ISBN %s de la page du livre."
+
+#: src/Admin/commerce.php
+msgid "Also show the name of the buyer on that page"
+msgstr "Afficher aussi le nom de l’acheteur sur cette page"
+
+#: src/Admin/commerce.php
+msgid "The name is personal data inside every copy. Say so in your privacy policy. Buyers are told on the product page, in the cart and at checkout. No email or postal address is written into a file."
+msgstr "Le nom est une donnée personnelle dans chaque exemplaire. Indiquez-le dans votre politique de confidentialité. Les acheteurs en sont informés sur la page du produit, dans le panier et à la caisse. Aucune adresse e-mail ou postale n’est écrite dans un fichier."
+
+#: src/Commerce/copies.php
+#, php-format
+msgid "This copy was made for %s and carries the code below. Please do not pass it on."
+msgstr "Cet exemplaire a été préparé pour %s et porte le code ci-dessous. Merci de ne pas le transmettre."
+
+#: src/Commerce/copies.php
+msgid "Each downloaded EPUB or comic of this book shows your name and a code of your order."
+msgstr "Chaque EPUB ou BD téléchargé de ce livre affiche votre nom et un code de votre commande."
+
+#: src/Commerce/copies.php
+msgid "Copy mark"
+msgstr "Marquage"
+
+#: src/Commerce/copies.php
+msgid "EPUB and comic files show your name"
+msgstr "Les fichiers EPUB et BD affichent votre nom"
+
+#: src/Admin/shop-import.php
+msgid "Import from shop"
+msgstr "Reprendre de la boutique"
+
+#: src/Admin/shop-import.php
+msgid "Title and description"
+msgstr "Titre et description"
+
+#: src/Admin/shop-import.php
+msgid "picture"
+msgstr "image"
+
+#: src/Admin/shop-import.php
+#. translators: %s: File format names.
+#, php-format
+msgid "book file (%s)"
+msgstr "fichier du livre (%s)"
+
+#: src/Admin/shop-import.php
+msgid "Tick the products that are books. Each becomes a private draft. The product stays as it is: its price, files and orders do not change. Nothing becomes public until you approve it."
+msgstr "Cochez les produits qui sont des livres. Chacun devient un brouillon privé. Le produit reste tel quel : son prix, ses fichiers et ses commandes ne changent pas. Rien ne devient public avant votre approbation."
+
+#: src/Admin/shop-import.php
+msgid "There is no product without a book."
+msgstr "Aucun produit n’est sans livre."
+
+#: src/Admin/shop-import.php
+msgid "Product"
+msgstr "Produit"
+
+#: src/Admin/shop-import.php
+msgid "What happens"
+msgstr "Ce qui se passe"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Book title.
+#, php-format
+msgid "Connect with your book “%s”. No new book is made."
+msgstr "Relier à votre livre « %s ». Aucun nouveau livre n’est créé."
+
+#: src/Admin/shop-import.php
+msgid "Import the ticked products"
+msgstr "Reprendre les produits cochés"
+
+#: src/Admin/shop-import.php
+msgid "These drafts were made. Add the author and check the details:"
+msgstr "Ces brouillons ont été créés. Ajoutez l’auteur et vérifiez les informations :"
+
+#: src/Admin/shop-import.php
+#. translators: %s: File names.
+#, php-format
+msgid "These sale files could not be copied into the book. Upload them in the book if you need them: %s"
+msgstr "Ces fichiers de vente n’ont pas pu être copiés dans le livre. Ajoutez-les au livre si vous en avez besoin : %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product names.
+#, php-format
+msgid "Another account started to import these products and did not finish. Ask that person or an administrator to import them: %s"
+msgstr "Un autre compte a commencé à reprendre ces produits sans terminer. Demandez à cette personne ou à un administrateur de les reprendre : %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product names.
+#, php-format
+msgid "These products were not imported. Reload the list and try again: %s"
+msgstr "Ces produits n’ont pas été repris. Rechargez la liste et réessayez : %s"
+
+#: src/Admin/shop-import.php
+#. translators: %s: Product name.
+#, php-format
+msgid "This book is connected with the shop product “%s”. Once the product is published and the book page is approved, the page shows its price and leads there."
+msgstr "Ce livre est relié au produit « %s » de la boutique. Dès que le produit est publié et la page du livre approuvée, la page affiche son prix et y mène."
+
+#: src/Admin/shop-import.php
+msgid "Edit product"
+msgstr "Modifier le produit"
+
+#: src/Admin/shop-import.php
+msgid "Disconnect product"
+msgstr "Détacher le produit"
+
+#. translators: %d: Number of products.
+#: src/Admin/shop-import.php
+#, php-format
+msgid "%d product was connected with its book."
+msgid_plural "%d products were connected with their books."
+msgstr[0] "%d produit a été relié à son livre."
+msgstr[1] "%d produits ont été reliés à leurs livres."
+
+#: src/Assistant/previews.php
+msgid "This section has no text or picture that a reading sample could show."
+msgstr "Cette section n’a ni texte ni image qu’un extrait puisse montrer."
+
+#: src/Assistant/screens.php
+msgid "For a preview your browser loads the whole PDF. With a large file this takes a moment."
+msgstr "Pour un aperçu, votre navigateur charge tout le PDF. Avec un gros fichier, cela prend un moment."
+
+#: src/Assistant/screens.php
+msgid "Loading the preview."
+msgstr "Chargement de l’aperçu."
+
+#: src/Assistant/screens.php
+msgid "The preview cannot be shown right now."
+msgstr "L’aperçu ne peut pas être affiché pour le moment."
+
+#: src/Assistant/screens.php
+msgid "Free to read"
+msgstr "Lecture gratuite"
+
+#: src/Assistant/screens.php
+#, php-format
+msgid "Show preview: %s"
+msgstr "Afficher l’aperçu : %s"
+
+#: src/Assistant/screens.php
+msgid "Preview"
+msgstr "Aperçu"
+
+#: src/Admin/book-list.php
+msgid "Choose file"
+msgstr "Choisir le fichier"
+
+#: src/Admin/book-list.php
+msgid "Check details"
+msgstr "Vérifier les informations"
+
+#: src/Admin/book-list.php
+msgid "Choose sample"
+msgstr "Choisir l’extrait"
+
+#: src/Admin/book-list.php
+#, php-format
+msgid "Still missing: %s"
+msgstr "Il manque encore : %s"
+
+#: src/Admin/book-list.php
+msgid "More actions"
+msgstr "Autres actions"
+
+#: src/Admin/book-list.php
+msgid "Show all books that are not online yet"
+msgstr "Afficher tous les livres pas encore en ligne"
+
+#: src/Admin/book-list.php
+msgid "Something is left to do here"
+msgstr "Il reste quelque chose à faire"
+
+#: src/Admin/book-list.php
+msgid "This is what your readers see"
+msgstr "Voici ce que voient vos lecteurs"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d book"
+msgid_plural "%d books"
+msgstr[0] "%d livre"
+msgstr[1] "%d livres"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d online"
+msgid_plural "%d online"
+msgstr[0] "%d en ligne"
+msgstr[1] "%d en ligne"
+
+#. translators: %d: Number of books.
+#: src/Admin/book-list.php
+#, php-format
+msgid "%d not online yet"
+msgid_plural "%d not online yet"
+msgstr[0] "%d pas encore en ligne"
+msgstr[1] "%d pas encore en ligne"
+
+#: src/Admin/book-list.php
+msgid "Pages of the book list"
+msgstr "Pages de la liste des livres"

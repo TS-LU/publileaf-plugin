@@ -13,6 +13,9 @@ use PubliLeaf\Storage;
 defined( 'ABSPATH' ) || exit;
 
 const PUBLIC_COVER_META = '_publileaf_public_cover';
+// The end of the name of a shop product's picture, offered when the book file has no cover. The name
+// starts with the digest of the picture, like every file that marks a folder as belonging to a book.
+const SHOP_PICTURE = '.shop.jpg';
 
 function public_cover( int $book_id ): ?array {
 	if ( $book_id < 1 ) {
@@ -46,13 +49,63 @@ function cover_path( string $directory, string $digest, string $revision = '' ):
 	return $directory . '/' . $digest . ( '' === $revision ? '' : '.' . $revision ) . '.cover.jpg';
 }
 
+/**
+ * The private copy of the shop picture, or an empty string.
+ *
+ * @param int $book_id Book.
+ */
+function shop_picture( int $book_id ): string {
+	try {
+		$directory = Import\edition_directory( $book_id );
+	} catch ( Import\Epub_Error ) {
+		return '';
+	}
+	// Not glob(): brackets in the path of the private folder would be read as a pattern.
+	$found = array_filter(
+		is_dir( $directory ) ? (array) scandir( $directory ) : array(),
+		static fn( $name ): bool => str_ends_with( (string) $name, SHOP_PICTURE )
+	);
+	$path  = $found ? $directory . '/' . reset( $found ) : '';
+	return ! is_link( $path ) && is_file( $path ) && is_readable( $path ) ? $path : '';
+}
+
+/**
+ * Whether there is a picture that can be approved as cover.
+ *
+ * @param int   $book_id Draft the caller checked.
+ * @param array $edition Current edition record.
+ */
+function has_cover_picture( int $book_id, array $edition ): bool {
+	return ! empty( $edition['metadata']['cover'] ) || '' !== shop_picture( $book_id );
+}
+
+/**
+ * What a cover is approved for: the book file, or without one the shop picture.
+ *
+ * @param int   $book_id Draft the caller checked.
+ * @param array $edition Current edition record.
+ */
+function cover_digest( int $book_id, array $edition ): string {
+	if ( isset( $edition['digest'] ) ) {
+		return $edition['digest'];
+	}
+	$picture = shop_picture( $book_id );
+	return '' === $picture ? '' : (string) hash_file( 'sha256', $picture );
+}
+
 function cover_candidate( int $book_id, string $expected, int $page = 1 ): string {
 	if ( ! editable_draft( $book_id ) ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
 	$edition = Import\edition( $book_id );
-	if ( $expected !== ( $edition['digest'] ?? null ) ) {
+	if ( '' === $expected || cover_digest( $book_id, $edition ) !== $expected ) {
 		throw new Import\Epub_Error( 'edition_changed' );
+	}
+	$picture = empty( $edition['metadata']['cover'] ) ? shop_picture( $book_id ) : '';
+	if ( '' !== $picture ) {
+		// The import keeps it small enough to be delivered.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		return (string) file_get_contents( $picture );
 	}
 	$format = Import\edition_format( $edition );
 	if ( 'epub' === $format && 1 !== $page ) {
@@ -103,8 +156,8 @@ function approve_cover( int $book_id, string $expected, string $alt, int $page =
 			}
 			try {
 				if ( dirname( $temp ) !== $directory || strlen( $jpeg ) !== file_put_contents( $temp, $jpeg )
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
-					|| ! chmod( $temp, 0600 ) || ! @rename( $temp, $path ) ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- Atomic replace inside the private folder.
+					|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
 					throw new Import\Epub_Error( 'cover_save_failed' );
 				}
 			} finally {

@@ -10,38 +10,48 @@
 .wp-core-ui .publileaf-books .button-primary:focus { background: #172c27; border-color: #172c27; color: #fff; }
 .wp-core-ui .publileaf-books .button:focus-visible { outline: 3px solid #b07d36; outline-offset: 2px; box-shadow: none; }
 
-.publileaf-resume,
-.publileaf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
-.publileaf-resume { background: #dbe9df; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
-.publileaf-resume .publileaf-cover-box { width: 92px; height: 132px; }
-/* The muted grey of wp-admin is too faint on the green card (WCAG AA). */
-.publileaf-resume .description { color: #50575e; }
 .publileaf-row-text { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
-.publileaf-row-text h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
-.publileaf-row-text p { margin: 0.25rem 0; }
+.publileaf-row-text h3 { margin: 0; font-size: 15px; }
+.publileaf-row-text p { margin: 0.15rem 0; }
 
 .publileaf-waiting { background: #f6e7c8; color: #3b2a0c; border-radius: 10px; padding: 0.8rem 1.25rem; font-weight: 600; }
 
-.publileaf-progress { display: flex; gap: 6px; max-width: 24rem; margin: 0.5rem 0 0; }
-.publileaf-progress span { flex: 1; height: 8px; border-radius: 4px; background: #fff; }
-.publileaf-progress .is-done { background: #244c42; }
-.publileaf-progress .is-current { background: #b07d36; }
-
-.publileaf-filter { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.75rem; }
+.publileaf-books { container-type: inline-size; }
+.publileaf-counts { margin: -0.75rem 0 1rem; color: #3c434a; font-size: 14px; }
+.publileaf-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
+.publileaf-filter { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .publileaf-filter a { padding: 0.35rem 0.9rem; border-radius: 1rem; text-decoration: none; color: #172c27; }
 .publileaf-filter a[aria-current="page"] { background: #dbe9df; font-weight: 600; }
+.publileaf-section { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; }
+.publileaf-section span { margin-left: 0.4rem; color: #50575e; font-size: 13px; font-weight: 400; }
 
 .publileaf-list { margin: 0; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
-.publileaf-row { margin: 0; padding: 1rem 1.5rem; }
+.publileaf-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.4fr) 12rem 36px; align-items: center; gap: 0.5rem 1rem; margin: 0; padding: 0.75rem 1rem; }
 .publileaf-row + .publileaf-row { border-top: 1px solid #dcdcde; }
+.publileaf-row.is-next { background: #f1f7f3; }
+.publileaf-row:first-child { border-radius: 10px 10px 0 0; }
+.publileaf-row:last-child { border-radius: 0 0 10px 10px; }
+.publileaf-row:only-child { border-radius: 10px; }
+.publileaf-row-state p { margin: 0.35rem 0 0; }
+.publileaf-row-action .button { max-width: 100%; text-align: center; white-space: normal; }
 
-.publileaf-cover-box { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 72px; height: 104px; overflow: hidden; border-radius: 3px 6px 6px 3px; background: #244c42; color: #fff; font-family: Georgia, serif; font-size: 11px; line-height: 1.2; text-align: center; }
-.publileaf-cover-box > span { padding: 6px; max-height: 100%; overflow: hidden; }
+.publileaf-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.publileaf-steps span { overflow: hidden; padding-top: 3px; border-top: 6px solid #dcdcde; color: #646970; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.publileaf-steps .is-done { border-color: #244c42; color: #172c27; }
+.publileaf-steps .is-current { border-color: #b07d36; color: #3b2a0c; font-weight: 700; }
+
+.publileaf-more { position: relative; grid-column: 5; }
+.publileaf-more summary { display: flex; align-items: center; justify-content: center; width: 36px; height: 40px; color: #244c42; font-size: 20px; list-style: none; cursor: pointer; }
+.publileaf-more summary::-webkit-details-marker { display: none; }
+.publileaf-more div { position: absolute; top: 100%; right: 0; z-index: 2; padding: 0.5rem 0.9rem; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 12%); white-space: nowrap; }
+
+.publileaf-online { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 0; }
+.publileaf-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0; padding: 0.6rem 0.75rem; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
+.publileaf-card .publileaf-row-text { flex: 1 1 8rem; }
+
+.publileaf-cover-box { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 52px; height: 74px; overflow: hidden; border-radius: 3px 6px 6px 3px; background: #244c42; color: #fff; font-family: Georgia, serif; font-size: 8px; line-height: 1.2; text-align: center; }
+.publileaf-cover-box > span { padding: 3px; max-height: 100%; overflow: hidden; }
 .publileaf-cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-.publileaf-state { display: inline-block; margin-right: 0.5rem; padding: 0.15rem 0.7rem; border-radius: 1rem; font-weight: 600; }
-.publileaf-state.is-online { background: #dbe9df; color: #172c27; }
-.publileaf-state.is-offline { background: #f6e7c8; color: #3b2a0c; }
 
 .publileaf-books ul.page-numbers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .publileaf-books a.page-numbers, .publileaf-books span.page-numbers { display: inline-block; padding: 0.3rem 0.7rem; }
@@ -50,23 +60,28 @@
 .publileaf-empty { padding: 2rem; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
 .publileaf-title-only { margin-top: 2rem; }
 
-@media (max-width: 600px) {
-	.publileaf-resume, .publileaf-row { padding: 1rem; gap: 0.75rem; }
-	.publileaf-resume > .button, .publileaf-row > .button { flex: 1 0 100%; text-align: center; }
-	.publileaf-books-head .button { width: 100%; text-align: center; }
-	.publileaf-hint { display: block; margin-top: 0.4rem; }
-}
-
-.publileaf-search { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
-.publileaf-search label { font-weight: 600; }
-.publileaf-search input[type="search"] { flex: 1 1 14rem; max-width: 24rem; }
-.publileaf-row-actions { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.publileaf-row-actions form, .publileaf-archive { margin: 0; }
+.publileaf-search { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; }
+.publileaf-search input[type="search"] { flex: 1 1 9rem; }
+.publileaf-archive { margin: 0; }
 .wp-core-ui .publileaf-books .button-link { min-height: 24px; color: #244c42; }
 .publileaf-books .notice .publileaf-archive { margin-bottom: 0.6rem; }
+@container (max-width: 760px) {
+	.publileaf-online { grid-template-columns: minmax(0, 1fr); }
+	.publileaf-row { grid-template-columns: 52px minmax(0, 1fr) 36px; }
+	.publileaf-row > .publileaf-cover-box { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+	.publileaf-row > .publileaf-row-text { grid-column: 2; grid-row: 1; }
+	.publileaf-more { grid-column: 3; grid-row: 1; }
+	.publileaf-row-state { grid-column: 2 / 4; grid-row: 2; }
+	.publileaf-row-action { grid-column: 1 / 4; grid-row: 3; }
+	.publileaf-row-action .button { display: block; width: 100%; }
+	.publileaf-row-action .button-link { min-height: 44px; }
+}
+
 @media (max-width: 600px) {
-	.publileaf-row-actions { flex: 1 0 100%; align-items: stretch; }
-	.publileaf-row-actions > .button { text-align: center; }
+	.publileaf-books-head .button { width: 100%; text-align: center; }
+	.publileaf-search { width: 100%; }
+	.publileaf-steps span { font-size: 0; }
+	.publileaf-card > .button { flex: 1 0 100%; text-align: center; }
 }
 
 /* WordPress gives fields fixed widths; here they give way on narrow screens. */

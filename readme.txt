@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -18,11 +18,12 @@ PubliLeaf is for independent creators who have a finished book file (EPUB 3, CBZ
 * Separate approval of the book page, the cover and the reading sample.
 * Original files stay in a folder outside the web root.
 * Book, catalogue and sample blocks and shortcodes, with search and filters.
-* Optional sales through WooCommerce.
+* Optional sales through WooCommerce, with download limits and, if you choose, a mark of the order in every sold EPUB and comic.
+* Import of products you already sell as books.
 
 Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encrypted files and anything loaded from outside the book are rejected. Reflowable books may bring their own styles, unobfuscated fonts, web links and an SVG cover.
 
-A sample mark discourages copying. It is not DRM and cannot prevent copying.
+A sample mark, an order mark and a download limit discourage copying. None of them is DRM, and none can prevent copying.
 
 PubliLeaf uses no external service, account, analytics or advertising. PubliLeaf itself sends requests only to test the private folder. They go to the addresses your website is configured with, and to an address under which the folder was found open earlier, such as a former domain or another site of a network.
 
@@ -68,14 +69,28 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 3. The catalogue of published books.
 4. A book page.
 5. The reading sample opens over the page.
-6. All your books in one list.
+6. Your books: what is left to do, and what readers see.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Recommended update, back up first. Book files are checked more strictly, also the ZIP data of comics.
 
 = 1.0.0 =
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* A preview of every section or page while you choose the reading sample.
+* My books shows books that are not online first, with the next step for each.
+* Import from shop makes private drafts from existing WooCommerce products. The products stay unchanged.
+* New book products allow 5 downloads per bought file for 365 days; both numbers can be changed.
+* Optionally, per product, every sold EPUB and comic is marked with a code of the order.
+* EPUB files are checked more strictly. A new upload that passed before can be refused; the message says what to change.
+* The download limit holds for requests that arrive together.
+* Fixes for hosts without chmod() or mbstring, and for a second click while a PDF is prepared.
 
 = 1.0.0 =
 First stable release.

@@ -619,10 +619,11 @@ function render_sample_step( array $screen ): void {
 	if ( $chosen && ! $suggest ) {
 		$selected = array_values( array_unique( $chosen ) );
 	}
-	$all      = '1' === filter_input( INPUT_GET, 'publileaf_all' ) || ( $selected && max( $selected ) > CARDS_SHOWN );
-	$shown    = $all ? $count : min( $count, CARDS_SHOWN );
-	$pictures = ! $browser && in_array( $profile, array( 'comic-archive', 'page-document' ), true ) && null !== Storage\verified_directory();
-	$used     = array_sum( array_intersect_key( $sizes, array_flip( $selected ) ) );
+	$all    = '1' === filter_input( INPUT_GET, 'publileaf_all' ) || ( $selected && max( $selected ) > CARDS_SHOWN );
+	$shown  = $all ? $count : min( $count, CARDS_SHOWN );
+	$stored = null !== Storage\verified_directory();
+	$visual = 'reflowable' !== $profile && $stored;
+	$used   = array_sum( array_intersect_key( $sizes, array_flip( $selected ) ) );
 	if ( $budget ) {
 		/* translators: 1: Sections selected, 2: How full the sample is, in percent. */
 		$tally  = __( 'Selected: %1$d. The sample is %2$d percent full.', 'publileaf' );
@@ -649,22 +650,63 @@ function render_sample_step( array $screen ): void {
 	<?php if ( $long_text ) : ?>
 		<p class="pla-note"><?php esc_html_e( 'Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.', 'publileaf' ); ?></p>
 	<?php endif; ?>
-	<ul class="pla-sections<?php echo $pictures ? ' has-pictures' : ''; ?>" data-limit="<?php echo (int) $limit; ?>"<?php echo $budget ? ' data-budget="' . (int) $budget . '"' : ''; ?>>
+	<ul class="pla-sections<?php echo $visual && ! $browser ? ' has-pictures' : ''; ?>" data-limit="<?php echo (int) $limit; ?>"<?php echo $budget ? ' data-budget="' . (int) $budget . '"' : ''; ?>>
 		<?php for ( $position = 1; $position <= $shown; $position++ ) : ?>
 			<li>
+				<?php
+				$peek = array(
+					'book'     => $book_id,
+					'digest'   => $screen['state']['digest'],
+					'profile'  => $profile,
+					'position' => $position,
+					'name'     => section_label( $profile, $position, ( $sample[ $position ] ?? array() ) + array( 'title' => $outline['names'][ $position ] ?? '' ) ),
+					'excerpt'  => $outline['excerpts'][ $position ] ?? '',
+					'pictured' => in_array( $position, $outline['pictured'], true ),
+					'format'   => Import\edition_format( $edition ),
+					'browser'  => $browser,
+					'language' => $language,
+				);
+				// The picture of a page stands above its tick box, the first words of a text below it.
+				if ( $stored && 'reflowable' !== $profile ) {
+					render_peek( $peek );
+				}
+				?>
 				<label class="pla-section">
 					<input type="checkbox" name="publileaf_sections[]" value="<?php echo (int) $position; ?>"<?php echo in_array( $position, $selected, true ) ? ' checked' : ''; ?><?php echo in_array( $position, $suggested, true ) ? ' data-suggested' : ''; ?><?php echo isset( $sizes[ $position ] ) ? ' data-size="' . (int) $sizes[ $position ] . '"' : ''; ?>>
-					<?php if ( $pictures ) : ?>
-						<img src="<?php echo esc_url( Admin\private_cover_url( $book_id, $screen['state']['digest'], $position ) ); ?>" alt="" loading="lazy" decoding="async">
-					<?php endif; ?>
 					<?php render_section_name( 'strong', $profile, $position, ( $sample[ $position ] ?? array() ) + array( 'title' => $outline['names'][ $position ] ?? '' ), $language ); ?>
 					<?php if ( $sizes && ! ( $sizes[ $position ] ?? 0 ) ) : ?>
 						<span class="pla-aside pla-empty"><?php esc_html_e( 'No text', 'publileaf' ); ?></span>
 					<?php endif; ?>
 				</label>
+				<?php
+				if ( $stored && 'reflowable' === $profile ) {
+					render_peek( $peek );
+				}
+				?>
 			</li>
 		<?php endfor; ?>
 	</ul>
+	<?php if ( $browser && $stored ) : ?>
+		<p class="pla-aside pla-peek-note"><?php esc_html_e( 'For a preview your browser loads the whole PDF. With a large file this takes a moment.', 'publileaf' ); ?></p>
+	<?php endif; ?>
+	<?php if ( $stored ) : ?>
+		<template class="pla-lightbox-template">
+			<dialog class="pla-lightbox" aria-labelledby="pla-lightbox-title">
+				<div class="pla-lightbox-bar">
+					<h2 class="pla-lightbox-title" id="pla-lightbox-title"></h2>
+					<button type="button" class="pla-button pla-lightbox-close"><?php esc_html_e( 'Close', 'publileaf' ); ?></button>
+				</div>
+				<div class="pla-lightbox-stage" data-loading="<?php esc_attr_e( 'Loading the preview.', 'publileaf' ); ?>" data-failed="<?php esc_attr_e( 'The preview cannot be shown right now.', 'publileaf' ); ?>"></div>
+				<p class="pla-lightbox-status" role="status"></p>
+				<p class="pla-lightbox-warning" role="alert"></p>
+				<div class="pla-lightbox-bar">
+					<button type="button" class="pla-button pla-lightbox-previous"><?php echo 'reflowable' === $profile ? esc_html__( 'Previous section', 'publileaf' ) : esc_html__( 'Previous page', 'publileaf' ); ?></button>
+					<label class="pla-tick"><input type="checkbox" class="pla-lightbox-tick"><span><?php esc_html_e( 'Free to read', 'publileaf' ); ?></span></label>
+					<button type="button" class="pla-button pla-lightbox-next"><?php echo 'reflowable' === $profile ? esc_html__( 'Next section', 'publileaf' ) : esc_html__( 'Next page', 'publileaf' ); ?></button>
+				</div>
+			</dialog>
+		</template>
+	<?php endif; ?>
 	<?php if ( $shown < $count ) : ?>
 		<p><a class="pla-link" href="<?php echo esc_url( step_url( $screen['base'], $book_id, 'sample', array( 'publileaf_all' => 1 ) ) ); ?>">
 			<?php
@@ -701,6 +743,54 @@ function render_sample_step( array $screen ): void {
 	</p>
 	</form>
 	<?php
+}
+
+/**
+ * Print what opens the large preview of one page or section, next to its tick box: a small
+ * picture of the page, or the first words of a section of text. It never ticks anything.
+ *
+ * @param array $unit 'book', 'digest', 'profile', 'position', 'name', 'excerpt', 'pictured',
+ *                    'format', 'browser' and 'language'.
+ */
+function render_peek( array $unit ): void {
+	$text = 'reflowable' === $unit['profile'];
+	/* translators: %s: Name of a page or section. */
+	$label = sprintf( __( 'Show preview: %s', 'publileaf' ), $unit['name'] );
+	if ( $unit['browser'] ) {
+		// The PDF script draws the picture; without it there is nothing to show.
+		printf(
+			'<button type="button" class="pla-peek" data-peek="canvas" data-page="%1$d" data-name="%2$s" aria-label="%3$s"><span class="pla-peek-picture"></span><span class="pla-peek-open">%4$s</span></button>',
+			(int) $unit['position'],
+			esc_attr( $unit['name'] ),
+			esc_attr( $label ),
+			esc_html__( 'Preview', 'publileaf' )
+		);
+		return;
+	}
+	$epub    = 'epub' === $unit['format'];
+	$address = $epub
+		? page_preview_url( $unit['book'], $unit['digest'], $unit['position'] )
+		: Admin\private_cover_url( $unit['book'], $unit['digest'], $unit['position'] );
+	printf(
+		'<a class="pla-peek%1$s" href="%2$s" target="_blank" data-peek="%3$s" data-name="%4$s" aria-label="%5$s">',
+		$text ? ' is-text' : '',
+		esc_url( $address ),
+		$text ? 'frame' : 'image',
+		esc_attr( $unit['name'] ),
+		esc_attr( $label )
+	);
+	if ( ! $text ) {
+		printf( '<img src="%s" alt="" loading="lazy" decoding="async">', esc_url( $address ) );
+	} elseif ( $unit['pictured'] ) {
+		printf( '<img src="%s" alt="" loading="lazy" decoding="async">', esc_url( page_preview_url( $unit['book'], $unit['digest'], $unit['position'], true ) ) );
+	} elseif ( '' !== $unit['excerpt'] ) {
+		printf(
+			'<span class="pla-excerpt"%1$s dir="auto">%2$s</span>',
+			'' !== $unit['language'] ? ' lang="' . esc_attr( $unit['language'] ) . '"' : '',
+			esc_html( $unit['excerpt'] )
+		);
+	}
+	printf( '<span class="pla-peek-open">%s</span></a>', esc_html__( 'Preview', 'publileaf' ) );
 }
 
 /**
@@ -888,7 +978,7 @@ function render_publish_ticks( array $screen ): void {
 	}
 	$public = Catalogue\public_cover( $book_id );
 	$kept   = $public && $public['digest'] === $state['digest'] && is_kept_cover( $public, $state );
-	if ( ! empty( $state['edition']['metadata']['cover'] ) && 'file' !== $source && ! $kept ) {
+	if ( Catalogue\has_cover_picture( $book_id, $state['edition'] ) && 'file' !== $source && ! $kept ) {
 		echo '<p class="pla-note">' . esc_html__( 'The cover picture in the book file cannot be used. It may be too large or damaged. The book can be published without it.', 'publileaf' ) . '</p>';
 	}
 

@@ -74,17 +74,30 @@ const state = () => wpEval(`
 			for (const position of pages) await form.locator(`[name="publileaf_sections[]"][value="${position}"]`).check();
 		};
 		// The server has no pictures of the pages; the browser draws them from the stored file.
-		const pictures = form.locator('.pla-section img[src^="blob:"]');
+		const pictures = form.locator('.pla-peek-picture canvas');
 		await pictures.nth(5).waitFor();
-		assert.ok(await pictures.first().evaluate((image) => image.decode().then(() => Math.max(image.naturalWidth, image.naturalHeight) === 360)));
+		assert.equal(await pictures.first().evaluate((canvas) => Math.max(canvas.width, canvas.height)), 360);
+		// A preview shows the page large; only the box in it ticks.
+		const dialog = page.locator('dialog.pla-lightbox');
+		const second = form.locator('[name="publileaf_sections[]"][value="2"]');
+		const ticked = await second.isChecked();
+		await form.locator('[data-peek]').nth(1).click();
+		await dialog.locator('.pla-lightbox-stage canvas').waitFor();
+		assert.equal(await dialog.locator('.pla-lightbox-stage canvas').evaluate((canvas) => Math.max(canvas.width, canvas.height)), 960);
+		assert.equal(await second.isChecked(), ticked, 'Looking ticked the page');
+		await dialog.locator('.pla-lightbox-tick').click();
+		assert.equal(await second.isChecked(), !ticked);
+		await page.keyboard.press('Escape');
+		assert.equal(await dialog.isVisible(), false);
+		assert.ok(await form.locator('[data-peek]').nth(1).evaluate((button) => button === document.activeElement), 'The focus did not return');
 		// On a small screen a page is only drawn once its card comes near.
 		await page.setViewportSize({ width: 390, height: 300 });
 		await page.goto(sampleStep);
 		await pictures.first().waitFor();
 		await page.waitForTimeout(1000);
 		assert.ok(await pictures.count() < 6, 'Pages far below the screen were drawn');
-		await form.locator('.pla-section').last().scrollIntoViewIfNeeded();
-		await form.locator('.pla-section').last().locator('img[src^="blob:"]').waitFor();
+		await form.locator('[data-peek]').last().scrollIntoViewIfNeeded();
+		await form.locator('[data-peek]').last().locator('canvas').waitFor();
 		await page.setViewportSize({ width: 1280, height: 720 });
 
 		// The file is chosen once: the sample step has no file field.
@@ -139,7 +152,7 @@ const state = () => wpEval(`
 		await page.goto(sampleStep);
 		// Without the file the cards keep their page numbers.
 		await page.waitForTimeout(1000);
-		assert.equal(await form.locator('.pla-sections img').count(), 0);
+		assert.equal(await pictures.count(), 0);
 		assert.match(await form.locator('.pla-section').first().innerText(), /1/);
 		await save();
 		await status.filter({ hasText: /nicht von dieser Website|could not be loaded/ }).waitFor();
@@ -151,7 +164,7 @@ const state = () => wpEval(`
 		const count = (request) => request.url().includes('publileaf_pdf_source') && fetched++;
 		page.on('request', count);
 		await page.goto(sampleStep);
-		await form.locator('.pla-section img[src^="blob:"]').first().waitFor();
+		await pictures.first().waitFor();
 		await tick(4);
 		await Promise.all([page.waitForURL(/publileaf_step=publish/), save()]);
 		assert.equal(fetched, 1);
@@ -165,6 +178,10 @@ const state = () => wpEval(`
 		await sparing.goto(sampleStep);
 		await sparing.waitForTimeout(1000);
 		assert.equal(fetched, 0);
+		// A preview somebody opens does load the file.
+		await sparing.locator('[data-peek]').first().click();
+		await sparing.locator('dialog.pla-lightbox canvas').waitFor();
+		assert.equal(fetched, 1);
 		await sparing.close();
 
 		// A selection changed while the pages are prepared is what gets saved.
@@ -176,6 +193,22 @@ const state = () => wpEval(`
 			for (const box of form.querySelectorAll('[name="publileaf_sections[]"]')) box.checked = box.value === '4';
 		})]);
 		assert.deepEqual(state().sample, [4]);
+
+		// A second click while the pages are prepared leaves the prepared fields alone.
+		await page.goto(sampleStep);
+		await tick(2, 3);
+		await Promise.all([page.waitForURL(/publileaf_step=publish/), page.evaluate(() => {
+			const form = document.querySelector('form[data-publileaf-pdf="sample"]');
+			const button = form.querySelector('.is-primary[type="submit"]');
+			new MutationObserver((changes, observer) => {
+				if (form.querySelector('[data-publileaf-pdf-added]')) {
+					observer.disconnect();
+					form.requestSubmit(button);
+				}
+			}).observe(form, { childList: true, subtree: true });
+			form.requestSubmit(button);
+		})]);
+		assert.deepEqual(state().sample, [2, 3]);
 
 		// As after losing Poppler: no saved facts. The sample request supplies them again.
 		const facts = () => wpEval(`

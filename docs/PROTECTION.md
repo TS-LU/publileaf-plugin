@@ -37,6 +37,10 @@ Candidate format policies:
 - Retention of marked copies and identifier mapping explicit, never include direct PII by default. If retention expires, do not claim traceability forever. 
 - Target after core sales proven; tests verify uniqueness across synthetic purchases, deterministic retry and delivery mapping, integrity, marks visible where expected, privacy and fallback. If any capability isn't ready show unsupported option as absent with explanation. 
 
+### What is implemented
+
+Per product, not per edition: a product holds a fixed set of files. EPUB (reflowable and fixed layout) and CBZ; PDF files are delivered unmarked and the sales form says so. The copy is made while the download is answered instead of in a queued job, because it only adds a page and notes and does not re-encode pictures, so there is no “being prepared” state: a failure shows an error with retry and contact advice. The code is random, stored with the order and kept as long as the order. Decided by the project author on 2026-12-23: a merchant may additionally, per product and off by default, show the buyer's billing name on the owner page. This is the one exception to “no personal info”; it is visible, announced before the order and limited to the name. No visible mark is burned into comic pages or fixed layout pictures. Details: [Download limits and copy mark](COMMERCE.md#download-limits-and-copy-mark).
+
 ## Other approaches and trade-offs
 
 | Method | Value | Limits / decision |
@@ -54,4 +58,4 @@ Sources: [EDRLab LCP overview](https://www.edrlab.org/readium-lcp/), [pricing](h
 
 ## Fixed-layout export in the current development build
 
-The private export creates a separate complete copy for the supported single-image fixed-layout EPUB and CBZ profiles. Every EPUB raster image and CBZ page gets the same translucent diagonal text, composited into the pixels at the original dimensions. All package paths and non-image resources are retained. The export requires permission to edit the draft and preserves existing public approvals. The editor initiates each private download. Per-order marking remains planned. See [operator instructions](FOUNDATION.md#download-a-full-watermarked-comic-copy).
+The private export creates a separate complete copy for the supported single-image fixed-layout EPUB and CBZ profiles. Every EPUB raster image and CBZ page gets the same translucent diagonal text, composited into the pixels at the original dimensions. All package paths and non-image resources are retained. The export requires permission to edit the draft and preserves existing public approvals. The editor initiates each private download. Sold copies are marked in another way, see above. See [operator instructions](FOUNDATION.md#download-a-full-watermarked-comic-copy).
