@@ -12,6 +12,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
 use PubliLeaf\Localization;
+use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -98,7 +99,7 @@ function stopped_product( string $mark ): ?\WC_Product {
 	return $product instanceof \WC_Product ? $product : null;
 }
 
-function release_path( array $record, bool $verify_digest ): string {
+function release_path( array $record, bool $verify_digest, bool $remembered = false ): string {
 	$book_id = $record['book'] ?? null;
 	$digest  = $record['digest'] ?? null;
 	$format  = $record['format'] ?? null;
@@ -109,7 +110,7 @@ function release_path( array $record, bool $verify_digest ): string {
 	$path = Import\edition_directory( $book_id ) . '/' . $digest . '.' . $format;
 	if ( is_link( $path ) || ! is_file( $path ) || ! is_readable( $path ) || realpath( $path ) !== $path
 		|| preg_match( '/[?#%\x00-\x1f\x7f]/', $path )
-		|| ( $verify_digest && $digest !== @hash_file( 'sha256', $path ) ) ) {
+		|| ( $verify_digest && ! Storage\has_checksum( $path, $digest, $remembered ) ) ) {
 		throw new Import\Epub_Error( 'release_invalid' );
 	}
 	$register = wc_get_container()->get( Register::class );
@@ -144,7 +145,7 @@ function format_label( array $files ): string {
 	return sprintf( __( 'Included formats: %s', 'publileaf' ), $formats );
 }
 
-function checked_downloads( \WC_Product $product, array $record, bool $verify_digest, ?string $requested_id = null ): array {
+function checked_downloads( \WC_Product $product, array $record, bool $verify_digest, ?string $requested_id = null, bool $remembered = false ): array {
 	$files     = release_files( $record );
 	$downloads = $product->get_downloads();
 	if ( ! sale_recorded( $product->get_id(), $record ) || ! $product->is_type( 'simple' ) || ! $product->is_virtual() || ! $product->is_downloadable()
@@ -157,7 +158,7 @@ function checked_downloads( \WC_Product $product, array $record, bool $verify_di
 	}
 	$paths = array();
 	foreach ( $files as $id => $asset ) {
-		$path = release_path( array( 'book' => $record['book'] ?? null ) + $asset, $verify_digest );
+		$path = release_path( array( 'book' => $record['book'] ?? null ) + $asset, $verify_digest, $remembered );
 		$file = $downloads[ $id ] ?? null;
 		if ( ! $file || ! $file->get_enabled() || $file->get_file() !== $path ) {
 			throw new Import\Epub_Error( 'release_invalid' );
@@ -577,7 +578,7 @@ function verify_download_path( $path, string $email, $order, \WC_Product $produc
 			throw new Import\Epub_Error( 'release_invalid' );
 		}
 		$id        = $download->get_download_id();
-		$canonical = checked_downloads( $product, $record, true, $id )[ $id ];
+		$canonical = checked_downloads( $product, $record, true, $id, true )[ $id ];
 		if ( $canonical !== $path ) {
 			throw new Import\Epub_Error( 'release_invalid' );
 		}
@@ -670,7 +671,7 @@ function validate_cart(): void {
 				throw new Import\Epub_Error( 'release_invalid' );
 			}
 			require_store_settings();
-			checked_downloads( $product, $record, true );
+			checked_downloads( $product, $record, true, null, true );
 		} catch ( \Exception ) {
 			$message = __( 'A book in your cart is currently unavailable for download. Remove it from the cart to order the rest.', 'publileaf' );
 			if ( ! wc_has_notice( $message, 'error' ) ) {

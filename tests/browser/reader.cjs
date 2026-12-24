@@ -9,7 +9,7 @@ const url = new URL(origin);
 if (url.hostname !== '127.0.0.1' || !/^\d+$/.test(textBook) || !/^\d+$/.test(imageBook)) {
 	throw new Error('Pass a loopback WordPress URL and the IDs of an approved text sample (three sections) and an approved image sample.');
 }
-const sample = (book) => `${origin}/wp-admin/admin-post.php?action=publileaf_read_sample&book_id=${book}`;
+const sample = (book) => `${origin}/?publileaf_sample=${book}`;
 const settle = (page) => page.waitForTimeout(500);
 
 async function run() {

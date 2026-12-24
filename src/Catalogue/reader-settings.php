@@ -24,6 +24,8 @@ function reader_style(): void {
 		section { font-size:calc(1em * var(--publileaf-scale, 1)); }
 		:root.publileaf-scaled section:has(img) { overflow-x:auto; }
 		:root.publileaf-scaled section img { max-width:none; width:calc(min(100%, var(--publileaf-page, 100%)) * var(--publileaf-scale)); }
+		.publileaf-end { margin-block:3rem 1rem; border-top:1px solid; padding-top:1rem; text-align:center; }
+		.publileaf-end a { display:inline-flex; align-items:center; min-height:2.75rem; border:1px solid; border-radius:999px; padding:0 1.5rem; text-decoration:none; }
 		.settings { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; font-size:1rem; }
 		.settings fieldset { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; border:0; margin:0; padding:0; }
 		.settings legend { float:left; padding:0; margin-inline-end:.25rem; }
@@ -156,16 +158,26 @@ function reader_settings( int $book_id, bool $images ): void {
 }
 
 /**
+ * The origin of an address as a further source of a content policy, or nothing where the page
+ * itself comes from there. The reader is served by the website and, for older links, by wp-admin.
+ *
+ * @param string $url Address of a file the reader loads.
+ */
+function policy_source( string $url ): string {
+	$origin = static function ( string $address ): string {
+		$parts = wp_parse_url( $address );
+		return isset( $parts['scheme'], $parts['host'] )
+			? $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) : '';
+	};
+	$source = $origin( $url );
+	return '' === $source || $source === $origin( is_admin() ? admin_url() : home_url() ) || preg_match( '/[\s;,\'"]/', $source ) ? '' : ' ' . $source;
+}
+
+/**
  * Script sources of the standalone reader: this site, and the plugin's own host if it differs.
  */
 function reader_script_policy(): string {
-	$parts  = wp_parse_url( plugins_url( 'reader.js', __FILE__ ) );
-	$site   = wp_parse_url( admin_url() );
-	$origin = isset( $parts['scheme'], $parts['host'] )
-		? $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) : '';
-	$own    = isset( $site['scheme'], $site['host'] )
-		? $site['scheme'] . '://' . $site['host'] . ( isset( $site['port'] ) ? ':' . $site['port'] : '' ) : '';
-	return "script-src 'self'" . ( '' === $origin || $origin === $own || preg_match( '/[\s;,\'"]/', $origin ) ? '' : ' ' . $origin );
+	return "script-src 'self'" . policy_source( plugins_url( 'reader.js', __FILE__ ) );
 }
 
 /**

@@ -52,13 +52,17 @@ function handle_request( array $args ): void {
 	$book    = filter_input( INPUT_POST, 'publileaf_book', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	$book_id = is_int( $book ) ? $book : 0;
 	$step    = in_array( $operation, array( 'upload', 'sample' ), true ) ? $operation : ( OPERATIONS[ $operation ] ?? '' );
+	if ( in_array( $operation, array( 'sell', 'sell_draft' ), true ) ) {
+		$step = SELL_STEP;
+	}
 	// The notice of a stopped step stands on every step, so its form carries that step.
 	if ( in_array( $operation, array( 'retry', 'discard' ), true ) && $book_id ) {
 		$step = requested_step();
 	}
 	if ( '' === $step || ! current_user_can( Catalogue\EDIT_BOOKS )
 		|| ( $book_id && ! Catalogue\editable_draft( $book_id ) ) || ( ! $book_id && 'upload' !== $step )
-		|| ( 'publish' === $operation && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) ) {
+		|| ( SELL_STEP === $step && ! \PubliLeaf\Commerce\can_manage() )
+		|| ( in_array( $operation, REVIEWS, true ) && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) ) {
 		wp_die( esc_html__( 'This page or draft is unavailable.', 'publileaf' ), '', array( 'response' => 403 ) );
 	}
 	if ( ! wp_verify_nonce( (string) filter_input( INPUT_POST, 'publileaf_nonce' ), nonce_action( $step, $book_id ) ) ) {
@@ -69,16 +73,21 @@ function handle_request( array $args ): void {
 		settle_job( $base, $book_id, $step, $operation );
 	}
 
+	if ( in_array( $operation, array( 'sell', 'sell_draft' ), true ) ) {
+		save_sale( $base, $book_id, 'sell' === $operation );
+	}
+
 	if ( 'upload' === $operation ) {
 		upload_file( $base, $book_id );
 	}
 
 	$later = null !== filter_input( INPUT_POST, 'publileaf_later' );
+	$event = '';
 	try {
 		if ( 'sample' === $operation ) {
 			save_sample( $book_id, $later );
 		} else {
-			save_step( $book_id, $operation, (string) filter_input( INPUT_POST, 'publileaf_revision' ), posted_input( $operation ) );
+			$event = save_step( $book_id, $operation, (string) filter_input( INPUT_POST, 'publileaf_revision' ), posted_input( $operation ) );
 		}
 	} catch ( Import\Epub_Error $error ) {
 		$back = array( 'publileaf_notice' => $error->getMessage() );
@@ -89,10 +98,17 @@ function handle_request( array $args ): void {
 		if ( 'details' === $operation && in_array( $error->getMessage(), REFUSED_ENTRIES, true ) ) {
 			keep_typed_details( $book_id, posted_input( $operation ) );
 		}
+		// Neither is a reason somebody wrote while the book changed.
+		if ( 'return' === $operation ) {
+			keep_typed_details( $book_id, posted_input( $operation ) );
+		}
 		redirect( step_url( $base, $book_id, $step, $back ) );
 	}
-	if ( 'details' === $operation ) {
+	if ( in_array( $operation, array( 'details', 'return' ), true ) ) {
 		delete_transient( typed_details_key( $book_id ) );
+	}
+	if ( '' !== $event ) {
+		send_mails( $book_id, $event, step_url( $base, $book_id, 'publish' ) );
 	}
 	if ( $later ) {
 		redirect( $done );
@@ -100,6 +116,7 @@ function handle_request( array $args ): void {
 	$notices = array(
 		'request' => array( 'publileaf_notice' => 'requested' ),
 		'publish' => array( 'publileaf_notice' => 'published' ),
+		'return'  => array( 'publileaf_notice' => 'returned' ),
 	);
 	redirect( step_url( $base, $book_id, 'details' === $operation ? 'sample' : 'publish', $notices[ $operation ] ?? array() ) );
 }
@@ -172,6 +189,8 @@ function refuse_expired_form(): never {
 		'publileaf_summary' => __( 'What is it about?', 'publileaf' ),
 		'publileaf_isbn'    => 'ISBN',
 		'publileaf_alt'     => __( 'Cover alternative text', 'publileaf' ),
+		'publileaf_reason'  => __( 'What should be changed?', 'publileaf' ),
+		'publileaf_price'   => __( 'Price', 'publileaf' ),
 	);
 	$typed  = '';
 	foreach ( $fields as $name => $label ) {
@@ -208,7 +227,7 @@ function refresh_form_nonce( array $response, array $data ): array {
 	}
 	$step = (string) ( $form['step'] ?? '' );
 	$book = absint( $form['book'] ?? 0 );
-	if ( in_array( $step, STEPS, true ) && ( ! $book || Catalogue\editable_draft( $book ) ) ) {
+	if ( in_array( $step, visible_steps(), true ) && ( ! $book || Catalogue\editable_draft( $book ) ) ) {
 		$response['publileaf_assistant'] = wp_create_nonce( nonce_action( $step, $book ) );
 	}
 	return $response;
@@ -235,6 +254,11 @@ function kept_ticks( string $refusal, array $ticked ): array {
  * @param string $url Address on this site.
  */
 function redirect( string $url ): never {
+	// The file step sends in the background to show its progress, and opens the page itself.
+	if ( isset( $_SERVER['HTTP_X_PUBLILEAF_UPLOAD'] ) ) {
+		nocache_headers();
+		wp_send_json( array( 'url' => wp_validate_redirect( $url, home_url( '/' ) ) ) );
+	}
 	wp_safe_redirect( $url, 303 );
 	exit;
 }
@@ -294,6 +318,9 @@ function posted_input( string $operation ): array {
 			// Hidden: what the field showed when the form was filled in.
 			'isbn_seen' => filter_input( INPUT_POST, 'publileaf_isbn_seen' ),
 		);
+	}
+	if ( 'return' === $operation ) {
+		return array( 'reason' => filter_input( INPUT_POST, 'publileaf_reason' ) );
 	}
 	if ( 'publish' !== $operation ) {
 		return array();

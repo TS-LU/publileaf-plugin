@@ -742,6 +742,13 @@ check_assistant(
 		&& str_contains( $html, __( 'To add one, give the book a cover picture in your writing program, export it again and upload the new file one step back.', 'publileaf' ) ),
 	'a book without a cover picture says what to do'
 );
+$advice = Assistant\pdf_advice();
+check_assistant( ! str_contains( $html, $advice ), 'an EPUB gets no advice about PDF files' );
+$pdf_screen                               = $screen_of( $titled, 'details' );
+$pdf_screen['state']['edition']['format'] = 'pdf';
+ob_start();
+Assistant\render_details_step( $pdf_screen );
+check_assistant( str_contains( html_entity_decode( ob_get_clean() ), $advice ), 'a PDF gets the advice to use the manuscript' );
 $store( $titled, 'picture-book.epub' );
 $step( $titled, 'details', $details );
 ob_start();
@@ -1304,3 +1311,130 @@ delete_transient( Assistant\typed_details_key( $removal ) );
 Catalogue\withdraw_listing( $removal );
 wp_delete_post( $removal, true );
 
+
+// Emails about approval, and sending a book back with a reason.
+$mails   = array();
+$collect = static function ( $sent, array $mail ) use ( &$mails ): bool {
+	$mails[] = $mail;
+	return true;
+};
+add_filter( 'pre_wp_mail', $collect, 10, 2 );
+$admin = get_user_by( 'login', 'admin_test' )->ID;
+act_as( $author );
+$returned = Catalogue\save_draft( 0, 'Returned fixture' );
+$store( $returned, 'no-cover.epub' );
+$answer = static function ( string $operation, array $input = array(), ?string $revision = null ) use ( $returned ): string {
+	$read       = Assistant\read_state( $returned );
+	$revision ??= in_array( $operation, array( 'request', 'publish', 'return' ), true ) ? $read['shown'] : $read['revision'];
+	$event      = '';
+	$refused    = refusal(
+		static function () use ( $returned, $operation, $input, $revision, &$event ): void {
+			$event = Assistant\save_step( $returned, $operation, $revision, $input );
+		}
+	);
+	Assistant\send_mails( $returned, $event, 'https://books.example.invalid/step' );
+	return '' !== $refused ? $refused : $event;
+};
+$screen_for = static function ( string $notice = '' ) use ( $returned ): string {
+	ob_start();
+	Assistant\render_publish_step(
+		array(
+			'base'    => home_url( '/' ),
+			'done'    => home_url( '/' ),
+			'editor'  => '',
+			'book'    => $returned,
+			'title'   => 'Returned fixture',
+			'state'   => Assistant\read_state( $returned ),
+			'step'    => 'publish',
+			'reached' => 3,
+			'notice'  => $notice,
+		)
+	);
+	return html_entity_decode( (string) ob_get_clean() );
+};
+$answer( 'details', array( 'title' => 'Tom & Söhne' ) + $details );
+$answer( 'skip' );
+check_assistant( array() === $mails && 'forbidden' === $answer( 'return', array( 'reason' => 'x' ) ), 'an author cannot send a book back, and earlier steps send no email' );
+
+check_assistant( 'requested' === $answer( 'request' ), 'saving for approval is reported' );
+$to = array_column( $mails, 'to' );
+check_assistant(
+	in_array( 'admin_test@example.invalid', $to, true )
+		&& ! array_intersect( array( 'reader_one@example.invalid', 'reader_two@example.invalid', 'subscriber_test@example.invalid' ), $to )
+		&& str_contains( $mails[0]['subject'], '„Tom & Söhne“ wartet auf deine Freigabe' )
+		&& str_contains( $mails[0]['message'], 'https://books.example.invalid/step' ),
+	'everybody who can approve gets an email of their own, and nobody else'
+);
+$mails = array();
+check_assistant( '' === $answer( 'request' ) && array() === $mails, 'saving the same version again sends no second email' );
+$answer( 'details', array( 'title' => 'Tom & Söhne 2' ) + $details );
+check_assistant( 'requested' === $answer( 'request' ) && array() === $mails, 'a quick correction does not write to everybody again' );
+
+act_as( $admin );
+check_assistant( str_contains( $screen_for(), 'name="publileaf_reason"' ), 'whoever approves can send the book back' );
+check_assistant(
+	'missing_reason' === $answer( 'return', array( 'reason' => "  \n" ) )
+		&& 'stale' === $answer( 'return', array( 'reason' => 'x' ), str_repeat( '0', 64 ) ),
+	'sending back needs a reason and the current version'
+);
+$seen = Assistant\read_state( $returned )['shown'];
+update_user_option( $author, 'publileaf_interface_language', 'lb_LU' );
+check_assistant( 'returned' === $answer( 'return', array( 'reason' => "Bitte <b>Titel</b> kürzen\nund neu speichern" ), $seen ), 'a waiting book is sent back' );
+check_assistant(
+	1 === count( $mails ) && 'reader_one@example.invalid' === $mails[0]['to'] && str_contains( $mails[0]['subject'], 'gouf un dech zréckginn' )
+		&& str_contains( $mails[0]['message'], "Bitte Titel kürzen\nund neu speichern" ) && 'Meine Bücher' === __( 'My books', 'publileaf' ),
+	'the author gets the reason, in their own language'
+);
+delete_user_option( $author, 'publileaf_interface_language' );
+check_assistant( '' === $answer( 'return', array( 'reason' => "Bitte Titel kürzen\nund neu speichern" ), $seen ) && 1 === count( $mails ), 'sending the same answer twice is one answer' );
+check_assistant( ! str_contains( $screen_for(), 'name="publileaf_reason"' ) && 'stale' === $answer( 'return', array( 'reason' => 'other' ) ), 'a book that no longer waits cannot be sent back' );
+Assistant\keep_typed_details( $returned, array( 'reason' => 'Mein langer Text' ) );
+check_assistant(
+	str_contains( $screen_for( 'stale' ), '<textarea readonly rows="4">Mein langer Text</textarea>' ) && ! str_contains( $screen_for(), 'Mein langer Text' ),
+	'a reason written while the book changed can still be copied'
+);
+delete_transient( Assistant\typed_details_key( $returned ) );
+check_assistant( null === Catalogue\public_listing( $returned ) && ! Assistant\is_waiting( Assistant\read_state( $returned ) ), 'sending back publishes nothing' );
+
+act_as( $author );
+$html = $screen_for();
+check_assistant(
+	str_contains( $html, 'Bitte Titel kürzen<br />' ) && str_contains( $html, 'value="request"' )
+		&& __( 'Sent back to you: open the book to read why', 'publileaf' ) === Assistant\book_summary( get_post( $returned ) )['hint'],
+	'the author sees the reason with the book and in the list'
+);
+$mails = array();
+check_assistant( 'requested' === $answer( 'request' ) && $mails && ! str_contains( $screen_for(), 'Bitte Titel kürzen' ), 'asking again after an answer writes again and takes the reason away' );
+
+$mails = array();
+act_as( $admin );
+check_assistant( 'approved' === $answer( 'publish', array( 'page' => true ) ), 'publishing a waiting book is reported' );
+check_assistant(
+	1 === count( $mails ) && 'reader_one@example.invalid' === $mails[0]['to'] && str_contains( $mails[0]['message'], Catalogue\book_page_url( $returned ) ),
+	'the author gets the address of the book page'
+);
+check_assistant( '' === $answer( 'publish', array( 'page' => true ) ) && 1 === count( $mails ), 'saving a public book again writes to nobody' );
+add_filter( 'publileaf_approval_mail', '__return_false' );
+act_as( $author );
+$answer( 'details', array( 'title' => 'Quiet' ) + $details );
+check_assistant( 'requested' === $answer( 'request' ) && 1 === count( $mails ), 'a website can switch the emails off' );
+remove_filter( 'publileaf_approval_mail', '__return_false' );
+
+// Stored text can hold HTML characters, and one author cannot fill the mailboxes.
+$mails = array();
+$hour  = 'publileaf_asks_' . $author . '_' . gmdate( 'YmdH' );
+wp_update_user( array( 'ID' => $author, 'display_name' => 'Tom &amp; Co' ) );
+$answer( 'details', array( 'title' => 'Limit' ) + $details );
+delete_transient( 'publileaf_asked_' . $returned );
+delete_transient( $hour );
+check_assistant( 'requested' === $answer( 'request' ) && $mails && str_contains( $mails[0]['message'], 'Tom & Co hat das Buch' ), 'an email shows names as plain text' );
+$mails = array();
+$answer( 'details', array( 'title' => 'Limit 2' ) + $details );
+delete_transient( 'publileaf_asked_' . $returned );
+set_transient( $hour, Assistant\MOST_REQUESTS, HOUR_IN_SECONDS );
+check_assistant( 'requested' === $answer( 'request' ) && array() === $mails, 'an author who asks very often is saved but not written about' );
+delete_transient( $hour );
+remove_filter( 'pre_wp_mail', $collect );
+act_as( $admin );
+Catalogue\withdraw_listing( $returned );
+wp_delete_post( $returned, true );

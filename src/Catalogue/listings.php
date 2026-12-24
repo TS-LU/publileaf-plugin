@@ -165,7 +165,17 @@ function listing_markup( int $id, array $listing, array $appearance, string $hea
 	$page_url = 'h1' === $heading ? '' : book_page_url( $id );
 	$classes  = 'publileaf-book publileaf-view-' . ( $in_catalogue ? 'card' : $appearance['view'] ) . ' publileaf-style-' . $appearance['style'];
 	// The cover at the top of a book page is the first picture a visitor sees: it must not wait.
-	$cover = cover_markup( $id, 'h1' === $heading );
+	// The widths come from appearance.css.
+	$space = '(max-width: 26rem) 100vw, 26rem';
+	if ( $in_catalogue ) {
+		$space = match ( true ) {
+			'list' === $appearance['view'] => '5rem',
+			'grid' === $appearance['view'] && '1' !== $appearance['columns'] => '(max-width: 35rem) 7rem, 26rem',
+			'grid' === $appearance['view'] => $space,
+			default => '100vw',
+		};
+	}
+	$cover = cover_markup( $id, 'h1' === $heading, $space );
 	ob_start();
 	?>
 	<article class="<?php echo esc_attr( $classes ); ?>">

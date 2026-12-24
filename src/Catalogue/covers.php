@@ -16,6 +16,8 @@ const PUBLIC_COVER_META = '_publileaf_public_cover';
 // The end of the name of a shop product's picture, offered when the book file has no cover. The name
 // starts with the digest of the picture, like every file that marks a folder as belonging to a book.
 const SHOP_PICTURE = '.shop.jpg';
+// Widths a cover is offered in besides its own, for lists and small screens.
+const COVER_WIDTHS = array( 240, 480 );
 
 function public_cover( int $book_id ): ?array {
 	if ( $book_id < 1 ) {
@@ -93,7 +95,16 @@ function cover_digest( int $book_id, array $edition ): string {
 	return '' === $picture ? '' : (string) hash_file( 'sha256', $picture );
 }
 
-function cover_candidate( int $book_id, string $expected, int $page = 1 ): string {
+/**
+ * The cover a book file offers, as it would become public.
+ *
+ * @param int    $book_id    Book.
+ * @param string $expected   Checksum of the file the person saw.
+ * @param int    $page       Page of a comic or PDF.
+ * @param bool   $remembered Whether a remembered checksum is enough. Not for an approval.
+ * @throws Import\Epub_Error When there is none, or the file changed.
+ */
+function cover_candidate( int $book_id, string $expected, int $page = 1, bool $remembered = false ): string {
 	if ( ! editable_draft( $book_id ) ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
@@ -113,7 +124,7 @@ function cover_candidate( int $book_id, string $expected, int $page = 1 ): strin
 	}
 	$path   = cover_path( Import\edition_directory( $book_id ), $expected );
 	$source = dirname( $path ) . '/' . $expected . '.' . $format;
-	if ( is_link( $source ) || ! is_file( $source ) || $expected !== hash_file( 'sha256', $source ) ) {
+	if ( is_link( $source ) || ! is_file( $source ) || ! Storage\has_checksum( $source, $expected, $remembered ) ) {
 		throw new Import\Epub_Error( 'storage_unavailable' );
 	}
 	return match ( $format ) {
@@ -178,8 +189,24 @@ function approve_cover( int $book_id, string $expected, string $alt, int $page =
 				&& $public !== get_post_meta( $book_id, PUBLIC_COVER_META, true ) ) {
 				throw new Import\Epub_Error( 'cover_save_failed' );
 			}
+			remove_cover_sizes( $directory, basename( $path, '.cover.jpg' ) );
 		}
 	);
+}
+
+/**
+ * Remove the smaller copies of earlier covers. The next request makes what it needs again.
+ *
+ * @param string $directory Private book directory.
+ * @param string $keep      Start of the names that stay.
+ */
+function remove_cover_sizes( string $directory, string $keep = '' ): void {
+	foreach ( new \FilesystemIterator( $directory ) as $file ) {
+		$name = $file->getFilename();
+		if ( preg_match( '/\A([a-f0-9.]+)\.cover-\d+\.jpg\z/', $name, $found ) && $keep !== $found[1] ) {
+			wp_delete_file( $file->getPathname() );
+		}
+	}
 }
 
 function withdraw_cover( int $book_id ): void {
@@ -196,7 +223,13 @@ function withdraw_cover( int $book_id ): void {
 		$withdraw();
 		return;
 	}
-	Import\with_edition_lock( $book_id, $withdraw );
+	Import\with_edition_lock(
+		$book_id,
+		static function ( string $directory ) use ( $withdraw ): void {
+			$withdraw();
+			remove_cover_sizes( $directory );
+		}
+	);
 }
 
 function cover_shortcode( array|string $attributes = array() ): string {
@@ -208,26 +241,28 @@ function cover_shortcode( array|string $attributes = array() ): string {
 /**
  * The image of an approved cover, or an empty string.
  *
- * @param int  $id    Book.
- * @param bool $first Whether the image is at the top of its page and must load at once.
+ * @param int    $id    Book.
+ * @param bool   $first Whether the image is at the top of its page and must load at once.
+ * @param string $space Width the image is shown in, as in the sizes attribute.
  */
-function cover_markup( int $id, bool $first = false ): string {
+function cover_markup( int $id, bool $first = false, string $space = '100vw' ): string {
 	$cover = public_cover( $id );
 	if ( ! $cover ) {
 		return '';
 	}
 
-	$url = add_query_arg(
-		array(
-			'action'  => 'publileaf_cover_image',
-			'book_id' => $id,
-		),
-		admin_url( 'admin-post.php' )
-	);
+	$smaller = array();
+	foreach ( cover_widths( $cover ) as $width ) {
+		$smaller[] = esc_url( cover_file_url( $id, $width ) ) . ' ' . $width . 'w';
+	}
+	if ( $smaller ) {
+		$smaller[] = esc_url( cover_file_url( $id ) ) . ' ' . (int) $cover['width'] . 'w';
+	}
 	return without_shortcodes(
 		sprintf(
-			'<img class="publileaf-cover" src="%s" alt="%s" width="%d" height="%d" %s decoding="async" style="max-width:100%%;height:auto">',
-			esc_url( $url ),
+			'<img class="publileaf-cover" src="%s"%s alt="%s" width="%d" height="%d" %s decoding="async" style="max-width:100%%;height:auto">',
+			esc_url( cover_file_url( $id ) ),
+			$smaller ? ' srcset="' . implode( ', ', $smaller ) . '" sizes="' . esc_attr( $space ) . '"' : '',
 			esc_attr( $cover['alt'] ),
 			(int) $cover['width'],
 			(int) $cover['height'],
@@ -236,17 +271,121 @@ function cover_markup( int $id, bool $first = false ): string {
 	);
 }
 
+/**
+ * The address of covers in earlier versions. Pages, feeds and mails that still name it keep working.
+ */
 function serve_cover(): never {
-	nocache_headers();
-	$id    = filter_input( INPUT_GET, 'book_id', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+	send_public_cover( filter_input( INPUT_GET, 'book_id', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) ) );
+}
+
+/**
+ * Answer with the approved cover of a book, or with 404.
+ *
+ * @param mixed $id Book as validated by the caller.
+ */
+function send_public_cover( mixed $id ): never {
 	$cover = is_int( $id ) ? public_cover( $id ) : null;
-	$image = $cover ? read_cover( $cover ) : '';
+	$width = filter_input( INPUT_GET, 'size', FILTER_VALIDATE_INT );
+	$image = $cover && in_array( $width, cover_widths( $cover ), true ) ? smaller_cover( $id, $cover, $width ) : '';
+	if ( $cover && '' === $image ) {
+		// Asked again: the approval may have ended while a smaller copy was made.
+		$cover = public_cover( $id );
+		$image = $cover ? read_cover( $cover ) : '';
+	}
 	if ( '' === $image ) {
+		nocache_headers();
 		status_header( 404 );
 		exit;
 	}
 
-	respond_with_cover( $image );
+	respond_with_public_image( $image );
+}
+
+/**
+ * The widths in which a cover is offered besides its own.
+ *
+ * @param array $cover Record from public_cover().
+ * @return int[]
+ */
+function cover_widths( array $cover ): array {
+	return function_exists( 'imagecreatefromstring' )
+		? array_values( array_filter( COVER_WIDTHS, static fn( int $width ): bool => $width < (int) $cover['width'] ) ) : array();
+}
+
+/**
+ * A smaller copy of an approved cover, made at the first request. Empty when it cannot be made.
+ *
+ * @param int   $id    Book.
+ * @param array $cover Record from public_cover().
+ * @param int   $width One of cover_widths().
+ */
+function smaller_cover( int $id, array $cover, int $width ): string {
+	$path = substr( $cover['file'], 0, -strlen( '.cover.jpg' ) ) . '.cover-' . $width . '.jpg';
+	if ( is_file( $path ) && ! is_link( $path ) ) {
+		$image = read_cover( array( 'file' => $path ) );
+		if ( '' !== $image ) {
+			return $image;
+		}
+	}
+	try {
+		$image = Import\Sample_Image::narrowed( read_cover( $cover ), $width );
+	} catch ( Import\Epub_Error ) {
+		return '';
+	}
+	keep_derived_picture( $path, $image, 'cover-' );
+	// Withdrawn or replaced while the copy was made: it must not stay behind, nor be shown.
+	wp_cache_delete( $id, 'post_meta' );
+	if ( ( public_cover( $id )['file'] ?? '' ) !== $cover['file'] ) {
+		wp_delete_file( $path );
+		return '';
+	}
+	return $image;
+}
+
+/**
+ * Keep a picture that can be made again next to the approved file it comes from.
+ *
+ * Written whole and then renamed, so that a parallel request never reads half a file.
+ * Nothing is added to another installation's folder. A visitor's request never claims one.
+ *
+ * @param string $path   Where it belongs in the private folder of the book.
+ * @param string $bytes  Picture.
+ * @param string $prefix Start of the name of the temporary file.
+ */
+function keep_derived_picture( string $path, string $bytes, string $prefix ): void {
+	$directory = dirname( $path );
+	// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
+	$temp = 'foreign' !== Storage\owner_state( dirname( $directory ) ) ? @tempnam( $directory, $prefix ) : false;
+	if ( $temp ) {
+		if ( dirname( $temp ) !== $directory || strlen( $bytes ) !== file_put_contents( $temp, $bytes )
+			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
+			wp_delete_file( $temp );
+		}
+	}
+	// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
+}
+
+/**
+ * Send an approved picture that a browser may keep, but has to ask about before every use.
+ *
+ * The question reaches this code after a withdrawal too, so a withdrawn picture is gone at once.
+ *
+ * @param string $image Bounded JPEG generated by the plugin.
+ */
+function respond_with_public_image( string $image ): never {
+	$tag = substr( hash( 'sha256', $image ), 0, 32 );
+	// Without the dates of nocache_headers(), which WordPress has already sent for the earlier addresses.
+	header_remove( 'Expires' );
+	header_remove( 'Pragma' );
+	header( 'Cache-Control: private, no-cache, max-age=0, must-revalidate' );
+	header( 'ETag: "' . $tag . '"' );
+	header( 'X-Content-Type-Options: nosniff' );
+	// Servers and proxies may put W/ before the tag or a suffix behind it.
+	if ( str_contains( sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ?? '' ) ), $tag ) ) {
+		status_header( 304 );
+		exit;
+	}
+	send_jpeg( $image );
 }
 
 /**
@@ -259,10 +398,24 @@ function read_cover( array $cover ): string {
 	return $image && strlen( $image ) <= 400000 ? $image : '';
 }
 
+/**
+ * Send a private preview, which nobody may keep.
+ *
+ * @param string $image Bounded JPEG generated by the plugin.
+ */
 function respond_with_cover( string $image ): never {
 	nocache_headers();
-	header( 'Content-Type: image/jpeg' );
 	header( 'X-Content-Type-Options: nosniff' );
+	send_jpeg( $image );
+}
+
+/**
+ * The picture itself, after the headers that say who may keep it.
+ *
+ * @param string $image Bounded JPEG generated by the plugin.
+ */
+function send_jpeg( string $image ): never {
+	header( 'Content-Type: image/jpeg' );
 	header( 'Content-Length: ' . strlen( $image ) );
 	if ( 'head' !== sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		// The bytes are a bounded JPEG generated by the plugin.

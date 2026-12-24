@@ -83,7 +83,7 @@ function known_error_message( string $code ): ?string {
 		'invalid_image'                 => __( 'A picture cannot be used. Pictures must be JPG, PNG or WebP, with 32 to 5000 pixels per side and at most 10 megapixels.', 'publileaf' ),
 		'invalid_cover'                 => __( 'The cover in the file cannot be used. Set one JPG, PNG or WebP picture as the cover and export the book again.', 'publileaf' ),
 		'cover_missing'                 => __( 'This file has no cover picture.', 'publileaf' ),
-		'unsupported_version'           => __( 'This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3.', 'publileaf' ),
+		'unsupported_version'           => __( 'PubliLeaf does not know the EPUB version of this file. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3.', 'publileaf' ),
 		'unsupported_fixed_styles'      => __( 'This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file.', 'publileaf' ),
 		'unsupported_format'            => $format,
 		'unsupported_resource'          => __( 'The file contains something PubliLeaf cannot use yet, for example scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content.', 'publileaf' ),

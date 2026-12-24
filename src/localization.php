@@ -12,6 +12,13 @@ defined( 'ABSPATH' ) || exit;
 const LANGUAGE_OPTION = 'publileaf_interface_language';
 const LUXEMBOURGISH = 'lb_LU';
 
+/** Shipped translation per language, for regional and formal variants such as de_AT. */
+const NEAREST = array(
+	'de' => 'de_DE',
+	'fr' => 'fr_FR',
+	'lb' => LUXEMBOURGISH,
+);
+
 function register_translation_hooks(): void {
 	add_filter( 'gettext_publileaf', __NAMESPACE__ . '\\translate', 10, 2 );
 	add_filter( 'gettext_with_context_publileaf', __NAMESPACE__ . '\\translate', 10, 3 );
@@ -20,11 +27,71 @@ function register_translation_hooks(): void {
 	add_filter( 'load_script_translation_file', __NAMESPACE__ . '\\script_translation_file', 10, 3 );
 }
 
+/**
+ * The shipped translation to use for a locale without one of its own, or an empty string.
+ *
+ * @param string $locale WordPress locale, such as de_AT or de_DE_formal.
+ */
+function nearest_translation( string $locale ): string {
+	return NEAREST[ strtolower( (string) strtok( $locale, '_-' ) ) ] ?? '';
+}
+
+/**
+ * Load the translation of the same language where a locale has none of its own.
+ *
+ * @param mixed  $file   Path to the MO file WordPress looks for.
+ * @param string $domain Text domain.
+ */
+function nearest_translation_file( mixed $file, string $domain ): mixed {
+	if ( 'publileaf' !== $domain || ! is_string( $file ) || ! preg_match( '~/publileaf-([A-Za-z0-9_-]+)\.mo\z~', $file, $found )
+		|| is_readable( $file ) || is_readable( substr( $file, 0, -3 ) . '.l10n.php' ) ) {
+		return $file;
+	}
+	$nearest = nearest_translation( $found[1] );
+	return '' === $nearest ? $file : dirname( __DIR__ ) . "/languages/publileaf-$nearest.mo";
+}
+
 function public_language(): string {
 	return normalize_language( get_option( LANGUAGE_OPTION ) );
 }
 
+/**
+ * Write a text in the language another account reads PubliLeaf in.
+ *
+ * @param int      $user_id Account.
+ * @param \Closure $write   Returns the text.
+ */
+function in_language_of( int $user_id, \Closure $write ): mixed {
+	$switched = switch_to_user_locale( $user_id );
+	chosen_language( normalize_language( get_user_option( LANGUAGE_OPTION, $user_id ) ) );
+	try {
+		return $write();
+	} finally {
+		chosen_language( null );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
+}
+
+/**
+ * The language set by in_language_of(), or null outside of it. With an argument it is changed.
+ *
+ * @param string|null ...$change New value.
+ */
+function chosen_language( ?string ...$change ): ?string {
+	static $language = null;
+	if ( $change ) {
+		$language = $change[0];
+	}
+	return $language;
+}
+
 function interface_language(): string {
+	$chosen = chosen_language();
+	if ( null !== $chosen ) {
+		return $chosen;
+	}
 	// API requests from the editor carry the same locale preference as WordPress core.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$editor_request = wp_is_json_request() && isset( $_GET['_locale'] ) && 'user' === sanitize_key( wp_unslash( $_GET['_locale'] ) );
@@ -61,10 +128,15 @@ function catalog(): \WP_Translation_Controller {
 }
 
 function script_translation_file( string|false $file, string $handle, string $domain ): string|false {
-	if ( 'publileaf' !== $domain || 'publileaf-block-editor' !== $handle || LUXEMBOURGISH !== interface_language() ) {
+	if ( 'publileaf' !== $domain || 'publileaf-block-editor' !== $handle ) {
 		return $file;
 	}
-	return dirname( __DIR__ ) . '/languages/publileaf-lb_LU-' . md5( 'src/Embeds/blocks.js' ) . '.json';
+	$locale = LUXEMBOURGISH;
+	if ( LUXEMBOURGISH !== interface_language() ) {
+		// WordPress asks with false after it found no file for the locale itself.
+		$locale = false === $file ? nearest_translation( determine_locale() ) : '';
+	}
+	return '' === $locale ? $file : dirname( __DIR__ ) . "/languages/publileaf-$locale-" . md5( 'src/Embeds/blocks.js' ) . '.json';
 }
 
 function normalize_language( mixed $value ): string {

@@ -35,7 +35,7 @@ Written from the code of `main` on 2026-12-22 and updated for the changes up to 
 | REST `publileaf/v1/approved-books`, `active-snippets` | `edit_posts` or `edit_pages` | Approved titles and active templates only, marked `private, no-store` |
 | Sample reader, sample page images and cover | Anyone | Book and page numbers as integers; only approved files; 404 otherwise |
 | Book pages, catalogue with search and filters, shortcodes, blocks, sitemap | Anyone | Only books with an approved listing; the search reads approved fields of the 2,000 newest entries |
-| WooCommerce download | Buyer | WooCommerce entitlement, then product shape, path and SHA-256 of the file |
+| WooCommerce download | Buyer | WooCommerce entitlement, then product shape, path and SHA-256 of the file (for the cart and downloads remembered for at most a day, until device, inode, size or times of the file change; a change that leaves all of these alone, such as damage on the disk, is noticed after that day) |
 | WP-CLI | Server shell | Trusted |
 
 ## Threats and what answers them

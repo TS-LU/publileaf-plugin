@@ -60,7 +60,7 @@ function step_url( string $base_url, int $book_id, string $step, array $extra = 
 function requested_step(): string {
 	// Presentation only: every step checks the book and what may be saved.
 	$step = filter_input( INPUT_GET, 'publileaf_step' );
-	return in_array( $step, array( ...STEPS, 'resume' ), true ) ? $step : '';
+	return in_array( $step, array( ...STEPS, SELL_STEP, 'resume' ), true ) ? $step : '';
 }
 
 /**
@@ -86,8 +86,11 @@ function render( array $args ): void {
 
 	$state   = $book ? read_state( $book_id ) : null;
 	$reached = $state ? (int) array_search( $state['step'], STEPS, true ) : 0;
-	$step    = shown_step( $state );
-	$screen  = array(
+	$step    = shown_step( $state, $book_id );
+	if ( can_sell( $book_id, $state ) ) {
+		$reached = count( STEPS );
+	}
+	$screen = array(
 		'base'    => (string) $args['base_url'],
 		'done'    => (string) ( $args['done_url'] ?? $args['base_url'] ),
 		'editor'  => ! empty( $args['editor_url'] ) && $book_id ? add_query_arg( 'book', $book_id, $args['editor_url'] ) : '',
@@ -111,6 +114,7 @@ function render( array $args ): void {
 			'details' => render_details_step( $screen ),
 			'sample'  => render_sample_step( $screen ),
 			'publish' => render_publish_step( $screen ),
+			'sell'    => render_sell_step( $screen ),
 		};
 		if ( $screen['editor'] ) {
 			// Series and shop links are entered only there, and they need the publish permission.
@@ -157,9 +161,13 @@ function render_interrupted( array $screen ): void {
 /**
  * The step to show: the one in the address, but none before the book has reached it.
  *
- * @param array|null $state State from read_state(), or null for a new book.
+ * @param array|null $state   State from read_state(), or null for a new book.
+ * @param int        $book_id Draft, or 0 for a new book.
  */
-function shown_step( ?array $state ): string {
+function shown_step( ?array $state, int $book_id = 0 ): string {
+	if ( SELL_STEP === requested_step() && can_sell( $book_id, $state ) ) {
+		return SELL_STEP;
+	}
 	$reached   = $state ? (int) array_search( $state['step'], STEPS, true ) : 0;
 	$requested = array_search( requested_step(), STEPS, true );
 	return STEPS[ false === $requested ? $reached : min( $reached, $requested ) ];
@@ -183,26 +191,28 @@ function page_title(): string {
 		|| ( $book_id && ! Catalogue\editable_draft( $book_id ) ) ) {
 		return '';
 	}
-	$step = shown_step( $book_id ? read_state( $book_id ) : null );
+	$step = shown_step( $book_id ? read_state( $book_id ) : null, $book_id );
 	if ( 'publish' === $step && 'published' === requested_notice() ) {
 		return Catalogue\book_page_url( $book_id )
 			? online_heading( $book_id )
 			: offline_heading( $book_id );
 	}
 	/* translators: 1: Current step number, 2: Number of steps, 3: Name of the step. */
-	return sprintf( __( 'Step %1$d of %2$d: %3$s', 'publileaf' ), (int) array_search( $step, STEPS, true ) + 1, count( STEPS ), step_labels()[ $step ] );
+	return sprintf( __( 'Step %1$d of %2$d: %3$s', 'publileaf' ), (int) array_search( $step, visible_steps(), true ) + 1, count( visible_steps() ), step_labels( true )[ $step ] );
 }
 
 /**
  * Names of the four steps.
+ *
+ * @param bool $optional Also name the optional step that sells the book.
  */
-function step_labels(): array {
+function step_labels( bool $optional = false ): array {
 	return array(
 		'upload'  => __( 'File', 'publileaf' ),
 		'details' => __( 'Details', 'publileaf' ),
 		'sample'  => __( 'Reading sample', 'publileaf' ),
 		'publish' => __( 'Publish', 'publileaf' ),
-	);
+	) + ( $optional ? array( SELL_STEP => __( 'Sell', 'publileaf' ) ) : array() );
 }
 
 /**
@@ -247,22 +257,42 @@ function render_frame( array $screen, string $leave = '' ): void {
 	echo '</div>';
 	render_steps( $screen );
 	render_notice( $screen );
+	render_returned( $screen );
 }
 
 /**
- * Print the four steps and where the book is among them.
+ * Show why the book was sent back, on every step until it is saved for approval again.
+ *
+ * @param array $screen Screen data.
+ */
+function render_returned( array $screen ): void {
+	$reason = $screen['state']['progress']['returned']['reason'] ?? '';
+	if ( '' === $reason ) {
+		return;
+	}
+	echo '<div class="pla-notice is-problem"><p><strong>' . esc_html(
+		own_book( $screen['book'] )
+			? __( 'Your book was sent back. Please change this and save it for approval again:', 'publileaf' )
+			: __( 'This book was sent back with this reason:', 'publileaf' )
+	) . '</strong></p><p>' . nl2br( esc_html( $reason ) ) . '</p></div>';
+}
+
+/**
+ * Print the steps and where the book is among them.
  *
  * @param array $screen Screen data.
  */
 function render_steps( array $screen ): void {
-	$labels  = step_labels();
-	$current = (int) array_search( $screen['step'], STEPS, true );
+	$labels  = step_labels( true );
+	$steps   = visible_steps();
+	$current = (int) array_search( $screen['step'], $steps, true );
+	$sold    = count( STEPS ) === $screen['reached'] && is_on_sale( $screen['book'], $screen['state']['digest'] );
 	?>
 	<nav class="pla-steps" aria-label="<?php esc_attr_e( 'Publishing steps', 'publileaf' ); ?>">
 		<ol>
 			<?php
-			foreach ( STEPS as $position => $step ) :
-				$done   = $position !== $current && $position < max( $screen['reached'], $current );
+			foreach ( $steps as $position => $step ) :
+				$done   = $position !== $current && ( $position < max( $screen['reached'], $current ) || ( SELL_STEP === $step && $sold ) );
 				$class  = $position === $current ? 'is-current' : ( $done ? 'is-done' : 'is-open' );
 				$linked = $position !== $current && $position <= $screen['reached'];
 				?>
@@ -284,7 +314,7 @@ function render_steps( array $screen ): void {
 	<p class="pla-steps-line">
 		<?php
 		/* translators: 1: Current step number, 2: Number of steps, 3: Name of the step. */
-		printf( esc_html__( 'Step %1$d of %2$d: %3$s', 'publileaf' ), (int) $current + 1, count( STEPS ), esc_html( $labels[ $screen['step'] ] ) );
+		printf( esc_html__( 'Step %1$d of %2$d: %3$s', 'publileaf' ), (int) $current + 1, count( $steps ), esc_html( $labels[ $screen['step'] ] ) );
 		?>
 	</p>
 	<?php
@@ -301,8 +331,11 @@ function render_notice( array $screen ): void {
 		return;
 	}
 	$calm = array(
-		'duplicate' => __( 'You already uploaded this file. Continue with its existing draft.', 'publileaf' ),
-		'requested' => __( 'Draft saved for approval.', 'publileaf' ),
+		'duplicate'  => __( 'You already uploaded this file. Continue with its existing draft.', 'publileaf' ),
+		'requested'  => __( 'Draft saved for approval.', 'publileaf' ),
+		'returned'   => __( 'The book was sent back. Its author sees your reason.', 'publileaf' ),
+		'on_sale'    => __( 'The book is on sale now. Its page shows the price and leads to the shop.', 'publileaf' ),
+		'sale_saved' => __( 'Saved.', 'publileaf' ),
 	);
 	if ( isset( $calm[ $notice ] ) ) {
 		echo '<p class="pla-notice" role="status" tabindex="-1" autofocus>' . esc_html( $calm[ $notice ] ) . '</p>';
@@ -334,8 +367,14 @@ function problem_message( string $reason, array $screen ): string {
 			Import\sample_limit( $count )
 		),
 		'sample_limit'      => $text ? __( 'This selection shows too much of the book. Choose fewer or shorter sections.', 'publileaf' ) : __( 'This selection shows too much of the book. Choose fewer pages.', 'publileaf' ),
+		'invalid_price'     => __( 'Enter the price with digits only, for example 12.50.', 'publileaf' ),
+		'sale_changed'      => __( 'The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below.', 'publileaf' ),
+		'sold_already'      => __( 'This book already sells through another product of your shop. Nothing was changed.', 'publileaf' ),
+		'price_missing'     => __( 'Enter a price first. For a free book, enter 0.', 'publileaf' ),
+		'missing_reason'    => __( 'Write what should be changed, so that the author knows what to do.', 'publileaf' ),
 		'publish_failed'    => __( 'Not everything could be published. Check the ticks below and try again.', 'publileaf' ),
 		default             => \PubliLeaf\Admin\known_error_message( $reason )
+			?? ( SELL_STEP === $screen['step'] ? \PubliLeaf\Admin\sale_message( $reason ) : null )
 			?? ( 'upload' === $screen['step']
 				? \PubliLeaf\Admin\import_error_message( $reason )
 				: __( 'This step could not be saved. Check your choices and try again.', 'publileaf' ) ),
@@ -401,7 +440,13 @@ function render_upload_step( array $screen ): void {
 	render_form_start(
 		$screen,
 		'upload',
-		sprintf( ' enctype="multipart/form-data" data-upload data-max-bytes="%d" data-too-large="%s"', (int) $files['max_bytes'], esc_attr( $too_large ) )
+		sprintf(
+			' enctype="multipart/form-data" data-upload data-max-bytes="%d" data-too-large="%s" data-failed="%s" data-expired="%s"',
+			(int) $files['max_bytes'],
+			esc_attr( $too_large ),
+			esc_attr__( 'The file did not arrive. Check your internet connection and choose the file again. If this happens again, tell the person who manages this website.', 'publileaf' ),
+			esc_attr__( 'The file was not saved, because you signed in again or this page was open too long. Reload the page and choose the file again.', 'publileaf' )
+		)
 			. pdf_attributes( 'upload' )
 	);
 	render_frame( $screen );
@@ -441,7 +486,10 @@ function render_upload_step( array $screen ): void {
 		</span>
 		<input type="file" id="publileaf-file" name="epub" accept="<?php echo esc_attr( '.' . implode( ',.', $files['extensions'] ) ); ?>" required>
 	</label>
-	<p class="pla-busy" role="status" hidden><?php esc_html_e( 'Uploading your file. Please keep this page open.', 'publileaf' ); ?></p>
+	<div class="pla-busy" hidden>
+		<p class="pla-busy-text" role="status" data-uploading="<?php esc_attr_e( 'Uploading your file. Please keep this page open.', 'publileaf' ); ?>" data-checking="<?php esc_attr_e( 'Your file has arrived and is being checked. Please wait a moment.', 'publileaf' ); ?>"><?php esc_html_e( 'Uploading your file. Please keep this page open.', 'publileaf' ); ?></p>
+		<p class="pla-progress" hidden><progress max="1" value="0" aria-label="<?php esc_attr_e( 'Upload progress', 'publileaf' ); ?>"></progress><span aria-hidden="true"></span><button type="button" class="pla-link"><?php esc_html_e( 'Cancel upload', 'publileaf' ); ?></button></p>
+	</div>
 	<p class="pla-warning" role="alert" hidden></p>
 	<?php Admin\pdf_form_status(); ?>
 	<p class="pla-actions pla-send"><button type="submit" class="pla-button is-primary"><?php esc_html_e( 'Upload file', 'publileaf' ); ?></button></p>
@@ -451,13 +499,23 @@ function render_upload_step( array $screen ): void {
 	</p>
 	<details class="pla-help">
 		<summary><?php esc_html_e( 'I do not know which file to take', 'publileaf' ); ?></summary>
-		<p><?php esc_html_e( 'Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3.', 'publileaf' ); ?></p>
+		<p><?php esc_html_e( 'Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too.', 'publileaf' ); ?></p>
+		<?php if ( in_array( 'pdf', $files['extensions'], true ) ) : ?>
+			<p><?php echo esc_html( pdf_advice() ); ?></p>
+		<?php endif; ?>
 		<?php if ( ! $screen['book'] ) : ?>
 			<p><label><input type="checkbox" name="publileaf_separate" value="1"> <?php esc_html_e( 'Create a separate draft even if I already uploaded this file', 'publileaf' ); ?></label></p>
 		<?php endif; ?>
 	</details>
 	</form>
 	<?php
+}
+
+/**
+ * Why an EPUB made from the manuscript serves readers better than a PDF.
+ */
+function pdf_advice(): string {
+	return __( 'The pages of a PDF keep their size and are hard to read on a phone. If you still have the manuscript of a text book, save it as EPUB 3 and upload that file instead.', 'publileaf' );
 }
 
 /**
@@ -504,6 +562,14 @@ function render_details_step( array $screen ): void {
 		__( 'Are these details right?', 'publileaf' ),
 		__( 'We read them from your file. This is exactly what people will see on the website.', 'publileaf' )
 	);
+	if ( 'pdf' === Import\edition_format( $edition ) ) {
+		printf(
+			'<p class="pla-note">%s <a href="%s">%s</a></p>',
+			esc_html( pdf_advice() ),
+			esc_url( step_url( $screen['base'], $screen['book'], 'upload' ) ),
+			esc_html__( 'Choose another file', 'publileaf' )
+		);
+	}
 	?>
 	<div class="pla-columns">
 		<div class="pla-fields">
@@ -930,6 +996,7 @@ function render_publish_step( array $screen ): void {
 		<div class="pla-ticks">
 			<?php if ( $may ) : ?>
 				<?php render_publish_ticks( $screen ); ?>
+				<?php render_send_back( $screen ); ?>
 			<?php endif; ?>
 			<p class="pla-note"><?php esc_html_e( 'The whole book file is not published. It stays private.', 'publileaf' ); ?></p>
 		</div>
@@ -945,6 +1012,36 @@ function render_publish_step( array $screen ): void {
 		<?php endif; ?>
 	</p>
 	</form>
+	<?php
+}
+
+/**
+ * Offer to send a waiting book back to its author, with a reason.
+ *
+ * @param array $screen Screen data.
+ */
+function render_send_back( array $screen ): void {
+	if ( own_book( $screen['book'] ) ) {
+		return;
+	}
+	$refused = in_array( $screen['notice'], array( 'missing_reason', 'stale' ), true );
+	$typed   = $refused ? (string) ( typed_details( $screen['book'] )['reason'] ?? '' ) : '';
+	if ( ! is_waiting( $screen['state'] ) ) {
+		// The book changed while somebody wrote. The text is not lost with it.
+		if ( '' !== $typed ) {
+			echo '<label class="pla-field">' . esc_html__( 'This book is no longer waiting for approval, so your text was not sent. You can copy it here:', 'publileaf' )
+				. '<textarea readonly rows="4">' . esc_textarea( $typed ) . '</textarea></label>';
+		}
+		return;
+	}
+	?>
+	<details class="pla-help"<?php echo 'missing_reason' === $screen['notice'] || '' !== $typed ? ' open' : ''; ?>>
+		<summary><?php esc_html_e( 'Not ready yet? Send it back', 'publileaf' ); ?></summary>
+		<label class="pla-field"><?php esc_html_e( 'What should be changed?', 'publileaf' ); ?>
+			<textarea name="publileaf_reason" maxlength="1000" rows="4"><?php echo esc_textarea( $typed ); ?></textarea></label>
+		<p class="pla-aside"><?php esc_html_e( 'The author gets your text by email and sees it with the book. Nothing is published.', 'publileaf' ); ?></p>
+		<p><button type="submit" class="pla-button" name="publileaf_do" value="return"><?php esc_html_e( 'Send back', 'publileaf' ); ?></button></p>
+	</details>
 	<?php
 }
 
@@ -1081,9 +1178,10 @@ function render_next_steps( array $screen ): void {
 			__( 'show it on a page', 'publileaf' ),
 		);
 	}
-	if ( $screen['editor'] ) {
-		$label   = \PubliLeaf\Commerce\can_manage() ? __( 'sell it in the shop', 'publileaf' ) : __( 'add series and shop links', 'publileaf' );
-		$links[] = array( \PubliLeaf\Commerce\can_manage() ? $screen['editor'] . '#publileaf-shop' : $screen['editor'], $label );
+	if ( can_sell( $book_id, $screen['state'] ) ) {
+		$links[] = array( step_url( $screen['base'], $book_id, SELL_STEP ), __( 'sell it in the shop', 'publileaf' ) );
+	} elseif ( $screen['editor'] ) {
+		$links[] = array( $screen['editor'], __( 'add series and shop links', 'publileaf' ) );
 	}
 	if ( $links ) {
 		echo '<p class="pla-next">' . esc_html__( 'Next you can:', 'publileaf' );

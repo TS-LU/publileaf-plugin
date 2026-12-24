@@ -148,7 +148,7 @@ function preview_cover(): never {
 		if ( ! is_int( $page ) || $page < 1 ) {
 			throw new Import\Epub_Error( 'invalid_selection' );
 		}
-		$image = Catalogue\cover_candidate( $book_id, is_string( $digest ) ? $digest : '', $page );
+		$image = Catalogue\cover_candidate( $book_id, is_string( $digest ) ? $digest : '', $page, true );
 	} catch ( Import\Epub_Error ) {
 		nocache_headers();
 		status_header( 404 );

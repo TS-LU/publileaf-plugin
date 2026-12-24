@@ -63,6 +63,9 @@ function apply_sale_settings( \WC_Product $product, array $settings = array(), a
 	// WooCommerce writes no limit as -1.
 	$product->set_download_limit( $limit > 0 ? $limit : -1 );
 	$product->set_download_expiry( $expiry > 0 ? $expiry : -1 );
+	if ( isset( $settings['price'] ) ) {
+		apply_price( $product, $settings['price'] );
+	}
 	if ( $settings['mark'] ?? $fallback['mark'] ) {
 		$product->update_meta_data( MARK_META, 'yes' );
 	} else {
@@ -90,11 +93,11 @@ function sale_settings( \WC_Product $product ): array {
 }
 
 /**
- * Change limits and copy mark of an existing product of a book.
+ * Change limits, copy mark and, if given, the price of an existing product of a book.
  *
  * @param int   $book_id    Book.
  * @param int   $product_id Product made from it.
- * @param array $settings   'limit', 'expiry' and 'mark' as chosen.
+ * @param array $settings   'limit', 'expiry' and 'mark' as chosen, and optionally 'price' from read_price().
  * @throws Import\Epub_Error 'forbidden' or 'product_not_ready'.
  */
 function save_sale_settings( int $book_id, int $product_id, array $settings ): void {

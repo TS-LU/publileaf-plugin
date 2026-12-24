@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.1.0`.
+For the person who runs the WordPress site. Applies to version `1.2.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 
@@ -99,8 +99,8 @@ If it does not, the server usually forbids the Bubblewrap sandbox (user namespac
 
 ## 6. Language
 
-- PubliLeaf follows the WordPress language. English is built in.
-- German: the translation applies to “Deutsch” (`de_DE`), not to “Deutsch (Sie)”.
+- PubliLeaf follows the WordPress language. English is built in. A regional or formal variant, such as German (Austria) or French (Canada), uses the nearest translation.
+- German: there is one translation. It addresses people with “du”, also under “Deutsch (Sie)”.
 - French: install the French language pack in WordPress.
 - Luxembourgish: set **PubliLeaf language** in the user profile, and set **Public PubliLeaf language** under **Settings → General** to “Lëtzebuergesch”.
 
@@ -218,6 +218,6 @@ Deactivating and deleting the plugin removes neither drafts nor book files. Draf
 | Upload stops or `upload_invalid` | If the file is larger than the limit, raise the [upload limits](#upload-limits). Otherwise check the PHP error log, the temporary directory and free disk space. |
 | Creating a marked copy of a large book ends in a 502 or 504 page | Allow at least 300 seconds in the web server and PHP, see [upload limits](#upload-limits). |
 | A buyer gets an error page instead of a marked book | The copy could not be made; the order has a note. Check free disk space and the PHP error log, then let the buyer download again. |
-| Reading sample does not appear for visitors | `wp-admin/admin-post.php` must be reachable without logging in. |
+| Reading sample does not appear for visitors | The website itself must answer `/?publileaf_sample=ID` without logging in. Check firewall and cache rules that drop unknown query parameters. |
 
 More error codes: [Plugin reference](PLUGIN.md#error-codes).

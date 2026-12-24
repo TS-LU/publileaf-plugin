@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,12 +20,13 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
 require_once __DIR__ . '/src/Storage/preflight.php';
 require_once __DIR__ . '/src/Storage/temporary.php';
+require_once __DIR__ . '/src/Storage/checksum.php';
 require_once __DIR__ . '/src/Storage/probe.php';
 require_once __DIR__ . '/src/Storage/owner.php';
 require_once __DIR__ . '/src/Import/book-archive.php';
@@ -46,6 +47,8 @@ require_once __DIR__ . '/src/Assistant/progress.php';
 require_once __DIR__ . '/src/Assistant/books.php';
 require_once __DIR__ . '/src/Import/section-names.php';
 require_once __DIR__ . '/src/Assistant/screens.php';
+require_once __DIR__ . '/src/Assistant/mail.php';
+require_once __DIR__ . '/src/Assistant/sell.php';
 require_once __DIR__ . '/src/Assistant/request.php';
 require_once __DIR__ . '/src/Assistant/previews.php';
 require_once __DIR__ . '/src/Admin/edition.php';
@@ -77,9 +80,12 @@ require_once __DIR__ . '/src/Embeds/blocks.php';
 require_once __DIR__ . '/src/Commerce/woocommerce.php';
 require_once __DIR__ . '/src/Commerce/private-files.php';
 require_once __DIR__ . '/src/Commerce/copies.php';
+require_once __DIR__ . '/src/Commerce/sell.php';
+require_once __DIR__ . '/src/Commerce/buyer-help.php';
 require_once __DIR__ . '/src/Commerce/shop-import.php';
 require_once __DIR__ . '/src/Admin/shop-import.php';
 require_once __DIR__ . '/src/Admin/commerce.php';
+require_once __DIR__ . '/src/Admin/deactivation-hint.php';
 require_once __DIR__ . '/src/Commerce/consent.php';
 require_once __DIR__ . '/src/Commerce/admin-access.php';
 require_once __DIR__ . '/src/Catalogue/delete-book.php';
@@ -99,6 +105,7 @@ register_activation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\activate' );
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Catalogue\\deactivate' );
 Catalogue\register_book_page_hooks();
 Catalogue\register_book_discovery_hooks();
+Catalogue\register_reader_hooks();
 
 add_action(
 	'init',
@@ -111,6 +118,8 @@ add_action(
 		Embeds\register_blocks();
 	}
 );
+// Outside init: WordPress may look for the translation before that.
+add_filter( 'load_textdomain_mofile', __NAMESPACE__ . '\\Localization\\nearest_translation_file', 10, 2 );
 add_filter( 'wp_insert_post_data', __NAMESPACE__ . '\\Catalogue\\keep_draft_status' );
 add_filter( 'map_meta_cap', __NAMESPACE__ . '\\Catalogue\\map_book_access', 10, 4 );
 add_filter( 'user_has_cap', __NAMESPACE__ . '\\Catalogue\\grant_publishing_to_administrators' );
@@ -213,6 +222,12 @@ add_filter( 'woocommerce_get_item_data', __NAMESPACE__ . '\\Commerce\\copy_mark_
 add_action( 'woocommerce_checkout_create_order_line_item', __NAMESPACE__ . '\\Commerce\\note_announced_name', 10, 3 );
 add_action( 'woocommerce_email_order_meta', __NAMESPACE__ . '\\Commerce\\copy_mark_email_note', 10, 3 );
 add_action( 'woocommerce_admin_order_data_after_billing_address', __NAMESPACE__ . '\\Commerce\\copy_mark_admin_note' );
+// Help for buyers, before the shop's other notes in the email.
+add_action( 'woocommerce_order_details_after_order_table', __NAMESPACE__ . '\\Commerce\\order_buyer_help', 5 );
+add_action( 'woocommerce_after_account_downloads', __NAMESPACE__ . '\\Commerce\\account_buyer_help' );
+add_action( 'woocommerce_email_order_meta', __NAMESPACE__ . '\\Commerce\\email_buyer_help', 5, 3 );
+// The plugins screen says when book products are still on sale.
+add_action( 'after_plugin_row_' . plugin_basename( __FILE__ ), __NAMESPACE__ . '\\Admin\\render_deactivation_hint' );
 add_filter( 'woocommerce_order_table_search_query_meta_keys', __NAMESPACE__ . '\\Commerce\\search_copy_codes' );
 add_filter( 'woocommerce_shop_order_search_fields', __NAMESPACE__ . '\\Commerce\\search_copy_codes' );
 add_filter( 'woocommerce_hpos_admin_search_filters', __NAMESPACE__ . '\\Commerce\\copy_search_choice' );

@@ -90,14 +90,14 @@ The current draft selection is separate from all public approvals. Published cat
 
 In a book draft with an EPUB cover, open **Public cover** with an account that may publish. Use the private preview to check the exact image. Enter its alternative text and approve it, then paste the displayed `[publileaf_cover id="…"]` shortcode into a WordPress Shortcode block. Before approval, the shortcode emits nothing and the image URL returns HTTP 404. The public response delivers a resized JPEG without EPUB metadata, text or sample files. EPUB imports, previews and original files use the existing private workflow.
 
-If a new edition is uploaded, the previously approved cover stays public until a new cover is approved or the previous cover withdrawn. Withdrawal blanks the shortcode and returns HTTP 404 for new image requests. Cache rules must respect the endpoint's no-store response. A previously saved image copy cannot be recalled.
+If a new edition is uploaded, the previously approved cover stays public until a new cover is approved or the previous cover withdrawn. Withdrawal blanks the shortcode and returns HTTP 404 for new image requests. Browsers may keep the image but ask before every use (`no-cache` with an `ETag`); cache rules must respect that. A previously saved image copy cannot be recalled.
 
 
 ## Publish and withdraw an excerpt
 
 After generating a private sample, check the exact sections shown in the draft and select **Approve public sample** with an account that may publish. Paste the displayed `[publileaf_sample id="…"]` shortcode into a WordPress Shortcode block. The surrounding page contains a link to the standalone reader. Only the approved text and selected watermarked comic images may be served by that reader. Cover approval does not grant access to samples.
 
-An approval freezes the selected excerpt. A new private preview or a replacement edition leaves the public copy in place until another sample is explicitly approved or the public one is withdrawn. A concurrent change to the preview invalidates the displayed approval form. Before approval and after withdrawal the reader and its image URLs return HTTP 404. The reader and its assets send no-store headers and a noindex directive.
+An approval freezes the selected excerpt. A new private preview or a replacement edition leaves the public copy in place until another sample is explicitly approved or the public one is withdrawn. A concurrent change to the preview invalidates the displayed approval form. Before approval and after withdrawal the reader and its image URLs return HTTP 404. The reader sends no-store headers, its page images `no-cache` with an `ETag`, and both a noindex directive.
 
 The standalone reader has one small local script for reading settings: text size for text samples or zoom for page images, a color choice, and a checkbox to remember the place. They are kept in the browser's local storage (`publileaf-reader` and, only while the checkbox is set, `publileaf-place-` plus the site path and the book ID) and are never sent to the website. The framed inline sample runs no script.
 

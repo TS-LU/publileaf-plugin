@@ -1,6 +1,6 @@
 # PubliLeaf manual for authors
 
-How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.1.0`.
+How to turn your finished book file into a catalogue entry with a reading sample. No technical knowledge needed. Applies to version `1.2.0`.
 
 **Most important first:** everything you upload stays private. Only what is explicitly approved becomes public.
 
@@ -11,11 +11,12 @@ How to turn your finished book file into a catalogue entry with a reading sample
 
 | File type | Good for | Note |
 |---|---|---|
-| EPUB 3 | Text books, fixed-layout books and comics | EPUB 2 does not work, see below. |
+| EPUB 3 | Text books, fixed-layout books and comics | The best choice for a new book. |
+| EPUB 2 | Text books from older programs | Not for books with a fixed layout. |
 | CBZ | Comics | Pages as JPEG, PNG or WebP, at most 400. |
-| PDF | Finished page layouts | On some servers your browser prepares the pages: keep JavaScript on. |
+| PDF | Finished page layouts | On some servers your browser prepares the pages: keep JavaScript on. The pages keep their size and are hard to read on a phone. For a text book, save the manuscript as EPUB 3 instead. |
 
-**EPUB 3 from your program:** in LibreOffice choose **File → Export As → Export as EPUB** and keep version 3.0. Calibre makes EPUB 2 unless you set **EPUB version** to 3 when you convert. Pages can export EPUB as well.
+**EPUB 3 from your program:** in LibreOffice choose **File → Export As → Export as EPUB** and keep version 3.0. Calibre makes EPUB 2 unless you set **EPUB version** to 3 when you convert; PubliLeaf takes both. Pages can export EPUB as well.
 
 Text books may bring their own design. PubliLeaf does not use it for the sample. **Some EPUB files are still rejected**, for example those with scripts, audio, video, formulas, encrypted or obfuscated fonts, or a fixed layout with own fonts or more styling than making one image fill each page. This is not your fault. Your file stays unchanged; send the message to your administrator.
 
@@ -42,7 +43,7 @@ Four steps lead you through it. Each asks one question. You can stop at any time
 ### 1. File: choose the file of your book
 
 1. Open **PubliLeaf** in the WordPress menu and click **Add a book**.
-2. Drag your file onto the large field, or click it and choose the file. The upload starts by itself.
+2. Drag your file onto the large field, or click it and choose the file. The upload starts by itself. A bar shows how far it is, and **Cancel upload** stops it. Keep the page open until the next step appears.
 
 PubliLeaf creates your draft from the file and names it after the title in the file, otherwise after the file name. Only you see this file. If it is rejected, no draft is created. Try again with a corrected file.
 
@@ -86,13 +87,13 @@ A part without a tick stays private. Your whole book file is never published.
 ![The last step with the preview and the three ticks](images/review.png)
 
 - **If you may publish:** click **Publish now**. Then you can open the book on the website.
-- **If not:** click **Save for approval** and tell your administrator. PubliLeaf sends no email; the administrator sees in "My books" that a book waits.
+- **If not:** click **Save for approval**. The people who can approve it get an email and also see in "My books" that a book waits. You get an email when your book is online, or when it was sent back to you. Then the reason stands at the top of every step until you change the book and save it for approval again.
 
 Once approved, your book has its own public page. Catalogue and book cards link to it. Series, language, categories and links to shops are under **More settings**; an administrator can add them, or you if you may publish. Otherwise tell your administrator if you want these shown.
 
 ## What your readers see
 
-**Read the sample** opens the reader over the page, with your title and the sample; without JavaScript it is a page of its own, which also has a link **Back to the book** once your book page is online. There readers can:
+**Read the sample** opens the reader over the page, with your title and the sample; without JavaScript it is a page of its own, which also has a link **Back to the book** once your book page is online. After the last page the reader says that the sample ends and leads to your book page. There readers can:
 
 - make text larger or smaller, or zoom into page pictures,
 - choose the colors **Automatic**, **Light**, **Sepia** or **Dark**,

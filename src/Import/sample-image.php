@@ -197,6 +197,24 @@ final class Sample_Image {
 		return false;
 	}
 
+	/**
+	 * A narrower copy of a JPEG this plugin made.
+	 *
+	 * @param string $jpeg  Picture.
+	 * @param int    $width Smaller width.
+	 * @throws Epub_Error When it cannot be made.
+	 */
+	public static function narrowed( string $jpeg, int $width ): string {
+		$size = self::dimensions( $jpeg, 'image/jpeg' );
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A damaged picture is refused below.
+		$source = @imagecreatefromstring( $jpeg );
+		$image  = $source ? imagecreatetruecolor( $width, max( 1, (int) round( $size[1] * $width / $size[0] ) ) ) : false;
+		if ( ! $image || ! imagecopyresampled( $image, $source, 0, 0, 0, 0, $width, imagesy( $image ), $size[0], $size[1] ) ) {
+			throw new Epub_Error( 'invalid_image' );
+		}
+		return self::encoded( $image );
+	}
+
 	public static function jpeg( string $bytes, string $type, string $mark = '', ?array $viewport = null ): string {
 		if ( ! function_exists( 'imagecreatefromstring' ) ) {
 			throw new Epub_Error( 'missing_image_extension' );
@@ -227,7 +245,16 @@ final class Sample_Image {
 		if ( '' !== $mark ) {
 			draw_watermark( $image, $mark );
 		}
+		return self::encoded( $image );
+	}
 
+	/**
+	 * The bytes of a finished picture.
+	 *
+	 * @param \GdImage $image Picture.
+	 * @throws Epub_Error When it is too large.
+	 */
+	private static function encoded( \GdImage $image ): string {
 		ob_start();
 		try {
 			$saved = imagejpeg( $image, null, 83 );

@@ -50,6 +50,13 @@ async function run() {
 			await page.keyboard.press('Escape');
 			await closed();
 
+			// The end of the sample leads back to the book page it was opened from.
+			await open();
+			await page.frameLocator('dialog.publileaf-lightbox iframe').locator('#publileaf-to-book').click();
+			await closed();
+			assert.equal(page.url(), address);
+			await page.waitForFunction(() => !window.history.state?.publileafSample);
+
 			// The close button and Back.
 			await open();
 			await page.locator('.publileaf-lightbox-close').click();
@@ -98,17 +105,26 @@ async function run() {
 			link.remove();
 			return prevented;
 		}, path);
-		assert.equal(await taken('/elsewhere/admin-post.php'), false);
+		assert.equal(await taken('/elsewhere/'), false);
 		assert.equal(await probe.locator('dialog.publileaf-lightbox').count(), 0);
 		assert.equal(await taken(''), true);
 		assert.equal(new URL(await probe.locator('dialog.publileaf-lightbox iframe').getAttribute('src')).searchParams.has('extra'), false);
 		await probe.close();
 
+		// Opened from another page, such as the catalogue, the end of the sample leads to the book.
+		const elsewhere = await browser.newPage();
+		await elsewhere.goto(address);
+		await elsewhere.evaluate(() => window.history.replaceState({}, '', '/?elsewhere=1'));
+		await elsewhere.locator('a[data-publileaf-sample]').first().click();
+		await elsewhere.frameLocator('dialog.publileaf-lightbox iframe').locator('#publileaf-to-book').click();
+		await elsewhere.waitForURL(address);
+		await elsewhere.close();
+
 		const context = await browser.newContext({ javaScriptEnabled: false });
 		const page = await context.newPage();
 		await page.goto(address);
 		await page.locator('a[data-publileaf-sample]').first().click();
-		await page.waitForURL(/publileaf_read_sample/);
+		await page.waitForURL(/\?publileaf_sample=/);
 		console.log('PASS the sample opens over the book page, and without JavaScript as its own page');
 	} finally {
 		await browser.close();

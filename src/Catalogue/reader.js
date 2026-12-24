@@ -11,6 +11,11 @@
 				tell( 'publileaf-close' );
 			}
 		} );
+		// The frame may not lead the page anywhere; the page around it does that.
+		document.getElementById( 'publileaf-to-book' )?.addEventListener( 'click', ( event ) => {
+			event.preventDefault();
+			tell( 'publileaf-to-book' );
+		} );
 	}
 	const panel = document.getElementById( 'publileaf-settings' );
 	if ( ! panel ) {

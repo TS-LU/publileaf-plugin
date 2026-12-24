@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.1.0\n"
+"Project-Id-Version: PubliLeaf 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -948,8 +948,8 @@ msgid "This file has no cover picture."
 msgstr "Diese Datei enthält kein Titelbild."
 
 #: src/Admin/messages.php
-msgid "This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
-msgstr "Das ist eine ältere EPUB-2-Datei, und PubliLeaf braucht EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“ und lässt die Version 3.0. In Calibre wandelst du das Buch in EPUB um und stellst die EPUB-Version auf 3."
+msgid "PubliLeaf does not know the EPUB version of this file. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
+msgstr "PubliLeaf kennt die EPUB-Version dieser Datei nicht. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“ und lässt die Version 3.0. In Calibre wandelst du das Buch in EPUB um und stellst die EPUB-Version auf 3."
 
 #: src/Admin/messages.php:87
 msgid "The file contains something PubliLeaf cannot use yet, for example style files, fonts, scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content."
@@ -1711,8 +1711,8 @@ msgid "I do not know which file to take"
 msgstr "Ich weiß nicht, welche Datei ich nehmen soll"
 
 #: src/Assistant/screens.php
-msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3."
-msgstr "Nimm die Datei, die du auch an Leserinnen und Leser geben würdest. Word-Dateien gehen nicht direkt: Speichere das Buch vorher als EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“, auch Pages kann EPUB exportieren. In Calibre stellst du die EPUB-Version auf 3."
+msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too."
+msgstr "Nimm die Datei, die du auch an Leserinnen und Leser geben würdest. Word-Dateien gehen nicht direkt: Speichere das Buch vorher als EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“, auch Pages kann EPUB exportieren."
 
 #: src/Assistant/screens.php:412
 msgid "Create a separate draft even if I already uploaded this file"
@@ -3124,3 +3124,266 @@ msgstr[1] "%d noch nicht online"
 #: src/Admin/book-list.php
 msgid "Pages of the book list"
 msgstr "Seiten der Bücherliste"
+
+#: src/Catalogue/sample-reader.php
+msgid "End of the reading sample"
+msgstr "Ende der Leseprobe"
+
+#: src/Catalogue/sample-reader.php
+msgid "Go to the book"
+msgstr "Zum Buch"
+
+#: src/Assistant/screens.php
+msgid "Choose another file"
+msgstr "Andere Datei wählen"
+
+#: src/Assistant/screens.php
+msgid "The pages of a PDF keep their size and are hard to read on a phone. If you still have the manuscript of a text book, save it as EPUB 3 and upload that file instead."
+msgstr "Die Seiten einer PDF behalten ihre Größe und sind auf dem Handy schwer zu lesen. Hast du das Manuskript eines Textbuchs noch, dann speichere es als EPUB 3 und lade stattdessen diese Datei hoch."
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” is waiting for your approval"
+msgstr "„%s“ wartet auf deine Freigabe"
+
+#. translators: 1: Name of an account, 2: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "%1$s saved the book “%2$s” for approval."
+msgstr "%1$s hat das Buch „%2$s“ zur Freigabe gespeichert."
+
+#: src/Assistant/mail.php
+msgid "Check it here:"
+msgstr "Hier kannst du es prüfen:"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” is approved"
+msgstr "„%s“ ist freigegeben"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "Your book “%s” was checked and is online:"
+msgstr "Dein Buch „%s“ wurde geprüft und ist online:"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” was sent back to you"
+msgstr "„%s“ wurde an dich zurückgegeben"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "Your book “%s” was checked. Before it is approved, please change this:"
+msgstr "Dein Buch „%s“ wurde geprüft. Ändere vor der Freigabe bitte noch das:"
+
+#: src/Assistant/mail.php
+msgid "Open the book, change it and save it for approval again:"
+msgstr "Öffne das Buch, ändere es und speichere es noch einmal zur Freigabe:"
+
+#: src/Assistant/screens.php
+msgid "The book was sent back. Its author sees your reason."
+msgstr "Das Buch wurde zurückgegeben. Die Person, der es gehört, sieht deine Begründung."
+
+#: src/Assistant/screens.php
+msgid "Write what should be changed, so that the author knows what to do."
+msgstr "Schreib, was geändert werden soll, damit klar ist, was zu tun ist."
+
+#: src/Assistant/screens.php
+msgid "Your book was sent back. Please change this and save it for approval again:"
+msgstr "Dein Buch wurde zurückgegeben. Ändere bitte das und speichere es noch einmal zur Freigabe:"
+
+#: src/Assistant/screens.php
+msgid "This book was sent back with this reason:"
+msgstr "Dieses Buch wurde mit dieser Begründung zurückgegeben:"
+
+#: src/Assistant/screens.php
+msgid "Not ready yet? Send it back"
+msgstr "Noch nicht fertig? Zurückgeben"
+
+#: src/Assistant/screens.php
+msgid "What should be changed?"
+msgstr "Was soll geändert werden?"
+
+#: src/Assistant/screens.php
+msgid "The author gets your text by email and sees it with the book. Nothing is published."
+msgstr "Die Person, der das Buch gehört, bekommt deinen Text per E-Mail und sieht ihn beim Buch. Veröffentlicht wird nichts."
+
+#: src/Assistant/screens.php
+msgid "Send back"
+msgstr "Zurückgeben"
+
+#: src/Assistant/books.php
+msgid "Sent back to you: open the book to read why"
+msgstr "An dich zurückgegeben: Öffne das Buch, dort steht warum"
+
+#: src/Admin/privacy.php
+msgid "When a book is saved for approval, approved or sent back, this website sends an email with its title, the name of the account and, if it is sent back, the reason to the accounts concerned."
+msgstr "Wenn ein Buch zur Freigabe gespeichert, freigegeben oder zurückgegeben wird, schickt diese Website den beteiligten Konten eine E-Mail mit dem Titel, dem Namen des Kontos und bei einer Rückgabe der Begründung."
+
+#: src/Assistant/screens.php
+msgid "The file did not arrive. Check your internet connection and choose the file again. If this happens again, tell the person who manages this website."
+msgstr "Die Datei ist nicht angekommen. Prüfe deine Internetverbindung und wähle die Datei noch einmal aus. Passiert das wieder, sag der Person Bescheid, die diese Website verwaltet."
+
+#: src/Assistant/screens.php
+msgid "The file was not saved, because you signed in again or this page was open too long. Reload the page and choose the file again."
+msgstr "Die Datei wurde nicht gespeichert, weil du dich neu angemeldet hast oder diese Seite zu lange offen war. Lade die Seite neu und wähle die Datei noch einmal aus."
+
+#: src/Assistant/screens.php
+msgid "Your file has arrived and is being checked. Please wait a moment."
+msgstr "Deine Datei ist angekommen und wird geprüft. Bitte warte einen Moment."
+
+#: src/Assistant/screens.php
+msgid "Upload progress"
+msgstr "Fortschritt beim Hochladen"
+
+#: src/Assistant/screens.php
+msgid "Cancel upload"
+msgstr "Hochladen abbrechen"
+
+#. translators: Price.
+#: src/Assistant/sell.php
+#, php-format
+msgid "A discount set in WooCommerce applies now: %s"
+msgstr "Gerade gilt ein in WooCommerce eingestellter Rabatt: %s"
+
+#: src/Assistant/sell.php
+msgid "Do you want to sell the book?"
+msgstr "Möchtest du das Buch verkaufen?"
+
+#: src/Assistant/sell.php
+msgid "Download limits and copy mark"
+msgstr "Download-Grenzen und Kennzeichnung"
+
+#: src/Assistant/screens.php
+msgid "Enter a price first. For a free book, enter 0."
+msgstr "Gib zuerst einen Preis ein. Für ein kostenloses Buch gib 0 ein."
+
+#: src/Assistant/screens.php
+msgid "Enter the price with digits only, for example 12.50."
+msgstr "Gib den Preis nur mit Ziffern ein, zum Beispiel 12,50."
+
+#: src/Assistant/sell.php
+msgid "Open in WooCommerce"
+msgstr "In WooCommerce öffnen"
+
+#: src/Assistant/sell.php
+msgid "Please ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "Bitte die Person, die diese Website betreut, unter „PubliLeaf → Einrichtung“ nachzusehen."
+
+#: src/Assistant/request.php
+msgid "Price"
+msgstr "Preis"
+
+#. translators: Currency symbol.
+#: src/Assistant/sell.php
+#, php-format
+msgid "Price in %s"
+msgstr "Preis in %s"
+
+#: src/Assistant/sell.php
+msgid "Put on sale"
+msgstr "Zum Verkauf anbieten"
+
+#: src/Assistant/sell.php
+msgid "Save, not on sale yet"
+msgstr "Speichern, noch nicht verkaufen"
+
+#: src/Assistant/screens.php
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: src/Assistant/screens.php
+msgid "Sell"
+msgstr "Verkaufen"
+
+#: src/Assistant/sell.php
+msgid "Tax is added to this price, as set in WooCommerce."
+msgstr "Zu diesem Preis kommt die Steuer hinzu, wie in WooCommerce eingestellt."
+
+#: src/Assistant/sell.php
+msgid "Tax, picture, categories and taking the book off sale are in WooCommerce."
+msgstr "Steuer, Bild und Kategorien findest du in WooCommerce. Dort beendest du auch den Verkauf."
+
+#: src/Assistant/screens.php
+msgid "The book is on sale now. Its page shows the price and leads to the shop."
+msgstr "Das Buch steht jetzt zum Verkauf. Seine Seite zeigt den Preis und führt zum Shop."
+
+#: src/Assistant/sell.php
+msgid "The book is on sale."
+msgstr "Das Buch steht zum Verkauf."
+
+#: src/Assistant/sell.php
+msgid "The price includes tax, as set in WooCommerce."
+msgstr "Der Preis enthält die Steuer, wie in WooCommerce eingestellt."
+
+#: src/Assistant/sell.php
+msgid "The shop is not ready for books yet."
+msgstr "Der Shop ist noch nicht für Bücher bereit."
+
+#. translators: Product name.
+#: src/Assistant/sell.php
+#, php-format
+msgid "The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file."
+msgstr "Der Shop verkauft noch eine frühere Datei dieses Buchs als „%s“. Bietest du die neue Datei zum Verkauf an, führt die Buchseite dorthin. Nimm danach das frühere Produkt in WooCommerce aus dem Verkauf. Wer es gekauft hat, behält seine Datei."
+
+#. translators: Product name.
+#: src/Assistant/sell.php
+#, php-format
+msgid "This book already sells through your shop product “%s”. There is nothing to do here."
+msgstr "Dieses Buch wird schon über dein Shopprodukt „%s“ verkauft. Hier ist nichts zu tun."
+
+#: src/Assistant/sell.php
+msgid "This step is optional. The book page stays online either way."
+msgstr "Dieser Schritt ist freiwillig. Die Buchseite bleibt in jedem Fall online."
+
+#. translators: %s: Number of products.
+#: src/Admin/deactivation-hint.php
+#, php-format
+msgid "%s book product is on sale."
+msgid_plural "%s book products are on sale."
+msgstr[0] "%s Buchprodukt steht zum Verkauf."
+msgstr[1] "%s Buchprodukte stehen zum Verkauf."
+
+#: src/Admin/deactivation-hint.php
+msgid "Before you deactivate PubliLeaf, set book products to draft in WooCommerce. Without PubliLeaf, their downloads are no longer checked or marked."
+msgstr "Setze Buchprodukte in WooCommerce auf „Entwurf“, bevor du PubliLeaf deaktivierst. Ohne PubliLeaf werden ihre Downloads nicht mehr geprüft oder gekennzeichnet."
+
+#: src/Admin/deactivation-hint.php
+msgid "Open products"
+msgstr "Produkte öffnen"
+
+#: src/Commerce/buyer-help.php
+msgid "How to get your book onto your device"
+msgstr "So kommt dein Buch auf dein Gerät"
+
+#: src/Commerce/buyer-help.php
+msgid "Download the file and keep a copy of it, because the shop may limit how often and how long you can download it."
+msgstr "Lade die Datei herunter und bewahre eine Kopie auf. Der Shop kann begrenzen, wie oft und wie lange du sie herunterladen kannst."
+
+#: src/Commerce/buyer-help.php
+msgid "On a phone, tablet or computer, open the file with a reading app such as Apple Books. For a tolino or Kobo, connect the e-reader by cable and copy the file onto it. For a Kindle, use Amazon’s “Send to Kindle”."
+msgstr "Öffne die Datei auf Handy, Tablet oder Computer mit einer Lese-App, zum Beispiel Apple Bücher. Einen tolino oder Kobo verbindest du per Kabel und kopierst die Datei darauf. Für einen Kindle nutze „Send to Kindle“ von Amazon."
+
+#: src/Commerce/buyer-help.php
+msgid "Open the comic with a comic reading app on a phone, tablet or computer. Some e-readers also take the file by cable."
+msgstr "Öffne den Comic mit einer Comic-App auf Handy, Tablet oder Computer. Manche E-Reader nehmen die Datei auch per Kabel an."
+
+#: src/Commerce/buyer-help.php
+msgid "Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best."
+msgstr "Lässt sich auf jedem Computer, Tablet oder Handy öffnen. Die Seiten behalten ihre Größe, deshalb liest es sich auf einem großen Bildschirm am besten."
+
+#: src/Assistant/screens.php
+msgid "The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below."
+msgstr "Der Verkauf dieses Buchs wurde inzwischen geändert. Es wurde nichts gespeichert. Prüfe unten die aktuellen Angaben."
+
+#: src/Assistant/screens.php
+msgid "This book already sells through another product of your shop. Nothing was changed."
+msgstr "Dieses Buch wird schon über ein anderes Produkt deines Shops verkauft. Es wurde nichts geändert."
+
+msgid "This book is no longer waiting for approval, so your text was not sent. You can copy it here:"
+msgstr "Dieses Buch wartet nicht mehr auf Freigabe, deshalb wurde dein Text nicht verschickt. Hier kannst du ihn kopieren:"

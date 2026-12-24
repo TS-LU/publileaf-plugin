@@ -14,6 +14,38 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/reader-settings.php';
 
+const SAMPLE_VAR = 'publileaf_sample';
+
+/**
+ * Connect the public address of the reader to WordPress.
+ */
+function register_reader_hooks(): void {
+	add_filter( 'query_vars', __NAMESPACE__ . '\\sample_query_vars' );
+	add_action( 'parse_request', __NAMESPACE__ . '\\serve_sample_address' );
+}
+
+/**
+ * Allow the query variable of the reader.
+ *
+ * @param array $vars Public query variables.
+ */
+function sample_query_vars( array $vars ): array {
+	$vars[] = SAMPLE_VAR;
+	return $vars;
+}
+
+/**
+ * Answer a request for the reader or one of its page images.
+ *
+ * @param \WP $request Parsed request.
+ */
+function serve_sample_address( \WP $request ): void {
+	if ( isset( $request->query_vars[ SAMPLE_VAR ] ) ) {
+		keep_out_of_page_cache();
+		send_sample( filter_var( $request->query_vars[ SAMPLE_VAR ], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) ) );
+	}
+}
+
 function inline_reader_url( int $book_id, ?int $section = null ): string {
 	$args = array( 'view' => 'inline' );
 	if ( null !== $section ) {
@@ -86,12 +118,23 @@ function unavailable_sample(): never {
 	exit;
 }
 
+/**
+ * The address of the reader in earlier versions. Links that still name it keep working.
+ */
 function serve_sample(): never {
+	send_sample( filter_input( INPUT_GET, 'book_id', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) ) );
+}
+
+/**
+ * Answer with the reader or a page image of an approved sample, or with 404.
+ *
+ * @param mixed $id Book as validated by the caller.
+ */
+function send_sample( mixed $id ): never {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	header( 'X-Content-Type-Options: nosniff' );
 
-	$id    = filter_input( INPUT_GET, 'book_id', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	$image = filter_input( INPUT_GET, 'image', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	if ( null !== $image ) {
 		// An address from an earlier approval must not show a page of the current one.
@@ -104,7 +147,7 @@ function serve_sample(): never {
 			status_header( 404 );
 			exit;
 		}
-		respond_with_cover( $bytes );
+		respond_with_public_image( $bytes );
 	}
 
 	$sample = is_int( $id ) ? approved_sample( $id ) : array();
@@ -133,11 +176,11 @@ function serve_sample(): never {
 	header( 'X-Frame-Options: ' . ( $inline || $overlay ? 'SAMEORIGIN' : 'DENY' ) );
 	// Only the standalone reader runs a script; the framed sample stays sandboxed without one.
 	$ancestors = $overlay ? "'self'" : "'none'";
-	header( "Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; " . ( $inline ? "frame-ancestors 'self'" : reader_script_policy() . "; frame-ancestors $ancestors" ) );
+	header( "Content-Security-Policy: default-src 'none'; img-src 'self'" . policy_source( home_url() ) . "; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; " . ( $inline ? "frame-ancestors 'self'" : reader_script_policy() . "; frame-ancestors $ancestors" ) );
 	if ( 'head' === sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		exit;
 	}
-	// This is a public page served through admin-post, including for signed-in readers.
+	// A public page: signed-in readers get it in the language of the website too.
 	$switched_locale = switch_to_locale( get_locale() );
 	// A public listing names the book and gives it a page to return to.
 	$listing   = public_listing( $id );
@@ -215,6 +258,14 @@ function serve_sample(): never {
 				<?php endif; ?>
 			</section>
 		<?php endforeach; ?>
+		<?php if ( ! $inline ) : ?>
+			<div class="publileaf-end">
+				<p><?php esc_html_e( 'End of the reading sample', 'publileaf' ); ?></p>
+				<?php if ( $listing ) : ?>
+					<p><a id="publileaf-to-book" href="<?php echo esc_url( book_page_url( $id ) ); ?>"><?php esc_html_e( 'Go to the book', 'publileaf' ); ?></a></p>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 	</main>
 	<?php
 	if ( ! $inline ) {

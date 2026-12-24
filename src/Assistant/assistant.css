@@ -221,6 +221,17 @@
 	font-size: 15px;
 }
 
+.publileaf-assistant .pla-progress {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+
+.publileaf-assistant .pla-progress[hidden] {
+	display: none;
+}
+
 .publileaf-assistant.is-enhanced .pla-send {
 	display: none;
 }
@@ -278,6 +289,40 @@
 	background: var(--pla-surface);
 	color: var(--pla-text);
 	font: 400 17px/1.4 var(--pla-font);
+}
+
+/* Selling. The price is short, and the limits come from the one-page editor. */
+.publileaf-assistant .pla-price input {
+	max-width: 200px;
+}
+
+.publileaf-assistant .pla-sale label {
+	font-weight: 700;
+}
+
+.publileaf-assistant .pla-sale input[type="number"],
+.publileaf-assistant select {
+	min-height: 44px;
+	margin-inline-start: 6px;
+	padding: 6px 10px;
+	border: 1px solid color-mix(in srgb, var(--pla-text) 45%, var(--pla-surface));
+	border-radius: calc(var(--pla-radius) - 2px);
+	background-color: var(--pla-surface);
+	color: var(--pla-text);
+	font: 400 16px/1.4 var(--pla-font);
+}
+
+.publileaf-assistant .pla-sale input[type="number"] {
+	width: 96px;
+}
+
+.publileaf-assistant select {
+	max-width: 100%;
+}
+
+.publileaf-assistant .pla-sale .description {
+	color: var(--pla-muted);
+	font-size: 14px;
 }
 
 .publileaf-assistant .pla-count {

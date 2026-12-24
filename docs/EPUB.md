@@ -5,11 +5,12 @@
 - DRM-free EPUB 3, one package document, UTF-8 supported content, normal reading order. Standards reference: W3C EPUB 3.3.
 - Reflowable XHTML with common text semantics, packaged images, simple supported CSS and local hyperlinks within approved sample content.
 - Fixed-layout EPUB 3 with numeric viewports and supported XHTML/image-only pages. Preserve aspect ratio, image quality and reading order, including language-direction setting where supported. Provide zoom and fit controls. Unsupported fixed layouts must fail with actionable guidance rather than silently misrender.
-- Out of scope: EPUB 2, encrypted or obfuscated assets, scripted/remote/interactive content, unsupported SVG or arbitrary multimedia/mixed layouts. No promise of compatibility with every EPUB export.
+- Reflowable EPUB 2 with its contents list (NCX). Pages, styles, pictures and links obey the same rules as in EPUB 3, and the contents list may lead only to pages of the book. The cover is the picture that the metadata names (`<meta name="cover">`). Fixed layout and OEB or DTBook documents are not supported.
+- Out of scope: encrypted or obfuscated assets, scripted/remote/interactive content, unsupported SVG or arbitrary multimedia/mixed layouts. No promise of compatibility with every EPUB export.
 
 ## Current inspection milestone
 
-The packaged `wp publileaf inspect-epub <file>` command implements a read-only subset of the planned profiles. It checks the ZIP container, one EPUB 3 package, the manifest and declared spine, UTF-8 markup, local references and the single-image/numeric-viewport structure for fixed layout. It reports declared cover presence. Reflowable books may carry normal styling, which is accepted and then discarded. The fixed-layout profile recognizes the static viewport-fill rule of a single-image comic export without executing it. Other CSS in fixed-layout books and mixed layouts are currently unsupported. Bitmap decoding and sample generation are separate steps. See [the command and fixture notes](FOUNDATION.md#epub-inspection).
+The packaged `wp publileaf inspect-epub <file>` command implements a read-only subset of the planned profiles. It checks the ZIP container, one EPUB 3 or EPUB 2 package, the manifest and declared spine, UTF-8 markup, local references and the single-image/numeric-viewport structure for fixed layout. It reports declared cover presence. Reflowable books may carry normal styling, which is accepted and then discarded. The fixed-layout profile recognizes the static viewport-fill rule of a single-image comic export without executing it. Other CSS in fixed-layout books and mixed layouts are currently unsupported. Bitmap decoding and sample generation are separate steps. See [the command and fixture notes](FOUNDATION.md#epub-inspection).
 
 ## Import behavior
 

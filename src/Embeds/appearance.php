@@ -61,7 +61,18 @@ function normalize_appearance( string $type, array $attributes ): array {
 function register_appearance_style(): void {
 	wp_register_style( 'publileaf-appearance', plugins_url( 'appearance.css', __FILE__ ), array(), \PubliLeaf\VERSION );
 	wp_register_script( 'publileaf-lightbox', plugins_url( 'lightbox.js', __FILE__ ), array(), \PubliLeaf\VERSION, array( 'in_footer' => true ) );
-	$reader = (string) wp_parse_url( admin_url( 'admin-post.php' ), PHP_URL_PATH );
-	wp_add_inline_script( 'publileaf-lightbox', 'window.publileafReaderPath = ' . wp_json_encode( $reader ) . ';', 'before' );
 	register_theme_compatibility();
+}
+
+/**
+ * Load the script that opens samples over the page, and tell it where the reader is.
+ *
+ * Not when it is registered: plugins for several languages change the address of the website later.
+ */
+function enqueue_lightbox(): void {
+	wp_enqueue_script( 'publileaf-lightbox' );
+	if ( ! wp_scripts()->get_data( 'publileaf-lightbox', 'before' ) ) {
+		$reader = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		wp_add_inline_script( 'publileaf-lightbox', 'window.publileafReaderPath = ' . wp_json_encode( $reader ) . ';', 'before' );
+	}
 }

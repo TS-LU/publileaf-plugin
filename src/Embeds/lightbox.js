@@ -14,14 +14,14 @@
 
 	const open = ( link, fromHistory = false ) => {
 		const asked = new URL( link.href, window.location.href );
-		const book = asked.searchParams.get( 'book_id' );
+		const book = asked.searchParams.get( 'publileaf_sample' );
 		// Only the sample reader of this website belongs in the frame.
 		if ( asked.origin !== window.location.origin || asked.pathname !== window.publileafReaderPath
-			|| 'publileaf_read_sample' !== asked.searchParams.get( 'action' ) || ! /^[1-9]\d*$/.test( book ) ) {
+			|| ! /^[1-9]\d*$/.test( book ) ) {
 			return false;
 		}
 		const address = new URL( window.publileafReaderPath, window.location.origin );
-		address.search = new URLSearchParams( { action: 'publileaf_read_sample', book_id: book, view: 'overlay' } );
+		address.search = new URLSearchParams( { publileaf_sample: book, view: 'overlay' } );
 
 		const box = document.createElement( 'dialog' );
 		box.className = 'publileaf-lightbox';
@@ -45,6 +45,16 @@
 		// Escape pressed while reading stays inside the frame. The reader passes it on, and a page
 		// without the reader script (an unavailable sample) is listened to once it has loaded.
 		frame.addEventListener( 'publileaf-close', () => box.close() );
+		// The end of the sample leads to the book: on its own page that is right behind the sample.
+		frame.addEventListener( 'publileaf-to-book', () => {
+			const target = new URL( frame.contentDocument.getElementById( 'publileaf-to-book' ).href );
+			if ( target.origin !== window.location.origin || ( target.pathname === window.location.pathname
+				&& target.searchParams.get( 'publileaf_book_page' ) === new URLSearchParams( window.location.search ).get( 'publileaf_book_page' ) ) ) {
+				box.close();
+				return;
+			}
+			window.location.assign( target.href );
+		} );
 		frame.addEventListener( 'load', () => {
 			loaded();
 			frame.contentDocument?.addEventListener( 'keydown', ( event ) => {

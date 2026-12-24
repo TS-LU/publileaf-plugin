@@ -22,6 +22,8 @@
 			if ( file.size > Number( form.dataset.maxBytes ) ) {
 				warning.textContent = form.dataset.tooLarge;
 				warning.hidden = false;
+				// A file that was on its way is no longer sent.
+				busy.hidden = true;
 				input.value = '';
 				return;
 			}
@@ -48,6 +50,106 @@
 				send();
 			}
 		} );
+	}
+
+	// Writes percentages as the language of the page does. A page can name a language that browsers
+	// refuse; the upload then uses the language of the browser.
+	function percentFormat() {
+		try {
+			return new Intl.NumberFormat( document.documentElement.lang || undefined, { style: 'percent' } );
+		} catch ( error ) {
+			return new Intl.NumberFormat( undefined, { style: 'percent' } );
+		}
+	}
+
+	// Sends the file step in the background, so that the page can show how far it is. The answer
+	// names the next page. Returns a function that stops the transfer.
+	function transfer( form, ended ) {
+		var busy = form.querySelector( '.pla-busy' );
+		var text = busy.querySelector( '.pla-busy-text' );
+		var line = busy.querySelector( '.pla-progress' );
+		var bar = line.querySelector( 'progress' );
+		var cancel = line.querySelector( 'button' );
+		var warning = form.querySelector( '.pla-warning' );
+		var percent = percentFormat();
+		var uploading = text.dataset.uploading;
+		var request = new XMLHttpRequest();
+		var data = new FormData( form );
+
+		function show( part ) {
+			bar.value = part;
+			line.querySelector( 'span' ).textContent = percent.format( part );
+		}
+		function stop( problem ) {
+			var focused = document.activeElement === cancel;
+			busy.hidden = true;
+			line.hidden = true;
+			text.textContent = uploading;
+			// What the PDF script said about preparing the file is over, too.
+			var prepared = form.querySelector( '[data-publileaf-pdf-status]' );
+			if ( prepared ) {
+				prepared.textContent = '';
+			}
+			// The same file has to count as a new choice.
+			form.querySelector( 'input[type="file"][name="epub"]' ).value = '';
+			warning.textContent = problem;
+			warning.hidden = ! problem;
+			if ( focused ) {
+				form.querySelector( 'input[type="file"][name="epub"]' ).focus();
+			}
+			ended();
+		}
+		request.upload.addEventListener( 'progress', function ( event ) {
+			if ( event.lengthComputable && event.total ) {
+				// Rounded down: the end is only said when it is reached.
+				show( Math.floor( 100 * event.loaded / event.total ) / 100 );
+			}
+		} );
+		request.upload.addEventListener( 'load', function () {
+			show( 1 );
+			// From here on the website works on the file, and stopping would not take it back.
+			text.textContent = text.dataset.checking;
+			line.hidden = true;
+		} );
+		request.addEventListener( 'load', function () {
+			var next = null;
+			var page = false;
+			try {
+				next = new URL( JSON.parse( request.responseText ).url, window.location.href );
+			} catch ( error ) {
+				next = null;
+				// A whole page instead of an address, such as the one for signing in.
+				page = 200 === request.status;
+			}
+			if ( 200 === request.status && next && next.origin === window.location.origin ) {
+				ended( true );
+				window.location.assign( next.href );
+				return;
+			}
+			if ( 413 === request.status ) {
+				stop( form.dataset.tooLarge );
+				return;
+			}
+			stop( page || 403 === request.status ? form.dataset.expired : form.dataset.failed );
+		} );
+		request.addEventListener( 'error', function () {
+			stop( form.dataset.failed );
+		} );
+		cancel.onclick = function () {
+			request.abort();
+			stop( '' );
+		};
+		show( 0 );
+		text.textContent = uploading;
+		warning.hidden = true;
+		busy.hidden = false;
+		line.hidden = false;
+		request.open( 'POST', form.getAttribute( 'action' ) || window.location.href );
+		request.setRequestHeader( 'X-PubliLeaf-Upload', '1' );
+		request.send( data );
+		return function () {
+			request.abort();
+		};
 	}
 
 	function count( area, output ) {
@@ -349,7 +451,13 @@
 		root.querySelectorAll( 'form' ).forEach( function ( sending ) {
 			var feedback = waiting( sending );
 			var timer = 0;
+			// Stops the file that is on its way in the background.
+			var abort = null;
 			var ready = function () {
+				if ( abort ) {
+					abort();
+					abort = null;
+				}
 				window.clearTimeout( timer );
 				delete sending.dataset.sent;
 				feedback.stop();
@@ -381,7 +489,27 @@
 					// A send that the reader stops is not reported. After a while the form is free
 					// again: after a minute, or after ten when files are on their way.
 					window.clearTimeout( timer );
+					if ( sending.dataset.failed && uploading() ) {
+						event.preventDefault();
+						if ( abort ) {
+							abort();
+						}
+						abort = transfer( sending, function ( arrived ) {
+							abort = null;
+							// The next page is loading: nothing may be sent meanwhile.
+							if ( ! arrived ) {
+								ready();
+							}
+						} );
+						return;
+					}
 					timer = window.setTimeout( ready, uploading() ? 600000 : 60000 );
+				}
+			} );
+			window.addEventListener( 'beforeunload', function ( event ) {
+				if ( abort ) {
+					event.preventDefault();
+					event.returnValue = '';
 				}
 			} );
 			window.addEventListener( 'pageshow', function ( event ) {

@@ -1,6 +1,6 @@
 # Embedding the publishing assistant
 
-A plugin or theme can show the publishing assistant on a page of its own, outside wp-admin. The assistant is the four steps file, details, reading sample and publish.
+A plugin or theme can show the publishing assistant on a page of its own, outside wp-admin. The assistant is the four steps file, details, reading sample and publish. Accounts that manage a WooCommerce shop also get an optional fifth step, `sell`, once the book is online; `page_title()` then counts five steps for them.
 
 Check for it before use, because older versions do not have it:
 

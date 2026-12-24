@@ -13,6 +13,7 @@ namespace PubliLeaf\Admin;
 
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
+use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -119,7 +120,7 @@ function send_pdf_source(): never {
 	}
 	nocache_headers();
 	header( 'Cache-Control: no-store, private' );
-	if ( ! $path || is_link( $path ) || ! is_file( $path ) || hash_file( 'sha256', $path ) !== $digest ) {
+	if ( ! $path || is_link( $path ) || ! is_file( $path ) || ! Storage\has_checksum( $path, $digest, true ) ) {
 		status_header( 404 );
 		exit;
 	}

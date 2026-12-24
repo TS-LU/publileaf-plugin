@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+Everything merged since 1.1.0.
+
+### Faster and simpler delivery of covers and samples
+
+- Covers and reading samples have addresses of the website itself (`/?publileaf_cover_file=ID`, `/?publileaf_sample=ID`) instead of `wp-admin`. They also work on websites that close `wp-admin` for visitors. Earlier addresses keep working.
+- Browsers may keep covers and sample pages and only ask whether they are still current. An unchanged picture is not sent again; a withdrawn one is gone at once, as before.
+- Covers are also offered 240 and 480 pixels wide, so that lists and phones load less. The copies are made when they are first asked for and removed with the approval.
+- The checksum of a stored book file is remembered for a day while the file stays untouched. Previews of large books, the cart and downloads no longer read the whole file for every request. Any change to the file makes PubliLeaf read it again, and approving a cover or publishing a product always reads it.
+
+### Help for buyers
+
+- The order page, the list of downloads in the account and the email with the downloads say how to get the book onto a phone, computer or e-reader, for the formats that were bought. It appears once the order can be downloaded.
+- The plugins screen says when book products are still on sale, so that they are taken off sale before PubliLeaf is deactivated.
+
+### Sell from the assistant
+
+- Whoever manages the shop gets a fifth, optional step **Sell** once a book is online: type the price, choose further formats and the download settings, and put the book on sale without opening WooCommerce. **Save, not on sale yet** keeps it as a draft. Authors without shop rights see four steps as before.
+
+### EPUB 2
+
+- Text books in the older EPUB 2 format are accepted, with their contents list, cover and reading sample. They pass the same checks as EPUB 3. Books with a fixed layout still need EPUB 3.
+
+### Uploading a book
+
+- The file step shows how much of the file has arrived, and an upload can be cancelled. If the connection breaks, the page says so and the file can be chosen again. Without JavaScript the form works as before.
+
+### Emails about approval
+
+- When an author saves a book for approval, everybody who can approve it gets an email with a link. The author gets one when the book is online. Emails come from the website itself, in the language each account uses; the `publileaf_approval_mail` filter changes or stops them.
+- Whoever approves can send a waiting book back with a reason. The author gets it by email and sees it with the book until it is saved for approval again.
+
+### Reading sample, languages and PDF
+
+- After the last page the sample reader says that the sample ends and leads to the book page, where the shop links are. Over a page it closes the sample or opens the book page.
+- Sites and profiles in a regional or formal variant, such as German (Austria), German (formal) or French (Canada), show PubliLeaf in the nearest translation instead of English.
+- For a PDF the assistant says that its pages are hard to read on a phone and that an EPUB from the manuscript serves readers better.
+
 ## 1.1.0 (2026-12-24)
 
 Everything merged since 1.0.0.

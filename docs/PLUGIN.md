@@ -1,6 +1,6 @@
 # Plugin reference
 
-Technical reference for PubliLeaf `1.1.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
+Technical reference for PubliLeaf `1.2.0`. It describes the behavior on `main`. For setup steps see the [installation guide](INSTALLATION.md).
 
 ## Roles and permissions
 
@@ -95,11 +95,17 @@ The `publileaf_product_book` filter (book ID or 0, product ID) lets another plug
 
 An approved book has its own page at `/books/title-ID/`, or `?publileaf_book_page=ID` without pretty permalinks. The `publileaf_book_page_base` filter changes the `books` segment. The page is not cached and returns 404 for anything not approved.
 
+PubliLeaf sends an email when a book is saved for approval (to at most 10 accounts that can approve it, for at most 10 requests of one author in an hour), when a waiting book goes online and when it is sent back (to its author). The `publileaf_approval_mail` filter gets the mail (`to`, `subject`, `message`), the event (`requested`, `approved`, `returned`), the book ID and the recipient; return `false` to send none.
+
 Book pages print a description, Open Graph tags and schema.org `Book` data, and are listed in the WordPress sitemap. The approved cover is also served as `?publileaf_cover_file=ID` for crawlers. If an SEO plugin prints these tags, return `false` from the `publileaf_book_page_metadata` filter.
 
 The assistant asks for the ISBN with title, author and summary; all other details are entered in the one-page editor. A book has one ISBN, not one per format. Optional book details are approved together with the catalogue entry: ISBN-10 or ISBN-13 with a correct check digit, series and volume (1 to 9999, only with a series), one of nine languages (German, French, Luxembourgish, English, Dutch, Italian, Spanish, Portuguese, Polish) and up to 8 categories of at most 60 characters. The details appear on book pages and in the `detail` view. Up to six shop links (`http` or `https`, without credentials) can be added. They appear on book pages and in every single book view. Catalogue lists show neither.
 
-The cover and the sample reader are served through `wp-admin/admin-post.php` (`publileaf_cover_image`, `publileaf_read_sample`), also to visitors. Do not block that file for anonymous requests. The reader sends no-store and `noindex` headers, and the inline frame needs the admin and the site on the same origin.
+Visitors get the cover and the sample reader from the website's own address: `?publileaf_cover_file=ID` and `?publileaf_sample=ID`. They need nothing under `wp-admin`. The addresses of earlier versions (`wp-admin/admin-post.php` with `publileaf_cover_image` or `publileaf_read_sample`) keep working where that file can be reached. The reader sends no-store and `noindex` headers.
+
+Covers wider than 240 or 480 pixels are also offered in these widths (`&size=240`, `&size=480`), named in `srcset`. The smaller copies are kept next to the approved cover in the private folder and can be deleted at any time. Other values of `size` give the cover as approved.
+
+Covers and the page images of a sample are sent with `Cache-Control: private, no-cache` and an `ETag`. A browser may keep them but asks before every use, and gets a short 304 answer while nothing has changed. After a withdrawal the same question is answered with 404, so a withdrawn picture disappears at once. Do not configure a cache that ignores these headers.
 
 Pages whose post content contains a PubliLeaf book, catalogue, sample or snippet shortcode or block request no caching. A page with only `publileaf_cover` does not, and neither do placements in widgets or templates. Purge the cache after approving or withdrawing a cover, and after any change if your cache ignores these headers.
 
@@ -119,7 +125,7 @@ Back up the database, the private directory and the uploads together. Deactivati
 
 ## File support and limits
 
-| | EPUB 3 | CBZ | PDF |
+| | EPUB 3, EPUB 2 | CBZ | PDF |
 |---|---|---|---|
 | Needs | ZIP, DOM; GD for image pages | ZIP, DOM, GD | GD with FreeType; on the server Linux, Poppler, Bubblewrap and `prlimit`, otherwise the author's browser prepares the pages |
 | Sample | Text with basic formatting, or page images for fixed layout | Page images | Page images |
@@ -165,7 +171,7 @@ The admin screens explain in words why a file cannot be processed and what to do
 | `format_ambiguous` | An earlier version stored this content under two file types, so neither can be chosen |
 | `file_unchecked` | A file to be sold was not there when the catalogue entry was approved |
 | `unsupported_format` | Not `.epub`, `.cbz` or `.pdf` |
-| `unsupported_version`, `unsupported_package` | Not a supported EPUB 3 package |
+| `unsupported_version`, `unsupported_package` | Not a supported EPUB 3 or EPUB 2 package |
 | `unsupported_markup`, `unsupported_reference` | The EPUB uses scripts, remote content, unsupported SVG or, in fixed layout, styling outside the profile |
 | `unsupported_fixed_styles` | A fixed-layout EPUB has a style file or fonts of its own that PubliLeaf cannot use yet |
 | `unsupported_resource` | The EPUB or CBZ contains a file type or manifest property that is not supported, for example `scripted` |

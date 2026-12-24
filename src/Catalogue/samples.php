@@ -208,15 +208,7 @@ function sample_image( int $book_id, int $page, ?int $figure = null ): string {
 	if ( ! $jpeg ) {
 		return '';
 	}
-	// Written whole and then renamed, so that a parallel request never reads half a file.
-	// Nothing is added to another installation's folder. A visitor's request never claims one.
-	$temp = 'foreign' !== Storage\owner_state( dirname( $directory ) ) ? @tempnam( $directory, 'sample-image-' ) : false;
-	if ( $temp ) {
-		if ( dirname( $temp ) !== $directory || strlen( $jpeg['bytes'] ) !== file_put_contents( $temp, $jpeg['bytes'] )
-			|| ! Storage\owner_only( $temp ) || ! @rename( $temp, $path ) ) {
-			wp_delete_file( $temp );
-		}
-	}
+	keep_derived_picture( $path, $jpeg['bytes'], 'sample-image-' );
 	// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
 	return $jpeg['bytes'];
 }
@@ -242,15 +234,18 @@ function approved_sample( int $book_id ): array {
 	return array();
 }
 
+/**
+ * Public address of the sample reader, or of one page image in it.
+ *
+ * @param int  $book_id Book ID.
+ * @param ?int $page    Position of a page image, or null for the reader.
+ */
 function reader_url( int $book_id, ?int $page = null ): string {
-	$args = array(
-		'action'  => 'publileaf_read_sample',
-		'book_id' => $book_id,
-	);
+	$args = array( SAMPLE_VAR => $book_id );
 	if ( null !== $page ) {
 		$args['image'] = $page;
 	}
-	return add_query_arg( $args, admin_url( 'admin-post.php' ) );
+	return add_query_arg( $args, home_url( '/' ) );
 }
 
 function sample_shortcode( array|string $attributes = array() ): string {
@@ -276,7 +271,7 @@ function sample_shortcode( array|string $attributes = array() ): string {
 	);
 	// Without the script the link stays an ordinary link to the reader.
 	wp_enqueue_style( 'publileaf-appearance' );
-	wp_enqueue_script( 'publileaf-lightbox' );
+	Embeds\enqueue_lightbox();
 	if ( ! $inline && 'theme' === $appearance['style'] ) {
 		return without_shortcodes( $link );
 	}

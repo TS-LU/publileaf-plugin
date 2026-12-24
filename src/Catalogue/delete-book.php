@@ -313,6 +313,24 @@ function withdraw_approvals( int $book_id ): void {
 }
 
 /**
+ * Remove the pictures that were made for visitors from the approved cover and sample.
+ *
+ * @param int $book_id Book.
+ */
+function remove_derived_pictures( int $book_id ): void {
+	try {
+		$directory = Import\edition_directory( $book_id );
+		if ( is_dir( $directory ) && 'foreign' !== Storage\owner_state( dirname( $directory ) ) ) {
+			remove_sample_images( $directory );
+			remove_cover_sizes( $directory );
+		}
+	} catch ( Import\Epub_Error | \RuntimeException ) {
+		// Nobody can ask for them any more; the book goes offline without the private folder too.
+		return;
+	}
+}
+
+/**
  * Withdraw everything public of a book and stop its sale. Files and earlier purchases stay.
  *
  * The website comes first: it is withdrawn even when the shop cannot be changed.
@@ -332,6 +350,7 @@ function take_book_offline( int $book_id ): void {
 	$stop_sale = static function () use ( $book_id ): void {
 		// Something may have been approved again while waiting for the lock.
 		withdraw_approvals( $book_id );
+		remove_derived_pictures( $book_id );
 		$products = book_products( $book_id );
 		foreach ( $products['own'] as $id ) {
 			if ( ! on_sale( array( $id ) ) || ! function_exists( 'wc_get_product' ) || ! Commerce\can_manage()
@@ -415,7 +434,7 @@ function remember_offline( int $book_id, bool $older ): void {
 			Assistant\remember_declined( $book_id, $part, $older && 'page' === $part );
 		}
 		wp_cache_delete( $book_id, 'post_meta' );
-		Assistant\store_progress( $book_id, array_diff_key( Assistant\progress( $book_id ), array( 'requested' => true ) ) );
+		Assistant\store_progress( $book_id, array_diff_key( Assistant\progress( $book_id ), array_fill_keys( array( 'requested', 'returned' ), true ) ) );
 	} catch ( \Throwable ) {
 		// The book is offline whether or not this note can be kept.
 		return;

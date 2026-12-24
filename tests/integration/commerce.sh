@@ -75,8 +75,61 @@ fixture() {
     PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" PUBLILEAF_COMMERCE_STEP="$1" \
         wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/commerce.php"
 }
-PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/shop-import.php"
+if [[ -z "${PUBLILEAF_ONLY_SELL_STEP:-}" ]]; then
+    PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/shop-import.php"
+fi
 if [[ -n "${PUBLILEAF_ONLY_SHOP_IMPORT:-}" ]]; then exit 0; fi
+json_value() {
+    python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2], ""))' "$1" "$2"
+}
+
+# The optional step of the assistant that sells a book: first its rules, then the form.
+PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/sell-step.php" >"$scratch/sell-step.json" || { cat "$scratch/sell-step.json" >&2; exit 1; }
+# For half a minute after its activation WooCommerce leads the first admin request to its own setup.
+wp_site transient delete _wc_activation_redirect >/dev/null
+sell_book=$(json_value "$scratch/sell-step.json" book)
+sell_cookie=$(json_value "$scratch/sell-step.json" cookie)
+sell_url="$origin/wp-admin/admin.php?page=publileaf&publileaf_book=$sell_book&publileaf_step=sell"
+curl -fsS -b "$sell_cookie" "$sell_url" -o "$scratch/body"
+grep -q 'data-step="sell"' "$scratch/body"
+hidden_value() { sed -n "s/.*name=\"$1\" value=\"\([^\"]*\)\".*/\1/p" "$scratch/body" | head -1; }
+sell_nonce=$(hidden_value publileaf_nonce)
+sell_edition=$(hidden_value sale_edition)
+sell_seen=$(hidden_value sale_seen)
+test -n "$sell_nonce" && test -n "$sell_edition"
+post_sell() {
+    curl -sS --max-time 20 -D "$scratch/headers" -o /dev/null -w '%{http_code}' -b "$sell_cookie" \
+        --data-urlencode "publileaf_nonce=$sell_nonce" --data-urlencode "publileaf_book=$sell_book" \
+        --data-urlencode "sale_edition=$sell_edition" --data-urlencode 'publileaf_do=sell' \
+        --data-urlencode "sale_seen=$sell_seen" --data-urlencode "sale_limit=${sell_limit:-5}" --data-urlencode 'sale_expiry=30' --data-urlencode 'sale_mark=1' \
+        --data-urlencode "sale_formats[cbz]=${sell_comic:-}" "$@" "$sell_url"
+}
+# A refused form comes back with everything that was entered.
+sell_limit=2
+sell_comic=$(json_value "$scratch/sell-step.json" comic)
+test "$(post_sell --data-urlencode 'publileaf_price=1.250')" = 303
+grep -qi '^Location: .*publileaf_notice=invalid_price' "$scratch/headers"
+curl -fsS -b "$sell_cookie" "$(awk 'tolower($1)=="location:" { sub(/\r$/, "", $2); print $2 }' "$scratch/headers")" -o "$scratch/body"
+grep -q 'name="publileaf_price"[^>]*value="1.250"' "$scratch/body"
+grep -q 'name="sale_limit" value="2"' "$scratch/body"
+grep -q 'name="sale_expiry" value="30"' "$scratch/body"
+grep -q "name=\"sale_mark\" value=\"1\" *checked" "$scratch/body"
+grep -q "value=\"$sell_comic\" *selected" "$scratch/body"
+sell_comic=
+test "$(post_sell --data-urlencode 'publileaf_price=4,90')" = 303
+grep -qi '^Location: .*publileaf_notice=on_sale' "$scratch/headers"
+# The page from before the sale cannot change its price, and an address cannot fill the field.
+test "$(post_sell --data-urlencode 'publileaf_price=2')" = 303
+grep -qi '^Location: .*publileaf_notice=sale_changed' "$scratch/headers"
+curl -fsS -b "$sell_cookie" "$sell_url&publileaf_notice=invalid_price&publileaf_price=77" -o "$scratch/body"
+grep -q 'name="publileaf_price"[^>]*value="4[.,]90"' "$scratch/body"
+sell_nonce=wrong
+test "$(post_sell --data-urlencode 'publileaf_price=1')" = 403
+curl -fsS -b "$sell_cookie" "$sell_url" -o "$scratch/body"
+grep -q 'name="publileaf_price"[^>]*value="4[.,]90"' "$scratch/body"
+printf 'PASS a book goes on sale from the assistant\n'
+wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/buyer-help.php"
+if [[ -n "${PUBLILEAF_ONLY_SELL_STEP:-}" ]]; then exit 0; fi
 download_status() {
     local expected=$1 url=$2 status
     status=$(curl -sS --max-time 10 -D "$scratch/headers" -o "$scratch/body" -w '%{http_code}' "$url")
@@ -84,10 +137,6 @@ download_status() {
         printf 'Expected WooCommerce HTTP %s, got %s.\n' "$expected" "$status" >&2
         exit 1
     fi
-}
-
-json_value() {
-    python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2], ""))' "$1" "$2"
 }
 
 verify_bundle_downloads() {

@@ -1,6 +1,6 @@
 # PubliLeaf manual for administrators
 
-Approve books, place them on pages and sell them. Applies to version `1.1.0`. Setup is described in the [installation guide](INSTALLATION.md).
+Approve books, place them on pages and sell them. Applies to version `1.2.0`. Setup is described in the [installation guide](INSTALLATION.md).
 
 ## Set up PubliLeaf
 
@@ -31,13 +31,17 @@ There are three **independent** approvals. None implies another.
 | Cover | Only the cover image |
 | Reading sample | Exactly the checked excerpt |
 
-Authors tell you, and **PubliLeaf** shows above your books how many wait for your approval, and each of these books says who submitted it. A draft of another account that was not submitted for approval says whose it is; **Change** opens its details. Open a book with **Check**, or with **Change** if it is already online. **Change** opens the view you used last, the steps or the one-page editor; **Check** always opens the steps. The step “Publish” shows what readers will see. Tick what may become public and click **Publish now** (**Save changes** for a book that is online):
+You get an email when an author saves a book for approval, and **PubliLeaf** shows above your books how many wait for your approval, and each of these books says who submitted it. A draft of another account that was not submitted for approval says whose it is; **Change** opens its details. Open a book with **Check**, or with **Change** if it is already online. **Change** opens the view you used last, the steps or the one-page editor; **Check** always opens the steps. The step “Publish” shows what readers will see. Tick what may become public and click **Publish now** (**Save changes** for a book that is online):
 
 1. **Show the book page:** title, author credit, summary.
 2. **Show the cover:** open the line below it to enter a short image description. A cover is only offered if the file contains one. To use another page as the cover of a comic or PDF, approve that page under **More settings**; publishing again keeps it.
 3. **Allow the reading sample:** read it first with **Read the sample**.
 
-The one-page editor (**More settings**) has a separate button for each approval.
+The one-page editor (**More settings**) has a separate button for each approval. It sends no emails and a book approved only there keeps waiting; publish in the steps to answer the author.
+
+**Not ready yet?** Open **Not ready yet? Send it back** below the ticks, write what should be changed and click **Send back**. The author gets your text by email and sees it with the book. Nothing is published, and what was online stays online.
+
+Emails leave through your website like all WordPress emails. If none arrive, check how the website sends email.
 
 Before each approval, make sure the rights to text and images are cleared.
 
@@ -135,6 +139,10 @@ Filters depend on the book details, so fill in language, series and categories w
 
 Requirements: see the [installation guide](INSTALLATION.md#7-selling-with-woocommerce-optional). The catalogue entry must be approved.
 
+**In the assistant:** once a book is online, the assistant has a fifth step **Sell** for accounts that manage the shop. Type the price, open **Download limits and copy mark** if you want to change them, and choose **Put on sale**. **Save, not on sale yet** prepares the product as a draft. 0 makes the book free. The same step changes the price later. To take the book off sale, use **Open in WooCommerce** and set the product to draft. If you upload a new file for a book that is on sale, the step says so: put the new file on sale, then take the earlier product off sale.
+
+**In the editor** the same is done in single steps:
+
 1. On the book, go to **WooCommerce book sale**.
 2. The current edition is included. If available, add one earlier file in each other format (for example the PDF next to the EPUB).
 3. Choose **Downloads per bought book file** (5 unless changed) and **Days a download stays available** (365). 0 means no limit. Tick **Mark purchased copies individually (optional)** if each EPUB and comic a buyer downloads should carry a code of their order.
@@ -158,7 +166,8 @@ The catalogue then shows formats, price and **View in shop**.
 
 **Good to know:**
 
-- Before you deactivate PubliLeaf, take the book products offline and remove the folder approval in WooCommerce, see [Remove](INSTALLATION.md#remove).
+- Buyers see on their order, in their account and in the email how to get the book onto their device.
+- Before you deactivate PubliLeaf, take the book products offline (the plugins screen says when some are still on sale) and remove the folder approval in WooCommerce, see [Remove](INSTALLATION.md#remove).
 - After going back to an earlier version and updating again, run `wp publileaf record-sale --list` to find book products that may not sell.
 - The product and order screens of WooCommerce show the path or name of a book file to shop managers.
 - New products show round brackets where a book's title or summary has square ones. Products created earlier keep their texts.

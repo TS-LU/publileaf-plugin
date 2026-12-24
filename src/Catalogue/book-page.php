@@ -247,6 +247,17 @@ function keep_book_page_address( string|false $redirect ): string|false {
 }
 
 /**
+ * Ask the page cache of WordPress plugins not to keep this answer.
+ */
+function keep_out_of_page_cache(): void {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		// The constant name is defined by WordPress cache plugins.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+		define( 'DONOTCACHEPAGE', true );
+	}
+}
+
+/**
  * Set headers and page metadata.
  */
 function prepare_book_page(): void {
@@ -254,11 +265,7 @@ function prepare_book_page(): void {
 		return;
 	}
 	// Withdrawal must take effect immediately, so the page is never cached.
-	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-		// The constant name is defined by WordPress cache plugins.
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
-		define( 'DONOTCACHEPAGE', true );
-	}
+	keep_out_of_page_cache();
 	nocache_headers();
 
 	$id = requested_book();

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.1.0\n"
+"Project-Id-Version: PubliLeaf 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/PubliLeaf\n"
 "POT-Creation-Date: 2026-12-22T11:06:44+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -944,8 +944,8 @@ msgid "This file has no cover picture."
 msgstr "Dës Datei huet keng Couverture."
 
 #: src/Admin/messages.php
-msgid "This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
-msgstr "Dat ass eng méi al EPUB-2-Datei, a PubliLeaf brauch EPUB 3. Exportéier a LibreOffice iwwer de Menü „Fichier“ als EPUB a looss d’Versioun 3.0. Konvertéier a Calibre d’Buch an EPUB a stell d’EPUB-Versioun op 3."
+msgid "PubliLeaf does not know the EPUB version of this file. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3."
+msgstr "PubliLeaf kennt d’EPUB-Versioun vun dëser Datei net. Exportéier a LibreOffice iwwer de Menü „Fichier“ als EPUB a looss d’Versioun 3.0. Konvertéier a Calibre d’Buch an EPUB a stell d’EPUB-Versioun op 3."
 
 #: src/Admin/messages.php:87
 msgid "The file contains something PubliLeaf cannot use yet, for example style files, fonts, scripts, SVG graphics, audio or video. A comic may contain only JPG, PNG or WebP pictures. Export the book without other content."
@@ -1703,8 +1703,8 @@ msgid "I do not know which file to take"
 msgstr "Ech weess net, wéi eng Datei ech huele soll"
 
 #: src/Assistant/screens.php
-msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3."
-msgstr "Huel déi Datei, déi s du och de Lieser géifs ginn. Word-Dateie ginn net direkt: Späicher d’Buch fir d’éischt als EPUB 3. LibreOffice exportéiert et iwwer de Menü „Fichier“, a Pages kann och EPUB exportéieren. A Calibre stells du d’EPUB-Versioun op 3."
+msgid "Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too."
+msgstr "Huel déi Datei, déi s du och de Lieser géifs ginn. Word-Dateie ginn net direkt: Späicher d’Buch fir d’éischt als EPUB 3. LibreOffice exportéiert et iwwer de Menü „Fichier“, a Pages kann och EPUB exportéieren."
 
 #: src/Assistant/screens.php:412
 msgid "Create a separate draft even if I already uploaded this file"
@@ -3128,3 +3128,266 @@ msgstr[1] "%d nach net online"
 #: src/Admin/book-list.php
 msgid "Pages of the book list"
 msgstr "Säite vun der Bicherlëscht"
+
+#: src/Catalogue/sample-reader.php
+msgid "End of the reading sample"
+msgstr "Enn vun der Liesprouf"
+
+#: src/Catalogue/sample-reader.php
+msgid "Go to the book"
+msgstr "Bei d’Buch goen"
+
+#: src/Assistant/screens.php
+msgid "Choose another file"
+msgstr "Eng aner Datei auswielen"
+
+#: src/Assistant/screens.php
+msgid "The pages of a PDF keep their size and are hard to read on a phone. If you still have the manuscript of a text book, save it as EPUB 3 and upload that file instead."
+msgstr "D’Säite vun engem PDF behalen hir Gréisst a si si schwéier um Handy ze liesen. Hues du d’Manuskript vun engem Textbuch nach, da späicher et als EPUB 3 a lued amplaz déi Datei erop."
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” is waiting for your approval"
+msgstr "„%s“ waart op deng Fräigab"
+
+#. translators: 1: Name of an account, 2: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "%1$s saved the book “%2$s” for approval."
+msgstr "%1$s huet d’Buch „%2$s“ fir d’Fräigab gespäichert."
+
+#: src/Assistant/mail.php
+msgid "Check it here:"
+msgstr "Hei kanns du et préiwen:"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” is approved"
+msgstr "„%s“ ass fräiginn"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "Your book “%s” was checked and is online:"
+msgstr "Däi Buch „%s“ gouf gepréift an ass online:"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "“%s” was sent back to you"
+msgstr "„%s“ gouf un dech zréckginn"
+
+#. translators: Book title.
+#: src/Assistant/mail.php
+#, php-format
+msgid "Your book “%s” was checked. Before it is approved, please change this:"
+msgstr "Däi Buch „%s“ gouf gepréift. Änner virun der Fräigab w.e.g. nach dat:"
+
+#: src/Assistant/mail.php
+msgid "Open the book, change it and save it for approval again:"
+msgstr "Maach d’Buch op, änner et a späicher et nach eng Kéier fir d’Fräigab:"
+
+#: src/Assistant/screens.php
+msgid "The book was sent back. Its author sees your reason."
+msgstr "D’Buch gouf zréckginn. Déi Persoun, där et gehéiert, gesäit deng Begrënnung."
+
+#: src/Assistant/screens.php
+msgid "Write what should be changed, so that the author knows what to do."
+msgstr "Schreif, wat geännert soll ginn, fir datt kloer ass, wat ze maachen ass."
+
+#: src/Assistant/screens.php
+msgid "Your book was sent back. Please change this and save it for approval again:"
+msgstr "Däi Buch gouf zréckginn. Änner w.e.g. dat a späicher et nach eng Kéier fir d’Fräigab:"
+
+#: src/Assistant/screens.php
+msgid "This book was sent back with this reason:"
+msgstr "Dëst Buch gouf mat dëser Begrënnung zréckginn:"
+
+#: src/Assistant/screens.php
+msgid "Not ready yet? Send it back"
+msgstr "Nach net fäerdeg? Zréckginn"
+
+#: src/Assistant/screens.php
+msgid "What should be changed?"
+msgstr "Wat soll geännert ginn?"
+
+#: src/Assistant/screens.php
+msgid "The author gets your text by email and sees it with the book. Nothing is published."
+msgstr "Déi Persoun, där d’Buch gehéiert, kritt däin Text per E-Mail a gesäit en beim Buch. Et gëtt näischt publizéiert."
+
+#: src/Assistant/screens.php
+msgid "Send back"
+msgstr "Zréckginn"
+
+#: src/Assistant/books.php
+msgid "Sent back to you: open the book to read why"
+msgstr "Un dech zréckginn: Maach d’Buch op, do steet firwat"
+
+#: src/Admin/privacy.php
+msgid "When a book is saved for approval, approved or sent back, this website sends an email with its title, the name of the account and, if it is sent back, the reason to the accounts concerned."
+msgstr "Wann e Buch fir d’Fräigab gespäichert, fräiginn oder zréckgi gëtt, schéckt dës Websäit de bedeelegte Konten eng E-Mail mam Titel, dem Numm vum Kont a bei engem Zréckginn der Begrënnung."
+
+#: src/Assistant/screens.php
+msgid "The file did not arrive. Check your internet connection and choose the file again. If this happens again, tell the person who manages this website."
+msgstr "De Fichier ass net ukomm. Kuck deng Internetverbindung no a wiel de Fichier nach eng Kéier aus. Geschitt dat nees, so der Persoun Bescheed, déi dës Websäit verwalt."
+
+#: src/Assistant/screens.php
+msgid "The file was not saved, because you signed in again or this page was open too long. Reload the page and choose the file again."
+msgstr "De Fichier gouf net gespäichert, well s du dech nei ugemellt hues oder dës Säit ze laang op war. Lued d’Säit nei a wiel de Fichier nach eng Kéier aus."
+
+#: src/Assistant/screens.php
+msgid "Your file has arrived and is being checked. Please wait a moment."
+msgstr "Däi Fichier ass ukomm a gëtt gepréift. Waart w.e.g. ee Moment."
+
+#: src/Assistant/screens.php
+msgid "Upload progress"
+msgstr "Fortschrëtt beim Eroplueden"
+
+#: src/Assistant/screens.php
+msgid "Cancel upload"
+msgstr "Eroplueden ofbriechen"
+
+#. translators: Price.
+#: src/Assistant/sell.php
+#, php-format
+msgid "A discount set in WooCommerce applies now: %s"
+msgstr "Grad gëllt e Rabatt, deen a WooCommerce agestallt ass: %s"
+
+#: src/Assistant/sell.php
+msgid "Do you want to sell the book?"
+msgstr "Wëlls du d’Buch verkafen?"
+
+#: src/Assistant/sell.php
+msgid "Download limits and copy mark"
+msgstr "Download-Limitten a Kennzeechnung"
+
+#: src/Assistant/screens.php
+msgid "Enter a price first. For a free book, enter 0."
+msgstr "Gëff fir d’éischt e Präis an. Fir e gratis Buch gëff 0 an."
+
+#: src/Assistant/screens.php
+msgid "Enter the price with digits only, for example 12.50."
+msgstr "Gëff de Präis nëmme mat Zifferen an, zum Beispill 12,50."
+
+#: src/Assistant/sell.php
+msgid "Open in WooCommerce"
+msgstr "A WooCommerce opmaachen"
+
+#: src/Assistant/sell.php
+msgid "Please ask the person who manages this website to look at PubliLeaf → Setup."
+msgstr "Fro déi Persoun, déi dës Websäit geréiert, ënner „PubliLeaf → Ariichtung“ nozekucken."
+
+#: src/Assistant/request.php
+msgid "Price"
+msgstr "Präis"
+
+#. translators: Currency symbol.
+#: src/Assistant/sell.php
+#, php-format
+msgid "Price in %s"
+msgstr "Präis an %s"
+
+#: src/Assistant/sell.php
+msgid "Put on sale"
+msgstr "Zum Verkaf ubidden"
+
+#: src/Assistant/sell.php
+msgid "Save, not on sale yet"
+msgstr "Späicheren, nach net verkafen"
+
+#: src/Assistant/screens.php
+msgid "Saved."
+msgstr "Gespäichert."
+
+#: src/Assistant/screens.php
+msgid "Sell"
+msgstr "Verkafen"
+
+#: src/Assistant/sell.php
+msgid "Tax is added to this price, as set in WooCommerce."
+msgstr "Op dëse Präis kënnt d’Steier derbäi, wéi a WooCommerce agestallt."
+
+#: src/Assistant/sell.php
+msgid "Tax, picture, categories and taking the book off sale are in WooCommerce."
+msgstr "Steier, Bild a Kategorië fënns du a WooCommerce. Do stopps du och de Verkaf."
+
+#: src/Assistant/screens.php
+msgid "The book is on sale now. Its page shows the price and leads to the shop."
+msgstr "D’Buch steet elo zum Verkaf. Seng Säit weist de Präis a féiert an de Shop."
+
+#: src/Assistant/sell.php
+msgid "The book is on sale."
+msgstr "D’Buch steet zum Verkaf."
+
+#: src/Assistant/sell.php
+msgid "The price includes tax, as set in WooCommerce."
+msgstr "Am Präis ass d’Steier dran, wéi a WooCommerce agestallt."
+
+#: src/Assistant/sell.php
+msgid "The shop is not ready for books yet."
+msgstr "De Shop ass nach net fir Bicher prett."
+
+#. translators: Product name.
+#: src/Assistant/sell.php
+#, php-format
+msgid "The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file."
+msgstr "De Shop verkeeft nach e fréiere Fichier vun dësem Buch als „%s“. Wanns du deen neie Fichier zum Verkaf ubitts, féiert d’Buchsäit dohin. Huel duerno dat fréiert Produkt a WooCommerce aus dem Verkaf. Wien et kaaft huet, behält säi Fichier."
+
+#. translators: Product name.
+#: src/Assistant/sell.php
+#, php-format
+msgid "This book already sells through your shop product “%s”. There is nothing to do here."
+msgstr "Dëst Buch gëtt scho iwwer däi Shopprodukt „%s“ verkaaft. Hei ass näischt ze maachen."
+
+#: src/Assistant/sell.php
+msgid "This step is optional. The book page stays online either way."
+msgstr "Dëse Schrëtt ass fräiwëlleg. D’Buchsäit bleift op alle Fall online."
+
+#. translators: %s: Number of products.
+#: src/Admin/deactivation-hint.php
+#, php-format
+msgid "%s book product is on sale."
+msgid_plural "%s book products are on sale."
+msgstr[0] "%s Buchprodukt steet zum Verkaf."
+msgstr[1] "%s Buchprodukter stinn zum Verkaf."
+
+#: src/Admin/deactivation-hint.php
+msgid "Before you deactivate PubliLeaf, set book products to draft in WooCommerce. Without PubliLeaf, their downloads are no longer checked or marked."
+msgstr "Setz Buchprodukter a WooCommerce op „Entworf“, ier s du PubliLeaf desaktivéiers. Ouni PubliLeaf ginn hir Downloads net méi gepréift oder gekennzeechent."
+
+#: src/Admin/deactivation-hint.php
+msgid "Open products"
+msgstr "Produkter opmaachen"
+
+#: src/Commerce/buyer-help.php
+msgid "How to get your book onto your device"
+msgstr "Sou kënnt däi Buch op däin Apparat"
+
+#: src/Commerce/buyer-help.php
+msgid "Download the file and keep a copy of it, because the shop may limit how often and how long you can download it."
+msgstr "Lued de Fichier erof a versuerg eng Kopie. De Shop kann limitéieren, wéi dacks a wéi laang s du en erofluede kanns."
+
+#: src/Commerce/buyer-help.php
+msgid "On a phone, tablet or computer, open the file with a reading app such as Apple Books. For a tolino or Kobo, connect the e-reader by cable and copy the file onto it. For a Kindle, use Amazon’s “Send to Kindle”."
+msgstr "Maach de Fichier um Handy, Tablet oder Computer mat enger Lies-App op, zum Beispill Apple Books. En tolino oder Kobo verbënns du mam Kabel a kopéiers de Fichier drop. Fir e Kindle benotz „Send to Kindle“ vun Amazon."
+
+#: src/Commerce/buyer-help.php
+msgid "Open the comic with a comic reading app on a phone, tablet or computer. Some e-readers also take the file by cable."
+msgstr "Maach de Comic mat enger Comic-App um Handy, Tablet oder Computer op. Verschidden E-Reader huelen de Fichier och iwwer Kabel un."
+
+#: src/Commerce/buyer-help.php
+msgid "Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best."
+msgstr "Geet op all Computer, Tablet oder Handy op. D’Säite behalen hir Gréisst, dofir ass e grousse Bildschierm am beschten."
+
+#: src/Assistant/screens.php
+msgid "The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below."
+msgstr "De Verkaf vun dësem Buch gouf an der Tëschenzäit geännert. Et gouf näischt gespäichert. Kontrolléier ënnen déi aktuell Donnéeën."
+
+#: src/Assistant/screens.php
+msgid "This book already sells through another product of your shop. Nothing was changed."
+msgstr "Dëst Buch gëtt scho iwwer en anert Produkt vun dengem Shop verkaaft. Et gouf näischt geännert."
+
+msgid "This book is no longer waiting for approval, so your text was not sent. You can copy it here:"
+msgstr "Dëst Buch waart net méi op eng Fräigab, dofir gouf däin Text net verschéckt. Hei kanns du e kopéieren:"

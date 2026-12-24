@@ -72,7 +72,10 @@ check_deletion( 'publish_right' === deletion_refusal( $book ) && null !== Catalo
 
 wp_set_current_user( $account( 'admin_test' ) );
 update_post_meta( $book, PubliLeaf\Assistant\PROGRESS_META, array( 'requested' => 'synthetic' ) );
+$copies = array( "$directory/$digest." . str_repeat( 'a', 64 ) . '.cover-240.jpg', "$directory/$digest.sample-1.jpg" );
+array_map( 'touch', $copies );
 Catalogue\take_book_offline( $book );
+check_deletion( ! array_filter( $copies, 'file_exists' ), 'the pictures made for visitors go with the approval' );
 $progress = PubliLeaf\Assistant\progress( $book );
 check_deletion( null === Catalogue\public_listing( $book ) && null === Catalogue\public_cover( $book ) && ! isset( $progress['requested'] )
 	&& array() === array_diff( array( 'page', 'cover', 'sample' ), array_keys( $progress['declined'] ?? array() ) ), 'a book taken offline is not offered again with one click' );

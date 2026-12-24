@@ -1,0 +1,50 @@
+<?php
+/**
+ * Say on the plugins screen that book products are still on sale.
+ *
+ * @package PubliLeaf
+ */
+
+namespace PubliLeaf\Admin;
+
+use PubliLeaf\Commerce;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * How many products that sell a book file are published.
+ */
+function products_on_sale(): int {
+	$query = new \WP_Query(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Runs on the plugins screen only.
+			'meta_key'       => Commerce\RELEASE_META,
+			'fields'         => 'ids',
+			'posts_per_page' => 1,
+		)
+	);
+	return (int) $query->found_posts;
+}
+
+/**
+ * Print the hint under PubliLeaf's row, next to the link that deactivates it.
+ */
+function render_deactivation_hint(): void {
+	if ( ! Commerce\available() || ! current_user_can( 'deactivate_plugins' ) ) {
+		return;
+	}
+	$count = products_on_sale();
+	if ( ! $count ) {
+		return;
+	}
+	/* translators: %s: Number of products. */
+	$text = sprintf( _n( '%s book product is on sale.', '%s book products are on sale.', $count, 'publileaf' ), number_format_i18n( $count ) );
+	echo '<tr class="plugin-update-tr active publileaf-on-sale"><td colspan="' . (int) _get_list_table( 'WP_Plugins_List_Table' )->get_column_count() . '" class="plugin-update colspanchange"><div class="notice inline notice-warning notice-alt"><p>'
+		. esc_html( $text . ' ' . __( 'Before you deactivate PubliLeaf, set book products to draft in WooCommerce. Without PubliLeaf, their downloads are no longer checked or marked.', 'publileaf' ) );
+	if ( current_user_can( 'edit_products' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
+		echo ' <a href="' . esc_url( admin_url( 'edit.php?post_type=product&post_status=publish' ) ) . '">' . esc_html__( 'Open products', 'publileaf' ) . '</a>';
+	}
+	echo '</p></div></td></tr>';
+}

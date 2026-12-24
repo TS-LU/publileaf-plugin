@@ -50,6 +50,14 @@ assistant_post() { # expected-status jar book step operation [curl arguments]
         --data-urlencode "publileaf_nonce=$nonce" --data-urlencode "publileaf_revision=$revision" \
         --data-urlencode "publileaf_book=$book" "$@" "$library&publileaf_book=$book&publileaf_step=$step"
 }
+# The file step sends in the background and gets the next address instead of a redirect.
+assert_upload_answer() { # jar book file pattern
+    assistant_page "$1" "$2" upload
+    assert_status 200 -b "$1" -H 'X-PubliLeaf-Upload: 1' -F 'publileaf_do=upload' -F "publileaf_book=$2" \
+        -F "publileaf_nonce=$(field_value publileaf_nonce "$work/form")" -F "epub=@$3" "$library&publileaf_book=$2&publileaf_step=upload"
+    grep -qi '^Content-Type: application/json' "$work/headers"
+    grep -Eq "$4" "$work/body" || { cat "$work/body" >&2; exit 1; }
+}
 start_book() { # token nonce file [curl arguments]
     local token=$1 nonce=$2 file=$3
     shift 3
@@ -314,6 +322,24 @@ grep -Fq "<h1>$(heading 'Your book is waiting for approval')</h1>" "$work/body"
 grep -q 'class="pla-button is-primary" href="[^"]*page=publileaf"' "$work/body"
 test "$(visible "$guided_book")" = 000
 
+# Whoever approves can send the book back, with a reason only. The author reads it and asks again.
+assert_absent 'name="publileaf_reason"'
+assistant_page "$admin" "$guided_book" publish
+grep -q 'name="publileaf_reason"' "$work/body"
+assistant_post 303 "$admin" "$guided_book" publish return --data-urlencode 'publileaf_reason= '
+redirect_has 'missing_reason'
+assistant_page "$admin" "$guided_book" publish
+assistant_post 303 "$admin" "$guided_book" publish return --data-urlencode 'publileaf_reason=Please <b>shorten</b> the text'
+redirect_has 'publileaf_notice=returned'
+test "$(visible "$guided_book")" = 000
+assistant_page "$creator" "$guided_book" publish
+grep -Fq 'Please shorten the text' "$work/body"
+assistant_post 303 "$creator" "$guided_book" publish request
+redirect_has 'publileaf_notice=requested'
+assistant_page "$creator" "$guided_book" publish
+assert_absent 'shorten'
+echo 'PASS a waiting book can be sent back with a reason and asked for again'
+
 assistant_page "$admin" "$guided_book" publish
 grep -q 'name="publileaf_show\[\]" value="page" checked' "$work/body"
 grep -q 'name="publileaf_show\[\]" value="cover" checked' "$work/body"
@@ -464,6 +490,10 @@ assert_status 200 -b "$creator" "$library&publileaf_step=upload"
 start_book "$(field_value publileaf_token)" "$(field_value publileaf_nonce)" "$work/fixtures/reflowable.epub" -F 'publileaf_separate=1'
 waiting_book=$(redirected_book)
 test -n "$waiting_book"
+printf 'not a book' > "$work/broken.epub"
+assert_upload_answer "$creator" "$waiting_book" "$work/broken.epub" '^\{"url":"[^"]*publileaf_step=upload[^"]*publileaf_notice='
+assert_upload_answer "$creator" "$waiting_book" "$work/fixtures/reflowable.epub" '^\{"url":"[^"]*publileaf_book='
+echo 'PASS an upload in the background is answered with the next page'
 assistant_page "$creator" "$waiting_book" details
 assistant_post 303 "$creator" "$waiting_book" details details --data-urlencode 'publileaf_title=Not public yet' \
     --data-urlencode 'publileaf_author=The "Pen" & Co' --data-urlencode $'publileaf_summary=Line one\nLine two'

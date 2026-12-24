@@ -74,8 +74,7 @@ function clean_section_name( string $name ): string {
  * @return array<string, string> First entry name for each content file, keyed by archive path.
  */
 function toc_titles( \DOMDocument $nav, string $nav_path ): array {
-	$titles = array();
-	$links  = array();
+	$links = array();
 	// Only the first table of contents, found without XPath: it sorts nested matches very slowly.
 	foreach ( $nav->getElementsByTagNameNS( 'http://www.w3.org/1999/xhtml', 'nav' ) as $list ) {
 		$types = preg_split( '/\s+/', $list->getAttributeNS( 'http://www.idpf.org/2007/ops', 'type' ) );
@@ -84,25 +83,70 @@ function toc_titles( \DOMDocument $nav, string $nav_path ): array {
 			break;
 		}
 	}
-	$left = 5000;
-	// Bytes of link text read; a link inside a link would be read once for every level.
-	$read = 0;
+	$named = array();
 	foreach ( $links as $link ) {
-		if ( ! $link->hasAttribute( 'href' ) ) {
-			continue;
+		if ( $link->hasAttribute( 'href' ) ) {
+			$named[] = array( $link->getAttribute( 'href' ), $link );
 		}
-		$read += strlen( $link->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+	}
+	return titles_by_file( $named, $nav_path );
+}
+
+/**
+ * Read the contents list of an EPUB 2 file.
+ *
+ * @param \DOMDocument $ncx      Parsed contents list.
+ * @param string       $ncx_path Its path inside the archive.
+ * @return array<string, string> First entry name for each content file, keyed by archive path.
+ */
+function ncx_titles( \DOMDocument $ncx, string $ncx_path ): array {
+	$named = array();
+	foreach ( $ncx->getElementsByTagNameNS( 'http://www.daisy.org/z3986/2005/ncx/', 'navPoint' ) as $point ) {
+		Book_Archive::check_time();
+		$label = null;
+		$href  = '';
+		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM properties.
+		for ( $child = $point->firstChild; $child; $child = $child->nextSibling ) {
+			if ( $child instanceof \DOMElement && 'navLabel' === $child->localName ) {
+				$label ??= $child;
+			} elseif ( $child instanceof \DOMElement && 'content' === $child->localName ) {
+				$href = $child->getAttribute( 'src' );
+			}
+		}
+		// phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+		if ( $label && '' !== $href ) {
+			$named[] = array( $href, $label );
+		}
+	}
+	return titles_by_file( $named, $ncx_path );
+}
+
+/**
+ * The first name for each file that a contents list leads to.
+ *
+ * @param array  $named Pairs of a reference and the element with its name, in the order of the list.
+ * @param string $from  Path of the list inside the archive.
+ * @return array<string, string> Names by archive path.
+ */
+function titles_by_file( array $named, string $from ): array {
+	$titles = array();
+	$left   = 5000;
+	// Bytes of names read; a link inside a link would be read once for every level.
+	$read = 0;
+	foreach ( $named as list( $reference, $element ) ) {
+		$text  = $element->textContent; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+		$read += strlen( $text );
 		if ( --$left < 0 || $read > 262144 ) {
 			break;
 		}
-		$href = strtok( $link->getAttribute( 'href' ), '#' );
-		$name = clean_section_name( $link->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+		$href = strtok( $reference, '#' );
+		$name = clean_section_name( $text );
 		// Links inside the same file, to the web or out of the book name nothing.
-		if ( '' === $name || '#' === substr( $link->getAttribute( 'href' ), 0, 1 ) || false === $href || str_contains( $href, ':' ) ) {
+		if ( '' === $name || '#' === substr( $reference, 0, 1 ) || false === $href || str_contains( $href, ':' ) ) {
 			continue;
 		}
 		try {
-			$titles += array( Book_Archive::resolve( $nav_path, $href ) => $name );
+			$titles += array( Book_Archive::resolve( $from, $href ) => $name );
 		} catch ( Epub_Error ) {
 			continue;
 		}

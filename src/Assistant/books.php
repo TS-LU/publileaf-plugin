@@ -82,6 +82,10 @@ function book_summary( \WP_Post $book ): array {
 		$hint = draft_hint( (int) $book->post_author, $hint );
 	}
 
+	if ( ! $waiting && ! $others && isset( progress( $book->ID )['returned'] ) ) {
+		$hint = __( 'Sent back to you: open the book to read why', 'publileaf' );
+	}
+
 	return array(
 		'id'      => $book->ID,
 		'title'   => $details['title'] ?? $book->post_title,

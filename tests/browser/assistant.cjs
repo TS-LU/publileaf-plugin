@@ -295,6 +295,96 @@ const sample = (count) => `<form data-busy="Please wait …">
 		assert.equal(await asks(), false, 'back to a page that was sent');
 	});
 
+	// The file step as WordPress prints it, with a request the test drives.
+	const uploadStep = async () => {
+		page = await browser.newPage({ viewport: PHONE });
+		await page.route('http://site.test/**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Next</title>' }));
+		await page.goto('http://site.test/upload');
+		await show(`<form data-upload data-max-bytes="1000" data-too-large="Too large." data-failed="Not arrived." data-expired="Too old."><label class="pla-drop"><input type="file" name="epub"></label>
+			<div class="pla-busy" hidden><p class="pla-busy-text" role="status" data-uploading="Uploading." data-checking="Checking.">Uploading.</p><p class="pla-progress" hidden><progress max="1" value="0"></progress><span></span><button type="button" class="pla-link">Cancel</button></p></div>
+			<p class="pla-warning" role="alert" hidden></p><p data-publileaf-pdf-status></p></form>`);
+		await page.evaluate(() => {
+			window.requests = [];
+			window.XMLHttpRequest = class extends EventTarget {
+				upload = new EventTarget();
+				headers = {};
+				constructor() { super(); window.requests.push(this); }
+				open(method, url) { this.method = method; this.url = url; }
+				setRequestHeader(name, value) { this.headers[name] = value; }
+				send(data) { this.file = data.get('epub').name; }
+				abort() { this.aborted = true; }
+				answer(status, responseText) { Object.assign(this, { status, responseText }); this.dispatchEvent(new Event('load')); }
+			};
+		});
+	};
+	const choose = (name) => page.setInputFiles('input', { name, mimeType: 'application/epub+zip', buffer: Buffer.from(name) });
+	const last = (code) => page.evaluate(`(() => { const request = window.requests.at(-1); ${code} })()`);
+	check('an upload shows how far it is and opens the next page', async () => {
+		await uploadStep();
+		await choose('book.epub');
+		assert.equal(await sent(), 0, 'the page itself does not send');
+		assert.deepEqual(await last('return [request.file, request.method, request.headers["X-PubliLeaf-Upload"]];'), ['book.epub', 'POST', '1']);
+		await last('request.upload.dispatchEvent(new ProgressEvent("progress", { lengthComputable: true, loaded: 456, total: 1000 }));');
+		assert.equal(await page.isVisible('progress'), true);
+		assert.match(await page.textContent('.pla-progress span'), /^45/);
+		assert.equal(await page.evaluate(() => document.querySelector('progress').value), 0.45);
+		assert.equal(await page.textContent('.pla-busy-text'), 'Uploading.');
+		await last('request.upload.dispatchEvent(new Event("load"));');
+		assert.equal(await page.textContent('.pla-busy-text'), 'Checking.');
+		assert.equal(await page.isVisible('.pla-progress'), false, 'too late to cancel');
+		await Promise.all([page.waitForURL('http://site.test/details'), last('request.answer(200, JSON.stringify({ url: "http://site.test/details" }));')]);
+	});
+	check('an upload starts under any language the page names', async () => {
+		for (const lang of ['pt-PT-ao90', 'de_DE', '']) {
+			await uploadStep();
+			await page.evaluate((value) => { document.documentElement.lang = value; }, lang);
+			await choose('book.epub');
+			assert.equal(await last('return request.file;'), 'book.epub', lang);
+			assert.match(await page.textContent('.pla-progress span'), /0/);
+		}
+	});
+	check('an upload can be cancelled and the same file chosen again', async () => {
+		await uploadStep();
+		await choose('book.epub');
+		await page.click('.pla-progress button');
+		assert.equal(await last('return request.aborted;'), true);
+		assert.equal(await page.isVisible('.pla-busy'), false);
+		assert.equal(await page.isVisible('.pla-warning'), false);
+		assert.equal(await page.evaluate(() => document.activeElement.name), 'epub', 'the focus is not lost');
+		await choose('book.epub');
+		assert.equal(await page.evaluate(() => window.requests.length), 2);
+		assert.equal(await page.isVisible('.pla-progress'), true);
+		await choose('other.epub');
+		assert.equal(await page.evaluate(() => window.requests[1].aborted && ! window.requests[2].aborted), true, 'another file replaces the one on its way');
+		await page.setInputFiles('input', { name: 'large.epub', mimeType: 'application/epub+zip', buffer: Buffer.alloc(1001) });
+		assert.equal(await last('return request.aborted;'), true);
+		assert.equal(await page.isVisible('.pla-warning'), true);
+		assert.equal(await page.isVisible('.pla-busy'), false, 'nothing is being sent any more');
+	});
+	check('an upload that fails says what to do', async () => {
+		await uploadStep();
+		const answers = [
+			['request.dispatchEvent(new Event("error"));', 'Not arrived.'],
+			['request.answer(500, "<p>Error</p>");', 'Not arrived.'],
+			['request.answer(200, "<p>Sign in</p>");', 'Too old.'],
+			['request.answer(200, JSON.stringify({ url: "https://elsewhere.test/" }));', 'Not arrived.'],
+			['request.answer(403, "<p>Expired</p>");', 'Too old.'],
+			['request.answer(413, "");', 'Too large.'],
+		];
+		for (const [code, message] of answers) {
+			await page.evaluate(() => { document.querySelector('[data-publileaf-pdf-status]').textContent = 'Preparing.'; });
+			await choose('book.epub');
+			assert.equal(await page.isVisible('.pla-warning'), false);
+			await last(code);
+			assert.equal(await page.textContent('.pla-warning'), message);
+			assert.equal(await page.isVisible('.pla-warning'), true);
+			assert.equal(await page.isVisible('.pla-busy'), false);
+			assert.equal(await page.textContent('[data-publileaf-pdf-status]'), '');
+			assert.equal(await page.inputValue('input'), '');
+		}
+		assert.equal(page.url(), 'http://site.test/upload');
+	});
+
 	let failed = 0;
 	for (const [name, run] of checks) {
 		try {

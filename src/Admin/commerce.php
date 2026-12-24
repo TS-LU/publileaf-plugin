@@ -13,13 +13,12 @@ use PubliLeaf\Import;
 
 defined( 'ABSPATH' ) || exit;
 
-function render_book_commerce( int $book_id ): void {
-	if ( ! Commerce\can_manage() ) {
-		return;
-	}
-	$edition  = Import\edition( $book_id );
-	$digest   = $edition['digest'] ?? '';
-	$status   = filter_input( INPUT_GET, 'commerce_status' );
+/**
+ * What came of a sale form, in words.
+ *
+ * @param string $status Result or reason code.
+ */
+function sale_message( string $status ): string {
 	$messages = array(
 		'created'                  => __( 'WooCommerce product draft is ready.', 'publileaf' ),
 		'published'                => __( 'WooCommerce product is published and linked to this book.', 'publileaf' ),
@@ -32,11 +31,21 @@ function render_book_commerce( int $book_id ): void {
 		'storage_elsewhere'        => __( 'The private folder belongs to another website or an earlier address of this one, so nothing was changed. Ask the person who manages this website to look at PubliLeaf → Setup.', 'publileaf' ),
 		'file_unchecked'           => __( 'Nothing was changed, because a file was not checked when the catalogue entry was approved. Check it and approve the entry again, or tick the box to sell it anyway.', 'publileaf' ),
 	);
+	return $messages[ $status ] ?? __( 'The product could not be updated. Check the edition and store settings.', 'publileaf' );
+}
+
+function render_book_commerce( int $book_id ): void {
+	if ( ! Commerce\can_manage() ) {
+		return;
+	}
+	$edition  = Import\edition( $book_id );
+	$digest   = $edition['digest'] ?? '';
+	$status   = filter_input( INPUT_GET, 'commerce_status' );
 	?>
 	<h2 id="publileaf-shop"><?php esc_html_e( 'WooCommerce book sale', 'publileaf' ); ?></h2>
 	<?php render_linked_product( $book_id ); ?>
 	<?php if ( is_string( $status ) && '' !== $status ) : ?>
-		<div class="notice <?php echo in_array( $status, array( 'created', 'published', 'saved' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( $messages[ $status ] ?? __( 'The product could not be updated. Check the edition and store settings.', 'publileaf' ) ); ?></p></div>
+		<div class="notice <?php echo in_array( $status, array( 'created', 'published', 'saved' ), true ) ? 'notice-success' : 'notice-warning'; ?> inline"><p><?php echo esc_html( sale_message( $status ) ); ?></p></div>
 	<?php endif; ?>
 	<?php if ( '' === $digest || ! Catalogue\public_listing( $book_id ) ) : ?>
 		<p><?php esc_html_e( 'Upload a private book edition and approve its catalogue entry before creating a product.', 'publileaf' ); ?></p>
@@ -216,9 +225,10 @@ function commerce_form_fields( int $book_id, string $digest ): void {
  *
  * @param int    $book_id        Book.
  * @param string $current_format Format of the current file.
+ * @param array  $chosen         Digests to select, by format.
  * @return bool Whether one of the files offered was not checked.
  */
-function render_additional_formats( int $book_id, string $current_format ): bool {
+function render_additional_formats( int $book_id, string $current_format, array $chosen = array() ): bool {
 	$inventory = Import\edition_inventory( $book_id );
 	$unchecked = false;
 	foreach ( array_diff( array( 'epub', 'cbz', 'pdf' ), array( $current_format ) ) as $format ) {
@@ -243,7 +253,7 @@ function render_additional_formats( int $book_id, string $current_format ): bool
 						$label    .= ' · ' . __( 'not checked', 'publileaf' );
 					}
 					?>
-					<option value="<?php echo esc_attr( $digest ); ?>"><?php echo esc_html( $label ); ?></option>
+					<option value="<?php echo esc_attr( $digest ); ?>"<?php selected( $chosen[ $format ] ?? '', $digest ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</p>

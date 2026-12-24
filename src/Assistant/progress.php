@@ -26,8 +26,14 @@ const OPERATIONS = array(
 	'details' => 'details',
 	'skip'    => 'sample',
 	'request' => 'publish',
+	'return'  => 'publish',
 	'publish' => 'publish',
 );
+
+/**
+ * What only somebody who may publish can do.
+ */
+const REVIEWS = array( 'publish', 'return' );
 
 /**
  * The saved choices of a book. Callers have checked access to the book.
@@ -165,14 +171,18 @@ function read_state( int $book_id ): array {
  *                          For 'publish': page, cover and sample as booleans, where true shows
  *                          a part, false takes it back and a missing part stays as it is.
  *                          alt describes the cover.
- * @throws Import\Epub_Error 'forbidden', 'stale', 'invalid_details', 'invalid_isbn', 'publish_failed',
- *                           'save_failed', a storage reason or a reason of an approval.
+ *                          For 'return': reason, what the author should change.
+ * @return string What the author or the approvers should hear about: 'requested', 'approved',
+ *                'returned', or an empty string.
+ * @throws Import\Epub_Error 'forbidden', 'stale', 'invalid_details', 'invalid_isbn', 'missing_reason',
+ *                           'publish_failed', 'save_failed', a storage reason or a reason of an approval.
  */
-function save_step( int $book_id, string $operation, string $revision, array $input = array() ): void {
+function save_step( int $book_id, string $operation, string $revision, array $input = array() ): string {
 	if ( ! isset( OPERATIONS[ $operation ] ) || ! Catalogue\editable_draft( $book_id )
-		|| ( 'publish' === $operation && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) ) {
+		|| ( in_array( $operation, REVIEWS, true ) && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) ) {
 		throw new Import\Epub_Error( 'forbidden' );
 	}
+	$reason = is_string( $input['reason'] ?? null ) ? mb_substr( trim( sanitize_textarea_field( $input['reason'] ) ), 0, 1000 ) : '';
 
 	$details  = null;
 	$bad_isbn = false;
@@ -192,9 +202,9 @@ function save_step( int $book_id, string $operation, string $revision, array $in
 
 	// One lock from the check to the last published part, so two accounts that publish the same
 	// book cannot cross: the second is told that it is busy or that the draft changed.
-	Import\with_edition_lock(
+	return Import\with_edition_lock(
 		$book_id,
-		static function ( string $directory ) use ( $book_id, $operation, $revision, $details, $bad_isbn, $input ): void {
+		static function ( string $directory ) use ( $book_id, $operation, $revision, $details, $bad_isbn, $input, $reason ): string {
 			$state    = read_state( $book_id );
 			$progress = $state['progress'];
 			$digest   = $state['digest'];
@@ -210,18 +220,35 @@ function save_step( int $book_id, string $operation, string $revision, array $in
 				$old = $old || shown_isbn( $book_id, $progress ) !== $input['isbn_seen'];
 			}
 			if ( $old && already_saved( $book_id, $operation, $state, $details, $input ) ) {
-				return;
+				return '';
 			}
 			if ( $old
 				|| array_search( OPERATIONS[ $operation ], STEPS, true ) > array_search( $state['step'], STEPS, true ) ) {
 				throw new Import\Epub_Error( 'stale' );
+			}
+			$waiting = is_waiting( $state );
+			if ( 'return' === $operation ) {
+				if ( ! $waiting ) {
+					// The same answer sent twice is one answer.
+					if ( '' !== $reason && ( $progress['returned']['reason'] ?? null ) === $reason ) {
+						return '';
+					}
+					throw new Import\Epub_Error( 'stale' );
+				}
+				if ( '' === $reason ) {
+					throw new Import\Epub_Error( 'missing_reason' );
+				}
+				unset( $progress['requested'] );
+				$progress['returned'] = array( 'reason' => $reason );
+				store_progress( $book_id, $progress );
+				return 'returned';
 			}
 			if ( 'publish' === $operation ) {
 				$source  = $directory . '/' . $digest . '.' . Import\edition_format( $state['edition'] );
 				$missing = is_link( $source ) || ! is_file( $source ) || hash_file( 'sha256', $source ) !== $digest;
 				store_progress( $book_id, with_declined( $progress, $state, $input ) );
 				publish_reviewed( $book_id, $state, $missing, $input );
-				return;
+				return $waiting && null !== Catalogue\public_listing( $book_id ) ? 'approved' : '';
 			}
 			if ( 'details' === $operation ) {
 				if ( $bad_isbn ) {
@@ -237,13 +264,15 @@ function save_step( int $book_id, string $operation, string $revision, array $in
 			} elseif ( 'skip' === $operation ) {
 				// With a sample there is nothing to note: the step is done, and the content is unchanged.
 				if ( $state['sample'] ) {
-					return;
+					return '';
 				}
 				$progress['skip_edition'] = $digest;
 			} else {
 				$progress['requested'] = $state['revision'];
+				unset( $progress['returned'] );
 			}
 			store_progress( $book_id, $progress );
+			return 'request' === $operation && ! $waiting ? 'requested' : '';
 		}
 	);
 }
@@ -273,7 +302,7 @@ function publish_reviewed( int $book_id, array $reviewed, bool $missing, array $
 	}
 	// Whoever may publish has seen the book now, so it no longer waits. A public page
 	// holds the entries of the assistant again.
-	$seen = array( 'requested' => true ) + ( null === Catalogue\public_listing( $book_id ) ? array() : array( 'outdated' => true ) );
+	$seen = array_fill_keys( array( 'requested', 'returned' ), true ) + ( null === Catalogue\public_listing( $book_id ) ? array() : array( 'outdated' => true ) );
 	store_progress( $book_id, array_diff_key( progress( $book_id ), $seen ) );
 }
 
@@ -347,7 +376,7 @@ function cover_problem( int $book_id, array $state ): string {
 	$key = $book_id . ':' . $state['digest'];
 	if ( ! isset( $known[ $key ] ) ) {
 		try {
-			Catalogue\cover_candidate( $book_id, $state['digest'] );
+			Catalogue\cover_candidate( $book_id, $state['digest'], 1, true );
 			$known[ $key ] = '';
 		} catch ( Import\Epub_Error $error ) {
 			$known[ $key ] = $error->getMessage();

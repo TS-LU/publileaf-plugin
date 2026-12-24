@@ -70,6 +70,7 @@ check_authors export-long-author 1 yes
 for tool in calibre word vellum indesign; do
     check_profile "export-$tool" reflowable "Fixture $tool" de yes
 done
+check_profile older-epub2 reflowable 'Fixture EPUB 2' de yes
 wp_site eval-file "$(dirname "$0")/epub-samples.php" "$fixtures"
 wp_site eval-file "$(dirname "$0")/hostile-fixtures.php" "$fixtures"
 check_error hostile-script unsupported_markup

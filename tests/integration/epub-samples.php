@@ -487,3 +487,21 @@ foreach ( array( '<em>NESTA</em>', '<li><em>NESTB</em></li>', '<em>CC </em>DD<em
 $unit = $section( 'export-emphasis-many', 'MANY' );
 $expect( str_contains( $unit['html'] ?? '', 'MANY w1 w1' ), 'too much emphasis cost the markup' );
 WP_CLI::log( 'PASS nested, reset and excessive emphasis keep the section readable' );
+
+// An EPUB 2 file: names from its own contents list, its cover, a sample, and a marked copy that is still a valid book.
+$older   = "$fixtures/older-epub2.epub";
+$outline = Epub_Inspector::outline( $older );
+$expect( 'Verzeichnis 03' === $outline['names'][1] && 'Verzeichnis 05' === $outline['names'][6], 'EPUB 2 names: ' . wp_json_encode( $outline['names'] ) );
+$unit = Epub_Inspector::sample( $older, array( 2 ), 'Sample' )[2];
+$expect( 'Verzeichnis 01' === $unit['title'] && str_contains( $unit['html'], '<em>sehr</em>' ) && 1 === count( $unit['images'] ), 'EPUB 2 sample' );
+$expect( str_starts_with( Epub_Inspector::cover( $older ), "\xFF\xD8" ), 'EPUB 2 cover' );
+$copy = wp_tempnam( 'older.epub' );
+PubliLeaf\Import\mark_copy( $older, $copy, 'epub', 'TEST-0001', 'Heading', 'Notice', 'de-DE' );
+$marked = Epub_Inspector::inspect( $copy );
+$zip    = new ZipArchive();
+$zip->open( $copy );
+$owner = (string) $zip->getFromName( 'Book/publileaf-owner.xhtml' );
+$zip->close();
+wp_delete_file( $copy );
+$expect( 'publileaf-owner' === end( $marked['spine'] ) && str_contains( $owner, 'DTD XHTML 1.1' ) && str_contains( $owner, 'bilder/cover.png' ) && ! str_contains( $owner, ' lang=' ), 'EPUB 2 marked copy: ' . $owner );
+WP_CLI::log( 'PASS an EPUB 2 book gives names, cover, sample and a marked copy' );

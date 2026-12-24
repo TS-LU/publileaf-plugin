@@ -10,7 +10,7 @@ The first private prototype begins with EPUB; the first stable release should al
 | EPUB 3 fixed layout (.epub) | 0.2 alpha | Comics and illustrated books; explicitly supported numeric viewport XHTML/image-based profile |
 | PDF (.pdf) | 0.2 alpha | Pilot adapter for private import, metadata, selectable cover and marked raster samples on capable hosts |
 | CBZ (.cbz) | 0.2 alpha | Pilot implements private import, deterministic page order, optional metadata, marked previews and cover approval |
-| EPUB 2 (.epub) | Later | Distinct legacy profile; do not mark unsupported versions valid |
+| EPUB 2 (.epub) | 1.2 | Reflowable books only, under the content rules of EPUB 3; other versions are refused |
 | CBR (.cbr), CB7 (.cb7) | Later if demanded | Different archive format/dependency and hosting burden; ask creator to export as CBZ |
 | MP3/M4B | Later | Optional audiobook with bounded audio excerpt, metadata, accessible playback/transcript support and separate consent; do not build audio conversion in first release |
 | DOCX, ODT, Markdown | Later | Manuscript formats rather than final publication; optional separate conversion workflow after quality/layout review |

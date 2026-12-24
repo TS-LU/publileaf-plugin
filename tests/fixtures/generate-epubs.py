@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import re
 import struct
 import zlib
 from pathlib import Path
@@ -94,6 +95,32 @@ def add_resources(entries, resources):
 def styled_page(unit, body, head="", doctype="<!DOCTYPE html>\n"):
     page = xhtml(f"Beispielabschnitt {unit}", body, head)
     return page.replace("?>\n<html", f"?>\n{doctype}<html", 1)
+
+
+def older_book(title="Fixture EPUB 2"):
+    """The same fictional book in the older format: contents list, cover and page type of EPUB 2."""
+    entries = exporter_book("word")
+    package = entries["Book/package.opf"].replace('version="3.0"', 'version="2.0"').replace("<spine>", '<spine toc="ncx">')
+    package = package.replace("Fixture word", title)
+    package = package.replace('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>', "")
+    package = package.replace(' properties="cover-image"', "")
+    package = re.sub(r"<meta property=.*?</meta>", "", package)
+    package = package.replace("</metadata>", '<meta name="cover" content="cover"/></metadata>')
+    entries["Book/package.opf"] = package.replace(
+        "</package>", '<guide><reference type="text" title="Start" href="seiten/abschnitt-03.xhtml"/></guide></package>')
+    del entries["Book/nav.xhtml"]
+    doctype = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'
+    points = ""
+    for index, unit in enumerate(UNITS, 1):
+        page = f"Book/seiten/abschnitt-{unit}.xhtml"
+        entries[page] = entries[page].replace("<!DOCTYPE html>", doctype)
+        points += (f'<navPoint id="p{index}" playOrder="{index}"><navLabel><text>Verzeichnis {unit}</text></navLabel>'
+                   f'<content src="seiten/abschnitt-{unit}.xhtml#t{unit}"/></navPoint>')
+    ncx = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">\n'
+           '<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head/><docTitle><text>x</text></docTitle><navMap>'
+           + points + "</navMap></ncx>")
+    add_resources(entries, [("ncx", "toc.ncx", "application/x-dtbncx+xml", ncx)])
+    return entries
 
 
 def exporter_book(tool):
@@ -809,6 +836,7 @@ def main():
     write_epub(args.output / "reflowable.epub", book_entries("Über den Beispielgarten"))
     write_epub(args.output / "fixed-layout.epub", book_entries("Sample Panels", fixed=True))
     write_exporter_fixtures(args.output)
+    write_epub(args.output / "older-epub2.epub", older_book())
     write_author_fixtures(args.output)
     write_padding_fixtures(args.output)
     write_epub(args.output / "no-cover.epub", book_entries("試験の本", cover=False, language="ja"))

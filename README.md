@@ -17,9 +17,9 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.1.0** (2026-12-24): previews while you choose the reading sample,
-> a clearer list of your books, import of existing shop products, marks and
-> download limits for sold copies, and a stricter check of EPUB files.
+> **Version 1.2.0** (2026-12-24): selling from the assistant, EPUB 2 files, upload
+> progress, emails about approval, help for buyers, and faster delivery of
+> covers and samples.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -113,10 +113,12 @@ shop cannot be deleted, only taken offline.
 ### Selling, if you want to
 
 With WooCommerce, an approved book becomes a virtual, downloadable product,
-optionally with several formats. New book products allow 5 downloads per bought
-file for 365 days. Per product you can also mark every bought EPUB and comic
-with a code of the order; without the mark, and for PDF files, buyers download
-the approved file unchanged. Neither is DRM, and neither can prevent copying.
+optionally with several formats. Whoever manages the shop sets the price and
+puts the book on sale in the last step of the assistant. New book products
+allow 5 downloads per bought file for 365 days. Per product you can also mark
+every bought EPUB and comic with a code of the order; without the mark, and for
+PDF files, buyers download the approved file unchanged. Neither is DRM, and
+neither can prevent copying.
 
 Products you already sell can be taken over as books with **Import from shop**.
 They stay unchanged and keep delivering their own files, without mark or limit
@@ -147,7 +149,7 @@ The screenshots show a test installation with invented books.
 | PDF | On a Linux host with Poppler, Bubblewrap and `prlimit` the server prepares the pages. Elsewhere the author's browser does, which needs JavaScript |
 | Sales (optional) | WooCommerce 11.4.1 |
 
-Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encrypted
+Not every EPUB is accepted: scripts, forms, audio, video, formulas, encrypted
 files and anything loaded from outside the book are rejected. Reflowable books may bring
 their own styles, unobfuscated fonts, web links and an SVG cover.
 

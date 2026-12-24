@@ -229,20 +229,25 @@ function owner_picture( string $heading, string $notice, string $code, string $c
  */
 function mark_epub( \ZipArchive $zip, string $heading, string $notice, string $code, string $language ): array {
 	$container = xml_entry( $zip, 'META-INF/container.xml' );
-	$root      = $container->getElementsByTagNameNS( 'urn:oasis:names:tc:opendocument:xmlns:container', 'rootfile' )->item( 0 );
+	$ocf       = 'urn:oasis:names:tc:opendocument:xmlns:container';
+	$list      = child_elements( $container->documentElement, $ocf, 'rootfiles' )[0] ?? null; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	$root      = child_elements( $list, $ocf, 'rootfile' )[0] ?? null;
 	$path      = $root instanceof \DOMElement ? Book_Archive::resolve( 'mimetype', $root->getAttribute( 'full-path' ) ) : '';
 	$opf       = xml_entry( $zip, $path );
 	$space     = 'http://www.idpf.org/2007/opf';
-	$metadata  = $opf->getElementsByTagNameNS( $space, 'metadata' )->item( 0 );
-	$manifest  = $opf->getElementsByTagNameNS( $space, 'manifest' )->item( 0 );
-	$spine     = $opf->getElementsByTagNameNS( $space, 'spine' )->item( 0 );
+	$package   = $opf->documentElement; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	$metadata  = child_elements( $package, $space, 'metadata' )[0] ?? null;
+	$manifest  = child_elements( $package, $space, 'manifest' )[0] ?? null;
+	$spine     = child_elements( $package, $space, 'spine' )[0] ?? null;
 	if ( ! $metadata instanceof \DOMElement || ! $manifest instanceof \DOMElement || ! $spine instanceof \DOMElement ) {
 		throw new Epub_Error( 'copy_mark_failed' );
 	}
 
 	$changed = array();
 	$folder  = str_contains( $path, '/' ) ? substr( $path, 0, strrpos( $path, '/' ) + 1 ) : '';
-	foreach ( $manifest->getElementsByTagNameNS( $space, 'item' ) as $item ) {
+	// Only the entries that were checked when the book was taken in.
+	$entries = child_elements( $manifest, $space, 'item' );
+	foreach ( $entries as $item ) {
 		if ( 'application/xhtml+xml' !== $item->getAttribute( 'media-type' ) ) {
 			continue;
 		}
@@ -257,8 +262,9 @@ function mark_epub( \ZipArchive $zip, string $heading, string $notice, string $c
 		}
 	}
 
-	$page = 'publileaf-owner';
-	while ( false !== $zip->locateName( $folder . $page . '.xhtml' ) || null !== element_with_id( $opf, $page ) ) {
+	$page  = 'publileaf-owner';
+	$taken = element_ids( $opf );
+	while ( false !== $zip->locateName( $folder . $page . '.xhtml' ) || isset( $taken[ $page ] ) ) {
 		$page .= '-1';
 	}
 	$item = $opf->createElementNS( $space, 'item' );
@@ -285,18 +291,37 @@ function mark_epub( \ZipArchive $zip, string $heading, string $notice, string $c
 	$fixed  = str_contains( $metadata->textContent, 'pre-paginated' );
 	$styles = '';
 	$cover  = '';
-	foreach ( $manifest->getElementsByTagNameNS( $space, 'item' ) as $entry ) {
+	// An EPUB 2 file names its cover in the metadata and knows only the older page type.
+	$older   = '2.0' === $package->getAttribute( 'version' );
+	$picture = null;
+	// By id, so that each name in the metadata is looked up and not searched for.
+	$pictures = array();
+	foreach ( $entries as $entry ) {
+		if ( in_array( $entry->getAttribute( 'media-type' ), array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+			$pictures[ $entry->getAttribute( 'id' ) ] ??= $entry;
+		}
+		if ( in_array( 'cover-image', preg_split( '/\s+/', $entry->getAttribute( 'properties' ) ), true ) ) {
+			$picture = $entry;
+		}
+	}
+	foreach ( $older && ! $picture ? child_elements( $metadata, $space, 'meta' ) : array() as $meta ) {
+		$picture = 'cover' === $meta->getAttribute( 'name' ) ? $pictures[ $meta->getAttribute( 'content' ) ] ?? null : null;
+		if ( $picture ) {
+			break;
+		}
+	}
+	if ( $picture ) {
+		$cover = '<p><img src="' . $escape( $picture->getAttribute( 'href' ) ) . '" alt="" style="max-width: 40%; max-height: 16em"/></p>';
+	}
+	foreach ( $entries as $entry ) {
 		if ( ! $fixed && 'text/css' === $entry->getAttribute( 'media-type' ) ) {
 			// Written into the book file, not into a page of the website.
 			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet
 			$styles .= '<link rel="stylesheet" type="text/css" href="' . $escape( $entry->getAttribute( 'href' ) ) . '"/>';
 		}
-		if ( in_array( 'cover-image', preg_split( '/\s+/', $entry->getAttribute( 'properties' ) ), true ) ) {
-			$cover = '<p><img src="' . $escape( $entry->getAttribute( 'href' ) ) . '" alt="" style="max-width: 40%; max-height: 16em"/></p>';
-		}
 	}
-	$html = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<!DOCTYPE html>' . "\n"
-		. '<html xmlns="http://www.w3.org/1999/xhtml" lang="' . $escape( $language ) . '" xml:lang="' . $escape( $language ) . '"><head><title>' . $escape( $heading ) . '</title>' . $styles . '</head><body style="text-align: center">'
+	$html = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . ( $older ? '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">' : '<!DOCTYPE html>' ) . "\n"
+		. '<html xmlns="http://www.w3.org/1999/xhtml"' . ( $older ? '' : ' lang="' . $escape( $language ) . '"' ) . ' xml:lang="' . $escape( $language ) . '"><head><title>' . $escape( $heading ) . '</title>' . $styles . '</head><body style="text-align: center">'
 		. $cover . '<h1>' . $escape( $heading ) . '</h1><p>' . $escape( $notice ) . '</p><p style="margin-top: 2em; font-size: 1.6em; font-weight: bold">' . $escape( $code ) . '</p></body></html>' . "\n";
 	$xml  = $opf->saveXML();
 	if ( ! $xml || ! $zip->addFromString( $path, $xml ) || ! $zip->addFromString( $folder . $page . '.xhtml', $html ) ) {
@@ -308,18 +333,37 @@ function mark_epub( \ZipArchive $zip, string $heading, string $notice, string $c
 }
 
 /**
- * The element of a document that has this id.
+ * The direct children of an element with this name.
  *
- * @param \DOMDocument $document Document.
- * @param string       $id       Id.
+ * @param ?\DOMElement $parent_element Element, or null for none.
+ * @param string       $space          Namespace.
+ * @param string       $name           Local name.
+ * @return \DOMElement[]
  */
-function element_with_id( \DOMDocument $document, string $id ): ?\DOMElement {
-	foreach ( $document->getElementsByTagName( '*' ) as $element ) {
-		if ( $element->getAttribute( 'id' ) === $id ) {
-			return $element;
+function child_elements( ?\DOMElement $parent_element, string $space, string $name ): array {
+	$found = array();
+	// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM properties.
+	for ( $child = $parent_element?->firstChild; $child; $child = $child->nextSibling ) {
+		if ( $child instanceof \DOMElement && $space === $child->namespaceURI && $name === $child->localName ) {
+			$found[] = $child;
 		}
 	}
-	return null;
+	// phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	return $found;
+}
+
+/**
+ * All ids that a document uses.
+ *
+ * @param \DOMDocument $document Document.
+ * @return array<string, true> Ids as keys.
+ */
+function element_ids( \DOMDocument $document ): array {
+	$ids = array();
+	foreach ( $document->getElementsByTagName( '*' ) as $element ) {
+		$ids[ $element->getAttribute( 'id' ) ] = true;
+	}
+	return $ids;
 }
 
 /**

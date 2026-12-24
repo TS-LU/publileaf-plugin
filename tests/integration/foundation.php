@@ -42,6 +42,21 @@ foreach ( array(
 }
 check_foundation( 'de_DE' === determine_locale() && 'Meine Bücher' === __( 'My books', 'publileaf' ), 'site locale is restored after the switch' );
 
+// Regional and formal variants use the shipped translation of their language.
+foreach ( array( 'de_AT' => 'Buch wählen', 'de_DE_formal' => 'Buch wählen', 'fr_CA' => 'Choisir un livre', 'nl_NL' => null ) as $locale => $picker_label ) {
+	$force = static fn(): string => $locale;
+	add_filter( 'pre_determine_locale', $force );
+	unload_textdomain( 'publileaf', true );
+	$script_json = load_script_textdomain( 'publileaf-block-editor', 'publileaf', WP_PLUGIN_DIR . '/publileaf/languages' );
+	$script      = $script_json ? json_decode( $script_json, true, flags: JSON_THROW_ON_ERROR ) : array();
+	$library     = array( 'de' => 'Meine Bücher', 'fr' => 'Mes livres' )[ substr( $locale, 0, 2 ) ] ?? 'My books';
+	check_foundation( $library === __( 'My books', 'publileaf' )
+		&& $picker_label === ( $script['locale_data']['messages']['Choose book'][0] ?? null ), "$locale uses the nearest translation" );
+	remove_filter( 'pre_determine_locale', $force );
+	unload_textdomain( 'publileaf', true );
+}
+check_foundation( 'Meine Bücher' === __( 'My books', 'publileaf' ), 'the site language is back after the variants' );
+
 update_option( 'publileaf_interface_language', 'lb_LU' );
 $luxembourgish_script = json_decode(
 	load_script_textdomain( 'publileaf-block-editor', 'publileaf', WP_PLUGIN_DIR . '/publileaf/languages' ) ?: '{}',

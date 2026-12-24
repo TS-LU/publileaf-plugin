@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 defined( 'WP_CLI' ) && WP_CLI || exit;
 
 /**
- * Inspect a local EPUB 3 file and print its profile and metadata as JSON.
+ * Inspect a local EPUB file and print its profile and metadata as JSON.
  *
  * ## OPTIONS
  *

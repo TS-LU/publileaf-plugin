@@ -152,10 +152,73 @@ sample.no_text,No text,Ohne Text
 sample.plain,"The sample shows your text without your own design, such as fonts and colours. Whoever buys the book gets your file unchanged.","Die Leseprobe zeigt deinen Text ohne deine eigene Gestaltung, etwa Schriften und Farben. Wer das Buch kauft, bekommt deine Datei unverändert."
 sample.none_fits,"Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.","Der größte Teil deines Textes steht in Abschnitten, die länger sind, als eine Leseprobe sein darf. Teile dein Buch in kürzere Kapitel und lade es neu hoch."
 cover.add,"To add one, give the book a cover picture in your writing program, export it again and upload the new file one step back.","So bekommt es eines: Gib dem Buch in deinem Schreibprogramm ein Titelbild, exportiere es erneut und lade einen Schritt zurück die neue Datei hoch."
+upload.which_file,"Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too.","Nimm die Datei, die du auch an Leserinnen und Leser geben würdest. Word-Dateien gehen nicht direkt: Speichere das Buch vorher als EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“, auch Pages kann EPUB exportieren."
+error.epub_version,"PubliLeaf does not know the EPUB version of this file. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3.","PubliLeaf kennt die EPUB-Version dieser Datei nicht. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“ und lässt die Version 3.0. In Calibre wandelst du das Buch in EPUB um und stellst die EPUB-Version auf 3."
 upload.which_file,"Take the file you would also give to readers. Word files do not work as they are: save the book as EPUB 3 first. In LibreOffice choose File → Export As → Export as EPUB, and Pages can export EPUB too. In Calibre, set the EPUB version to 3.","Nimm die Datei, die du auch an Leserinnen und Leser geben würdest. Word-Dateien gehen nicht direkt: Speichere das Buch vorher als EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“, auch Pages kann EPUB exportieren. In Calibre stellst du die EPUB-Version auf 3."
 error.epub2,"This is an older EPUB 2 file, and PubliLeaf needs EPUB 3. In LibreOffice choose File → Export As → Export as EPUB and keep version 3.0. In Calibre, convert the book to EPUB and set the EPUB version to 3.","Das ist eine ältere EPUB-2-Datei, und PubliLeaf braucht EPUB 3. In LibreOffice wählst du „Datei → Exportieren als → Als EPUB exportieren“ und lässt die Version 3.0. In Calibre wandelst du das Buch in EPUB um und stellst die EPUB-Version auf 3."
-error.fixed_styles,"This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file.","Dieses Buch hat ein festes Layout mit einer Stildatei oder Schriften, die PubliLeaf noch nicht verwenden kann. Exportiere es als normales fließendes Buch oder lade die Seiten eines Bilderbuchs als CBZ-Datei hoch."
+error.fixed_styles,"This book has a fixed layout with a style file or fonts that PubliLeaf cannot use yet. Export it as a normal flowing book, or upload the pages of a picture book as a CBZ file.","Dieses Buch hat ein festes Layout mit einer Stildatei oder Schriften, die PubliLeaf noch nicht verwenden kann. Exportiere es als normales fließendes Buch oder lade die Seiten eines Bilderbuchs als CBZ-Datei hoch.
+"
 sample.keep_online,Keep the sample that is online,Veröffentlichte Leseprobe behalten
 details.isbn_hint,(if your book has one),(falls dein Buch eine hat)
 error.isbn,"This ISBN does not fit. Copy all 10 or 13 digits exactly as you got them, or leave the field empty.","Diese ISBN stimmt nicht. Übernimm alle 10 oder 13 Stellen genau so, wie du sie bekommen hast, oder lass das Feld leer."
 publish.isbn_removed,Your changes take the ISBN %s off the book page.,Mit deinen Änderungen verschwindet die ISBN %s von der Buchseite.
+reader_end.1,End of the reading sample,Ende der Leseprobe
+reader_end.2,Go to the book,Zum Buch
+reader_end.3,Choose another file,Andere Datei wählen
+reader_end.4,"The pages of a PDF keep their size and are hard to read on a phone. If you still have the manuscript of a text book, save it as EPUB 3 and upload that file instead.","Die Seiten einer PDF behalten ihre Größe und sind auf dem Handy schwer zu lesen. Hast du das Manuskript eines Textbuchs noch, dann speichere es als EPUB 3 und lade stattdessen diese Datei hoch."
+approval_mail.1,“%s” is waiting for your approval,„%s“ wartet auf deine Freigabe
+approval_mail.2,%1$s saved the book “%2$s” for approval.,%1$s hat das Buch „%2$s“ zur Freigabe gespeichert.
+approval_mail.3,Check it here:,Hier kannst du es prüfen:
+approval_mail.4,“%s” is approved,„%s“ ist freigegeben
+approval_mail.5,Your book “%s” was checked and is online:,Dein Buch „%s“ wurde geprüft und ist online:
+approval_mail.6,“%s” was sent back to you,„%s“ wurde an dich zurückgegeben
+approval_mail.7,"Your book “%s” was checked. Before it is approved, please change this:",Dein Buch „%s“ wurde geprüft. Ändere vor der Freigabe bitte noch das:
+approval_mail.8,"Open the book, change it and save it for approval again:","Öffne das Buch, ändere es und speichere es noch einmal zur Freigabe:"
+approval_mail.9,The book was sent back. Its author sees your reason.,"Das Buch wurde zurückgegeben. Die Person, der es gehört, sieht deine Begründung."
+approval_mail.10,"Write what should be changed, so that the author knows what to do.","Schreib, was geändert werden soll, damit klar ist, was zu tun ist."
+approval_mail.11,Your book was sent back. Please change this and save it for approval again:,Dein Buch wurde zurückgegeben. Ändere bitte das und speichere es noch einmal zur Freigabe:
+approval_mail.12,This book was sent back with this reason:,Dieses Buch wurde mit dieser Begründung zurückgegeben:
+approval_mail.13,Not ready yet? Send it back,Noch nicht fertig? Zurückgeben
+approval_mail.14,What should be changed?,Was soll geändert werden?
+approval_mail.15,The author gets your text by email and sees it with the book. Nothing is published.,"Die Person, der das Buch gehört, bekommt deinen Text per E-Mail und sieht ihn beim Buch. Veröffentlicht wird nichts."
+approval_mail.16,Send back,Zurückgeben
+approval_mail.17,Sent back to you: open the book to read why,"An dich zurückgegeben: Öffne das Buch, dort steht warum"
+approval_mail.18,"When a book is saved for approval, approved or sent back, this website sends an email with its title, the name of the account and, if it is sent back, the reason to the accounts concerned.","Wenn ein Buch zur Freigabe gespeichert, freigegeben oder zurückgegeben wird, schickt diese Website den beteiligten Konten eine E-Mail mit dem Titel, dem Namen des Kontos und bei einer Rückgabe der Begründung."
+upload_progress.1,"The file did not arrive. Check your internet connection and choose the file again. If this happens again, tell the person who manages this website.","Die Datei ist nicht angekommen. Prüfe deine Internetverbindung und wähle die Datei noch einmal aus. Passiert das wieder, sag der Person Bescheid, die diese Website verwaltet."
+upload_progress.2,"The file was not saved, because you signed in again or this page was open too long. Reload the page and choose the file again.","Die Datei wurde nicht gespeichert, weil du dich neu angemeldet hast oder diese Seite zu lange offen war. Lade die Seite neu und wähle die Datei noch einmal aus."
+upload_progress.3,Your file has arrived and is being checked. Please wait a moment.,Deine Datei ist angekommen und wird geprüft. Bitte warte einen Moment.
+upload_progress.4,Upload progress,Fortschritt beim Hochladen
+upload_progress.5,Cancel upload,Hochladen abbrechen
+sell.step.1,A discount set in WooCommerce applies now: %s,Gerade gilt ein in WooCommerce eingestellter Rabatt: %s
+sell.step.2,Do you want to sell the book?,Möchtest du das Buch verkaufen?
+sell.step.3,Download limits and copy mark,Download-Grenzen und Kennzeichnung
+sell.step.4,"Enter a price first. For a free book, enter 0.",Gib zuerst einen Preis ein. Für ein kostenloses Buch gib 0 ein.
+sell.step.5,"Enter the price with digits only, for example 12.50.","Gib den Preis nur mit Ziffern ein, zum Beispiel 12,50."
+sell.step.6,Open in WooCommerce,In WooCommerce öffnen
+sell.step.7,Please ask the person who manages this website to look at PubliLeaf → Setup.,"Bitte die Person, die diese Website betreut, unter „PubliLeaf → Einrichtung“ nachzusehen."
+sell.step.8,Price,Preis
+sell.step.9,Price in %s,Preis in %s
+sell.step.10,Put on sale,Zum Verkauf anbieten
+sell.step.11,"Save, not on sale yet","Speichern, noch nicht verkaufen"
+sell.step.12,Saved.,Gespeichert.
+sell.step.13,Sell,Verkaufen
+sell.step.14,"Tax is added to this price, as set in WooCommerce.","Zu diesem Preis kommt die Steuer hinzu, wie in WooCommerce eingestellt."
+sell.step.15,"Tax, picture, categories and taking the book off sale are in WooCommerce.","Steuer, Bild und Kategorien findest du in WooCommerce. Dort beendest du auch den Verkauf."
+sell.step.16,The book is on sale now. Its page shows the price and leads to the shop.,Das Buch steht jetzt zum Verkauf. Seine Seite zeigt den Preis und führt zum Shop.
+sell.step.17,The book is on sale.,Das Buch steht zum Verkauf.
+sell.step.18,"The price includes tax, as set in WooCommerce.","Der Preis enthält die Steuer, wie in WooCommerce eingestellt."
+sell.step.19,The shop is not ready for books yet.,Der Shop ist noch nicht für Bücher bereit.
+sell.step.20,"The shop still sells an earlier file of this book as “%s”. If you put the new file on sale, the book page leads there. Then take the earlier product off sale in WooCommerce. Whoever bought it keeps their file.","Der Shop verkauft noch eine frühere Datei dieses Buchs als „%s“. Bietest du die neue Datei zum Verkauf an, führt die Buchseite dorthin. Nimm danach das frühere Produkt in WooCommerce aus dem Verkauf. Wer es gekauft hat, behält seine Datei."
+sell.step.21,This book already sells through your shop product “%s”. There is nothing to do here.,Dieses Buch wird schon über dein Shopprodukt „%s“ verkauft. Hier ist nichts zu tun.
+sell.step.22,This step is optional. The book page stays online either way.,Dieser Schritt ist freiwillig. Die Buchseite bleibt in jedem Fall online.
+shop.help.1,%s book product is on sale.,%s Buchprodukte stehen zum Verkauf.
+shop.help.2,"Before you deactivate PubliLeaf, set book products to draft in WooCommerce. Without PubliLeaf, their downloads are no longer checked or marked.","Setze Buchprodukte in WooCommerce auf „Entwurf“, bevor du PubliLeaf deaktivierst. Ohne PubliLeaf werden ihre Downloads nicht mehr geprüft oder gekennzeichnet."
+shop.help.3,Open products,Produkte öffnen
+shop.help.4,How to get your book onto your device,So kommt dein Buch auf dein Gerät
+shop.help.5,"Download the file and keep a copy of it, because the shop may limit how often and how long you can download it.","Lade die Datei herunter und bewahre eine Kopie auf. Der Shop kann begrenzen, wie oft und wie lange du sie herunterladen kannst."
+shop.help.6,"On a phone, tablet or computer, open the file with a reading app such as Apple Books. For a tolino or Kobo, connect the e-reader by cable and copy the file onto it. For a Kindle, use Amazon’s “Send to Kindle”.","Öffne die Datei auf Handy, Tablet oder Computer mit einer Lese-App, zum Beispiel Apple Bücher. Einen tolino oder Kobo verbindest du per Kabel und kopierst die Datei darauf. Für einen Kindle nutze „Send to Kindle“ von Amazon."
+shop.help.7,"Open the comic with a comic reading app on a phone, tablet or computer. Some e-readers also take the file by cable.","Öffne den Comic mit einer Comic-App auf Handy, Tablet oder Computer. Manche E-Reader nehmen die Datei auch per Kabel an."
+shop.help.8,"Opens on any computer, tablet or phone. The pages keep their size, so a large screen is best.","Lässt sich auf jedem Computer, Tablet oder Handy öffnen. Die Seiten behalten ihre Größe, deshalb liest es sich auf einem großen Bildschirm am besten."
+sell.refused.1,The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below.,Der Verkauf dieses Buchs wurde inzwischen geändert. Es wurde nichts gespeichert. Prüfe unten die aktuellen Angaben.
+sell.refused.2,This book already sells through another product of your shop. Nothing was changed.,Dieses Buch wird schon über ein anderes Produkt deines Shops verkauft. Es wurde nichts geändert.
+approval_kept.1,"This book is no longer waiting for approval, so your text was not sent. You can copy it here:","Dieses Buch wartet nicht mehr auf Freigabe, deshalb wurde dein Text nicht verschickt. Hier kannst du ihn kopieren:"

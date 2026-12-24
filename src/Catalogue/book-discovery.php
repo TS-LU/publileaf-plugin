@@ -31,11 +31,13 @@ function cover_file_query_vars( array $vars ): array {
 }
 
 /**
- * The approved cover at a front-end address. Crawlers may not fetch wp-admin addresses.
+ * The approved cover at a front-end address. Crawlers may not fetch wp-admin addresses, and some
+ * websites close wp-admin for visitors.
  *
  * @param int $book_id Book ID.
+ * @param int $width   One of the smaller widths, or 0 for the cover as approved.
  */
-function cover_file_url( int $book_id ): string {
+function cover_file_url( int $book_id, int $width = 0 ): string {
 	$cover = public_cover( $book_id );
 	if ( ! $cover ) {
 		return '';
@@ -44,7 +46,7 @@ function cover_file_url( int $book_id ): string {
 		array(
 			COVER_FILE_VAR => $book_id,
 			'v'            => substr( $cover['revision'] ?? $cover['digest'], 0, 12 ),
-		),
+		) + ( $width ? array( 'size' => $width ) : array() ),
 		home_url( '/' )
 	);
 }
@@ -58,15 +60,8 @@ function serve_cover_file( \WP $request ): void {
 	if ( ! isset( $request->query_vars[ COVER_FILE_VAR ] ) ) {
 		return;
 	}
-	$id    = filter_var( $request->query_vars[ COVER_FILE_VAR ], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
-	$cover = is_int( $id ) ? public_cover( $id ) : null;
-	$image = $cover ? read_cover( $cover ) : '';
-	if ( '' === $image ) {
-		nocache_headers();
-		status_header( 404 );
-		exit;
-	}
-	respond_with_cover( $image );
+	keep_out_of_page_cache();
+	send_public_cover( filter_var( $request->query_vars[ COVER_FILE_VAR ], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) ) );
 }
 
 /**

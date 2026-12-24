@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Publish a finished book file with a book page, a cover and a protected reading s
 
 == Description ==
 
-PubliLeaf is for independent creators who have a finished book file (EPUB 3, CBZ or PDF) and want to show it on their own WordPress site.
+PubliLeaf is for independent creators who have a finished book file (EPUB, CBZ or PDF) and want to show it on their own WordPress site.
 
 * A publishing assistant in four steps: file, details, sample, publish.
 * Separate approval of the book page, the cover and the reading sample.
@@ -20,8 +20,9 @@ PubliLeaf is for independent creators who have a finished book file (EPUB 3, CBZ
 * Book, catalogue and sample blocks and shortcodes, with search and filters.
 * Optional sales through WooCommerce, with download limits and, if you choose, a mark of the order in every sold EPUB and comic.
 * Import of products you already sell as books.
+* Emails when a book waits for approval, is online or is sent back with a reason.
 
-Not every EPUB is accepted: EPUB 2, scripts, forms, audio, video, formulas, encrypted files and anything loaded from outside the book are rejected. Reflowable books may bring their own styles, unobfuscated fonts, web links and an SVG cover.
+EPUB 3 is accepted, and EPUB 2 for text books. Not every file passes: scripts, forms, audio, video, formulas, encrypted files and anything loaded from outside the book are rejected. Reflowable books may bring their own styles, unobfuscated fonts, web links and an SVG cover.
 
 A sample mark, an order mark and a download limit discourage copying. None of them is DRM, and none can prevent copying.
 
@@ -73,6 +74,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.2.0 =
+Back up first. Afterwards PubliLeaf sends emails about approval. Covers and samples have new addresses; the earlier ones keep working.
+
 = 1.1.0 =
 Recommended update, back up first. Book files are checked more strictly, also the ZIP data of comics.
 
@@ -80,6 +84,18 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.2.0 =
+
+* A fifth, optional step in the assistant puts a book on sale. Only people who manage the shop see it.
+* Text books in the EPUB 2 format are accepted.
+* The upload shows its progress and can be cancelled.
+* Emails when a book waits for approval, when it is online and when it is sent back with a reason.
+* Buyers read how to get their book onto a phone, computer or e-reader.
+* The end of a reading sample leads to the book page.
+* Covers and samples no longer need wp-admin, load less and are kept by the browser.
+* Regional and formal languages use the nearest translation.
+* A hint on the plugins screen when books are still on sale.
 
 = 1.1.0 =
 

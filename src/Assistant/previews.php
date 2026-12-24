@@ -12,6 +12,7 @@ namespace PubliLeaf\Assistant;
 
 use PubliLeaf\Catalogue;
 use PubliLeaf\Import;
+use PubliLeaf\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -62,7 +63,7 @@ function serve_page_preview(): never {
 			throw new Import\Epub_Error( 'invalid_selection' );
 		}
 		$source = Import\edition_directory( $book_id ) . '/' . $digest . '.epub';
-		if ( is_link( $source ) || ! is_file( $source ) || hash_file( 'sha256', $source ) !== $digest ) {
+		if ( is_link( $source ) || ! is_file( $source ) || ! Storage\has_checksum( $source, $digest, true ) ) {
 			throw new Import\Epub_Error( 'storage_unavailable' );
 		}
 		if ( $single ) {

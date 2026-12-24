@@ -1,6 +1,6 @@
 <?php
 /**
- * Inspect EPUB 3 metadata and two deliberately narrow content profiles.
+ * Inspect the metadata of EPUB 3 and EPUB 2 files and two deliberately narrow content profiles.
  *
  * Styling of reflowable books is accepted and then discarded, apart from simple classes that
  * stand for italics or bold in text samples: it is never copied,
@@ -57,6 +57,7 @@ final class Epub_Inspector {
 	private static int $references = 0;
 
 	private const OCF             = 'urn:oasis:names:tc:opendocument:xmlns:container';
+	private const NCX             = 'http://www.daisy.org/z3986/2005/ncx/';
 	private const OPF             = 'http://www.idpf.org/2007/opf';
 	private const DC              = 'http://purl.org/dc/elements/1.1/';
 	private const XHTML           = 'http://www.w3.org/1999/xhtml';
@@ -235,18 +236,30 @@ final class Epub_Inspector {
 
 		$path = Book_Archive::resolve( 'mimetype', $roots[0]->getAttribute( 'full-path' ) );
 		$opf  = self::root( $archive->xml( $path ), self::OPF, 'package' );
-		if ( '3.0' !== $opf->getAttribute( 'version' ) ) {
+		if ( ! in_array( $opf->getAttribute( 'version' ), array( '3.0', '2.0' ), true ) ) {
 			throw new Epub_Error( 'unsupported_version' );
 		}
+		// The older version differs in its contents list and in how it names the cover. Everything
+		// else about it is checked by the same rules.
+		$older = '2.0' === $opf->getAttribute( 'version' );
 
-		$metadata             = self::one( $opf, self::OPF, 'metadata' );
-		$layout               = self::layout( $metadata );
+		$metadata = self::one( $opf, self::OPF, 'metadata' );
+		$layout   = self::layout( $metadata );
+		if ( $older && 'reflowable' !== $layout ) {
+			throw new Epub_Error( 'unsupported_layout' );
+		}
 		self::$style_bytes    = 0;
 		self::$template_bytes = 0;
 		self::$checked_styles = array();
 		self::$references     = 0;
-		$manifest             = self::manifest( $archive, $path, self::one( $opf, self::OPF, 'manifest' ), 'reflowable' === $layout );
-		$files                = array_column( $manifest, null, 'path' );
+		$manifest             = self::manifest( $archive, $path, self::one( $opf, self::OPF, 'manifest' ), 'reflowable' === $layout, $older );
+		if ( $older ) {
+			$manifest = self::with_older_cover( $manifest, $metadata );
+		}
+		$files = array_column( $manifest, null, 'path' );
+		if ( $older ) {
+			self::check_guide( $opf, $path );
+		}
 		foreach ( self::nodes( $opf->ownerDocument ) as $node ) {
 			// It would move every reference of the package somewhere else.
 			if ( $node instanceof \DOMElement && $node->hasAttributeNS( 'http://www.w3.org/XML/1998/namespace', 'base' ) ) {
@@ -254,9 +267,23 @@ final class Epub_Inspector {
 			}
 		}
 		// The contents list of older readers and other files about the book are not otherwise read.
-		$unread = preg_grep( '~\AMETA-INF/.*\.xml\z~i', $archive->file_names() );
+		$unread   = preg_grep( '~\AMETA-INF/.*\.xml\z~i', $archive->file_names() );
+		$contents = array();
 		foreach ( $manifest as $resource ) {
-			if ( 'application/x-dtbncx+xml' === $resource['type'] ) {
+			if ( 'application/x-dtbncx+xml' !== $resource['type'] ) {
+				continue;
+			}
+			if ( $older ) {
+				// Readers of an EPUB 2 file follow it, so its links obey the rules for links in a page.
+				Book_Archive::check_time();
+				$list = $archive->xml( $resource['path'] );
+				self::check_contents( $list, $resource['path'], $files );
+				if ( $positions || $measure ) {
+					$contents += ncx_titles( $list, $resource['path'] );
+				}
+				// Only the names are kept: a parsed file takes many times its size.
+				unset( $list );
+			} else {
 				$unread[] = $resource['path'];
 			}
 		}
@@ -378,6 +405,7 @@ final class Epub_Inspector {
 					$toc                         = toc_titles( $parsed[ $resource['path'] ], $resource['path'] );
 				}
 			}
+			$toc += $contents;
 		}
 		foreach ( $manifest as $id => $resource ) {
 			if ( 'application/xhtml+xml' !== $resource['type'] ) {
@@ -547,7 +575,7 @@ final class Epub_Inspector {
 		return trim( preg_replace( '/\s+/u', ' ', $text ) );
 	}
 
-	private static function manifest( Book_Archive $archive, string $path, \DOMElement $node, bool $reflowable ): array {
+	private static function manifest( Book_Archive $archive, string $path, \DOMElement $node, bool $reflowable, bool $older ): array {
 		$types     = $reflowable ? array( ...self::TYPES, 'image/gif', ...self::STYLE_TYPES, ...self::FONT_TYPES ) : self::TYPES;
 		$refused   = $reflowable ? array( 'scripted', 'remote-resources', 'mathml' ) : array( 'scripted', 'remote-resources', 'svg', 'mathml' );
 		$resources = array();
@@ -587,11 +615,87 @@ final class Epub_Inspector {
 			);
 			$paths[ $target ] = true;
 		}
-		if ( 1 !== $navs ) {
+		// An EPUB 2 file has its contents list in a file of its own kind.
+		if ( 1 !== $navs && ! ( $older && in_array( 'application/x-dtbncx+xml', array_column( $resources, 'type' ), true ) ) ) {
 			throw new Epub_Error( 'invalid_navigation' );
 		}
 
 		return $resources;
+	}
+
+	/**
+	 * Marks the cover that an EPUB 2 file names in its metadata, as EPUB 3 does in the manifest.
+	 * A name that leads to no picture is left alone: the book then has no cover.
+	 *
+	 * @param array       $manifest Resources of the book, by id.
+	 * @param \DOMElement $metadata Metadata of the package.
+	 */
+	private static function with_older_cover( array $manifest, \DOMElement $metadata ): array {
+		if ( array_filter( $manifest, static fn( array $item ): bool => in_array( 'cover-image', $item['properties'], true ) ) ) {
+			return $manifest;
+		}
+		foreach ( self::children( $metadata, self::OPF, 'meta' ) as $meta ) {
+			$id = $meta->getAttribute( 'content' );
+			if ( 'cover' === $meta->getAttribute( 'name' ) && in_array( $manifest[ $id ]['type'] ?? '', self::IMAGES, true ) ) {
+				$manifest[ $id ]['properties'][] = 'cover-image';
+				break;
+			}
+		}
+		return $manifest;
+	}
+
+	/**
+	 * Checks the contents list of an EPUB 2 file: it leads to pages of the book and nowhere else.
+	 *
+	 * @param \DOMDocument $document Contents list.
+	 * @param string       $path     Its book path.
+	 * @param array        $files    Resources of the book, by path.
+	 * @throws Epub_Error When it is no contents list or leads elsewhere.
+	 */
+	private static function check_contents( \DOMDocument $document, string $path, array $files ): void {
+		self::root( $document, self::NCX, 'ncx' );
+		foreach ( self::nodes( $document ) as $node ) {
+			Book_Archive::check_time();
+			// Neither styles nor markup of another kind belongs in it.
+			if ( ( $node instanceof \DOMProcessingInstruction && 'xml-stylesheet' === $node->target )
+				|| ( $node instanceof \DOMElement && self::NCX !== $node->namespaceURI ) ) {
+				throw new Epub_Error( 'unsupported_markup' );
+			}
+			if ( ! $node instanceof \DOMElement ) {
+				continue;
+			}
+			$content = 'content' === $node->localName;
+			foreach ( $node->attributes as $attribute ) {
+				$name = strtolower( $attribute->localName );
+				if ( 'style' === $name || str_starts_with( $name, 'on' ) ) {
+					throw new Epub_Error( 'unsupported_markup' );
+				}
+				if ( $content && 'src' === $attribute->nodeName ) {
+					self::validate_page_reference( $path, 'a', 'href', $attribute->value, $files, false, false );
+				} elseif ( in_array( $name, array( 'src', 'href', 'base' ), true ) ) {
+					// Pictures and sound in a contents list, or another place to start from.
+					throw new Epub_Error( 'unsupported_reference' );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Checks the list of important pages that an EPUB 2 package can hold: no address outside the book.
+	 *
+	 * @param \DOMElement $opf  Package.
+	 * @param string      $path Its book path.
+	 * @throws Epub_Error When an entry leads out of the book.
+	 */
+	private static function check_guide( \DOMElement $opf, string $path ): void {
+		foreach ( array( 'reference', 'site' ) as $name ) {
+			foreach ( $opf->getElementsByTagNameNS( self::OPF, $name ) as $entry ) {
+				$target = explode( '#', $entry->getAttribute( 'href' ), 2 )[0];
+				if ( '' !== $target ) {
+					Book_Archive::resolve( $path, $target );
+				}
+			}
+		}
 	}
 
 	private static function layout( \DOMElement $metadata ): string {

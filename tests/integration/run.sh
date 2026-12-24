@@ -87,6 +87,7 @@ fi
 php -d log_errors=1 -d error_log= -S "127.0.0.1:$port" -t "$site" >"$work/http.log" 2>&1 &
 server_pid=$!
 wp_site --user=reader_one eval-file "$repo_dir/tests/integration/kept-files.php"
+wp_site eval-file "$repo_dir/tests/integration/file-checksum.php"
 if ! curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "$origin/wp-login.php" > /dev/null 2>"$work/start-error"; then
     cat "$work/start-error" "$work/http.log" >&2
     exit 1
@@ -108,6 +109,13 @@ assert_status() {
         printf 'Expected HTTP %s, received %s for %s\n' "$expected" "$actual" "${*: -1}" >&2
         exit 1
     fi
+}
+
+# The picture a browser kept is confirmed, without sending it again. curl leaves an old file alone when nothing comes.
+assert_unchanged() {
+    : >"$work/body"
+    assert_status 304 -H "If-None-Match: $1" "$2"
+    test ! -s "$work/body"
 }
 
 assert_absent() {
@@ -365,11 +373,16 @@ if grep -q 'SAMPLE_SECTION_06' "$work/body"; then
     exit 1
 fi
 
-sample_url="$save?action=publileaf_read_sample&book_id=$draft"
+sample_url="$origin/?publileaf_sample=$draft"
+# The address of earlier versions, which pages elsewhere may still name.
+old_sample_url="$save?action=publileaf_read_sample&book_id=$draft"
 inline_sample_url="$sample_url&view=inline"
 assert_status 404 "$sample_url"
 grep -q 'Diese Leseprobe ist nicht verfügbar.' "$work/body"
 assert_status 404 "$inline_sample_url"
+assert_status 404 "$old_sample_url"
+assert_status 404 "$origin/?publileaf_sample=invalid"
+assert_status 404 "$origin/?publileaf_sample[]=$draft"
 assert_status 403 -b "$work/creator.cookies" \
     --data-urlencode 'action=publileaf_publish_sample' --data-urlencode "book_id=$draft" "$save"
 
@@ -404,6 +417,11 @@ assert_absent 'SAMPLE_SECTION_06'
 # F5: every section of a text sample is visibly marked.
 test "$(grep -c 'class="publileaf-mark">Leseprobe<' "$work/body")" = 2
 curl -fsSI "$sample_url" | grep -qi 'cache-control:.*no-store'
+assert_absent 'wp-admin'
+cp "$work/body" "$work/new-address.html"
+assert_status 200 "$old_sample_url"
+cmp "$work/new-address.html" "$work/body"
+assert_status 200 "$sample_url"
 grep -qi "content-security-policy:.*frame-ancestors 'none'" "$work/headers"
 grep -qi "content-security-policy:.*script-src 'self'" "$work/headers"
 grep -q 'id="publileaf-settings"[^>]*data-kind="text"[^>]*hidden' "$work/body"
@@ -412,6 +430,8 @@ grep -q 'id="publileaf-section-1"' "$work/body"
 # Without a public listing there is no book page to name or link.
 grep -q '<title>Leseprobe</title>' "$work/body"
 assert_absent 'Zurück zum Buch'
+grep -q 'Ende der Leseprobe' "$work/body"
+assert_absent 'id="publileaf-to-book"'
 reader_script=$(sed -n 's/.*<script[^>]* src="\([^"]*reader\.js[^"]*\)".*/\1/p' "$work/body")
 test -n "$reader_script"
 assert_status 200 "$reader_script"
@@ -445,7 +465,7 @@ assert_status 404 "$sample_url&image=1"
 sample_page_id=$(wp_site post create --post_title='Synthetic sample link' --post_status=publish \
     --post_content="[publileaf_sample id=\"$draft\"]" --porcelain)
 assert_status 200 "$origin/?p=$sample_page_id"
-grep -q 'action=publileaf_read_sample' "$work/body"
+grep -q '/?publileaf_sample=' "$work/body"
 assert_absent 'SAMPLE_SECTION_'
 assert_absent 'publileaf-sample-frame'
 inline_sample_page_id=$(wp_site post create --post_title='Synthetic inline sample' --post_status=publish \
@@ -501,7 +521,7 @@ test "$(grep -c '<h1' "$work/body")" = 1
 grep -q 'publileaf-view-detail' "$work/body"
 grep -q "rel=\"canonical\" href=\"$origin/?publileaf_book_page=$draft\"" "$work/body"
 grep -q 'Öffentlicher Kurztext' "$work/body"
-grep -q 'action=publileaf_read_sample' "$work/body"
+grep -q '/?publileaf_sample=' "$work/body"
 grep -qi '^Cache-Control:.*no-store' "$work/headers"
 # The page has the theme's title style, and the sample can open over it.
 grep -q '<h1 class="wp-block-post-title" dir="auto">Freigegebener Testtitel</h1>' "$work/body"
@@ -522,8 +542,11 @@ grep -qi "content-security-policy:.*script-src 'self'; frame-ancestors 'self'" "
 grep -qi '^X-Frame-Options: SAMEORIGIN' "$work/headers"
 grep -q 'id="publileaf-settings"' "$work/body"
 assert_absent 'Zurück zum Buch'
+# After the last page the reader leads to the book.
+grep -q "id=\"publileaf-to-book\" href=\"$origin/?publileaf_book_page=$draft\">Zum Buch</a>" "$work/body"
 assert_status 200 "$inline_sample_url"
 assert_absent 'Zurück zum Buch'
+assert_absent 'publileaf-end'
 grep -q '<p><strong>Leseprobe</strong></p>' "$work/body"
 for hidden in "$other" 999999 invalid; do
     assert_status 404 "$origin/?publileaf_book_page=$hidden"
@@ -755,12 +778,12 @@ for public_page in "$catalogue_url" "$card_url"; do
     grep -q 'Freigegebener Testtitel' "$work/body"
     grep -q 'Fiktive Autorin' "$work/body"
     grep -q 'Öffentlicher Kurztext' "$work/body"
-    grep -q 'action=publileaf_read_sample' "$work/body"
+    grep -q '/?publileaf_sample=' "$work/body"
     assert_absent 'Fictional revised title'
     assert_absent 'Fictional second book'
     assert_absent 'Über den Beispielgarten'
     assert_absent 'SAMPLE_SECTION_'
-    assert_absent 'action=publileaf_cover_image'
+    assert_absent 'publileaf_cover_file='
     curl -fsSI "$public_page" | grep -qi 'cache-control:.*no-store'
 done
 styled_page_id=$(wp_site post create --post_title='Synthetic appearance options' --post_status=publish \
@@ -784,7 +807,7 @@ test "$(grep -c 'id=.publileaf-appearance-css' "$work/body")" = 1
 assert_absent 'forged-view'
 assert_absent 'forged-style'
 assert_absent 'Öffentlicher Kurztext'
-assert_absent 'action=publileaf_read_sample'
+assert_absent 'publileaf_sample='
 curl -fsSI "$styled_page" | grep -qi 'cache-control:.*no-store'
 
 cover_blocks="<!-- wp:publileaf/book {\"bookId\":$draft,\"view\":\"detail\",\"preset\":\"classic\",\"showDescription\":false} /-->
@@ -801,7 +824,7 @@ assert_absent '<h3 dir="auto">'
 grep -q 'publileaf-view-detail publileaf-style-classic' "$work/body"
 grep -q 'publileaf-view-list' "$work/body"
 grep -q 'publileaf-view-card publileaf-style-modern' "$work/body"
-test "$(grep -c 'action=publileaf_read_sample' "$work/body")" = 3
+test "$(grep -c '/?publileaf_sample=' "$work/body")" = 3
 assert_absent 'Öffentlicher Kurztext'
 assert_absent 'Fictional second book'
 assert_absent 'SAMPLE_SECTION_'
@@ -1013,6 +1036,15 @@ page_rev=$(grep -o 'image=1&#038;rev=[a-f0-9]*' "$work/body" | head -1 | sed 's/
 test "${#page_rev}" = 12
 assert_status 200 "$sample_url&image=1&rev=$page_rev"
 cmp "$work/first-page.jpg" "$work/body"
+page_tag=$(sed -n 's/^ETag: \("[^"]*"\).*/\1/Ip' "$work/headers")
+test "${#page_tag}" = 34
+grep -qi '^Cache-Control: private, no-cache' "$work/headers"
+grep -qi '^X-Robots-Tag: noindex' "$work/headers"
+# An unchanged page is confirmed without sending it again, also at the address of earlier versions.
+assert_unchanged "$page_tag" "$sample_url&image=1&rev=$page_rev"
+assert_unchanged "W/$page_tag" "$old_sample_url&image=1&rev=$page_rev"
+assert_status 200 -H 'If-None-Match: "0000"' "$sample_url&image=1&rev=$page_rev"
+cmp "$work/first-page.jpg" "$work/body"
 # A new approval removes the page files of earlier ones.
 stale="$private/site-1-book-$draft/$(printf '0%.0s' $(seq 64)).sample-9.jpg"
 touch "$stale"
@@ -1031,10 +1063,14 @@ grep -q 'image=1&#038;rev=[a-f0-9]\{12\}' "$work/body"
 sample_action withdraw
 assert_status 404 "$sample_url"
 assert_status 404 "$sample_url&image=1"
+# A browser that kept the page asks, and learns that it is gone.
+assert_status 404 -H "If-None-Match: $page_tag" "$sample_url&image=1"
+assert_status 404 "$old_sample_url&image=1"
+assert_status 404 "$old_sample_url"
 test -z "$(find "$private" -name '*.sample-*.jpg')"
 assert_status 404 "$inline_sample_url"
 assert_status 200 "$origin/?p=$sample_page_id"
-assert_absent 'action=publileaf_read_sample'
+assert_absent 'publileaf_sample='
 assert_status 200 "$inline_sample_page"
 assert_absent 'publileaf-sample-frame'
 assert_status 200 "$origin/?p=$inline_block_page_id"
@@ -1048,7 +1084,9 @@ done
 assert_status 302 "$draft_url"
 echo 'PASS private EPUB uploads, idempotency, text and comic samples, and preserved originals'
 
-cover_url="$save?action=publileaf_cover_image&book_id=$draft"
+cover_url="$origin/?publileaf_cover_file=$draft"
+old_cover_url="$save?action=publileaf_cover_image&book_id=$draft"
+assert_status 404 "$old_cover_url"
 assert_status 404 "$cover_url"
 assert_status 403 -b "$work/creator.cookies" \
     --data-urlencode 'action=publileaf_save_cover' --data-urlencode "book_id=$draft" "$save"
@@ -1077,14 +1115,48 @@ cover_action approve
 assert_status 200 "$cover_url"
 cmp "$work/private-preview.jpg" "$work/body"
 cp "$work/body" "$work/approved-cover.jpg"
-assert_status 200 "$origin/?publileaf_cover_file=$draft"
+assert_status 200 "$old_cover_url"
 cmp "$work/approved-cover.jpg" "$work/body"
 grep -qi '^Content-Type: image/jpeg' "$work/headers"
 php -r '
 $size = getimagesize($argv[1]);
 if (!$size || "image/jpeg" !== $size["mime"] || 48 !== $size[0] || 72 !== $size[1]) { exit(1); }
 ' "$work/approved-cover.jpg"
-curl -fsSI "$cover_url" | grep -qi 'cache-control:.*no-store'
+for address in "$cover_url" "$old_cover_url"; do
+    assert_status 200 "$address"
+    grep -qi '^Cache-Control: private, no-cache' "$work/headers"
+    if grep -qi '^Expires:\|no-store' "$work/headers"; then
+        echo 'The cover may not be kept by the browser.' >&2
+        exit 1
+    fi
+    cover_tag=$(sed -n 's/^ETag: \("[^"]*"\).*/\1/Ip' "$work/headers")
+    test "${#cover_tag}" = 34
+    assert_unchanged "$cover_tag" "$address"
+done
+# Smaller copies for lists and phones: a cover of the usual size takes the place of the tiny fixture for a moment.
+wp_site eval '
+$cover = PubliLeaf\Catalogue\public_cover( '"$draft"' );
+$image = imagecreatetruecolor( 640, 960 );
+imagefill( $image, 0, 0, 0x336699 );
+imagejpeg( $image, $cover["file"] );
+update_post_meta( '"$draft"', PubliLeaf\Catalogue\PUBLIC_COVER_META, array( "width" => 640, "height" => 960 ) + get_post_meta( '"$draft"', PubliLeaf\Catalogue\PUBLIC_COVER_META, true ) );
+'
+for request in 240:240x360 480:480x720 640:640x960 7:640x960 invalid:640x960; do
+    # The second answer comes from the kept file.
+    for _ in 1 2; do
+        assert_status 200 "$cover_url&size=${request%:*}"
+        test "$(php -r '$size = getimagesize( $argv[1] ); echo $size[0], "x", $size[1];' "$work/body")" = "${request#*:}"
+    done
+done
+test "$(find "$private" -name '*.cover-*.jpg' -perm 600 | wc -l)" = 2
+test "$(wp_site eval 'echo preg_match_all( "/publileaf_cover_file=\d+&#038;v=[a-f0-9]{12}(&#038;size=(240|480))? (240|480|640)w/", PubliLeaf\Catalogue\cover_markup( '"$draft"' ) );')" = 3
+cover_action withdraw
+assert_status 404 "$cover_url&size=240"
+test -z "$(find "$private" -name '*.cover-*.jpg')"
+cover_action approve
+assert_status 200 "$cover_url&size=240"
+cmp "$work/approved-cover.jpg" "$work/body"
+echo 'PASS smaller covers: made once, only in two sizes, gone with the approval'
 cover_page_id=$(wp_site post create --post_title='Synthetic cover display' --post_status=publish \
     --post_content="[publileaf_cover id=\"$draft\"]" --porcelain)
 assert_status 200 "$origin/?p=$cover_page_id"
@@ -1096,7 +1168,7 @@ fi
 
 assert_status 200 "$catalogue_url"
 grep -q 'alt="Synthetisches Testcover"' "$work/body"
-assert_absent 'action=publileaf_read_sample'
+assert_absent 'publileaf_sample='
 
 sample_action approve
 assert_status 200 "$sample_url"
@@ -1168,7 +1240,7 @@ if grep -q 'Synthetisches Testcover' "$work/body"; then
 fi
 assert_status 200 "$catalogue_url"
 grep -q 'Freigegebener Testtitel' "$work/body"
-assert_absent 'action=publileaf_cover_image'
+assert_absent 'publileaf_cover_file='
 listing_action withdraw
 assert_status 200 "$catalogue_url"
 assert_absent 'Freigegebener Testtitel'
@@ -1519,7 +1591,7 @@ test "$(grep -c '<article class="publileaf-book ' "$work/body")" = 1
 grep -q 'Katalog-Testeintrag 1<' "$work/body"
 assert_status 200 "$block_url"
 assert_absent 'Freigegebener Testtitel'
-assert_absent 'action=publileaf_read_sample'
+assert_absent 'publileaf_sample='
 echo 'PASS explicit catalogue metadata, separate assets, withdrawal and catalogue pagination'
 
 # The website shows a folder inside it, but not the private one.
