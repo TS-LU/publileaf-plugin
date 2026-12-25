@@ -301,8 +301,9 @@ function classic_box( string $name, string $label, array $shown = array() ): voi
 function validate_classic_consent( array $data, \WP_Error $errors ): void {
 	if ( cart_needs_consent() && ( empty( $_POST[ CONSENT_OPTION ] ) || ! consent_seen() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$errors->add( CONSENT_OPTION, consent_error() );
-		// The page prints the box again, with the wording for the cart as it is now.
-		WC()->session->set( 'refresh_totals', true );
+		// The box is printed again. After a change of the cart the whole page is loaded again, because
+		// the box and the note of a preorder are not part of the payment section.
+		WC()->session->set( consent_seen() ? 'refresh_totals' : 'reload_checkout', true );
 	}
 }
 

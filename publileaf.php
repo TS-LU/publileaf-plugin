@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.6.1
+ * Version: 1.6.2
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';

@@ -341,6 +341,7 @@ JSON
             --data-urlencode 'billing_postcode=1234' --data-urlencode 'billing_country=LU' \
             --data-urlencode 'billing_email=synthetic-classic@example.invalid' --data-urlencode 'billing_phone=+352621123456' \
             --data-urlencode 'payment_method=cheque' --data-urlencode 'terms=1' --data-urlencode 'terms-field=1' \
+            --data-urlencode 'publileaf_digital_consent_shown=alone' \
             "$origin/?wc-ajax=checkout" -o "$scratch/classic-order.json"
         test "$(json_value "$scratch/classic-order.json" result)" = failure
         grep -q 'name="publileaf_digital_consent_shown" value="alone"' "$scratch/classic-form"

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.2 (2026-12-26)
+
+Everything merged since 1.6.1.
+
+### Fixed
+
+- In the classic checkout, the whole page is loaded again when the cart changed in another tab and a box is missing or shows an older text. Before, the box and the note for a preorder appeared only after reloading by hand. The message and the billing details stay; ticks and order notes have to be entered again.
+- When the shop switched off the PubliLeaf email about a release, WooCommerce’s email about the completed order goes out. Before, the buyer got no email at all.
+
+### Project
+
+- The deployment of 1.6.0 is recorded.
+
 ## 1.6.1 (2026-12-25)
 
 Everything merged since 1.6.0.

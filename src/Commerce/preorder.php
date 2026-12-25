@@ -22,6 +22,7 @@ const PREORDER_META  = '_publileaf_preorder';
 const PREORDER_FIELD = 'publileaf/preorder-terms';
 // The same box in the classic checkout.
 const PREORDER_INPUT = 'publileaf_preorder_terms';
+const PREORDER_SHOWN = 'publileaf_preorder_terms_shown';
 // On the order: the text the buyer agreed to and when.
 const PREORDER_TERMS_META = '_publileaf_preorder_terms';
 // On the order line: the day that was promised with the order.
@@ -519,7 +520,8 @@ function register_preorder_field(): void {
  */
 function classic_preorder_field(): void {
 	if ( cart_preorders() ) {
-		classic_box( PREORDER_INPUT, preorder_settings()['terms'] );
+		// The second field says that the page printed this box.
+		classic_box( PREORDER_INPUT, preorder_settings()['terms'], array( PREORDER_SHOWN => '1' ) );
 	}
 }
 
@@ -534,6 +536,10 @@ function validate_classic_preorder( array $data, \WP_Error $errors ): void {
 		$errors->add( PREORDER_INPUT, preorder_changed_error() );
 	} elseif ( cart_preorders() && empty( $_POST[ PREORDER_INPUT ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$errors->add( PREORDER_INPUT, preorder_error() );
+		// A preorder added in another tab has no box on this page yet. Only loading the whole page prints it.
+		if ( empty( $_POST[ PREORDER_SHOWN ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			WC()->session->set( 'reload_checkout', true );
+		}
 	}
 }
 

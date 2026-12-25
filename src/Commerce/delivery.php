@@ -781,8 +781,9 @@ function deliver_order( int $order_id ): array {
 		wp_cache_delete( 'order-needs-processing-' . $order_id, 'orders' );
 		if ( ! $order->needs_processing() ) {
 			// Read by one_mail_for_delivery(), also when the shop sends its emails later. Without a
-			// delivery email of PubliLeaf, for example after a refund, WooCommerce's own goes out.
-			if ( '' !== (string) $order->get_meta( RELEASE_MAIL_META ) ) {
+			// delivery email of PubliLeaf, for example after a refund or when the shop switched it
+			// off, WooCommerce's own goes out.
+			if ( '' !== (string) $order->get_meta( RELEASE_MAIL_META ) && release_email_on() ) {
 				$order->update_meta_data( COMPLETED_META, (string) time() );
 			}
 			$order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
@@ -853,6 +854,14 @@ function deliver_line( \WC_Order $order, \WC_Order_Item_Product $item ): void {
 }
 
 /**
+ * Whether the shop sends the email of PubliLeaf about a delivery.
+ */
+function release_email_on(): bool {
+	$email = WC()->mailer()->get_emails()[ RELEASE_EMAIL_CLASS ] ?? null;
+	return $email && $email->is_enabled();
+}
+
+/**
  * Send the email with the links, or wait for the next try.
  *
  * @param \WC_Order $order Order.
@@ -867,7 +876,7 @@ function send_delivery_mail( \WC_Order $order, string $tries ): string {
 	}
 	$sent  = false;
 	$email = WC()->mailer()->get_emails()[ RELEASE_EMAIL_CLASS ] ?? null;
-	$off   = ! $email || ! $email->is_enabled();
+	$off   = ! release_email_on();
 	if ( ! $off && $count < RELEASE_MAIL_TRIES ) {
 		$tries = ( $count + 1 ) . '|' . time();
 		// Counted first, in case sending stops the whole run.

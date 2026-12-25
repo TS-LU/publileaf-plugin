@@ -274,7 +274,7 @@ With a preorder, buyers pay at once and get the book by themselves on the day it
 - **You want to delete the product:** WooCommerce does not let you as long as an order waits for it. If the product is gone all the same, **PubliLeaf → Preorders** lists its orders.
 - **Somebody cancels:** cancel or refund the order in WooCommerce. A refunded book is not delivered.
 
-You find the email under **WooCommerce → Settings → Emails → Preordered book is out (PubliLeaf)**. Leave it switched on: buyers without an account get their link only there.
+You find the email under **WooCommerce → Settings → Emails → Preordered book is out (PubliLeaf)**. Leave it switched on: it is written for buyers without an account. If you switch it off, WooCommerce’s email about the completed order goes out instead (from 1.6.2), but only once the whole order is completed.
 
 Preorders need the scheduled tasks of WordPress. If your website has few visitors, ask your host to call `wp-cron.php` regularly. The express buttons of payment providers do not offer them. Details: [Preorders](COMMERCE.md#preorders).
 

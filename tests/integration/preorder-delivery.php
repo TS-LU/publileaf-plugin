@@ -522,6 +522,19 @@ foreach ( array( 'with', 'without' ) as $file ) {
 }
 echo "PASS a preorder given back from a mixed order completes it with the usual email\n";
 
+// A shop that switched the email of PubliLeaf off: the buyer gets WooCommerce's instead.
+add_filter( 'woocommerce_email_enabled_publileaf_release', '__return_false' );
+$silent = $book( 'Synthetic without the email', '+20 days' );
+$give( ...$silent );
+$quiet = $pay( $silent[1] );
+Reservations\save_settings( $silent[0], false, $day( 'now' ) );
+$mails = array();
+Commerce\deliver_preorders();
+$got = wc_get_order( $quiet );
+assert_delivery( $got->has_status( 'completed' ) && Commerce\one_mail_for_delivery( true, $got ) && 1 === $sent( 'synthetic@example.invalid|' ) && 0 === $sent( __( 'Your preordered e-book is out', 'publileaf' ) ), 'Without the email of PubliLeaf the buyer gets none.' );
+remove_filter( 'woocommerce_email_enabled_publileaf_release', '__return_false' );
+echo "PASS without the email of PubliLeaf WooCommerce says that the order is done\n";
+
 assert_delivery( Commerce\download_needs_consent( wc_get_order( $order ), $first ), 'The buyer is not asked before the download.' );
 $old = wc_get_order( $hand );
 // The 14 days can end later after a weekend or holidays.
