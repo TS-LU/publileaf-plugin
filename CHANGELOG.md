@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.1 (2026-12-24)
+
+Everything merged since 1.5.0.
+
+### Fixed
+
+- A product that was converted into editions while it waited for its file, and is then set back to “simple” by hand in WooCommerce, cannot be bought without a file.
+- When a new file of a book is put on sale, a price or setting changed meanwhile on the variation before it is no longer overwritten by the form that was open. The form shows the current values first.
+- The classic sale screen starts with the download limits and copy mark of the variation before, as the assistant does.
+
+### Project
+
+- Added a code of conduct.
+
+### Known limitation
+
+This states the limitation of 1.5.0 more precisely. LinguaCart refuses to turn editions back into one product once one of them was ordered, a paid preorder included. Without an order it can: a product that had no file when it was converted then waits for its file again, also if an edition got one meanwhile, and the price from before the conversion applies.
+
 ## 1.5.0 (2026-12-24)
 
 Everything merged since 1.4.0.
@@ -26,10 +44,6 @@ Everything merged since 1.4.0.
 
 - The book library no longer raises a PHP 8.5 deprecation notice.
 - A shop product that was made before its book file, and then sold, takes variations of the shop's own again, such as a paperback; they could not be bought.
-
-### Known limitation
-
-- Do not turn a preordered book that was converted into editions back into one product once its file is uploaded: paid preorders would not be delivered.
 
 ### Products that were sold already
 

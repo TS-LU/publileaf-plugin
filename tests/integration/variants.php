@@ -355,6 +355,19 @@ PubliLeaf\Assistant\render_sell_step(
 $form  = html_entity_decode( (string) ob_get_clean() );
 $value = static fn( string $name ): string => preg_match( '/<input[^>]*name="' . $name . '"[^>]*>/', $form, $found ) && preg_match( '/value="([^"]*)"/', $found[0], $held ) ? $held[1] : 'none';
 assert_variants( '2' === $value( 'sale_limit' ) && '40' === $value( 'sale_expiry' ) && '7' === $value( 'publileaf_price' ), 'The sale of a new file does not start with what the variation before had: ' . $value( 'sale_limit' ) . ' ' . $value( 'sale_expiry' ) . ' ' . $value( 'publileaf_price' ) );
+// The classic screen starts with the same.
+ob_start();
+PubliLeaf\Admin\render_book_commerce( $fixed );
+$classic = (string) ob_get_clean();
+assert_variants( str_contains( $classic, 'name="sale_limit" value="2"' ) && str_contains( $classic, 'name="sale_expiry" value="40"' ), 'The classic screen does not start with what the variation before had.' );
+// A price changed since the form was opened is not overwritten by the one in it.
+$earlier_one = $fresh( $one );
+$earlier_one->set_regular_price( '8' );
+$earlier_one->save();
+$old_form = array( 'price' => '7', 'publish' => true, 'confirmed' => true, 'seen' => $value( 'sale_seen' ) );
+assert_variants( 'sale_changed' === variants_refusal( static fn() => Commerce\sell_book( $fixed, $second_file, $old_form ) ), 'An old form of a new file overwrites a changed price.' );
+$earlier_one->set_regular_price( '7' );
+$earlier_one->save();
 $two = Commerce\sell_book( $fixed, $second_file, array( 'price' => '7', 'publish' => true, 'confirmed' => true ) );
 assert_variants( $two !== $one && $fresh( $two )->is_type( 'variation' ) && $fresh( $two )->get_parent_id() === $shelf && $fresh( $two )->is_purchasable(), 'A new file does not become a variation.' );
 assert_variants( 'SYNTHETIC-1' === $fresh( $two )->get_sku() && 'Synthetic text of the edition' === $fresh( $two )->get_description() && 2 === $fresh( $two )->get_download_limit() && 40 === $fresh( $two )->get_download_expiry(), 'The new variation loses what the shop set.' );
@@ -463,6 +476,19 @@ $edition_id = $convert( $later_id );
 assert_variants( Commerce\waiting_product( $later )?->get_id() === $edition_id, 'The edition does not wait for the file.' );
 $restore( $later_id, $edition_id, null );
 assert_variants( Commerce\waiting_product( $later )?->get_id() === $later_id, 'The restored product does not wait for the file.' );
+
+// Made simple by hand, such a product stays closed: it has no file to deliver.
+$handled = Catalogue\save_draft( 0, 'Synthetic hand-changed book' );
+Catalogue\approve_listing( $handled, 'Synthetic hand-changed book', 'Fictional creator', 'Synthetic summary' );
+$handled_id = Commerce\prepare_product( $handled, '4' );
+$convert( $handled_id );
+wp_set_object_terms( $handled_id, 'simple', 'product_type' );
+wc_delete_product_transients( $handled_id );
+$simple = $fresh( $handled_id );
+$simple->set_regular_price( '4' );
+$simple->set_status( 'publish' );
+$simple->save();
+assert_variants( $fresh( $handled_id )->is_type( 'simple' ) && ! $fresh( $handled_id )->is_purchasable(), 'A product without its file can be bought.' );
 
 // Who bought a converted product keeps the download when the shop gives it another type.
 $typed = Catalogue\save_draft( 0, 'Synthetic retyped book' );

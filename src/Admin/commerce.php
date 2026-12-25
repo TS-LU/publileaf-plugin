@@ -140,9 +140,11 @@ function render_book_commerce( int $book_id ): void {
 		}
 		?>
 		<?php
+		// A new file of a book that a variation sells starts with what that variation has.
+		$before = Commerce\replaced_variation( $book_id );
 		render_sale_settings(
 			'publileaf-sale',
-			Commerce\DEFAULT_SALE_SETTINGS,
+			$before ? Commerce\sale_settings( $before ) : Commerce\DEFAULT_SALE_SETTINGS,
 			(bool) array_intersect( Commerce\MARKED_FORMATS, array( Import\edition_format( $edition ), ...array_column( Import\edition_inventory( $book_id ), 'format' ) ) )
 		);
 		?>

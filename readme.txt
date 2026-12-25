@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.5.1 =
+Recommended update if you sell variations, back up first.
+
 = 1.5.0 =
 Back up first. Variants and variations are optional. Books and products you have stay as they are.
 
@@ -96,6 +99,12 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.5.1 =
+
+* A converted product that is made simple by hand cannot be bought without its file.
+* A new file no longer overwrites a price changed meanwhile.
+* The classic sale screen starts with the limits of the variation before.
 
 = 1.5.0 =
 

@@ -179,10 +179,10 @@ function render_sell_step( array $screen ): void {
 	}
 
 	echo '<input type="hidden" name="sale_edition" value="' . esc_attr( $digest ) . '">';
-	echo '<input type="hidden" name="sale_seen" value="' . esc_attr( Commerce\sale_state( $product ?? $waiting ) ) . '">';
 	$typed = typed_sale( $screen );
 	// A new file of a book that a variation sells starts with what that variation has.
-	$before   = $product ?? $waiting ?? Commerce\replaced_variation( $book_id );
+	$before = $product ?? $waiting ?? Commerce\replaced_variation( $book_id );
+	echo '<input type="hidden" name="sale_seen" value="' . esc_attr( Commerce\sale_state( $before ) ) . '">';
 	$settings = $typed['settings'] ?? ( $before ? Commerce\sale_settings( $before ) : Commerce\DEFAULT_SALE_SETTINGS );
 	render_price( $typed['price'] ?? null, $before );
 	render_sale_files( $book_id, $product, $format, $digest, $typed['formats'] ?? array() );

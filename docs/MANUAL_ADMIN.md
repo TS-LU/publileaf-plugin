@@ -222,7 +222,7 @@ One shop product with one variation per language. This needs the right to manage
 
 When you upload a corrected file and put it on sale, PubliLeaf makes a new variation and switches the earlier one off. Who bought it keeps the download. Leave a replaced variation switched off: switched on again by hand, the shop offers two files of one language. A SKU or GTIN you enter for the new variation before it goes on sale stays; otherwise it takes the one of the variation before.
 
-A product that you sold already stays valid for its buyers when it gets variations. With LinguaCart, convert it there into editions; this needs a LinguaCart version newer than 0.1.0. Once you have uploaded the file of a preordered book, do not turn its editions back into one product: paid preorders would not be delivered.
+A product that you sold already stays valid for its buyers when it gets variations. With LinguaCart, convert it there into editions; this needs a LinguaCart version newer than 0.1.0. LinguaCart does not turn editions back into one product once one of them was ordered. Without an order it does: a product that had no file when it was converted then waits for its file again, and the price from before the conversion applies.
 
 ### Format and language
 

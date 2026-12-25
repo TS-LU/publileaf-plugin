@@ -90,7 +90,7 @@ function apply_price( \WC_Product $product, string $price ): void {
 /**
  * A short mark of how a file is sold now, so that a form from before a change is noticed.
  *
- * @param \WC_Product|null $product Product of the current file.
+ * @param \WC_Product|null $product Product of the current file, or else the variation a new file replaces.
  */
 function sale_state( ?\WC_Product $product ): string {
 	return $product ? md5( (string) wp_json_encode( array( $product->get_id(), $product->get_status( 'edit' ), $product->get_regular_price( 'edit' ), sale_settings( $product ) ) ) ) : 'none';
@@ -139,7 +139,7 @@ function sell_book( int $book_id, string $digest, array $sale ): int {
 			}
 			// Before the entries are looked at, or correcting a typo would hide the change. A form sent twice
 			// asks for what is there already.
-			if ( isset( $sale['seen'] ) && sale_state( $target ) !== $sale['seen']
+			if ( isset( $sale['seen'] ) && sale_state( $target ?? replaced_variation( $book_id ) ) !== $sale['seen']
 				&& ! ( $target && null !== $price && '' !== $price && (float) $price === (float) $target->get_regular_price( 'edit' ) && has_sale_settings( $target, $settings ) && ( ! $publish || ( $product && 'publish' === shop_status( $product ) ) ) ) ) {
 				throw new Import\Epub_Error( 'sale_changed' );
 			}

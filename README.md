@@ -17,7 +17,8 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.5.0** (2026-12-24): variants of a book in several languages,
+> **Version 1.5.1** (2026-12-24): fixes for new files of books with variants.
+> Since 1.5.0: variants of a book in several languages,
 > sold as the variations of one WooCommerce product, each with its own file,
 > reading sample and release day. Printed editions can stand beside them as
 > not published yet.

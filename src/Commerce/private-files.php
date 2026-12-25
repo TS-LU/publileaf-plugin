@@ -252,6 +252,10 @@ function lost_its_book( \WC_Product $product ): bool {
 		// Its files are checked by purchasable().
 		return false;
 	}
+	// Converted while it waited for its file, then made simple by hand: nothing to deliver.
+	if ( $product->is_type( 'simple' ) && $product->meta_exists( CONVERTED_META ) && ! $product->get_downloads() ) {
+		return true;
+	}
 	$notes = product_notes();
 	if ( isset( $notes[ $product->get_id() ] ) ) {
 		return true;
