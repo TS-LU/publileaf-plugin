@@ -83,7 +83,7 @@ wp_set_current_user( $admin );
 echo "PASS preorders open only when everything is in place\n";
 
 // Product and book page.
-assert_preorder( str_contains( Commerce\purchase_markup( $first ), Commerce\day_text( Commerce\release_time( $first ) ) ) && wc_get_product( $product )->is_sold_individually(), 'The book page does not say when the book comes out.' );
+assert_preorder( str_contains( Commerce\purchase_markup( $first ), Commerce\day_text( Commerce\release_time( $first ) ) ) && ! wc_get_product( $product )->is_sold_individually(), 'The book page does not say when the book comes out, or takes one copy only.' );
 $GLOBALS['product'] = wc_get_product( $product );
 ob_start();
 Commerce\preorder_product_note();
@@ -310,4 +310,12 @@ $block   = wp_insert_post(
 update_option( 'woocommerce_checkout_page_id', $block );
 update_option( 'woocommerce_coming_soon', 'no' );
 update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-echo 'JSON ' . wp_json_encode( compact( 'first', 'second', 'product', 'other', 'classic', 'block' ) ) . "\n";
+// Two more books that are only preordered, for carts with several of them.
+$more = array();
+foreach ( array( 'Synthetic French preorder', 'Synthetic English preorder' ) as $title ) {
+	list( $id, $more[] ) = $book( $title );
+	Reservations\save_settings( $id, false, $day( '+45 days' ) );
+	assert_preorder( '' === Commerce\offer_preorder( $id ), 'A further book was not offered.' );
+}
+list( $french, $english ) = $more;
+echo 'JSON ' . wp_json_encode( compact( 'first', 'second', 'product', 'other', 'french', 'english', 'classic', 'block' ) ) . "\n";

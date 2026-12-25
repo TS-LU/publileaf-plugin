@@ -399,8 +399,100 @@ Commerce\deliver_preorders();
 assert_delivery( 1 === $files( $paid ) && 1 === $sent( 'download_file=' . $item ) && '' === wc_get_order( $paid )->get_meta( Commerce\PENDING_META ), 'An order paid meanwhile is not delivered once.' );
 echo "PASS an order paid while PubliLeaf was switched off is delivered on the day\n";
 
+// Several copies and several lines: WooCommerce counts the downloads for every copy that is kept.
+list( $german_book, $german ) = $book( 'Synthetic German copies', '+20 days' );
+list( $french_book, $french ) = $book( 'Synthetic French copies', '+20 days' );
+$give( $german_book, $german );
+$give( $french_book, $french );
+foreach ( array( $german, $french ) as $id ) {
+	$limited = wc_get_product( $id );
+	$limited->set_download_limit( 5 );
+	$limited->save();
+}
+$many = wc_create_order();
+$many->add_product( wc_get_product( $german ), 3 );
+$many->add_product( wc_get_product( $french ), 2 );
+$many->add_product( wc_get_product( $german ), 1 );
+$many->set_billing_email( 'synthetic@example.invalid' );
+$many->calculate_totals();
+$many->save();
+$many->payment_complete();
+$many  = wc_get_order( $many->get_id() );
+$lines = array_values( $many->get_items() );
+assert_delivery( '54.00' === $many->get_total() && 3 === count( Commerce\undelivered_items( $many ) ), 'Quantities are not paid or not held.' );
+$back = static function ( int $line, int $qty, float $amount ) use ( $many, $lines ): void {
+	$refunded = wc_create_refund(
+		array(
+			'order_id'   => $many->get_id(),
+			'amount'     => (string) $amount,
+			'line_items' => array(
+				$lines[ $line ]->get_id() => array(
+					'qty'          => $qty,
+					'refund_total' => $amount,
+				),
+			),
+		)
+	);
+	assert_delivery( ! is_wp_error( $refunded ), 'The refund failed.' );
+};
+// One of three German copies and both French ones are given back.
+$back( 0, 1, 9 );
+$back( 1, 2, 18 );
+assert_delivery( ! isset( Commerce\open_preorders( array( $french ) )[ $french ] ) && isset( Commerce\open_preorders( array( $german ) )[ $german ] ), 'A line given back in part or in full counts wrongly.' );
+foreach ( array( $german_book, $french_book ) as $id ) {
+	Reservations\save_settings( $id, false, $day( 'now' ) );
+}
+Commerce\deliver_preorders();
+$granted = WC_Data_Store::load( 'customer-download' )->get_downloads( array( 'order_id' => $many->get_id() ) );
+assert_delivery( 1 === count( $granted ) && $granted[0]->get_product_id() === $german && 15 === (int) $granted[0]->get_downloads_remaining(), 'The kept copies do not get their downloads, or returned ones do.' );
+assert_delivery( wc_get_order( $many->get_id() )->has_status( 'completed' ), 'The order with quantities is not completed.' );
+echo "PASS quantities are delivered and refunded line by line\n";
+
 // Within the withdrawal period the buyer is asked first.
 update_option( Commerce\CONSENT_OPTION, true );
+
+// A book that is delivered at once beside a preorder: open at payment, also in a shop that opens downloads on completion.
+$at_once = $book( 'Synthetic delivered at once', '+20 days' );
+$beside  = $book( 'Synthetic preordered beside it', '+20 days' );
+$give( ...$at_once );
+$give( ...$beside );
+Commerce\stop_preorder( $at_once[0] );
+foreach ( array( 'yes', 'no' ) as $granting ) {
+	update_option( 'woocommerce_downloads_grant_access_after_payment', $granting );
+	$mixed = $pay( $at_once[1], $beside[1] );
+	$got   = wc_get_order( $mixed );
+	assert_delivery( $got->has_status( 'processing' ) && $got->is_download_permitted() && 1 === $files( $mixed ) && 1 === $access( $mixed ), "The book delivered at once is not open: $granting" );
+	assert_delivery( 'served' === $guard( $mixed, $at_once[1] ) && 'served' !== $guard( $mixed, $beside[1] ), "The preordered book is not the only one locked: $granting" );
+	// The box at checkout was about the book delivered at once.
+	$got->update_meta_data( Commerce\CONSENT_META, gmdate( 'c' ) );
+	$got->save();
+	assert_delivery( Commerce\download_needs_consent( wc_get_order( $mixed ), $beside[1] ) && ! Commerce\download_needs_consent( wc_get_order( $mixed ), $at_once[1] ), "The box of the checkout answers for the preorder: $granting" );
+}
+Reservations\save_settings( $beside[0], false, $day( 'now' ) );
+Commerce\deliver_preorders();
+assert_delivery( wc_get_order( $mixed )->has_status( 'completed' ) && 2 === $files( $mixed ) && 2 === $access( $mixed ), 'A mixed order does not end with both books.' );
+// The shop completes such an order itself: its own email still goes out, unlike after a delivery by PubliLeaf.
+assert_delivery( ! Commerce\one_mail_for_delivery( true, wc_get_order( $mixed ) ), 'Two emails about one delivery.' );
+assert_delivery( Commerce\one_mail_for_delivery( true, wc_get_order( $hand ) ), 'An order the shop completed gets no email.' );
+// Regenerating the permissions of a waiting order keeps the book delivered at once.
+$still = $book( 'Synthetic still to come', '+20 days' );
+$give( ...$still );
+$waits = $pay( $at_once[1], $still[1] );
+WC_Data_Store::load( 'customer-download' )->delete_by_order_id( $waits );
+wc_downloadable_product_permissions( $waits, true );
+assert_delivery( 0 === $access( $waits ), 'WooCommerce gives the access back by itself.' );
+$_POST['wc_order_action'] = 'regenerate_download_permissions';
+Commerce\grant_after_regeneration( $waits );
+Commerce\grant_after_regeneration( $waits );
+unset( $_POST['wc_order_action'] );
+assert_delivery( 1 === $access( $waits ) && 1 === $files( $waits ), 'The book delivered at once is lost.' );
+WC_Data_Store::load( 'customer-download' )->delete_by_order_id( $waits );
+wc_get_order( $waits )->update_status( 'completed' );
+assert_delivery( 1 === $access( $waits ) && Commerce\one_mail_for_delivery( true, wc_get_order( $waits ) ), 'Completing does not add the missing access.' );
+wc_get_order( $waits )->delete( true );
+update_option( 'woocommerce_downloads_grant_access_after_payment', 'yes' );
+echo "PASS a mixed order opens each book at its time\n";
+
 assert_delivery( Commerce\download_needs_consent( wc_get_order( $order ), $first ), 'The buyer is not asked before the download.' );
 $old = wc_get_order( $hand );
 // The 14 days can end later after a weekend or holidays.

@@ -241,8 +241,8 @@ function product_notes(): array {
  * Whether a product no longer names its book although the book still names it.
  *
  * A shop may sell variations of its own beside the book, such as a paperback. They stay on sale
- * unless the product is not in order, was taken over, or takes preorders, or they promise a
- * download and have no file.
+ * unless the product is not in order or was taken over, or they promise a download and have no
+ * file. While the book takes preorders, only what is shipped stays on sale.
  *
  * @param \WC_Product $product Product.
  */
@@ -253,7 +253,7 @@ function lost_its_book( \WC_Product $product ): bool {
 		return false;
 	}
 	// Converted while it waited for its file, then made simple by hand: nothing to deliver.
-	if ( $product->is_type( 'simple' ) && $product->meta_exists( CONVERTED_META ) && ! $product->get_downloads() ) {
+	if ( $product->is_type( 'simple' ) && ( $product->is_virtual() || $product->is_downloadable() ) && $product->meta_exists( CONVERTED_META ) && ! $product->get_downloads() ) {
 		return true;
 	}
 	$notes = product_notes();
@@ -265,7 +265,7 @@ function lost_its_book( \WC_Product $product ): bool {
 	}
 	$record = get_post_meta( $parent, RELEASE_META, true );
 	return ! is_array( $record ) || ! sale_recorded( $parent, $record ) || ( ! empty( $record['adopted'] ) && ! metadata_exists( 'post', $parent, CONVERTED_META ) )
-		|| preorder_book( $record['book'] ) || ( $product->is_downloadable() && ! $product->get_downloads() );
+		|| ( preorder_book( $record['book'] ) && ( $product->is_virtual() || $product->is_downloadable() || 'variable' !== \WC_Product_Factory::get_product_type( $parent ) ) ) || ( $product->is_downloadable() && ! $product->get_downloads() );
 }
 
 /**

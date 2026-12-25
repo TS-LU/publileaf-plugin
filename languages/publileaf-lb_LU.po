@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.5.1\n"
+"Project-Id-Version: PubliLeaf 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bridge-"
 "cse_01U9mQTZQAjfm2bnwqVFYdAY\n"
 "POT-Creation-Date: 2026-12-24T18:46:41+00:00\n"
@@ -6292,19 +6292,10 @@ msgstr[1] ""
 #. translators: %s: Date.
 #: src/Commerce/preorder.php:326
 #, php-format
-msgid ""
-"Preorder: you pay the total of this order now. The e-book comes out on %s at "
-"the latest. You can download it from then on."
-msgid_plural ""
-"Preorder: you pay the total of this order now. The last of these e-books "
-"comes out on %s at the latest. You can download each one from its day on."
-msgstr[0] ""
-"Virbestellung: Du bezils den Total vun dëser Bestellung elo. D’E-Book kënnt "
-"spéitstens den %s eraus. Vun do u kanns du et eroflueden."
-msgstr[1] ""
-"Virbestellung: Du bezils den Total vun dëser Bestellung elo. Dat lescht vun "
-"dësen E-Books kënnt spéitstens den %s eraus. Du kanns all E-Book vu sengem "
-"Dag un eroflueden."
+msgid "Preorder: you pay the total of this order now. The preordered e-book comes out on %s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the total of this order now. The last of the preordered e-books comes out on %s at the latest. You can download each one from its day on."
+msgstr[0] "Virbestellung: Du bezils den Total vun dëser Bestellung elo. Dat virbestallt E-Book kënnt spéitstens den %s eraus. Vun do u kanns du et eroflueden."
+msgstr[1] "Virbestellung: Du bezils den Total vun dëser Bestellung elo. Dat lescht vun de virbestallten E-Books kënnt spéitstens den %s eraus. Du kanns all E-Book vu sengem Dag un eroflueden."
 
 #: src/Commerce/preorder.php:380
 msgid ""
@@ -6313,14 +6304,6 @@ msgid ""
 msgstr ""
 "D’Informatiounen zu dëser Virbestellung hu sech grad geännert. Lued d’Säit "
 "nei, kontrolléier se a bestell nach eng Kéier."
-
-#: src/Commerce/preorder.php:433
-msgid ""
-"Preorders need an order of their own. Remove either the preordered books or "
-"the other items from the cart and order them afterwards."
-msgstr ""
-"Virbestellunge brauchen eng eege Bestellung. Huel entweder déi virbestallte "
-"Bicher oder déi aner Artikelen aus dem Kuerf a bestell se duerno."
 
 #: src/Commerce/preorder.php:449 src/Commerce/preorder.php:502
 msgid "Preorder, comes out on"
@@ -7004,3 +6987,11 @@ msgstr "PubliLeaf-Liesprouf"
 msgctxt "block title"
 msgid "PubliLeaf Embed Template"
 msgstr "PubliLeaf-Virlag"
+
+#: src/Commerce/consent.php
+msgid "I expressly agree that the download of the e-books available at once may start before the withdrawal period ends. I know that I lose my right of withdrawal for each of these e-books once its download starts."
+msgstr "Ech stëmmen ausdrécklech zou, datt den Download vun den direkt disponibelen E-Books virum Enn vun der Widderruffsfrist ufänkt. Ech weess, datt ech mäi Widderruffsrecht fir all eenzelt vun dësen E-Books verléieren, soubal säin Download ufänkt."
+
+#: src/Commerce/consent.php
+msgid "You expressly agreed that the download of the e-books available at once may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal for each of these e-books once its download starts."
+msgstr "Du hues ausdrécklech zougestëmmt, datt den Download vun den direkt disponibelen E-Books virum Enn vun der Widderruffsfrist ufänkt. Du hues confirméiert, datt s du däi Widderruffsrecht fir all eenzelt vun dësen E-Books verléiers, soubal säin Download ufänkt."

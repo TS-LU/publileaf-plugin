@@ -323,7 +323,7 @@ function preorder_notice( string $price, array $times ): string {
 	/* translators: 1: Price, 2: Date. */
 	$priced = _n( 'Preorder: you pay the full price of %1$s now. The e-book comes out on %2$s at the latest. You can download it from then on.', 'Preorder: you pay the full price of %1$s now. The last of these e-books comes out on %2$s at the latest. You can download each one from its day on.', count( $times ), 'publileaf' );
 	/* translators: %s: Date. */
-	$total = _n( 'Preorder: you pay the total of this order now. The e-book comes out on %s at the latest. You can download it from then on.', 'Preorder: you pay the total of this order now. The last of these e-books comes out on %s at the latest. You can download each one from its day on.', count( $times ), 'publileaf' );
+	$total = _n( 'Preorder: you pay the total of this order now. The preordered e-book comes out on %s at the latest. You can download it from then on.', 'Preorder: you pay the total of this order now. The last of the preordered e-books comes out on %s at the latest. You can download each one from its day on.', count( $times ), 'publileaf' );
 	$day   = esc_html( day_text( max( $times ) ) );
 	$note  = preorder_settings()['note'];
 	return '<p class="publileaf-preorder-note">' . ( '' === $price ? sprintf( esc_html( $total ), $day ) : sprintf( esc_html( $priced ), wp_kses_post( $price ), $day ) )
@@ -398,16 +398,6 @@ function preorder_button_text( string $text, $product = null ): string {
 }
 
 /**
- * One copy for each order, as for any file.
- *
- * @param bool  $individually Whether WooCommerce sells one at a time.
- * @param mixed $product      Product.
- */
-function preorder_sold_individually( bool $individually, $product ): bool {
-	return $individually || preorder_release( $product ) > 0;
-}
-
-/**
  * Tell search engines that the book can be preordered, not bought.
  *
  * @param mixed $offer   Offer.
@@ -420,20 +410,6 @@ function preorder_structured_data( $offer, $product ) {
 		$offer['availabilityStarts'] = wp_date( 'Y-m-d', $time );
 	}
 	return $offer;
-}
-
-/**
- * Keep preorders in orders of their own. Everything else is delivered at once under other terms.
- */
-function validate_preorder_cart(): void {
-	$preorders = count( cart_preorders() );
-	if ( ! $preorders || count( WC()->cart->get_cart() ) === $preorders ) {
-		return;
-	}
-	$message = __( 'Preorders need an order of their own. Remove either the preordered books or the other items from the cart and order them afterwards.', 'publileaf' );
-	if ( ! wc_has_notice( $message, 'error' ) ) {
-		wc_add_notice( $message, 'error' );
-	}
 }
 
 /**
@@ -717,7 +693,7 @@ function forget_ticked_boxes( string $html ): string {
 	if ( ! $customer || is_admin() ) {
 		return $html;
 	}
-	$ticked = array_filter( array( '_wc_other/' . PREORDER_FIELD, CONSENT_BLOCK_META ), static fn( string $key ): bool => $customer->meta_exists( $key ) );
+	$ticked = array_filter( array( '_wc_other/' . PREORDER_FIELD, CONSENT_BLOCK_META, CONSENT_MIXED_META ), static fn( string $key ): bool => $customer->meta_exists( $key ) );
 	foreach ( $ticked as $key ) {
 		$customer->delete_meta_data( $key );
 	}

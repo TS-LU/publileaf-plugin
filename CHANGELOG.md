@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.6.0 (2026-12-25)
+
+Everything merged since 1.5.1.
+
+### Preorders
+
+- Buyers can preorder several copies of a book, and several books and language editions with their own quantities, in one order, in both checkouts. Quantities follow WooCommerce as for a normal purchase: a download limit counts for each copy, and copies that were refunded before the day add no downloads.
+- Preordered books can be ordered together with items that are delivered at once, in both checkouts. Available files open after payment, preordered ones on their day. A box for the immediate download ticked at checkout no longer counts for a preordered file, which asks before its download. In a mixed order the box and the confirmation speak of the e-books available at once, and the note above the payment methods speaks of the preordered ones.
+- When the shop completes an order itself shortly after a release, WooCommerce’s email about it goes out. Only the completion by PubliLeaf after a delivery stays quiet.
+- “Regenerate download permissions” no longer leaves a waiting mixed order without the e-books delivered at once.
+
+### Fixed
+
+- A printed edition beside an e-book preorder whose file is already there can be bought.
+- A variation whose only orders were cancelled or refunded can be removed again. When a removal is refused, the product editor says why.
+- A shipped product that was set back to “simple” by hand is no longer held back for a missing file.
+
 ## 1.5.1 (2026-12-24)
 
 Everything merged since 1.5.0.

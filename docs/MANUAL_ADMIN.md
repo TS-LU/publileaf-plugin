@@ -258,6 +258,10 @@ With a preorder, buyers pay at once and get the book by themselves on the day it
 2. Under **PubliLeaf → Preorders**, tick the books, enter the day and choose **Set day**. The same day is used by the form **Notify me**.
 3. Tick them again and choose **Offer ticked books for preorder**. The column **Preorder** says for each book whether it can be preordered or what is missing.
 
+**Several copies and books:** one order can hold several preordered books and language editions, each with its own quantity (from 1.6.0). To sell only one copy of a book per order, tick **Sold individually** in its product.
+
+**Mixed orders:** buyers can order preordered books together with other items (from 1.6.0). Files that are available open after payment, preordered books on their day. The order stays in “processing” until the last preordered book is delivered.
+
 **Until the day** the book page and the shop show the day, and the download stays locked, also when the file is there already or somebody completes the order by hand. **Paid and waiting** shows how many orders wait for each book.
 
 **On the day** PubliLeaf opens the download within about an hour, sends each buyer an email with the link and completes the order once all its books are out. An email that cannot be sent is tried again for about two days; then you get a list of these orders. An order with cash on delivery stays on hold until you mark it as paid. Put the file into the product before that day. If it is missing, the administration address of the website gets one email, and the books are delivered as soon as the file is there. If the book has its file, but the website was moved, the email says so; then [relink the downloads](INSTALLATION.md#restore-or-move).
@@ -272,7 +276,7 @@ With a preorder, buyers pay at once and get the book by themselves on the day it
 
 You find the email under **WooCommerce → Settings → Emails → Preordered book is out (PubliLeaf)**. Leave it switched on: buyers without an account get their link only there.
 
-Preorders need the scheduled tasks of WordPress. If your website has few visitors, ask your host to call `wp-cron.php` regularly. Preordered books cannot share an order with other products, and the express buttons of payment providers do not offer them. Details: [Preorders](COMMERCE.md#preorders).
+Preorders need the scheduled tasks of WordPress. If your website has few visitors, ask your host to call `wp-cron.php` regularly. The express buttons of payment providers do not offer them. Details: [Preorders](COMMERCE.md#preorders).
 
 ### Take over products you already sell
 

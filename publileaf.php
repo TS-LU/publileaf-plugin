@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.5.1
+ * Version: 1.6.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.5.1';
+const VERSION = '1.6.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
@@ -299,9 +299,7 @@ add_action( 'init', __NAMESPACE__ . '\\Commerce\\register_preorder_field', 20 );
 add_action( 'woocommerce_single_product_summary', __NAMESPACE__ . '\\Commerce\\preorder_product_note', 24 );
 add_filter( 'woocommerce_product_single_add_to_cart_text', __NAMESPACE__ . '\\Commerce\\preorder_button_text', 20, 2 );
 add_filter( 'woocommerce_product_add_to_cart_text', __NAMESPACE__ . '\\Commerce\\preorder_button_text', 20, 2 );
-add_filter( 'woocommerce_is_sold_individually', __NAMESPACE__ . '\\Commerce\\preorder_sold_individually', 20, 2 );
 add_filter( 'woocommerce_structured_data_product_offer', __NAMESPACE__ . '\\Commerce\\preorder_structured_data', 20, 2 );
-add_action( 'woocommerce_check_cart_items', __NAMESPACE__ . '\\Commerce\\validate_preorder_cart' );
 add_filter( 'woocommerce_get_item_data', __NAMESPACE__ . '\\Commerce\\preorder_cart_day', 9, 2 );
 add_action( 'woocommerce_checkout_create_order_line_item', __NAMESPACE__ . '\\Commerce\\note_preorder', 10, 3 );
 add_filter( 'woocommerce_order_item_get_formatted_meta_data', __NAMESPACE__ . '\\Commerce\\preorder_item_day', 10, 2 );
@@ -327,10 +325,17 @@ add_action( 'woocommerce_order_status_processing', __NAMESPACE__ . '\\Commerce\\
 add_action( 'woocommerce_order_status_completed', __NAMESPACE__ . '\\Commerce\\expect_delivery', 8 );
 add_action( 'woocommerce_payment_complete', __NAMESPACE__ . '\\Commerce\\expect_delivery', 8 );
 add_action( 'woocommerce_order_status_completed', __NAMESPACE__ . '\\Commerce\\drop_double_access', 20 );
+add_action( 'woocommerce_order_status_processing', __NAMESPACE__ . '\\Commerce\\grant_files_beside_preorders', 11 );
+add_action( 'woocommerce_order_status_completed', __NAMESPACE__ . '\\Commerce\\grant_missing_files', 20 );
+// After WooCommerce has run the chosen order action.
+add_action( 'woocommerce_process_shop_order_meta', __NAMESPACE__ . '\\Commerce\\grant_after_regeneration', 60 );
 add_action( 'woocommerce_grant_product_download_permissions', __NAMESPACE__ . '\\Commerce\\drop_early_access' );
 add_filter( 'map_meta_cap', __NAMESPACE__ . '\\Commerce\\keep_awaited_product', 10, 4 );
 add_filter( 'pre_delete_post', __NAMESPACE__ . '\\Commerce\\refuse_awaited_deletion', 10, 2 );
 add_action( 'admin_notices', __NAMESPACE__ . '\\Admin\\render_awaited_product' );
+add_action( 'wp_ajax_woocommerce_remove_variations', __NAMESPACE__ . '\\Commerce\\refuse_variation_removal', 1 );
+add_action( 'wp_ajax_woocommerce_bulk_edit_variations', __NAMESPACE__ . '\\Commerce\\refuse_variation_removal', 1 );
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\Commerce\\explain_refused_removal', 20 );
 add_action( 'woocommerce_new_order_item', __NAMESPACE__ . '\\Commerce\\note_added_line', 10, 3 );
 add_action( 'woocommerce_order_refunded', __NAMESPACE__ . '\\Commerce\\note_refund' );
 add_action( 'woocommerce_refund_deleted', __NAMESPACE__ . '\\Commerce\\note_deleted_refund', 10, 2 );

@@ -235,6 +235,20 @@ $shell->save();
 PubliLeaf\Reservations\save_settings( $early, false, wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) );
 assert_variants( '' === Commerce\offer_preorder( $early ) && Commerce\preorder_release( $fresh( $early_variation ) ) > 0 && $fresh( $early_variation )->is_purchasable(), 'A variation cannot be preordered.' );
 $shown = $fresh( $made_parent )->get_available_variation( $fresh( $early_variation ) );
+// A printed edition beside it stays on sale although the file of the preorder is already there.
+$beside = new WC_Product_Variation();
+$beside->set_parent_id( $made_parent );
+$beside->set_status( 'publish' );
+$beside->set_regular_price( '12' );
+$beside->save();
+assert_variants( $fresh( $beside->get_id() )->is_purchasable(), 'A preorder takes the printed edition off sale.' );
+$fresh( $beside->get_id() )->delete( true );
+// The normal variation selection takes a quantity of its own.
+wc_load_cart();
+WC()->cart->empty_cart();
+WC()->cart->add_to_cart( $fresh( $early_variation )->get_parent_id(), 3, $early_variation, $fresh( $early_variation )->get_variation_attributes() );
+assert_variants( array( 3 ) === array_values( wp_list_pluck( WC()->cart->get_cart(), 'quantity' ) ) && 1 === count( Commerce\cart_preorders() ), 'Several copies of a preordered variation do not go into the cart.' );
+WC()->cart->empty_cart();
 assert_variants( str_contains( $shown['variation_description'] ?? '', 'publileaf-preorder' ) || str_contains( $shown['variation_description'] ?? '', wp_date( get_option( 'date_format' ), time() + 30 * DAY_IN_SECONDS ) ), 'The product page does not say it is a preorder.' );
 $order = wc_create_order();
 $order->add_product( $fresh( $early_variation ) );
@@ -675,6 +689,44 @@ assert_variants( true === apply_filters( 'wxr_export_skip_postmeta', false, Comm
 // A variation that sold a file cannot be removed, and neither can its product.
 assert_variants( ! $fresh( $digital['de'] )->delete( true ) || null !== get_post( $digital['de'] ), 'A sold variation can be removed.' );
 assert_variants( null !== get_post( $digital['de'] ) && Commerce\sold_variation( $shop_id ) && ! Commerce\sold_variation( $printed ), 'A sold variation can be removed.' );
+// The product editor is told why.
+$die = static fn() => static function (): void {
+	throw new RuntimeException( 'answered' );
+};
+add_filter( 'wp_doing_ajax', '__return_true' );
+add_filter( 'wp_die_ajax_handler', $die );
+$_POST    = array(
+	'variation_ids' => array( $digital['de'] ),
+	'security'      => wp_create_nonce( 'delete-variations' ),
+);
+$_REQUEST = $_POST;
+ob_start();
+try {
+	do_action( 'wp_ajax_woocommerce_remove_variations' );
+} catch ( RuntimeException $answer ) {
+	unset( $answer );
+}
+$told     = (string) ob_get_clean();
+$_POST    = array();
+$_REQUEST = array();
+remove_filter( 'wp_doing_ajax', '__return_true' );
+remove_filter( 'wp_die_ajax_handler', $die );
+assert_variants( str_contains( $told, '"publileaf"' ) && null !== get_post( $digital['de'] ), 'The product editor is not told why a variation stays.' );
+// Only what is virtual or a download can lose its book this way.
+$kit = new WC_Product_Simple();
+$kit->update_meta_data( Commerce\CONVERTED_META, array() );
+$physical = Commerce\lost_its_book( $kit );
+$kit->set_virtual( true );
+assert_variants( ! $physical && Commerce\lost_its_book( $kit ), 'A shipped product is held back.' );
+// A failed order can still be paid. Given up ones keep nothing.
+foreach ( array_diff( $orders(), $earlier ) as $id ) {
+	wc_get_order( $id )->update_status( 'failed' );
+}
+assert_variants( Commerce\sold_variation( $shop_id ), 'A failed order gives up the variation.' );
+foreach ( array_diff( $orders(), $earlier ) as $id ) {
+	wc_get_order( $id )->update_status( 'cancelled' );
+}
+assert_variants( ! Commerce\sold_variation( $shop_id ), 'A cancelled order keeps the variation.' );
 
 // No order and no product of this file stays behind for the checks that come after it.
 foreach ( array_diff( $orders(), $earlier ) as $id ) {

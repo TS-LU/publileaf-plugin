@@ -36,7 +36,9 @@ const ASK_CONSENT_DAYS = 21;
 // On an order line: it was given back before its book came out, so nobody waits for it.
 const GIVEN_BACK_META = '_publileaf_preorder_given_back';
 // On an order line: when its book was delivered.
-const DELIVERED_META   = '_publileaf_preorder_delivered';
+const DELIVERED_META = '_publileaf_preorder_delivered';
+// On an order: when PubliLeaf completed it itself, after the last delivery.
+const COMPLETED_META   = '_publileaf_preorder_completed';
 const DELIVERY_SECONDS = 20;
 // With growing pauses these take about two days.
 const RELEASE_MAIL_TRIES  = 7;
@@ -332,7 +334,90 @@ function preorder_download_permitted( $permitted, $order ): bool {
 	if ( count( undelivered_items( $order ) ) < count( $items ) ) {
 		return $permitted || $order->is_paid();
 	}
-	return $permitted && count( $order->get_items() ) > count( $items );
+	// What is not preordered opens as if it had an order of its own.
+	return count( $order->get_items() ) > count( $items ) && ( $permitted || ( $order->has_status( 'processing' ) && held_only_by_preorders( $order ) ) );
+}
+
+/**
+ * Whether WooCommerce would have completed the order at payment without its preorders: everything
+ * else in it is a file.
+ *
+ * @param \WC_Order $order Order.
+ */
+function held_only_by_preorders( \WC_Order $order ): bool {
+	foreach ( $order->get_items() as $item ) {
+		if ( ! $item instanceof \WC_Order_Item_Product || '' !== (string) $item->get_meta( PREORDER_DAY_META ) ) {
+			continue;
+		}
+		$product = $item->get_product();
+		if ( ! $product || ! $product->is_virtual() || ! $product->is_downloadable() ) {
+			return false;
+		}
+	}
+	return array() !== preordered_items( $order );
+}
+
+/**
+ * A shop may open downloads only once an order is completed. An order of files alone is completed at
+ * payment, but with a preorder it waits for the day. Open the files that are there at once all the same.
+ *
+ * @param int $order_id Order.
+ */
+function grant_files_beside_preorders( $order_id ): void {
+	$order = wc_get_order( $order_id );
+	if ( ! $order instanceof \WC_Order || 'no' !== get_option( 'woocommerce_downloads_grant_access_after_payment' )
+		|| count( $order->get_items() ) <= count( preordered_items( $order ) ) || ! held_only_by_preorders( $order ) ) {
+		return;
+	}
+	$yes = static fn(): string => 'yes';
+	add_filter( 'pre_option_woocommerce_downloads_grant_access_after_payment', $yes );
+	wc_downloadable_product_permissions( $order_id );
+	remove_filter( 'pre_option_woocommerce_downloads_grant_access_after_payment', $yes );
+}
+
+/**
+ * Add what is delivered at once and has lost its access. “Regenerate download permissions” takes
+ * everything away and, in a shop that opens downloads on completion, gives nothing back before that.
+ *
+ * @param int $order_id Order.
+ */
+function grant_missing_files( $order_id ): void {
+	$order = wc_get_order( $order_id );
+	if ( ! $order instanceof \WC_Order || ! preordered_items( $order ) || ! $order->get_data_store()->get_download_permissions_granted( $order )
+		|| ! ( $order->has_status( 'completed' ) || ( $order->has_status( 'processing' ) && held_only_by_preorders( $order ) ) ) ) {
+		return;
+	}
+	$store = \WC_Data_Store::load( 'customer-download' );
+	foreach ( $order->get_items() as $item ) {
+		$product = $item instanceof \WC_Order_Item_Product && '' === (string) $item->get_meta( PREORDER_DAY_META ) ? $item->get_product() : null;
+		if ( ! $product || ! $product->is_downloadable() || line_refunded( $order, $item ) ) {
+			continue;
+		}
+		$granted = array();
+		foreach ( $store->get_downloads(
+			array(
+				'order_id'   => $order->get_id(),
+				'product_id' => $product->get_id(),
+			)
+		) as $permission ) {
+			$granted[ $permission->get_download_id() ] = true;
+		}
+		foreach ( array_keys( array_diff_key( $product->get_downloads(), $granted ) ) as $download_id ) {
+			wc_downloadable_file_permission( $download_id, $product, $order, $item->get_quantity(), $item );
+		}
+	}
+}
+
+/**
+ * The same as soon as the order screen has regenerated the permissions of an order that waits.
+ *
+ * @param int $order_id Order.
+ */
+function grant_after_regeneration( $order_id ): void {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce checked it before this hook.
+	if ( 'regenerate_download_permissions' === sanitize_key( $_POST['wc_order_action'] ?? '' ) ) {
+		grant_missing_files( $order_id );
+	}
 }
 
 /**
@@ -414,7 +499,8 @@ function guard_preorder_download( $path, string $email, $order, \WC_Product $pro
 
 /**
  * Whether the buyer has to agree before this download. The shop asks for consent, the withdrawal
- * period is not over, and nothing was agreed to yet.
+ * period is not over, and nothing was agreed to yet. A box ticked at checkout was about the files
+ * delivered at once, so it never answers for a preordered one.
  *
  * @param \WC_Order $order      Order.
  * @param int       $product_id Product.
@@ -422,7 +508,7 @@ function guard_preorder_download( $path, string $email, $order, \WC_Product $pro
 function download_needs_consent( \WC_Order $order, int $product_id ): bool {
 	$items = array_filter( preordered_items( $order ), static fn( $item ): bool => line_product_id( $item ) === $product_id );
 	$made  = max( (int) $order->get_date_created()?->getTimestamp(), (int) $order->get_date_paid()?->getTimestamp() );
-	if ( ! $items || ! $made || ! consent_required() || consent_given( $order ) || isset( download_consents( $order )[ $product_id ] ) ) {
+	if ( ! $items || ! $made || ! consent_required() || isset( download_consents( $order )[ $product_id ] ) ) {
 		return false;
 	}
 	// The withdrawal period is 14 days and goes on to the next working day after a weekend or holidays.
@@ -686,6 +772,8 @@ function deliver_order( int $order_id ): array {
 	if ( ! $open && $order->has_status( 'processing' ) ) {
 		wp_cache_delete( 'order-needs-processing-' . $order_id, 'orders' );
 		if ( ! $order->needs_processing() ) {
+			// Read by one_mail_for_delivery(), also when the shop sends its emails later.
+			$order->update_meta_data( COMPLETED_META, (string) time() );
 			$order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
 		}
 	}
@@ -698,6 +786,23 @@ function deliver_order( int $order_id ): array {
 		$order->save();
 	}
 	return $missing;
+}
+
+/**
+ * The copies of a product the buyer keeps: WooCommerce counts the download limit for each of them.
+ * The access belongs to the order and the product, so it covers all lines of that product.
+ *
+ * @param \WC_Order $order      Order.
+ * @param int       $product_id Product.
+ */
+function copies_due( \WC_Order $order, int $product_id ): int {
+	$copies = 0;
+	foreach ( preordered_items( $order ) as $item ) {
+		if ( line_product_id( $item ) === $product_id && ! line_refunded( $order, $item ) ) {
+			$copies += $item->get_quantity() - (int) abs( $order->get_qty_refunded_for_item( $item->get_id() ) );
+		}
+	}
+	return max( 1, $copies );
 }
 
 /**
@@ -719,9 +824,10 @@ function deliver_line( \WC_Order $order, \WC_Order_Item_Product $item ): void {
 	) as $old ) {
 		$old->delete();
 	}
-	$days = (int) $product->get_download_expiry();
+	$days   = (int) $product->get_download_expiry();
+	$copies = copies_due( $order, $product->get_id() );
 	foreach ( array_keys( $product->get_downloads() ) as $download_id ) {
-		$id = wc_downloadable_file_permission( $download_id, $product, $order, $item->get_quantity(), $item );
+		$id = wc_downloadable_file_permission( $download_id, $product, $order, $copies, $item );
 		if ( ! $id ) {
 			throw new \RuntimeException( 'permission_failed' );
 		}
@@ -895,7 +1001,8 @@ function register_release_email( array $emails ): array {
 }
 
 /**
- * Do not send the email about the completed order as well. Ours says the same.
+ * Do not send the email about the completed order as well when PubliLeaf completed it after a
+ * delivery. Ours says the same. When the shop completes an order itself, its email goes out.
  *
  * @param mixed $enabled Whether WooCommerce sends it.
  * @param mixed $order   Order.
@@ -904,17 +1011,8 @@ function one_mail_for_delivery( $enabled, $order = null ): bool {
 	if ( ! $enabled || ! $order instanceof \WC_Order ) {
 		return (bool) $enabled;
 	}
-	if ( '' !== (string) $order->get_meta( RELEASE_MAIL_META ) ) {
-		return false;
-	}
-	foreach ( preordered_items( $order ) as $item ) {
-		$time = strtotime( (string) $item->get_meta( DELIVERED_META ) );
-		// Some shops send their emails a little later.
-		if ( $time && $time > time() - HOUR_IN_SECONDS ) {
-			return false;
-		}
-	}
-	return true;
+	// Some shops send their emails a little later.
+	return (int) $order->get_meta( COMPLETED_META ) <= time() - HOUR_IN_SECONDS;
 }
 
 // In a query over order lines: the variation of a line where it has one, otherwise its product.
@@ -1038,7 +1136,6 @@ function awaited_product( int $product_id ): bool {
  * @param int $product_id Product or variation.
  */
 function sold_variation( int $product_id ): bool {
-	global $wpdb;
 	$ids = 'product' === get_post_type( $product_id )
 		? get_posts(
 			array(
@@ -1050,12 +1147,16 @@ function sold_variation( int $product_id ): bool {
 			)
 		)
 		: array( $product_id );
+	global $wpdb;
+	// Read as stored: a product can be deleted while WooCommerce is switched off.
+	$hpos = 'yes' === get_option( 'woocommerce_custom_orders_table_enabled' );
 	foreach ( $ids as $id ) {
 		if ( 'product_variation' !== get_post_type( $id ) || ! get_post_meta( $id, RELEASE_BOOK_META, true ) || ! sale_proven( (int) $id ) ) {
 			continue;
 		}
+		// Orders that were given up leave nobody with a download. A failed one can still be paid. Refunds are of another type.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WooCommerce has no query for the lines of a variation.
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key = '_variation_id' AND meta_value = %s LIMIT 1", (string) $id ) ) ) {
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT m.meta_id FROM {$wpdb->prefix}woocommerce_order_itemmeta m JOIN {$wpdb->prefix}woocommerce_order_items i ON i.order_item_id = m.order_item_id JOIN %i o ON o.%i = i.order_id AND o.%i = 'shop_order' AND o.%i NOT IN ('wc-cancelled', 'wc-refunded', 'wc-checkout-draft', 'trash') WHERE m.meta_key = '_variation_id' AND m.meta_value = %s LIMIT 1", $hpos ? $wpdb->prefix . 'wc_orders' : $wpdb->posts, $hpos ? 'id' : 'ID', $hpos ? 'type' : 'post_type', $hpos ? 'status' : 'post_status', (string) $id ) ) ) {
 			return true;
 		}
 	}
@@ -1072,8 +1173,8 @@ function refuse_awaited_deletion( $delete, $post ) {
 	if ( null !== $delete || ! $post instanceof \WP_Post || ! in_array( $post->post_type, PRODUCT_TYPES, true ) ) {
 		return $delete;
 	}
-	$awaited = awaited_product( $post->ID );
-	if ( ! $awaited && ! sold_variation( $post->ID ) ) {
+	$refusal = removal_refusal( $post->ID );
+	if ( '' === $refusal ) {
 		return $delete;
 	}
 	// WordPress would only say that something went wrong.
@@ -1081,7 +1182,7 @@ function refuse_awaited_deletion( $delete, $post ) {
 	$asked = isset( $_REQUEST['delete_all'] ) || 'delete' === sanitize_key( $_REQUEST['action'] ?? '' );
 	if ( $asked && ( did_action( 'load-post.php' ) || did_action( 'load-edit.php' ) ) ) {
 		wp_die(
-			esc_html( $awaited ? \PubliLeaf\Admin\awaited_text() : __( 'Somebody bought a book file of this variation. Disable it instead of removing it, or they lose the download.', 'publileaf' ) ),
+			esc_html( $refusal ),
 			'',
 			array(
 				'response'  => 403,
@@ -1090,4 +1191,52 @@ function refuse_awaited_deletion( $delete, $post ) {
 		);
 	}
 	return false;
+}
+
+/**
+ * Why a product has to stay, or an empty string.
+ *
+ * @param int $product_id Product or variation.
+ */
+function removal_refusal( int $product_id ): string {
+	if ( awaited_product( $product_id ) ) {
+		return \PubliLeaf\Admin\awaited_text();
+	}
+	return sold_variation( $product_id ) ? __( 'Somebody bought a book file of this variation. Disable it instead of removing it, or they lose the download.', 'publileaf' ) : '';
+}
+
+/**
+ * The product editor removes variations in the background and ignores the answer, so a refused one
+ * would only come back on the next load. Refuse the whole request and say why.
+ */
+function refuse_variation_removal(): void {
+	$bulk = 'wp_ajax_woocommerce_bulk_edit_variations' === current_action();
+	check_ajax_referer( $bulk ? 'bulk-edit-variations' : 'delete-variations', 'security' );
+	if ( ! current_user_can( 'edit_products' ) || ( $bulk && 'delete_all' !== sanitize_key( $_POST['bulk_action'] ?? '' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
+		return;
+	}
+	$ids = $bulk
+		? get_posts(
+			array(
+				'post_type'   => 'product_variation',
+				'post_parent' => absint( $_POST['product_id'] ?? 0 ),
+				'post_status' => array( 'any', 'trash' ),
+				'numberposts' => -1,
+				'fields'      => 'ids',
+			)
+		)
+		: array_map( 'absint', (array) ( $_POST['variation_ids'] ?? array() ) );
+	foreach ( $ids as $id ) {
+		$refusal = removal_refusal( $id );
+		if ( '' !== $refusal ) {
+			wp_send_json_error( array( 'publileaf' => $refusal ), 409 );
+		}
+	}
+}
+
+/**
+ * Show that answer in the product editor.
+ */
+function explain_refused_removal(): void {
+	wp_add_inline_script( 'wc-admin-variation-meta-boxes', 'jQuery( document ).ajaxError( function ( event, request ) { var data = request.responseJSON && request.responseJSON.data; if ( data && data.publileaf ) { window.alert( data.publileaf ); jQuery( "#woocommerce-product-data" ).unblock(); } } );' );
 }

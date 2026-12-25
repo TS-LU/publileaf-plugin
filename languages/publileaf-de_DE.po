@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.5.1\n"
+"Project-Id-Version: PubliLeaf 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bridge-"
 "cse_01U9mQTZQAjfm2bnwqVFYdAY\n"
 "POT-Creation-Date: 2026-12-24T18:46:41+00:00\n"
@@ -6323,19 +6323,10 @@ msgstr[1] ""
 #. translators: %s: Date.
 #: src/Commerce/preorder.php:326
 #, php-format
-msgid ""
-"Preorder: you pay the total of this order now. The e-book comes out on %s at "
-"the latest. You can download it from then on."
-msgid_plural ""
-"Preorder: you pay the total of this order now. The last of these e-books "
-"comes out on %s at the latest. You can download each one from its day on."
-msgstr[0] ""
-"Vorbestellung: Du zahlst die Gesamtsumme dieser Bestellung jetzt. Das E-Book "
-"erscheint spätestens am %s. Ab dann kannst du es herunterladen."
-msgstr[1] ""
-"Vorbestellung: Du zahlst die Gesamtsumme dieser Bestellung jetzt. Das letzte "
-"dieser E-Books erscheint spätestens am %s. Jedes kannst du ab seinem Tag "
-"herunterladen."
+msgid "Preorder: you pay the total of this order now. The preordered e-book comes out on %s at the latest. You can download it from then on."
+msgid_plural "Preorder: you pay the total of this order now. The last of the preordered e-books comes out on %s at the latest. You can download each one from its day on."
+msgstr[0] "Vorbestellung: Du zahlst die Gesamtsumme dieser Bestellung jetzt. Das vorbestellte E-Book erscheint spätestens am %s. Ab dann kannst du es herunterladen."
+msgstr[1] "Vorbestellung: Du zahlst die Gesamtsumme dieser Bestellung jetzt. Das letzte der vorbestellten E-Books erscheint spätestens am %s. Jedes kannst du ab seinem Tag herunterladen."
 
 #: src/Commerce/preorder.php:380
 msgid ""
@@ -6344,15 +6335,6 @@ msgid ""
 msgstr ""
 "Die Angaben zu dieser Vorbestellung haben sich gerade geändert. Lade die "
 "Seite neu, prüfe sie und bestelle noch einmal."
-
-#: src/Commerce/preorder.php:433
-msgid ""
-"Preorders need an order of their own. Remove either the preordered books or "
-"the other items from the cart and order them afterwards."
-msgstr ""
-"Vorbestellungen brauchen eine eigene Bestellung. Nimm entweder die "
-"vorbestellten Bücher oder die anderen Artikel aus dem Warenkorb und bestelle "
-"sie danach."
 
 #: src/Commerce/preorder.php:449 src/Commerce/preorder.php:502
 msgid "Preorder, comes out on"
@@ -7038,3 +7020,11 @@ msgstr "PubliLeaf-Leseprobe"
 msgctxt "block title"
 msgid "PubliLeaf Embed Template"
 msgstr "PubliLeaf-Vorlage"
+
+#: src/Commerce/consent.php
+msgid "I expressly agree that the download of the e-books available at once may start before the withdrawal period ends. I know that I lose my right of withdrawal for each of these e-books once its download starts."
+msgstr "Ich stimme ausdrücklich zu, dass der Download der sofort verfügbaren E-Books vor Ablauf der Widerrufsfrist beginnt. Ich weiß, dass ich mein Widerrufsrecht für jedes dieser E-Books verliere, sobald sein Download beginnt."
+
+#: src/Commerce/consent.php
+msgid "You expressly agreed that the download of the e-books available at once may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal for each of these e-books once its download starts."
+msgstr "Du hast ausdrücklich zugestimmt, dass der Download der sofort verfügbaren E-Books vor Ablauf der Widerrufsfrist beginnt. Du hast bestätigt, dass du dein Widerrufsrecht für jedes dieser E-Books verlierst, sobald sein Download beginnt."

@@ -13,10 +13,13 @@ defined( 'ABSPATH' ) || exit;
 
 const CONSENT_OPTION = 'publileaf_digital_consent';
 const CONSENT_FIELD  = 'publileaf/digital-consent';
-const CONSENT_META   = '_publileaf_digital_consent';
+// The same box with the wording for an order that also holds a preorder. The text of a field is fixed.
+const CONSENT_MIXED_FIELD = 'publileaf/digital-consent-mixed';
+const CONSENT_META        = '_publileaf_digital_consent';
 // Where WooCommerce stores an order field of the Block checkout. Spelled out
 // because older releases lack the class constant and these hooks always run.
 const CONSENT_BLOCK_META = '_wc_other/publileaf/digital-consent';
+const CONSENT_MIXED_META = '_wc_other/publileaf/digital-consent-mixed';
 // What the buyer read at the checkout, so that later wording never speaks for an earlier order.
 const CONSENT_TEXT_META = '_publileaf_digital_consent_text';
 
@@ -29,15 +32,25 @@ function consent_required(): bool {
 
 /**
  * Text next to the checkbox.
+ *
+ * @param bool $beside Whether a preorder stands beside the e-book.
  */
-function consent_label(): string {
+function consent_label( bool $beside = false ): string {
+	if ( $beside ) {
+		return __( 'I expressly agree that the download of the e-books available at once may start before the withdrawal period ends. I know that I lose my right of withdrawal for each of these e-books once its download starts.', 'publileaf' );
+	}
 	return __( 'I expressly agree that the download may start before the withdrawal period ends. I know that I lose my right of withdrawal once the download starts.', 'publileaf' );
 }
 
 /**
  * What the order email says about it.
+ *
+ * @param bool $beside Whether a preorder stands beside the e-book.
  */
-function consent_confirmation(): string {
+function consent_confirmation( bool $beside = false ): string {
+	if ( $beside ) {
+		return __( 'You expressly agreed that the download of the e-books available at once may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal for each of these e-books once its download starts.', 'publileaf' );
+	}
 	return __( 'You expressly agreed that the download may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal once the download starts.', 'publileaf' );
 }
 
@@ -45,13 +58,14 @@ function consent_confirmation(): string {
  * Keep the wording and the time with the order.
  *
  * @param \WC_Order $order Order, not saved here.
+ * @param bool      $beside Whether the box spoke of an order with a preorder.
  */
-function note_consent( \WC_Order $order ): void {
+function note_consent( \WC_Order $order, bool $beside = false ): void {
 	$order->update_meta_data(
 		CONSENT_TEXT_META,
 		array(
-			'text' => consent_label(),
-			'note' => consent_confirmation(),
+			'text' => consent_label( $beside ),
+			'note' => consent_confirmation( $beside ),
 			'time' => gmdate( 'c' ),
 		)
 	);
@@ -123,15 +137,37 @@ function register_block_consent(): void {
 	if ( ! $ids ) {
 		return;
 	}
-	$contains = array( 'contains' => array( 'enum' => $ids ) );
+	$at_once = array( 'contains' => array( 'enum' => $ids ) );
+	$waiting = preorder_product_ids();
+	if ( ! $waiting ) {
+		register_consent_field( CONSENT_FIELD, consent_label(), $at_once, array( 'not' => $at_once ) );
+		return;
+	}
+	// Two boxes, of which a cart shows at most one: with and without a preorder beside the e-book.
+	$preorder = array( 'contains' => array( 'enum' => $waiting ) );
+	$alone    = array( 'allOf' => array( $at_once, array( 'not' => $preorder ) ) );
+	$both     = array( 'allOf' => array( $at_once, $preorder ) );
+	register_consent_field( CONSENT_FIELD, consent_label(), $alone, array( 'not' => $alone ) );
+	register_consent_field( CONSENT_MIXED_FIELD, consent_label( true ), $both, array( 'not' => $both ) );
+}
+
+/**
+ * Add one of those boxes.
+ *
+ * @param string $id       Field.
+ * @param string $label    Text.
+ * @param array  $required Rule for the products in the cart that asks for the box.
+ * @param array  $hidden   Rule that hides it.
+ */
+function register_consent_field( string $id, string $label, array $required, array $hidden ): void {
 	woocommerce_register_additional_checkout_field(
 		array(
-			'id'            => CONSENT_FIELD,
-			'label'         => consent_label(),
+			'id'            => $id,
+			'label'         => $label,
 			'location'      => 'order',
 			'type'          => 'checkbox',
-			'required'      => cart_rule( $contains ),
-			'hidden'        => cart_rule( array( 'not' => $contains ) ),
+			'required'      => cart_rule( $required ),
+			'hidden'        => cart_rule( $hidden ),
 			'error_message' => consent_error(),
 		)
 	);
@@ -204,7 +240,7 @@ function enqueue_block_checkout(): void {
  */
 function classic_consent_field(): void {
 	if ( cart_needs_consent() ) {
-		classic_box( CONSENT_OPTION, consent_label() );
+		classic_box( CONSENT_OPTION, consent_label( (bool) cart_preorders() ) );
 	}
 }
 
@@ -252,8 +288,23 @@ function validate_classic_consent( array $data, \WP_Error $errors ): void {
 function save_classic_consent( \WC_Order $order ): void {
 	if ( cart_needs_consent() && ! empty( $_POST[ CONSENT_OPTION ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$order->update_meta_data( CONSENT_META, gmdate( 'c' ) );
-		note_consent( $order );
+		note_consent( $order, (bool) cart_preorders() );
 	}
+}
+
+/**
+ * Whether an order holds a PubliLeaf product that is delivered at once.
+ *
+ * @param \WC_Order $order Order.
+ */
+function delivers_at_once( \WC_Order $order ): bool {
+	foreach ( $order->get_items() as $item ) {
+		$product = $item instanceof \WC_Order_Item_Product && '' === (string) $item->get_meta( PREORDER_DAY_META ) ? $item->get_product() : null;
+		if ( $product && is_array( $product->get_meta( RELEASE_META ) ) && ! held_book( $product ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -263,20 +314,24 @@ function save_classic_consent( \WC_Order $order ): void {
  * @param \WP_REST_Request $request Checkout request.
  */
 function save_block_consent( \WC_Order $order, \WP_REST_Request $request ): void {
-	// A preordered book asks before its download, so the checkout never answers for it.
-	if ( preordered_items( $order ) ) {
+	// A preordered book asks before its download, so the checkout answers only for what is delivered at once.
+	$preorder = (bool) preordered_items( $order );
+	if ( $preorder && ! delivers_at_once( $order ) ) {
 		$order->delete_meta_data( CONSENT_BLOCK_META );
+		$order->delete_meta_data( CONSENT_MIXED_META );
 		$order->delete_meta_data( CONSENT_TEXT_META );
 		return;
 	}
+	// A tick in the box that is not shown for this order counts for nothing.
+	$order->delete_meta_data( $preorder ? CONSENT_BLOCK_META : CONSENT_MIXED_META );
 	$fields = $request['additional_fields'];
-	$given  = is_array( $fields ) ? ( $fields[ CONSENT_FIELD ] ?? null ) : null;
+	$given  = is_array( $fields ) ? ( $fields[ $preorder ? CONSENT_MIXED_FIELD : CONSENT_FIELD ] ?? null ) : null;
 	// Without the field the request changes something else, such as the payment method.
 	if ( null === $given ) {
 		return;
 	}
 	if ( consent_required() && rest_sanitize_boolean( $given ) ) {
-		note_consent( $order );
+		note_consent( $order, $preorder );
 	} else {
 		$order->delete_meta_data( CONSENT_TEXT_META );
 	}
@@ -292,7 +347,7 @@ function consent_given( \WC_Order $order ): bool {
 		return true;
 	}
 	// Read the stored value directly: the field is not registered once the setting is off.
-	return '1' === (string) $order->get_meta( CONSENT_BLOCK_META );
+	return '1' === (string) $order->get_meta( CONSENT_BLOCK_META ) || '1' === (string) $order->get_meta( CONSENT_MIXED_META );
 }
 
 /**
@@ -358,7 +413,7 @@ function consent_admin_note( \WC_Order $order ): void {
  * @param array $context Where WooCommerce prints them.
  */
 function hide_consent_field( $show, $field, $fields = array(), $context = array() ): bool {
-	if ( ! $show || CONSENT_FIELD !== ( $field['id'] ?? '' ) ) {
+	if ( ! $show || ! in_array( $field['id'] ?? '', array( CONSENT_FIELD, CONSENT_MIXED_FIELD ), true ) ) {
 		return (bool) $show;
 	}
 	if ( 'AdditionalFields::render_content' === ( $context['caller'] ?? '' ) ) {
@@ -386,7 +441,7 @@ function consent_left_out( ?bool $set = null ): bool {
  */
 function hide_consent_admin_field( $fields ) {
 	if ( is_array( $fields ) ) {
-		unset( $fields[ CONSENT_FIELD ] );
+		unset( $fields[ CONSENT_FIELD ], $fields[ CONSENT_MIXED_FIELD ] );
 	}
 	return $fields;
 }

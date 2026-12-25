@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.5.1`.
+For the person who runs the WordPress site. Applies to version `1.6.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 

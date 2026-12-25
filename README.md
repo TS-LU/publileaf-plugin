@@ -17,11 +17,11 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.5.1** (2026-12-24): fixes for new files of books with variants.
-> Since 1.5.0: variants of a book in several languages,
-> sold as the variations of one WooCommerce product, each with its own file,
-> reading sample and release day. Printed editions can stand beside them as
-> not published yet.
+> **Version 1.6.0** (2026-12-25): preorders of several books and copies in one
+> order, also together with e-books that are delivered at once.
+> Since 1.5.0: variants of a book in several languages, sold as the variations
+> of one WooCommerce product, each with its own file, reading sample and release
+> day. Printed editions can stand beside them as not published yet.
 > See the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
@@ -132,7 +132,9 @@ An optional checkbox at checkout asks for consent to the immediate download.
 
 Readers can leave their email address on a book page and get one message when the
 book is out. You send it with one click. With WooCommerce, readers can also
-preorder: they pay at once, and PubliLeaf delivers the book on its day.
+preorder: they pay at once, and PubliLeaf delivers the book on its day. From
+version 1.6.0, one order can hold several books and language
+editions, each with its own quantity, together with items delivered at once.
 
 ### Review copies and gifts
 
