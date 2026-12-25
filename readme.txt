@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.6.1 =
+Recommended update if you sell preorders, back up first.
+
 = 1.6.0 =
 Back up first. If you sell preorders, have the new texts of the checkout checked for your shop.
 
@@ -102,6 +105,11 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.6.1 =
+
+* A mixed order whose preordered book was refunded ends with WooCommerce's usual email, also when the book has no file yet.
+* The classic checkout refuses a consent given for the text of an older cart.
 
 = 1.6.0 =
 

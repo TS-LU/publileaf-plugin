@@ -67,5 +67,8 @@ Ideas in no particular order. None of them is promised; feedback decides.
 - Pages for series and authors, and reading bought books in the browser.
 - Other shop systems than WooCommerce.
 - Richer fixed-layout support and an accessible carousel.
+- E-books as gifts: the buyer picks book, language and a greeting, and PubliLeaf sends it on the chosen day or prints a card with a code.
+- Series companions: a pointer to the next volume, a price for the series and an email when a new volume is out.
+- Class licences for schools and childcare centres (maisons relais): one book for a group, paid by invoice, with access for the teacher.
 
 Ideas and bug reports are welcome, see [CONTRIBUTING.md](../CONTRIBUTING.md).

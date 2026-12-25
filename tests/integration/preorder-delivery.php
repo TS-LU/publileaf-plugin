@@ -185,7 +185,10 @@ Reservations\save_settings( $late, false, $day( 'now' ) );
 $mails = array();
 Commerce\deliver_preorders();
 Commerce\deliver_preorders();
-assert_delivery( 1 === count( $mails ) && 1 === $sent( 'Synthetic late file' ) && str_starts_with( $mails[0], get_option( 'admin_email' ) ), 'The shop is not told once that a file is missing.' );
+$to_shop = array_values( array_filter( $mails, static fn( $mail ): bool => str_starts_with( $mail, get_option( 'admin_email' ) ) ) );
+assert_delivery( 1 === count( $to_shop ) && str_contains( $to_shop[0], 'Synthetic late file' ), 'The shop is not told once that a file is missing.' );
+// Nothing was delivered for the refunded order, so it ends like one with a file, with the usual email.
+assert_delivery( wc_get_order( $refund )->has_status( 'completed' ) && 2 === count( $mails ), 'A refunded order without a file stays open or ends without an email.' );
 $no_file = __( 'Has a book no file yet? Give it its file, or set a new day. If its page was taken off the website, show it again first.', 'publileaf' );
 $moved   = __( 'Giving them the file again does not help. Ask the person who manages this website to approve the private folder in WooCommerce and then choose “Repair the downloads” under PubliLeaf → Setup.', 'publileaf' );
 assert_delivery( 1 === $sent( $no_file ) && 0 === $sent( $moved ), 'A book without a file gets the wrong advice.' );
@@ -491,7 +494,33 @@ wc_get_order( $waits )->update_status( 'completed' );
 assert_delivery( 1 === $access( $waits ) && Commerce\one_mail_for_delivery( true, wc_get_order( $waits ) ), 'Completing does not add the missing access.' );
 wc_get_order( $waits )->delete( true );
 update_option( 'woocommerce_downloads_grant_access_after_payment', 'yes' );
-echo "PASS a mixed order opens each book at its time\n";
+// A preorder that is given back delivers nothing, so the shop's own email says that the order is done,
+// whether or not the book has its file.
+foreach ( array( 'with', 'without' ) as $file ) {
+	$gone = $book( "Synthetic given back $file file", '+20 days' );
+	if ( 'with' === $file ) {
+		$give( ...$gone );
+	}
+	$returned = $pay( $at_once[1], $gone[1] );
+	$line     = current( Commerce\preordered_items( wc_get_order( $returned ) ) );
+	$mails    = array();
+	wc_create_refund(
+		array(
+			'order_id'   => $returned,
+			'amount'     => '9',
+			'line_items' => array(
+				$line->get_id() => array(
+					'qty'          => 1,
+					'refund_total' => 9,
+				),
+			),
+		)
+	);
+	Commerce\deliver_preorders();
+	$got = wc_get_order( $returned );
+	assert_delivery( $got->has_status( 'completed' ) && Commerce\one_mail_for_delivery( true, $got ) && 0 === $sent( __( 'Your preordered e-book is out', 'publileaf' ) ), "A given back preorder $file a file leaves the order open or without its email." );
+}
+echo "PASS a preorder given back from a mixed order completes it with the usual email\n";
 
 assert_delivery( Commerce\download_needs_consent( wc_get_order( $order ), $first ), 'The buyer is not asked before the download.' );
 $old = wc_get_order( $hand );

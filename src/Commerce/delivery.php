@@ -307,15 +307,23 @@ function expect_delivery( $order_id ): void {
  * @param int   $order_id Order.
  */
 function preorder_needs_processing( $needs, $product, $order_id ): bool {
-	if ( $needs || ! $product instanceof \WC_Product || ! is_array( $product->get_meta( RELEASE_META ) ) ) {
+	if ( ! $product instanceof \WC_Product || ! is_array( $product->get_meta( RELEASE_META ) ) ) {
 		return (bool) $needs;
+	}
+	// A book without a file yet is not downloadable, so WooCommerce would have somebody complete it.
+	$no_file = $product->is_virtual() && ! $product->is_downloadable();
+	if ( $needs && ! $no_file ) {
+		return true;
 	}
 	$order = wc_get_order( $order_id );
 	if ( ! $order instanceof \WC_Order ) {
-		return held_book( $product ) > 0;
+		return $needs || held_book( $product ) > 0;
 	}
-	// A line that was given back holds nothing up, also when its book is not out.
+	// A line that was given back holds nothing up, also when its book is not out or has no file.
 	$noted = array_filter( preordered_items( $order ), static fn( $item ): bool => line_product_id( $item ) === $product->get_id() );
+	if ( $needs ) {
+		return ! $noted || array() !== array_filter( $noted, static fn( $item ): bool => ! line_refunded( $order, $item ) );
+	}
 	return (bool) awaited_items( $order ) || ( ! $noted && held_book( $product ) );
 }
 
@@ -772,8 +780,11 @@ function deliver_order( int $order_id ): array {
 	if ( ! $open && $order->has_status( 'processing' ) ) {
 		wp_cache_delete( 'order-needs-processing-' . $order_id, 'orders' );
 		if ( ! $order->needs_processing() ) {
-			// Read by one_mail_for_delivery(), also when the shop sends its emails later.
-			$order->update_meta_data( COMPLETED_META, (string) time() );
+			// Read by one_mail_for_delivery(), also when the shop sends its emails later. Without a
+			// delivery email of PubliLeaf, for example after a refund, WooCommerce's own goes out.
+			if ( '' !== (string) $order->get_meta( RELEASE_MAIL_META ) ) {
+				$order->update_meta_data( COMPLETED_META, (string) time() );
+			}
 			$order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
 		}
 	}

@@ -118,8 +118,14 @@ grep -q 'name="publileaf_digital_consent"' "$scratch/page"
 grep -q 'e-books available at once\|sofort verfügbaren E-Books' "$scratch/page"
 nonce=$(sed -n 's/.*name="woocommerce-process-checkout-nonce" value="\([^"]*\)".*/\1/p' "$scratch/page" | head -n 1)
 test "$(classic --data publileaf_preorder_terms=1)" = failure
-test "$(classic --data publileaf_digital_consent=1)" = failure
-test "$(classic --data publileaf_preorder_terms=1 --data publileaf_digital_consent=1)" = success
+grep -q 'name="publileaf_digital_consent_shown" value="beside"' "$scratch/page"
+beside='publileaf_digital_consent=1&publileaf_digital_consent_shown=beside'
+test "$(classic --data "$beside")" = failure
+# A tick for the other wording, as from a tab that shows an older cart, is not taken.
+test "$(classic --data publileaf_preorder_terms=1 --data publileaf_digital_consent=1 --data publileaf_digital_consent_shown=alone)" = failure
+grep -q '"refresh":true' "$scratch/body"
+test "$(classic --data publileaf_preorder_terms=1 --data publileaf_digital_consent=1)" = failure
+test "$(classic --data publileaf_preorder_terms=1 --data "$beside")" = success
 key=$(grep -o 'wc_order_[[:alnum:]]*' "$scratch/body" | head -n 1)
 test "$(order "$key")" = '1Synthetic preorder termsconsent=1'
 test "$(noted "$key" true)" = 1

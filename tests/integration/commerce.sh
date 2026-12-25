@@ -343,7 +343,8 @@ JSON
             --data-urlencode 'payment_method=cheque' --data-urlencode 'terms=1' --data-urlencode 'terms-field=1' \
             "$origin/?wc-ajax=checkout" -o "$scratch/classic-order.json"
         test "$(json_value "$scratch/classic-order.json" result)" = failure
-        consent_data=(--data-urlencode 'publileaf_digital_consent=1')
+        grep -q 'name="publileaf_digital_consent_shown" value="alone"' "$scratch/classic-form"
+        consent_data=(--data-urlencode 'publileaf_digital_consent=1' --data-urlencode 'publileaf_digital_consent_shown=alone')
     else
         if grep -q 'publileaf_digital_consent' "$scratch/classic-form"; then
             echo 'The consent box appeared although the setting is off.' >&2
@@ -438,9 +439,14 @@ curl -fsS -b "$scratch/checkout-cookies" -c "$scratch/checkout-cookies" "$origin
 security=$(sed -n 's/.*"update_order_review_nonce":"\([^"]*\)".*/\1/p' "$scratch/classic-form" | head -n 1)
 test -n "$security"
 curl -fsS -b "$scratch/checkout-cookies" --data-urlencode "security=$security" \
-    --data-urlencode 'post_data=publileaf_digital_consent=1' \
+    --data-urlencode 'post_data=publileaf_digital_consent=1&publileaf_digital_consent_shown=alone' \
     "$origin/?wc-ajax=update_order_review" -o "$scratch/body"
 python3 -c 'import json,re,sys; html="".join(json.load(open(sys.argv[1]))["fragments"].values()); sys.exit(0 if re.search(r"name=\"publileaf_digital_consent\"[^>]*checked", html) else "The payment refresh cleared the consent.")' "$scratch/body"
+# A tick given for the other wording is not carried over to the box that is shown now.
+curl -fsS -b "$scratch/checkout-cookies" --data-urlencode "security=$security" \
+    --data-urlencode 'post_data=publileaf_digital_consent=1&publileaf_digital_consent_shown=beside' \
+    "$origin/?wc-ajax=update_order_review" -o "$scratch/body"
+python3 -c 'import json,re,sys; html="".join(json.load(open(sys.argv[1]))["fragments"].values()); sys.exit("A tick for another wording was kept." if re.search(r"name=\"publileaf_digital_consent\"[^>]*checked", html) else 0)' "$scratch/body"
 wp_site option update publileaf_interface_language lb_LU --quiet
 fixture consent-label
 wp_site option delete publileaf_interface_language --quiet

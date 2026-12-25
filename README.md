@@ -17,8 +17,10 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.6.0** (2026-12-25): preorders of several books and copies in one
-> order, also together with e-books that are delivered at once.
+> **Version 1.6.1** (2026-12-25): fixes for refunded preorders in mixed orders
+> and for the consent box of the classic checkout.
+> Since 1.6.0: preorders of several books and copies in one order, also together
+> with e-books that are delivered at once.
 > Since 1.5.0: variants of a book in several languages, sold as the variations
 > of one WooCommerce product, each with its own file, reading sample and release
 > day. Printed editions can stand beside them as not published yet.

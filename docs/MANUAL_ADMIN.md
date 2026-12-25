@@ -260,7 +260,7 @@ With a preorder, buyers pay at once and get the book by themselves on the day it
 
 **Several copies and books:** one order can hold several preordered books and language editions, each with its own quantity (from 1.6.0). To sell only one copy of a book per order, tick **Sold individually** in its product.
 
-**Mixed orders:** buyers can order preordered books together with other items (from 1.6.0). Files that are available open after payment, preordered books on their day. The order stays in “processing” until the last preordered book is delivered.
+**Mixed orders:** buyers can order preordered books together with other items (from 1.6.0). Files that are available open after payment, preordered books on their day. The order stays in “processing” until the last preordered book is delivered. If you refund a preordered book before its day, it no longer holds the order up. When nothing else does, the order is completed and WooCommerce sends its usual email (from 1.6.1).
 
 **Until the day** the book page and the shop show the day, and the download stays locked, also when the file is there already or somebody completes the order by hand. **Paid and waiting** shows how many orders wait for each book.
 

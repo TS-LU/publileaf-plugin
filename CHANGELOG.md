@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.1 (2026-12-25)
+
+Everything merged since 1.6.0.
+
+### Fixed
+
+- A mixed order whose preordered book was refunded before its day is completed with WooCommerce’s usual email. Before, nobody wrote to the buyer.
+- The same order no longer stays in “processing” when the refunded book has no file yet.
+- In the classic checkout, a tick for the immediate download is refused when the cart changed in another tab and the box therefore showed another wording. The page then shows the current box, so the order keeps the text the buyer read.
+
+### Project
+
+- The roadmap lists three more ideas for later: e-books as gifts, series companions and class licences.
+
 ## 1.6.0 (2026-12-25)
 
 Everything merged since 1.5.1.

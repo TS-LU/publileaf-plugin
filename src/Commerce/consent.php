@@ -16,6 +16,8 @@ const CONSENT_FIELD  = 'publileaf/digital-consent';
 // The same box with the wording for an order that also holds a preorder. The text of a field is fixed.
 const CONSENT_MIXED_FIELD = 'publileaf/digital-consent-mixed';
 const CONSENT_META        = '_publileaf_digital_consent';
+// Which of the two wordings the classic checkout printed, sent back with the tick.
+const CONSENT_SHOWN = 'publileaf_digital_consent_shown';
 // Where WooCommerce stores an order field of the Block checkout. Spelled out
 // because older releases lack the class constant and these hooks always run.
 const CONSENT_BLOCK_META = '_wc_other/publileaf/digital-consent';
@@ -240,17 +242,34 @@ function enqueue_block_checkout(): void {
  */
 function classic_consent_field(): void {
 	if ( cart_needs_consent() ) {
-		classic_box( CONSENT_OPTION, consent_label( (bool) cart_preorders() ) );
+		classic_box( CONSENT_OPTION, consent_label( (bool) cart_preorders() ), array( CONSENT_SHOWN => consent_variant() ) );
 	}
+}
+
+/**
+ * Which wording the current cart calls for.
+ */
+function consent_variant(): string {
+	return cart_preorders() ? 'beside' : 'alone';
+}
+
+/**
+ * Whether the classic checkout sent its tick for the wording the cart calls for now. Another tab may
+ * have changed the cart since the page was printed.
+ */
+function consent_seen(): bool {
+	// WooCommerce verifies its checkout nonces before these hooks run.
+	return isset( $_POST[ CONSENT_SHOWN ] ) && consent_variant() === sanitize_key( wp_unslash( $_POST[ CONSENT_SHOWN ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 }
 
 /**
  * Print one required box of the classic checkout.
  *
- * @param string $name  Name of the field.
- * @param string $label Text.
+ * @param string                $name  Name of the field.
+ * @param string                $label Text.
+ * @param array<string, string> $shown What the text stands for. A tick given for something else is not kept.
  */
-function classic_box( string $name, string $label ): void {
+function classic_box( string $name, string $label, array $shown = array() ): void {
 	// WooCommerce verifies its checkout nonces before the form is redisplayed or refreshed.
 	// phpcs:disable WordPress.Security.NonceVerification.Missing
 	$fields = array();
@@ -259,6 +278,11 @@ function classic_box( string $name, string $label ): void {
 		parse_str( wp_unslash( $_POST['post_data'] ), $fields ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
 	$given = ! empty( $_POST[ $name ] ) || ! empty( $fields[ $name ] );
+	foreach ( $shown as $key => $value ) {
+		$sent  = $_POST[ $key ] ?? $fields[ $key ] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared with our own value.
+		$given = $given && $sent === $value;
+		printf( '<input type="hidden" name="%1$s" value="%2$s">', esc_attr( $key ), esc_attr( $value ) );
+	}
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
 	printf(
 		'<p class="form-row validate-required"><label class="woocommerce-form__label woocommerce-form__label-for-checkbox checkbox"><input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox input-checkbox" name="%1$s" value="1"%2$s> <span>%3$s</span></label></p>',
@@ -275,8 +299,10 @@ function classic_box( string $name, string $label ): void {
  * @param \WP_Error $errors Checkout errors.
  */
 function validate_classic_consent( array $data, \WP_Error $errors ): void {
-	if ( cart_needs_consent() && empty( $_POST[ CONSENT_OPTION ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( cart_needs_consent() && ( empty( $_POST[ CONSENT_OPTION ] ) || ! consent_seen() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$errors->add( CONSENT_OPTION, consent_error() );
+		// The page prints the box again, with the wording for the cart as it is now.
+		WC()->session->set( 'refresh_totals', true );
 	}
 }
 
@@ -286,7 +312,7 @@ function validate_classic_consent( array $data, \WP_Error $errors ): void {
  * @param \WC_Order $order New order.
  */
 function save_classic_consent( \WC_Order $order ): void {
-	if ( cart_needs_consent() && ! empty( $_POST[ CONSENT_OPTION ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( cart_needs_consent() && ! empty( $_POST[ CONSENT_OPTION ] ) && consent_seen() ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$order->update_meta_data( CONSENT_META, gmdate( 'c' ) );
 		note_consent( $order, (bool) cart_preorders() );
 	}
