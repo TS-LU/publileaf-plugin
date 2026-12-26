@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.3
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.7.0 =
+Back up first. The new shop button and cover are off until you switch them on.
+
 = 1.6.3 =
 Recommended update if you sell preorders, back up first.
 
@@ -111,6 +114,12 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.7.0 =
+
+* A “Reading sample” button on the product page of a book, which follows the chosen edition. Switch it on under Settings, General.
+* The approved cover of a book can stand as the picture of its product, also for each edition. Switch it on under Settings, General.
+* A product and each edition can name the book it shows. The book list says which books are in the shop.
 
 = 1.6.3 =
 

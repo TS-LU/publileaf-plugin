@@ -787,8 +787,10 @@ function deliver_order( int $order_id ): array {
 			if ( '' !== (string) $order->get_meta( RELEASE_MAIL_META ) && release_email_on() ) {
 				$order->update_meta_data( COMPLETED_META, (string) time() );
 			}
-			$order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
-			$completed = true;
+			$completed = $order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
+			if ( ! $completed ) {
+				$order->delete_meta_data( COMPLETED_META );
+			}
 		}
 	}
 	$mail = (string) $order->get_meta( RELEASE_MAIL_META );

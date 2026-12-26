@@ -160,6 +160,13 @@ function render_book_steps( array $item ): void {
 function render_book_row( array $item, bool $primary = false ): void {
 	$archived             = metadata_exists( 'post', $item['id'], Catalogue\ARCHIVED_META );
 	list( $action, $url ) = book_action( $item );
+	$shop                 = \PubliLeaf\Commerce\shop_state( $item['id'] );
+	// A book sold in the shop needs no page of its own, so no steps are asked for.
+	$sold = $shop && $shop['live'] && ! $item['waiting'] && ! $archived;
+	if ( $sold ) {
+		list( $action, $url ) = array( __( 'Change', 'publileaf' ), book_url( $item['id'] ) );
+		$primary              = false;
+	}
 	?>
 	<li class="publileaf-row<?php echo $primary ? ' is-next' : ''; ?>">
 		<?php render_book_cover( $item ); ?>
@@ -168,11 +175,14 @@ function render_book_row( array $item, bool $primary = false ): void {
 			<?php if ( $item['author'] ) : ?>
 				<p class="description"><?php echo esc_html( $item['author'] ); ?></p>
 			<?php endif; ?>
+			<?php render_shop_line( $item['id'], $shop ); ?>
 		</div>
-		<div class="publileaf-row-state">
-			<?php render_book_steps( $item ); ?>
-			<p><?php echo esc_html( missing_line( $item ) ); ?></p>
-		</div>
+		<?php if ( ! $sold ) : ?>
+			<div class="publileaf-row-state">
+				<?php render_book_steps( $item ); ?>
+				<p><?php echo esc_html( missing_line( $item ) ); ?></p>
+			</div>
+		<?php endif; ?>
 		<div class="publileaf-row-action">
 			<?php if ( $archived ) : ?>
 				<?php render_archive_button( $item['id'], $item['title'], true, __( 'Bring back', 'publileaf' ) ); ?>
@@ -208,6 +218,7 @@ function render_book_card( array $item ): void {
 				<p class="description"><?php echo esc_html( $item['author'] ); ?></p>
 			<?php endif; ?>
 			<p><?php echo esc_html( $item['hint'] ); ?></p>
+			<?php render_shop_line( $item['id'], \PubliLeaf\Commerce\shop_state( $item['id'] ) ); ?>
 		</div>
 		<a class="button" href="<?php echo esc_url( $url ); ?>"><?php echo $check ? esc_html__( 'Check', 'publileaf' ) : esc_html__( 'Change', 'publileaf' ); ?><span class="screen-reader-text">: <?php echo esc_html( $item['title'] ); ?></span></a>
 	</li>

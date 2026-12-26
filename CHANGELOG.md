@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 (2026-12-26)
+
+Everything merged since 1.6.3. It takes over what two add-on plugins did for one shop.
+
+### Added
+
+- A “Reading sample” button on the WooCommerce product page of a book with an approved sample. With editions it follows the chosen one. The shortcode `[publileaf_product_sample]` places it by hand. Off until switched on under Settings, General.
+- The approved cover of a book as the picture of its product and of its editions, in every size of the media library. The picture stored in the product stays; withdrawing the approval or switching off removes the copy. Off until switched on under Settings, General.
+- A choice of book in every product and edition. Without one, the book the product sells or was imported from counts.
+- The book list says which books are in the shop, with a link to the product. Books sold there are not asked for a page of their own.
+- One button that takes over product connections stored by the earlier add-on plugins. Their fields stay unchanged.
+
+### Fixed
+
+- An order whose status cannot be changed to completed after a preorder delivery is no longer treated as completed.
+
 ## 1.6.3 (2026-12-26)
 
 Everything merged since 1.6.2.

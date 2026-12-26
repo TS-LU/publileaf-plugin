@@ -40,6 +40,14 @@ A variable product as a whole sells nothing of PubliLeaf. A new file of a book t
 
 A product that sold a book and then got variations keeps the release and the proof and serves its earlier buyers from them, also when saving the product removes its file list. For LinguaCart, PubliLeaf answers `linguacart_keeps_download_rights` with `true` only for a simple product whose files are exactly those of its proven release, moves the sale to the first edition on `linguacart_converted_to_editions` and back on `linguacart_restored_from_editions`. Other plugins that convert products are not supported.
 
+## What a product shows of its book
+
+The product page can carry a button that opens the approved reading sample, and the approved cover can stand as the product picture. Both are switches under Settings, General, and off by default. Neither needs the book to be sold by PubliLeaf: a printed book in the shop works the same way.
+
+A product or edition shows the book chosen in it, else the book it sells, else the book imported from it. An edition without one shows that of its product. The button is printed after the add-to-cart area of the product page; a theme with its own template can place `[publileaf_product_sample]` instead and leave the switch off. The filters `publileaf_product_sample_books` and `publileaf_product_sample_label` let a theme choose the books and the text.
+
+For the cover, PubliLeaf puts a copy of the approved JPEG into the media library, so that all sizes exist. The product's stored picture is never written. The copy is made at the first view, at most two per page view, and removed when the approval is withdrawn or replaced, when the book leaves draft status, when the switch is turned off and when PubliLeaf is deactivated.
+
 ## Printed editions that are not out yet
 
 A product or variation that is neither virtual nor downloadable can carry `_publileaf_not_out` with an optional day `_publileaf_out_on`. Until then it is not purchasable (`woocommerce_is_purchasable`, `woocommerce_variation_is_purchasable`) and `woocommerce_get_availability` says when it comes out, so the standard variation form and other selectors show it. A scheduled event saves the parent product on the day, which page caches listen to. It depends on WP-Cron, and is no preorder.

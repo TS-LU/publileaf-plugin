@@ -7036,3 +7036,56 @@ msgstr "Ich stimme ausdrücklich zu, dass der Download der sofort verfügbaren E
 #: src/Commerce/consent.php
 msgid "You expressly agreed that the download of the e-books available at once may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal for each of these e-books once its download starts."
 msgstr "Du hast ausdrücklich zugestimmt, dass der Download der sofort verfügbaren E-Books vor Ablauf der Widerrufsfrist beginnt. Du hast bestätigt, dass du dein Widerrufsrecht für jedes dieser E-Books verlierst, sobald sein Download beginnt."
+
+msgid "PubliLeaf: reading sample in the shop"
+msgstr "PubliLeaf: Leseprobe im Shop"
+
+msgid "Show the “Reading sample” button on the product page of a book with an approved sample"
+msgstr "Den Knopf „Leseprobe“ auf der Produktseite eines Buchs mit freigegebener Leseprobe zeigen"
+
+msgid "PubliLeaf: cover in the shop"
+msgstr "PubliLeaf: Cover im Shop"
+
+msgid "Show the approved cover of a book as the picture of its product"
+msgstr "Das freigegebene Cover eines Buchs als Bild seines Produkts zeigen"
+
+msgid "The picture stored in the product stays as it is and comes back when you switch this off."
+msgstr "Das im Produkt gespeicherte Bild bleibt, wie es ist, und erscheint wieder, wenn du das abschaltest."
+
+msgid "Take over product connections"
+msgstr "Produkt-Verknüpfungen übernehmen"
+
+msgid "Connects products to their books as an earlier add-on plugin had them. What you have chosen in PubliLeaf stays, and the old fields are not changed."
+msgstr "Verknüpft Produkte so mit ihren Büchern, wie es ein früheres Zusatz-Plugin gespeichert hatte. Was du in PubliLeaf gewählt hast, bleibt, und die alten Felder werden nicht geändert."
+
+msgid "Book %d"
+msgstr "Buch %d"
+
+msgid "Book this product shows"
+msgstr "Buch, das dieses Produkt zeigt"
+
+msgid "Set up reading sample and cover"
+msgstr "Leseprobe und Cover einstellen"
+
+msgid "The pages of the reading sample and the cover are set in PubliLeaf, not here."
+msgstr "Die Seiten der Leseprobe und das Cover werden in PubliLeaf eingestellt, nicht hier."
+
+msgid "PubliLeaf book of this edition"
+msgstr "PubliLeaf-Buch dieser Ausgabe"
+
+msgid "Same as the product"
+msgstr "Wie beim Produkt"
+
+msgid "In the shop"
+msgstr "Im Shop"
+
+msgid "Product not published yet"
+msgstr "Produkt noch nicht veröffentlicht"
+
+msgid "Reading sample is on"
+msgstr "Leseprobe läuft"
+
+msgid "%d product connected."
+msgid_plural "%d products connected."
+msgstr[0] "%d Produkt verknüpft."
+msgstr[1] "%d Produkte verknüpft."

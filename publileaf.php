@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.6.3
+ * Version: 1.7.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.6.3';
+const VERSION = '1.7.0';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
@@ -91,6 +91,8 @@ require_once __DIR__ . '/src/Commerce/waiting-product.php';
 require_once __DIR__ . '/src/Commerce/preorder.php';
 require_once __DIR__ . '/src/Commerce/variations.php';
 require_once __DIR__ . '/src/Commerce/not-yet-out.php';
+require_once __DIR__ . '/src/Commerce/shop-display.php';
+require_once __DIR__ . '/src/Admin/shop-display.php';
 require_once __DIR__ . '/src/Admin/variants.php';
 require_once __DIR__ . '/src/Commerce/delivery.php';
 require_once __DIR__ . '/src/Admin/shop-import.php';
@@ -194,6 +196,25 @@ add_action( 'admin_post_publileaf_make_sample', __NAMESPACE__ . '\\Admin\\make_s
 add_action( 'admin_post_publileaf_restore_edition', __NAMESPACE__ . '\\Admin\\restore_edition' );
 
 add_shortcode( 'publileaf_cover', __NAMESPACE__ . '\\Catalogue\\cover_shortcode' );
+add_shortcode( 'publileaf_product_sample', __NAMESPACE__ . '\\Commerce\\product_sample_shortcode' );
+add_action( 'woocommerce_single_product_summary', __NAMESPACE__ . '\\Commerce\\print_product_sample', 31 );
+add_filter( 'woocommerce_product_get_image_id', __NAMESPACE__ . '\\Commerce\\product_image_id', 10, 2 );
+add_filter( 'woocommerce_product_variation_get_image_id', __NAMESPACE__ . '\\Commerce\\product_image_id', 10, 2 );
+add_filter( 'post_thumbnail_id', __NAMESPACE__ . '\\Commerce\\product_thumbnail_id', 10, 2 );
+foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $publileaf_change ) {
+	add_action( $publileaf_change, __NAMESPACE__ . '\\Commerce\\cover_approval_changed', 10, 3 );
+}
+add_action( 'transition_post_status', __NAMESPACE__ . '\\Commerce\\cover_book_status', 10, 3 );
+add_action( 'update_option_publileaf_shop_cover_image', __NAMESPACE__ . '\\Commerce\\cover_switched', 10, 0 );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Commerce\\drop_all_cover_copies' );
+add_filter( 'rest_request_before_callbacks', __NAMESPACE__ . '\\Commerce\\enter_api_route', 10, 3 );
+add_filter( 'rest_request_after_callbacks', __NAMESPACE__ . '\\Commerce\\leave_api_route' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\register_shop_display_settings' );
+add_action( 'admin_post_publileaf_take_over_links', __NAMESPACE__ . '\\Admin\\take_over_links' );
+add_action( 'add_meta_boxes_product', __NAMESPACE__ . '\\Admin\\add_shop_book_box' );
+add_action( 'woocommerce_admin_process_product_object', __NAMESPACE__ . '\\Admin\\save_product_book' );
+add_action( 'woocommerce_admin_process_variation_object', __NAMESPACE__ . '\\Admin\\save_variation_book', 10, 2 );
+add_action( 'woocommerce_product_after_variable_attributes', __NAMESPACE__ . '\\Admin\\render_variation_book', 10, 3 );
 add_action( 'admin_post_publileaf_cover_image', __NAMESPACE__ . '\\Catalogue\\serve_cover' );
 add_action( 'admin_post_nopriv_publileaf_cover_image', __NAMESPACE__ . '\\Catalogue\\serve_cover' );
 add_action( 'admin_post_publileaf_save_cover', __NAMESPACE__ . '\\Admin\\save_public_cover' );

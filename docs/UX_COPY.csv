@@ -473,7 +473,7 @@ delivery.file.1,"These books have a file that cannot be downloaded, for example 
 delivery.file.3,The buyers then get their email by themselves.,"Die E-Mail an alle, die vorbestellt haben, geht dann von selbst raus."
 delivery.file.4,"These books have their file, but it was changed or is gone, or their product was changed:","Diese Bücher haben ihre Datei, aber sie wurde geändert oder ist weg, oder ihr Produkt wurde geändert:"
 delivery.file.5,"Ask the person who manages this website to restore the private folder and the product from a backup. If that is not possible, refund the orders in WooCommerce.","Bitte die Person, die die Website betreut, den privaten Ordner und das Produkt aus einer Sicherung wiederherzustellen. Geht das nicht, erstatte die Bestellungen in WooCommerce."
-delivery.11,"Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, the link is only in the buyer’s account, and buyers without one do not get it.","Geht mit dem Link raus, wenn ein vorbestelltes Buch erscheint. Schaltest du sie ab, steht der Link nur im Kundenkonto. Wer ohne Konto bestellt hat, bekommt ihn dann nicht."
+delivery.11,"Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, WooCommerce’s email about the completed order goes out instead, but only once the whole order is completed.","Geht mit dem Link raus, wenn ein vorbestelltes Buch erscheint. Schaltest du sie ab, geht stattdessen die E-Mail von WooCommerce zur abgeschlossenen Bestellung raus, aber erst, wenn die ganze Bestellung abgeschlossen ist."
 delivery.12,"You can withdraw from the purchase until the withdrawal period ends, as long as you have not started the download. The link stays the same, so you can also download the book later.","Solange du den Download nicht startest, kannst du den Kauf bis zum Ende der Widerrufsfrist widerrufen. Der Link bleibt gleich, du kannst das Buch also auch später herunterladen."
 delivery.13,"Order %1$s, %2$s: you confirmed on %3$s:","Bestellung %1$s, %2$s: Du hast am %3$s bestätigt:"
 delivery.14,Paid and waiting,Bezahlt und offen
@@ -575,3 +575,13 @@ setup-downloads.4,The downloads are repaired. Every repaired file matched its ch
 setup-downloads.5,WooCommerce does not allow the present folder yet. Approve it there and try again.,WooCommerce erlaubt den jetzigen Ordner noch nicht. Gib ihn dort frei und versuche es noch einmal.
 setup-downloads.6,PubliLeaf could not repair the products named above: their book files are missing or changed. Put the files back from a backup and try again.,PubliLeaf konnte die oben genannten Produkte nicht reparieren: Ihre Buchdateien fehlen oder wurden verändert. Stelle die Dateien aus einem Backup wieder her und versuche es noch einmal.
 setup-downloads.7,PubliLeaf repaired a part and stopped before the server could cut it off. Choose “Repair the downloads” again to go on.,"PubliLeaf hat einen Teil repariert und aufgehört, bevor der Server abbrechen konnte. Wähle noch einmal „Downloads reparieren“, um weiterzumachen."
+delivery.note.off,"The preordered book is out. The PubliLeaf email about it is switched off, so WooCommerce’s email about the completed order goes out instead.","Das vorbestellte Buch ist erschienen. Die E-Mail von PubliLeaf dazu ist ausgeschaltet, deshalb geht stattdessen die E-Mail von WooCommerce zur abgeschlossenen Bestellung raus."
+shopdisplay.sample.switch,Show the “Reading sample” button on the product page of a book with an approved sample,Den Knopf „Leseprobe“ auf der Produktseite eines Buchs mit freigegebener Leseprobe zeigen
+shopdisplay.cover.switch,Show the approved cover of a book as the picture of its product,Das freigegebene Cover eines Buchs als Bild seines Produkts zeigen
+shopdisplay.cover.note,The picture stored in the product stays as it is and comes back when you switch this off.,"Das im Produkt gespeicherte Bild bleibt, wie es ist, und erscheint wieder, wenn du das abschaltest."
+shopdisplay.takeover,Take over product connections,Produkt-Verknüpfungen übernehmen
+shopdisplay.product,Book this product shows,"Buch, das dieses Produkt zeigt"
+shopdisplay.edition,PubliLeaf book of this edition,PubliLeaf-Buch dieser Ausgabe
+shopdisplay.live,In the shop,Im Shop
+shopdisplay.draft,Product not published yet,Produkt noch nicht veröffentlicht
+shopdisplay.sample.on,Reading sample is on,Leseprobe läuft

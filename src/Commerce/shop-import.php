@@ -302,7 +302,7 @@ function import_product( int $product_id ): array {
 			$turn = Storage\account_limit( get_current_user_id() ) ? Storage\account_lock( (string) Storage\upload_directory() ) : null;
 			try {
 				$skipped = import_sale_files( $book, $product );
-				import_picture( $book, (int) $product->get_image_id() );
+				import_picture( $book, (int) $product->get_image_id( 'edit' ) );
 			} finally {
 				if ( null !== $turn ) {
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose

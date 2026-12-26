@@ -7003,3 +7003,56 @@ msgstr "Ech stëmmen ausdrécklech zou, datt den Download vun den direkt disponi
 #: src/Commerce/consent.php
 msgid "You expressly agreed that the download of the e-books available at once may start before the withdrawal period ends. You confirmed that you lose your right of withdrawal for each of these e-books once its download starts."
 msgstr "Du hues ausdrécklech zougestëmmt, datt den Download vun den direkt disponibelen E-Books virum Enn vun der Widderruffsfrist ufänkt. Du hues confirméiert, datt s du däi Widderruffsrecht fir all eenzelt vun dësen E-Books verléiers, soubal säin Download ufänkt."
+
+msgid "PubliLeaf: reading sample in the shop"
+msgstr "PubliLeaf: Liesprouf am Shop"
+
+msgid "Show the “Reading sample” button on the product page of a book with an approved sample"
+msgstr "De Knäppchen „Liesprouf“ op der Produktsäit vun engem Buch mat fräigestuckter Liesprouf weisen"
+
+msgid "PubliLeaf: cover in the shop"
+msgstr "PubliLeaf: Cover am Shop"
+
+msgid "Show the approved cover of a book as the picture of its product"
+msgstr "De fräigestuckte Cover vun engem Buch als Bild vu sengem Produkt weisen"
+
+msgid "The picture stored in the product stays as it is and comes back when you switch this off."
+msgstr "D’Bild, dat am Produkt gespäichert ass, bleift sou an kënnt erëm, wann s de dat ofschalts."
+
+msgid "Take over product connections"
+msgstr "Produktverbindungen iwwerhuelen"
+
+msgid "Connects products to their books as an earlier add-on plugin had them. What you have chosen in PubliLeaf stays, and the old fields are not changed."
+msgstr "Verbënnt d’Produkter esou mat hire Bicher, wéi e fréiere Zousaz-Plugin dat gespäichert hat. Wat s du am PubliLeaf gewielt hues, bleift, an déi al Felder ginn net geännert."
+
+msgid "Book %d"
+msgstr "Buch %d"
+
+msgid "Book this product shows"
+msgstr "Buch, dat dëst Produkt weist"
+
+msgid "Set up reading sample and cover"
+msgstr "Liesprouf a Cover astellen"
+
+msgid "The pages of the reading sample and the cover are set in PubliLeaf, not here."
+msgstr "D’Säite vun der Liesprouf an de Cover ginn am PubliLeaf agestallt, net hei."
+
+msgid "PubliLeaf book of this edition"
+msgstr "PubliLeaf-Buch vun dëser Editioun"
+
+msgid "Same as the product"
+msgstr "Wéi beim Produkt"
+
+msgid "In the shop"
+msgstr "Am Shop"
+
+msgid "Product not published yet"
+msgstr "Produkt nach net publizéiert"
+
+msgid "Reading sample is on"
+msgstr "Liesprouf ass online"
+
+msgid "%d product connected."
+msgid_plural "%d products connected."
+msgstr[0] "%d Produkt verbonnen."
+msgstr[1] "%d Produkter verbonnen."
