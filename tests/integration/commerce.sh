@@ -89,6 +89,10 @@ json_value() {
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/waiting-product.php"
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/variants.php"
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/shop-display.php"
+if wp_site publileaf make-cover-copies; then exit 1; fi
+wp_site option update publileaf_shop_cover_image 1
+wp_site publileaf make-cover-copies
+wp_site option update publileaf_shop_cover_image 0
 PUBLILEAF_COMMERCE_FIXTURES="$scratch/fixtures" wp_site --user=setup_admin eval-file "$repo_dir/tests/integration/sell-step.php" >"$scratch/sell-step.json" || { cat "$scratch/sell-step.json" >&2; exit 1; }
 # For half a minute after its activation WooCommerce leads the first admin request to its own setup.
 wp_site transient delete _wc_activation_redirect >/dev/null

@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.7.1 =
+Recommended update if the shop shows PubliLeaf covers, back up first.
+
 = 1.7.0 =
 Back up first. The new shop button and cover are off until you switch them on.
 
@@ -114,6 +117,12 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.7.1 =
+
+* A product picture that an earlier add-on plugin had tied to a book stays visible until the copy of its approved cover exists.
+* `wp publileaf make-cover-copies` makes all copies of the covers in one run.
+* The WooCommerce analytics API gets the stored product picture, like the management API.
 
 = 1.7.0 =
 

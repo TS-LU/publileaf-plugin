@@ -89,12 +89,35 @@ $hidden->set_image_id( $tied );
 $hidden_id   = $hidden->save();
 $placeholder = (int) get_option( 'woocommerce_placeholder_image', 0 );
 assert_display( (int) $fresh( $hidden_id )->get_image_id() === $placeholder && (int) $fresh( $hidden_id )->get_image_id( 'edit' ) === $tied, 'A tied upload shows without approval.' );
+// With an approval, the stored picture stays until the copy exists.
+$none = static fn(): int => 0;
+Commerce\drop_cover_copies( $book );
+update_post_meta( $tied, '_avarello_publileaf_cover', $book );
+add_filter( 'publileaf_cover_copies_per_request', $none, 1000 );
+assert_display( (int) $fresh( $hidden_id )->get_image_id() === $tied, 'A tied picture with an approved cover shows the placeholder while its copy is missing.' );
+remove_filter( 'publileaf_cover_copies_per_request', $none, 1000 );
+$made = Commerce\make_cover_copies();
+assert_display( $made['ready'] >= 1 && ! $made['missing'] && 1 === count( Commerce\cover_copies( $book ) ), 'The copies were not made in one run: ' . wp_json_encode( $made ) );
+$cover = (int) $fresh( $id )->get_image_id();
+assert_display( (int) $fresh( $hidden_id )->get_image_id() === $cover, 'A tied picture does not show the copy.' );
+$analytics = static function ( string $route ): bool {
+	Commerce\enter_api_route( null, null, new WP_REST_Request( 'GET', $route ) );
+	$answer = Commerce\in_shop_api();
+	Commerce\leave_api_route( null );
+	return $answer;
+};
+assert_display( $analytics( '/wc-analytics/products' ) && ! $analytics( '/wc/store/v1/cart' ), 'The shop API routes are told apart wrongly.' );
 $fresh( $hidden_id )->delete( true );
 wp_delete_attachment( $tied, true );
 
 $file = (string) get_attached_file( $cover );
 Catalogue\withdraw_cover( $book );
 assert_display( ! glob( substr( $file, 0, -4 ) . '*' ), 'Files of a withdrawn cover stay.' );
+// Removing the files of a copy takes every form of them.
+$left = array( $file, $file . '.webp', substr( $file, 0, -4 ) . '-300x400.jpg.webp' );
+array_map( 'touch', $left );
+Commerce\delete_cover_files( $file );
+assert_display( ! array_filter( $left, 'file_exists' ), 'Files of a removed copy stay.' );
 assert_display( ! Commerce\cover_copies( $book ) && ! $fresh( $id )->get_image_id(), 'A withdrawn cover stays in the shop.' );
 Catalogue\approve_cover( $book, Import\edition( $book )['digest'], 'Fictional cover' );
 assert_display( (int) $fresh( $id )->get_image_id() > 0, 'A new approval does not show.' );

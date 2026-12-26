@@ -115,3 +115,22 @@ function record_sale_command( array $args, array $options ): void {
 }
 
 \WP_CLI::add_command( 'publileaf record-sale', __NAMESPACE__ . '\\record_sale_command' );
+
+/**
+ * Make the media library copies of all covers the shop shows, right after the cover was
+ * switched on. Run it as the user of the web server, which has to be able to change the files.
+ */
+function make_cover_copies_command(): void {
+	if ( ! get_option( PRODUCT_COVER_OPTION ) ) {
+		\WP_CLI::error( __( 'The cover in the shop is switched off.', 'publileaf' ) );
+	}
+	$result = make_cover_copies();
+	if ( $result['missing'] ) {
+		/* translators: %s: Comma-separated book IDs. */
+		\WP_CLI::error( sprintf( __( 'No copy of the cover could be made for these books: %s', 'publileaf' ), implode( ', ', $result['missing'] ) ) );
+	}
+	/* translators: %d: Number of books. */
+	\WP_CLI::success( sprintf( __( 'Books with their cover ready for the shop: %d', 'publileaf' ), $result['ready'] ) );
+}
+
+\WP_CLI::add_command( 'publileaf make-cover-copies', __NAMESPACE__ . '\\make_cover_copies_command' );

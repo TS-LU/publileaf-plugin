@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.1 (2026-12-26)
+
+Everything merged since 1.7.0.
+
+### Added
+
+- `wp publileaf make-cover-copies` makes the copies of all approved covers the shop shows in one run, and names the books whose copy could not be made.
+
+### Fixed
+
+- A product picture that the earlier cover plugin had tied to a book showed the placeholder while the copy of its approved cover was still missing. The stored picture now stays until the copy exists. Without an approved cover the placeholder stays.
+- The WooCommerce analytics API (`/wc-analytics/`) gets the stored product picture, like the management API.
+
 ## 1.7.0 (2026-12-26)
 
 Everything merged since 1.6.3. It takes over what two add-on plugins did for one shop.

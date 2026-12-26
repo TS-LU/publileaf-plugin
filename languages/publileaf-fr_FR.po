@@ -7081,3 +7081,19 @@ msgid "%d product connected."
 msgid_plural "%d products connected."
 msgstr[0] "%d produit relié."
 msgstr[1] "%d produits reliés."
+
+#: src/Commerce/cli.php:125
+msgid "The cover in the shop is switched off."
+msgstr "La couverture dans la boutique est désactivée."
+
+#. translators: %s: Comma-separated book IDs.
+#: src/Commerce/cli.php:130
+#, php-format
+msgid "No copy of the cover could be made for these books: %s"
+msgstr "Aucune copie de la couverture n’a pu être créée pour ces livres : %s"
+
+#. translators: %d: Number of books.
+#: src/Commerce/cli.php:133
+#, php-format
+msgid "Books with their cover ready for the shop: %d"
+msgstr "Livres dont la couverture est prête pour la boutique : %d"

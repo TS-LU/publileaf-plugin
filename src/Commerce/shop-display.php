@@ -296,7 +296,7 @@ function cover_attachment( int $book_id ): int {
  */
 function delete_cover_files( string $file ): void {
 	$stem = substr( $file, 0, -strlen( '.jpg' ) );
-	foreach ( array_merge( array( $file ), (array) glob( $stem . '-*' ) ) as $path ) {
+	foreach ( array_merge( array( $file, $file . '.webp' ), (array) glob( $stem . '-*' ) ) as $path ) {
 		wp_delete_file( $path );
 	}
 }
@@ -330,8 +330,9 @@ function product_image_id( $value, $product ) {
 }
 
 /**
- * A picture that the earlier cover plugin had tied to a book stood only for its approved cover. The
- * file uploaded under it was never shown, so without an approved copy the placeholder stands in.
+ * A picture that the earlier cover plugin had tied to a book stood only for its approved cover.
+ * Without an approved cover the placeholder stands in. While the copy of an approved cover is
+ * still missing, the stored picture stays.
  *
  * @param mixed $value Stored picture.
  * @return mixed
@@ -340,8 +341,50 @@ function public_picture( $value ) {
 	if ( ! $value || ! get_option( PRODUCT_COVER_OPTION ) || ! get_post_meta( (int) $value, '_avarello_publileaf_cover', true ) ) {
 		return $value;
 	}
-	$copy = cover_attachment( (int) get_post_meta( (int) $value, '_avarello_publileaf_cover', true ) );
-	return $copy ? $copy : (int) get_option( 'woocommerce_placeholder_image', 0 );
+	$book = (int) get_post_meta( (int) $value, '_avarello_publileaf_cover', true );
+	$copy = cover_attachment( $book );
+	if ( $copy ) {
+		return $copy;
+	}
+	return Catalogue\public_cover( $book ) ? $value : (int) get_option( 'woocommerce_placeholder_image', 0 );
+}
+
+/**
+ * Make every cover copy the shop shows in one run, instead of a few with each page view.
+ *
+ * @return array{ready: int, missing: int[]} Number of books with a copy, and the books with an
+ *                                           approved cover whose copy could not be made.
+ */
+function make_cover_copies(): array {
+	$books = array();
+	$query = array(
+		'post_type'      => PRODUCT_TYPES,
+		'post_status'    => 'any',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+	);
+	foreach ( get_posts( $query ) as $id ) {
+		$books[] = own_shown_book( (int) $id );
+		$books[] = (int) get_post_meta( (int) get_post_meta( $id, '_thumbnail_id', true ), '_avarello_publileaf_cover', true );
+	}
+	$result = array(
+		'ready'   => 0,
+		'missing' => array(),
+	);
+	$all    = static fn(): int => PHP_INT_MAX;
+	add_filter( 'publileaf_cover_copies_per_request', $all, PHP_INT_MAX );
+	foreach ( array_unique( array_filter( $books ) ) as $book ) {
+		if ( ! Catalogue\public_cover( $book ) ) {
+			continue;
+		}
+		if ( cover_attachment( $book ) ) {
+			++$result['ready'];
+		} else {
+			$result['missing'][] = $book;
+		}
+	}
+	remove_filter( 'publileaf_cover_copies_per_request', $all, PHP_INT_MAX );
+	return $result;
 }
 
 /**
@@ -375,7 +418,8 @@ function leave_api_route( $response ) {
 function in_shop_api(): bool {
 	$routes = (array) ( $GLOBALS['publileaf_api_routes'] ?? array() );
 	$route  = (string) end( $routes );
-	return str_starts_with( $route, '/wc/' ) && ! str_starts_with( $route, '/wc/store' );
+	return str_starts_with( $route, '/wc-analytics/' )
+		|| ( str_starts_with( $route, '/wc/' ) && ! str_starts_with( $route, '/wc/store' ) );
 }
 
 /**
