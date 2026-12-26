@@ -7035,6 +7035,9 @@ msgstr "PubliLeaf : extrait dans la boutique"
 msgid "Show the “Reading sample” button on the product page of a book with an approved sample"
 msgstr "Afficher le bouton « Extrait » sur la page produit d’un livre dont l’extrait est validé"
 
+msgid "If your theme builds the product page itself and the button does not appear, place the shortcode [publileaf_product_sample] there and leave this switch off."
+msgstr "Si votre thème construit lui-même la page produit et que le bouton n’apparaît pas, placez-y le code court [publileaf_product_sample] et laissez cette option désactivée."
+
 msgid "PubliLeaf: cover in the shop"
 msgstr "PubliLeaf : couverture dans la boutique"
 

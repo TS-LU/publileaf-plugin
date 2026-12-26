@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.2 (2026-12-26)
+
+Everything merged since 1.7.1.
+
+### Changed
+
+- The built-in additions for the `avarello-creative` theme (book card frame and colors, shop font and divider in the sample reader) are gone. That theme and its child themes must bring them themselves before this version is installed; `avarello-creative` 1.48.0 does. [docs/EMBEDS.md](docs/EMBEDS.md) names the general ways for any theme.
+- The setting for the “Reading sample” button names the shortcode `[publileaf_product_sample]`, for product pages that a theme builds itself.
+
+### Fixed
+
+- Incomplete cover copies are cleaned up.
+- After an interrupted run, the next request now makes the cover copy at once, not only the one after it.
+
 ## 1.7.1 (2026-12-26)
 
 Everything merged since 1.7.0.

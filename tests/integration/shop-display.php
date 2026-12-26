@@ -114,13 +114,48 @@ $file = (string) get_attached_file( $cover );
 Catalogue\withdraw_cover( $book );
 assert_display( ! glob( substr( $file, 0, -4 ) . '*' ), 'Files of a withdrawn cover stay.' );
 // Removing the files of a copy takes every form of them.
-$left = array( $file, $file . '.webp', substr( $file, 0, -4 ) . '-300x400.jpg.webp' );
+$left = array( $file, $file . '.webp', $file . '.Ab12.tmp.webp', substr( $file, 0, -4 ) . '-300x400.jpg.webp' );
 array_map( 'touch', $left );
 Commerce\delete_cover_files( $file );
 assert_display( ! array_filter( $left, 'file_exists' ), 'Files of a removed copy stay.' );
 assert_display( ! Commerce\cover_copies( $book ) && ! $fresh( $id )->get_image_id(), 'A withdrawn cover stays in the shop.' );
 Catalogue\approve_cover( $book, Import\edition( $book )['digest'], 'Fictional cover' );
 assert_display( (int) $fresh( $id )->get_image_id() > 0, 'A new approval does not show.' );
+// A running copy keeps its lock; the lock of a run that was cut off is taken over at once.
+$lock = 'publileaf_cover_lock_' . $book;
+Commerce\drop_cover_copies( $book );
+update_option( $lock, time(), false );
+assert_display( 0 === Commerce\cover_attachment( $book ), 'A second request makes a copy at the same time.' );
+update_option( $lock, time() - HOUR_IN_SECONDS, false );
+$copy = Commerce\cover_attachment( $book );
+assert_display( $copy && false === get_option( $lock ), 'An old lock holds up the copy.' );
+// An unfinished copy does not list its sizes.
+$stem = substr( (string) get_attached_file( $copy ), 0, -4 );
+delete_post_meta( $copy, Commerce\COVER_SOURCE_META );
+delete_post_meta( $copy, '_wp_attachment_metadata' );
+touch( $stem . '-999x999.jpg' );
+Commerce\drop_cover_copies( $book );
+assert_display( ! glob( $stem . '*' ), 'An unfinished copy is not tidied up.' );
+assert_display( (int) $fresh( $id )->get_image_id() > 0, 'No copy follows an unfinished one.' );
+
+// Files without a media library entry go; those of a listed copy and of other books stay.
+$listed   = (string) get_attached_file( (int) $fresh( $id )->get_image_id() );
+$sizes    = glob( substr( $listed, 0, -4 ) . '*' );
+$folder   = dirname( $listed );
+$unlisted = "$folder/publileaf-cover-$book-" . str_repeat( 'a', 16 );
+$unlisted = array( "$unlisted.jpg", "$unlisted.jpg.Ab12.tmp.webp", "$unlisted-300x400.jpg" );
+array_map( 'touch', $unlisted );
+Commerce\delete_unlisted_cover_files( $book );
+assert_display( ! array_filter( $unlisted, 'file_exists' ), 'Files without an entry are not tidied up.' );
+assert_display( in_array( $listed, $sizes, true ) && glob( substr( $listed, 0, -4 ) . '*' ) === $sizes, 'A listed copy lost files.' );
+// The number of this book is the start of the other one.
+$longer = "$folder/publileaf-cover-{$book}3-" . str_repeat( 'b', 16 ) . '.jpg';
+touch( $longer );
+array_map( 'touch', $unlisted );
+Commerce\drop_cover_copies( $book );
+assert_display( ! array_filter( $unlisted, 'file_exists' ) && is_file( $longer ), 'The files of another book are not left alone.' );
+unlink( $longer );
+assert_display( (int) $fresh( $id )->get_image_id() > 0, 'No copy after tidying up.' );
 $state = Commerce\shop_state( $book );
 assert_display( $state && $state['live'] && get_permalink( $id ) === $state['url'], 'The shop state is wrong.' );
 

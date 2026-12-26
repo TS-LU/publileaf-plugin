@@ -9,8 +9,6 @@ namespace PubliLeaf\Embeds;
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/theme.php';
-
 function appearance_options(): array {
 	return array(
 		'book'    => array(
@@ -61,7 +59,6 @@ function normalize_appearance( string $type, array $attributes ): array {
 function register_appearance_style(): void {
 	wp_register_style( 'publileaf-appearance', plugins_url( 'appearance.css', __FILE__ ), array(), \PubliLeaf\VERSION );
 	wp_register_script( 'publileaf-lightbox', plugins_url( 'lightbox.js', __FILE__ ), array(), \PubliLeaf\VERSION, array( 'in_footer' => true ) );
-	register_theme_compatibility();
 }
 
 /**

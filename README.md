@@ -17,7 +17,11 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.7.1** (2026-12-26): pictures tied to a book by an earlier add-on
+> **Version 1.7.2** (2026-12-26): incomplete cover copies are cleaned up, and
+> after an interrupted run the next request makes the cover copy at once. The
+> additions for the `avarello-creative` theme are no longer part of the plugin;
+> that theme brings them itself since 1.48.0.
+> Since 1.7.1: pictures tied to a book by an earlier add-on
 > plugin stay visible until the copy of the approved cover exists, and
 > `wp publileaf make-cover-copies` makes all copies in one run.
 > Since 1.7.0: reading sample button and approved cover on the product page, for
@@ -105,6 +109,12 @@ the WordPress sitemap.
 Gutenberg blocks and shortcodes for a single book, the catalogue or a sample,
 with several layouts and styles. Save your settings as a template and use it on
 several pages.
+
+The sample reader takes its colors and fonts from your theme, and a theme can
+add its own styling to embeds and reader
+([how](docs/EMBEDS.md#appearance-presets-independently-of-view)). Where a theme
+builds the product page itself, `[publileaf_product_sample]` places the
+reading sample button.
 
 Visitors can search the catalogue, filter it and sort it. The help page can
 prepare a catalogue page as a draft.

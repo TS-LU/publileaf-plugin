@@ -195,7 +195,48 @@ function cover_copies( int $book_id ): array {
  */
 function drop_cover_copies( int $book_id = 0 ): void {
 	foreach ( cover_copies( $book_id ) as $id ) {
-		wp_delete_attachment( $id, true );
+		// Read first: an unfinished copy does not list its sizes, so they are removed by name.
+		$file = (string) get_attached_file( $id );
+		if ( wp_delete_attachment( $id, true ) && str_ends_with( $file, '.jpg' ) ) {
+			// WordPress names a large copy after the upload, with a suffix.
+			delete_cover_files( (string) preg_replace( '/-(?:scaled|rotated)\.jpg$/', '.jpg', $file ) );
+		}
+	}
+	delete_unlisted_cover_files( $book_id );
+}
+
+/**
+ * Remove files of copies that never got a media library entry. Files of a listed copy stay.
+ *
+ * @param int $book_id Book, or 0 for all books.
+ */
+function delete_unlisted_cover_files( int $book_id ): void {
+	$uploads = wp_get_upload_dir();
+	if ( ! empty( $uploads['error'] ) ) {
+		return;
+	}
+	$listed = array();
+	foreach ( cover_copies( $book_id ) as $id ) {
+		$listed[] = (string) preg_replace( '/(?:-scaled|-rotated)?\.jpg$/', '', wp_basename( (string) get_attached_file( $id ) ) );
+	}
+	// The book number is followed by a dash, so that book 12 never matches the files of book 123.
+	$prefix = 'publileaf-cover-' . ( $book_id ? $book_id . '-' : '' );
+	$ours   = '/^publileaf-cover-' . ( $book_id ? $book_id : '[0-9]+' ) . '-[0-9a-f]{16}(?![0-9a-f])/';
+	$paths  = array_merge(
+		(array) glob( $uploads['basedir'] . '/' . $prefix . '*' ),
+		(array) glob( $uploads['basedir'] . '/[0-9][0-9][0-9][0-9]/[0-9][0-9]/' . $prefix . '*' )
+	);
+	foreach ( $paths as $path ) {
+		$name = wp_basename( $path );
+		if ( ! preg_match( $ours, $name ) ) {
+			continue;
+		}
+		foreach ( $listed as $stem ) {
+			if ( '' !== $stem && ( str_starts_with( $name, $stem . '.' ) || str_starts_with( $name, $stem . '-' ) ) ) {
+				continue 2;
+			}
+		}
+		wp_delete_file( $path );
 	}
 }
 
@@ -241,10 +282,7 @@ function cover_attachment( int $book_id ): int {
 		return 0;
 	}
 	$lock = 'publileaf_cover_lock_' . $book_id;
-	if ( ! add_option( $lock, time(), '', false ) ) {
-		if ( (int) get_option( $lock ) < time() - 2 * MINUTE_IN_SECONDS ) {
-			delete_option( $lock );
-		}
+	if ( ! add_option( $lock, time(), '', false ) && ! take_over_stale_lock( $lock ) ) {
 		return 0;
 	}
 	try {
@@ -290,13 +328,39 @@ function cover_attachment( int $book_id ): int {
 }
 
 /**
+ * Take the lock of a run that was cut off. Only one of several requests gets it.
+ *
+ * @param string $lock Option that holds the time the lock was taken.
+ */
+function take_over_stale_lock( string $lock ): bool {
+	global $wpdb;
+	$held = (int) get_option( $lock );
+	if ( $held >= time() - 2 * MINUTE_IN_SECONDS ) {
+		return false;
+	}
+	// Changes the row only while it still holds the old time.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$taken = $wpdb->update(
+		$wpdb->options,
+		array( 'option_value' => time() ),
+		array(
+			'option_name'  => $lock,
+			'option_value' => $held,
+		)
+	);
+	wp_cache_delete( $lock, 'options' );
+	return (bool) $taken;
+}
+
+/**
  * Remove a copy and every size made from it, also those without a media library entry.
  *
  * @param string $file The copy.
  */
 function delete_cover_files( string $file ): void {
 	$stem = substr( $file, 0, -strlen( '.jpg' ) );
-	foreach ( array_merge( array( $file, $file . '.webp' ), (array) glob( $stem . '-*' ) ) as $path ) {
+	// Also temporary names such as "….jpg.Ab12.tmp.webp", under which a theme may write first.
+	foreach ( (array) glob( $stem . '[-.]*' ) as $path ) {
 		wp_delete_file( $path );
 	}
 }

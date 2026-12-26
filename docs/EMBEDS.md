@@ -38,7 +38,15 @@ First stable release: all views above, but inline reader only after the standalo
 
 All support book/card, book/feature, book/detail, catalog/grid, catalog/list, catalog/shelf. Reader content itself prioritizes accessibility and faithful layout, with theme/default appearance; the surrounding button or frame supports presets. Presets are token sets, not separate duplicated templates, and no style changes the content eligibility or price. Use local CSS and scoped classnames. No external fonts/images, no arbitrary injected CSS in a visual builder, no changing global theme settings. Provide normal WordPress block supports for allowed color, spacing, typography, and alignment; respect theme restrictions. Frontend tokens map to platform presets where available; safe fallback. A dark site theme overrides generic background where needed; test every preset in both light and dark contexts. Do not rely on fixed CSS widths or color alone.
 
-The sample reader takes its colors and fonts from the theme's global styles. A theme that keeps them elsewhere can set them with the `publileaf_reader_look` filter (`paper`, `ink`, `text`, `heading`, `title`, `accent`). The avarello.lu theme and its child themes get built-in additions; a child theme with other colors can change them with the same filter at a later priority. Moving these additions out of the plugin and into that theme is still to be done.
+The sample reader takes its colors and fonts from the theme's global styles. A theme that keeps them elsewhere can set them with the `publileaf_reader_look` filter (`paper`, `ink`, `text`, `heading`, `title`, `accent`). PubliLeaf carries no additions for particular themes; a theme brings its own:
+
+| What | How |
+| --- | --- |
+| Look of book cards, search fields and the sample over the page | `wp_add_inline_style( 'publileaf-appearance', $css )` on `init` with a priority above 10, so it follows PubliLeaf's own styles, also in the block editor |
+| Colors and fonts of the sample reader | the `publileaf_reader_look` filter; a child theme overrides its parent at a later priority |
+| Further rules and font files of the sample reader | the `publileaf_reader_styles` action, which runs inside a `<style>` element: print CSS only |
+
+The reader's content policy allows exactly the styles written into its head, and images and fonts from the website's own address. It ignores `style` attributes and loads no style sheets or fonts from elsewhere.
 
 ## User flow: visual snippet studio
 

@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.7.2 =
+Theme avarello-creative: update it to 1.48.0 first. Also small fixes for cover copies.
+
 = 1.7.1 =
 Recommended update if the shop shows PubliLeaf covers, back up first.
 
@@ -117,6 +120,13 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.7.2 =
+
+* The built-in additions for the avarello-creative theme are gone; the theme brings them itself.
+* The setting for the reading sample button names its shortcode.
+* Incomplete cover copies are cleaned up.
+* After an interrupted run, the next request makes the cover copy at once.
 
 = 1.7.1 =
 

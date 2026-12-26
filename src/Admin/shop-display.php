@@ -50,6 +50,9 @@ function register_shop_display_settings(): void {
 					checked( (bool) get_option( $option ), true, false ),
 					esc_html( $label )
 				);
+				if ( Commerce\SAMPLE_BUTTON_OPTION === $option ) {
+					echo '<p class="description">' . esc_html__( 'If your theme builds the product page itself and the button does not appear, place the shortcode [publileaf_product_sample] there and leave this switch off.', 'publileaf' ) . '</p>';
+				}
 				if ( Commerce\PRODUCT_COVER_OPTION === $option ) {
 					echo '<p class="description">' . esc_html__( 'The picture stored in the product stays as it is and comes back when you switch this off.', 'publileaf' ) . '</p>';
 					render_link_takeover();

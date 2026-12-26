@@ -7010,6 +7010,9 @@ msgstr "PubliLeaf: Liesprouf am Shop"
 msgid "Show the “Reading sample” button on the product page of a book with an approved sample"
 msgstr "De Knäppchen „Liesprouf“ op der Produktsäit vun engem Buch mat fräigestuckter Liesprouf weisen"
 
+msgid "If your theme builds the product page itself and the button does not appear, place the shortcode [publileaf_product_sample] there and leave this switch off."
+msgstr "Wann däin Theme d’Produktsäit selwer opbaut an de Knäppchen net erschéngt, setz do de Shortcode [publileaf_product_sample] an a looss dëse Schalter aus."
+
 msgid "PubliLeaf: cover in the shop"
 msgstr "PubliLeaf: Cover am Shop"
 
