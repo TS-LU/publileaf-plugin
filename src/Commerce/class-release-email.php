@@ -20,7 +20,7 @@ final class Release_Email extends \WC_Email {
 		$this->id             = 'publileaf_release';
 		$this->customer_email = true;
 		$this->title          = __( 'Preordered book is out (PubliLeaf)', 'publileaf' );
-		$this->description    = __( 'Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, the link is only in the buyer’s account, and buyers without one do not get it.', 'publileaf' );
+		$this->description    = __( 'Goes to the buyer with the link on the day a preordered book comes out. If you switch it off, WooCommerce’s email about the completed order goes out instead, but only once the whole order is completed.', 'publileaf' );
 		$this->placeholders   = array( '{order_number}' => '' );
 		parent::__construct();
 	}

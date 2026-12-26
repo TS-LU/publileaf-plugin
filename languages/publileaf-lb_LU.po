@@ -2,9 +2,8 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.6.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bridge-"
-"cse_01U9mQTZQAjfm2bnwqVFYdAY\n"
+"Project-Id-Version: PubliLeaf 1.6.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/publileaf\n"
 "POT-Creation-Date: 2026-12-24T18:46:41+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
 "Last-Translator: PubliLeaf contributors\n"
@@ -5830,12 +5829,12 @@ msgstr "Virbestallt Buch ass erauskomm (PubliLeaf)"
 #: src/Commerce/class-release-email.php:23
 msgid ""
 "Goes to the buyer with the link on the day a preordered book comes out. If "
-"you switch it off, the link is only in the buyer’s account, and buyers "
-"without one do not get it."
+"you switch it off, WooCommerce’s email about the completed order goes out "
+"instead, but only once the whole order is completed."
 msgstr ""
 "Geet mam Link eraus, wann e virbestallt Buch erauskënnt. Schalts du se aus, "
-"steet de Link nëmmen am Clientskont. Wien ouni Kont bestallt huet, kritt en "
-"dann net."
+"geet amplaz d’E-Mail vu WooCommerce iwwer déi ofgeschloss Bestellung eraus, "
+"mee eréischt wann déi ganz Bestellung ofgeschloss ass."
 
 #: src/Commerce/class-release-email.php:32
 msgid "Your preordered e-book is out"
@@ -6102,6 +6101,15 @@ msgstr "All virbestallt Bicher si geliwwert."
 #: src/Commerce/delivery.php:768
 msgid "The preordered book is out. The buyer got an email with the link."
 msgstr "Dat virbestallt Buch ass erauskomm. D’E-Mail mam Link ass geschéckt."
+
+#: src/Commerce/delivery.php:937
+msgid ""
+"The preordered book is out. The PubliLeaf email about it is switched off, so"
+" WooCommerce’s email about the completed order goes out instead."
+msgstr ""
+"Dat virbestallt Buch ass erauskomm. D’E-Mail vu PubliLeaf dozou ass "
+"ausgeschalt, dofir geet amplaz d’E-Mail vu WooCommerce iwwer déi ofgeschloss"
+" Bestellung eraus."
 
 #: src/Commerce/delivery.php:769
 msgid ""

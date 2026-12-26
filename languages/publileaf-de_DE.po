@@ -1,8 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.6.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bridge-"
-"cse_01U9mQTZQAjfm2bnwqVFYdAY\n"
+"Project-Id-Version: PubliLeaf 1.6.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/publileaf\n"
 "POT-Creation-Date: 2026-12-24T18:46:41+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
 "Last-Translator: PubliLeaf contributors\n"
@@ -5861,12 +5860,12 @@ msgstr "Vorbestelltes Buch ist erschienen (PubliLeaf)"
 #: src/Commerce/class-release-email.php:23
 msgid ""
 "Goes to the buyer with the link on the day a preordered book comes out. If "
-"you switch it off, the link is only in the buyer’s account, and buyers "
-"without one do not get it."
+"you switch it off, WooCommerce’s email about the completed order goes out "
+"instead, but only once the whole order is completed."
 msgstr ""
 "Geht mit dem Link raus, wenn ein vorbestelltes Buch erscheint. Schaltest du "
-"sie ab, steht der Link nur im Kundenkonto. Wer ohne Konto bestellt hat, "
-"bekommt ihn dann nicht."
+"sie ab, geht stattdessen die E-Mail von WooCommerce zur abgeschlossenen "
+"Bestellung raus, aber erst, wenn die ganze Bestellung abgeschlossen ist."
 
 #: src/Commerce/class-release-email.php:32
 msgid "Your preordered e-book is out"
@@ -6133,6 +6132,15 @@ msgstr "Alle vorbestellten Bücher sind ausgeliefert."
 msgid "The preordered book is out. The buyer got an email with the link."
 msgstr ""
 "Das vorbestellte Buch ist erschienen. Die E-Mail mit dem Link ist verschickt."
+
+#: src/Commerce/delivery.php:937
+msgid ""
+"The preordered book is out. The PubliLeaf email about it is switched off, so"
+" WooCommerce’s email about the completed order goes out instead."
+msgstr ""
+"Das vorbestellte Buch ist erschienen. Die E-Mail von PubliLeaf dazu ist "
+"ausgeschaltet, deshalb geht stattdessen die E-Mail von WooCommerce zur "
+"abgeschlossenen Bestellung raus."
 
 #: src/Commerce/delivery.php:769
 msgid ""

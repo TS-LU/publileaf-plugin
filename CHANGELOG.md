@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3 (2026-12-26)
+
+Everything merged since 1.6.2.
+
+### Fixed
+
+- With the PubliLeaf email about a release switched off, the order note says that WooCommerce’s email about the completed order goes out. Before, it asked the shop to write to the buyer. It still asks when WooCommerce sends nothing, for example while the order is not completed.
+- The description of the email under WooCommerce’s settings, in all shipped languages, says what happens when you switch it off. It was outdated since 1.6.2.
+
 ## 1.6.2 (2026-12-26)
 
 Everything merged since 1.6.1.

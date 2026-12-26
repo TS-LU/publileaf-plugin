@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 
 == Upgrade Notice ==
 
+= 1.6.3 =
+Recommended update if you sell preorders, back up first.
+
 = 1.6.2 =
 Recommended update if you sell preorders, back up first.
 
@@ -108,6 +111,11 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.6.3 =
+
+* With the PubliLeaf email about a release switched off, the order note no longer asks you to write to a buyer whom WooCommerce writes to.
+* The description of that email in the WooCommerce settings says what happens when you switch it off.
 
 = 1.6.2 =
 

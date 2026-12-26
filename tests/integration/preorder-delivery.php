@@ -532,6 +532,8 @@ $mails = array();
 Commerce\deliver_preorders();
 $got = wc_get_order( $quiet );
 assert_delivery( $got->has_status( 'completed' ) && Commerce\one_mail_for_delivery( true, $got ) && 1 === $sent( 'synthetic@example.invalid|' ) && 0 === $sent( __( 'Your preordered e-book is out', 'publileaf' ) ), 'Without the email of PubliLeaf the buyer gets none.' );
+$notes = implode( ' ', wp_list_pluck( wc_get_order_notes( array( 'order_id' => $quiet ) ), 'content' ) );
+assert_delivery( str_contains( $notes, __( 'The preordered book is out. The PubliLeaf email about it is switched off, so WooCommerce’s email about the completed order goes out instead.', 'publileaf' ) ) && ! str_contains( $notes, __( 'The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order.', 'publileaf' ) ), 'The note asks the shop to write although WooCommerce does.' );
 remove_filter( 'woocommerce_email_enabled_publileaf_release', '__return_false' );
 echo "PASS without the email of PubliLeaf WooCommerce says that the order is done\n";
 

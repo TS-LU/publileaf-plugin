@@ -743,9 +743,10 @@ function deliver_order( int $order_id ): array {
 	if ( ! $order instanceof \WC_Order || ! $order->is_paid() ) {
 		return array();
 	}
-	$ready   = array();
-	$missing = array();
-	$open    = false;
+	$ready     = array();
+	$missing   = array();
+	$open      = false;
+	$completed = false;
 	foreach ( preordered_items( $order ) as $item ) {
 		$state = line_state( $order, $item );
 		if ( 'ready' === $state ) {
@@ -787,11 +788,12 @@ function deliver_order( int $order_id ): array {
 				$order->update_meta_data( COMPLETED_META, (string) time() );
 			}
 			$order->update_status( 'completed', __( 'All preordered books are delivered.', 'publileaf' ) );
+			$completed = true;
 		}
 	}
 	$mail = (string) $order->get_meta( RELEASE_MAIL_META );
 	if ( '' !== $mail ) {
-		$mail = send_delivery_mail( $order, $mail );
+		$mail = send_delivery_mail( $order, $mail, $completed );
 	}
 	if ( ! $open && '' === $mail ) {
 		$order->delete_meta_data( PENDING_META );
@@ -862,13 +864,24 @@ function release_email_on(): bool {
 }
 
 /**
- * Send the email with the links, or wait for the next try.
+ * Whether WooCommerce writes to the buyer of an order that was just completed.
  *
  * @param \WC_Order $order Order.
- * @param string    $tries Tries so far and the time of the last one, as "3|1700000000".
+ */
+function completed_email_goes_out( \WC_Order $order ): bool {
+	$email = WC()->mailer()->get_emails()['WC_Email_Customer_Completed_Order'] ?? null;
+	return $email && $email->is_enabled() && '' !== $order->get_billing_email();
+}
+
+/**
+ * Send the email with the links, or wait for the next try.
+ *
+ * @param \WC_Order $order     Order.
+ * @param string    $tries     Tries so far and the time of the last one, as "3|1700000000".
+ * @param bool      $completed Whether this run has completed the order.
  * @return string Empty when nothing is left to do, otherwise the new state.
  */
-function send_delivery_mail( \WC_Order $order, string $tries ): string {
+function send_delivery_mail( \WC_Order $order, string $tries, bool $completed ): string {
 	list( $count, $last ) = array_map( 'intval', explode( '|', $tries . '|0' ) );
 	// 1, 2, 4, 8, 16 and 24 hours, less some minutes because the task runs once an hour.
 	if ( $count > 0 && time() < $last + min( 2 ** ( $count - 1 ), 24 ) * HOUR_IN_SECONDS - 10 * MINUTE_IN_SECONDS ) {
@@ -889,11 +902,14 @@ function send_delivery_mail( \WC_Order $order, string $tries ): string {
 	}
 	$order->delete_meta_data( RELEASE_MAIL_META );
 	$order->save();
-	$order->add_order_note(
-		$sent
-			? __( 'The preordered book is out. The buyer got an email with the link.', 'publileaf' )
-			: __( 'The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order.', 'publileaf' )
-	);
+	if ( $sent ) {
+		$note = __( 'The preordered book is out. The buyer got an email with the link.', 'publileaf' );
+	} elseif ( $off && $completed && completed_email_goes_out( $order ) ) {
+		$note = __( 'The preordered book is out. The PubliLeaf email about it is switched off, so WooCommerce’s email about the completed order goes out instead.', 'publileaf' );
+	} else {
+		$note = __( 'The preordered book is out, but the email with the link could not be sent. Please write to the buyer. The link is in the order.', 'publileaf' );
+	}
+	$order->add_order_note( $note );
 	if ( ! $sent && ! $off ) {
 		update_option( DELIVERY_UNSENT, array_unique( array( ...(array) get_option( DELIVERY_UNSENT, array() ), $order->get_id() ) ), false );
 	}

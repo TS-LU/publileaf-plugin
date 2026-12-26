@@ -2,9 +2,8 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PubliLeaf 1.6.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bridge-"
-"cse_01U9mQTZQAjfm2bnwqVFYdAY\n"
+"Project-Id-Version: PubliLeaf 1.6.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/publileaf\n"
 "POT-Creation-Date: 2026-12-24T18:46:41+00:00\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
 "Last-Translator: PubliLeaf contributors\n"
@@ -5856,12 +5855,12 @@ msgstr "Livre précommandé paru (PubliLeaf)"
 #: src/Commerce/class-release-email.php:23
 msgid ""
 "Goes to the buyer with the link on the day a preordered book comes out. If "
-"you switch it off, the link is only in the buyer’s account, and buyers "
-"without one do not get it."
+"you switch it off, WooCommerce’s email about the completed order goes out "
+"instead, but only once the whole order is completed."
 msgstr ""
-"Part avec le lien quand un livre précommandé paraît. Si vous la désactivez, "
-"le lien se trouve seulement dans le compte client. Sans compte, on ne le "
-"reçoit pas."
+"Part avec le lien quand un livre précommandé paraît. Si vous le désactivez, "
+"c’est l’e-mail de WooCommerce sur la commande terminée qui part à sa place, "
+"mais seulement une fois toute la commande terminée."
 
 #: src/Commerce/class-release-email.php:32
 msgid "Your preordered e-book is out"
@@ -6128,6 +6127,15 @@ msgstr "Tous les livres précommandés sont livrés."
 #: src/Commerce/delivery.php:768
 msgid "The preordered book is out. The buyer got an email with the link."
 msgstr "Le livre précommandé est paru. L’e-mail avec le lien est envoyé."
+
+#: src/Commerce/delivery.php:937
+msgid ""
+"The preordered book is out. The PubliLeaf email about it is switched off, so"
+" WooCommerce’s email about the completed order goes out instead."
+msgstr ""
+"Le livre précommandé est paru. L’e-mail de PubliLeaf à ce sujet est "
+"désactivé : c’est l’e-mail de WooCommerce sur la commande terminée qui part "
+"à sa place."
 
 #: src/Commerce/delivery.php:769
 msgid ""
