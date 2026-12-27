@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.7.2
+ * Version: 1.7.3
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,7 +20,7 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.7.2';
+const VERSION = '1.7.3';
 
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
@@ -206,6 +206,8 @@ foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) a
 }
 add_action( 'transition_post_status', __NAMESPACE__ . '\\Commerce\\cover_book_status', 10, 3 );
 add_action( 'update_option_publileaf_shop_cover_image', __NAMESPACE__ . '\\Commerce\\cover_switched', 10, 0 );
+add_action( 'publileaf_cover_cleanup_pending', __NAMESPACE__ . '\\Commerce\\drop_cover_copies_pending' );
+register_activation_hook( __FILE__, __NAMESPACE__ . '\\Commerce\\drop_cover_copies_pending' );
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Commerce\\drop_all_cover_copies' );
 add_filter( 'rest_request_before_callbacks', __NAMESPACE__ . '\\Commerce\\enter_api_route', 10, 3 );
 add_filter( 'rest_request_after_callbacks', __NAMESPACE__ . '\\Commerce\\leave_api_route' );

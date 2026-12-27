@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.3 (2026-12-27)
+
+Everything merged since 1.7.2.
+
+### Fixed
+
+- Cover-copy cleanup retries busy books through WP-Cron and rechecks approval, its source and the cover switch after releasing the lock. Deactivation clears pending work and makes a cleanup attempt without scheduling retries; activation processes pending cleanup.
+- Each run uses its own upload filename, and lock release atomically compares the owner token before deleting the lock.
+- Cleanup protects the main file, recorded sizes, edit originals and backup sizes of media library entries, regardless of MIME type or cover-copy metadata. Directory scans replace glob patterns, while direct JPEG and WebP deletion remains available for upload storage that cannot list directories.
+
 ## 1.7.2 (2026-12-26)
 
 Everything merged since 1.7.1.

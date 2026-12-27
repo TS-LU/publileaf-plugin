@@ -20,6 +20,8 @@ const PRODUCT_COVER_OPTION = 'publileaf_shop_cover_image';
 // On the copy of a cover in the media library: its book, and which approval it was made from.
 const COVER_COPY_META   = '_publileaf_cover_copy';
 const COVER_SOURCE_META = '_publileaf_cover_source';
+// Book IDs awaiting cleanup after a busy lock, stored as JSON without autoloading.
+const COVER_CLEANUP_PENDING_OPTION = 'publileaf_cover_cleanup_pending';
 
 /**
  * The book behind a product or variation itself, without its parent. Zero when there is none.
@@ -191,9 +193,88 @@ function cover_copies( int $book_id ): array {
 /**
  * Remove the media library copies of one book, or of all books with 0.
  *
+ * @param int  $book_id        Book.
+ * @param bool $schedule_retry Whether busy locks may schedule another attempt.
+ */
+function drop_cover_copies( int $book_id = 0, bool $schedule_retry = true ): void {
+	if ( $book_id <= 0 ) {
+		$books = array();
+		foreach ( cover_copies( 0 ) as $id ) {
+			$book = (int) get_post_meta( $id, COVER_COPY_META, true );
+			if ( $book > 0 ) {
+				$books[ $book ] = true;
+			}
+		}
+		// Also lock books whose upload was interrupted before its attachment was stored.
+		foreach ( cover_copy_paths( 0 ) as $path ) {
+			if ( preg_match( '/^publileaf-cover-([1-9][0-9]*)-[0-9a-f]{16}(?![0-9a-f])/', wp_basename( $path ), $match ) ) {
+				$books[ (int) $match[1] ] = true;
+			}
+		}
+		foreach ( array_keys( $books ) as $book ) {
+			drop_cover_copies( $book, $schedule_retry );
+		}
+		return;
+	}
+	$lock  = 'publileaf_cover_lock_' . $book_id;
+	$token = '';
+	if ( ! take_cover_lock( $lock, $token ) ) {
+		if ( $schedule_retry ) {
+			enqueue_cover_cleanup( $book_id );
+		}
+		return;
+	}
+	$was_valid = Catalogue\public_cover( $book_id ) && get_option( PRODUCT_COVER_OPTION );
+	try {
+		_drop_cover_copies_unlocked( $book_id );
+	} finally {
+		release_cover_lock( $lock, $token );
+		clean_post_cache( $book_id );
+		wp_cache_delete( PRODUCT_COVER_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		// Retry a withdrawal during cleanup once, without rescheduling an already finished retry.
+		if ( $schedule_retry && $was_valid && ( ! Catalogue\public_cover( $book_id ) || ! get_option( PRODUCT_COVER_OPTION ) ) ) {
+			enqueue_cover_cleanup( $book_id );
+		}
+	}
+}
+
+/**
+ * Retry a busy book after its lock can be taken over if its owner was interrupted.
+ *
  * @param int $book_id Book.
  */
-function drop_cover_copies( int $book_id = 0 ): void {
+function enqueue_cover_cleanup( int $book_id ): void {
+	$pending = (array) json_decode( (string) get_option( COVER_CLEANUP_PENDING_OPTION, '[]' ), true );
+	if ( ! in_array( $book_id, $pending, true ) ) {
+		$pending[] = $book_id;
+		update_option( COVER_CLEANUP_PENDING_OPTION, wp_json_encode( $pending ), false );
+	}
+	if ( ! wp_next_scheduled( 'publileaf_cover_cleanup_pending' ) ) {
+		wp_schedule_single_event( time() + 2 * MINUTE_IN_SECONDS + 5, 'publileaf_cover_cleanup_pending' );
+	}
+}
+
+/**
+ * Process deferred cover cleanup; a still busy book queues itself again.
+ */
+function drop_cover_copies_pending(): void {
+	$pending = (array) json_decode( (string) get_option( COVER_CLEANUP_PENDING_OPTION, '[]' ), true );
+	if ( ! $pending ) {
+		return;
+	}
+	delete_option( COVER_CLEANUP_PENDING_OPTION );
+	foreach ( $pending as $book_id ) {
+		drop_cover_copies( (int) $book_id );
+	}
+}
+
+/**
+ * Remove copies while the caller holds the book's cover lock.
+ *
+ * @param int $book_id Book.
+ */
+function _drop_cover_copies_unlocked( int $book_id ): void {
 	foreach ( cover_copies( $book_id ) as $id ) {
 		// Read first: an unfinished copy does not list its sizes, so they are removed by name.
 		$file = (string) get_attached_file( $id );
@@ -206,35 +287,111 @@ function drop_cover_copies( int $book_id = 0 ): void {
 }
 
 /**
- * Remove files of copies that never got a media library entry. Files of a listed copy stay.
+ * Find cover-copy files, including uploads without a media library entry.
+ *
+ * @param int $book_id Book, or 0 for all books.
+ * @return string[]
+ */
+function cover_copy_paths( int $book_id ): array {
+	$uploads = wp_get_upload_dir();
+	if ( ! empty( $uploads['error'] ) ) {
+		return array();
+	}
+	// The book number is followed by a dash, so that book 12 never matches book 123.
+	$prefix = 'publileaf-cover-' . ( $book_id ? $book_id . '-' : '' );
+	$base   = untrailingslashit( $uploads['basedir'] );
+	$paths  = list_cover_files_in_dir( $base, $prefix );
+	foreach ( list_cover_files_in_dir( $base, '' ) as $year ) {
+		if ( ! preg_match( '/^[0-9]{4}$/', wp_basename( $year ) ) || ! is_dir( $year ) ) {
+			continue;
+		}
+		foreach ( list_cover_files_in_dir( $year, '' ) as $month ) {
+			if ( preg_match( '/^[0-9]{2}$/', wp_basename( $month ) ) && is_dir( $month ) ) {
+				$paths = array_merge( $paths, list_cover_files_in_dir( $month, $prefix ) );
+			}
+		}
+	}
+	return $paths;
+}
+
+/**
+ * List literal filenames on local disks and upload stream wrappers.
+ *
+ * @param string $dir    Directory.
+ * @param string $prefix Required filename prefix.
+ * @return string[]
+ */
+function list_cover_files_in_dir( string $dir, string $prefix ): array {
+	$found = array();
+	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Unavailable wrappers return no entries.
+	$files = @scandir( $dir );
+	foreach ( false === $files ? array() : $files as $name ) {
+		if ( '.' !== $name && '..' !== $name && str_starts_with( (string) $name, $prefix ) ) {
+			$found[] = $dir . '/' . $name;
+		}
+	}
+	return $found;
+}
+
+/**
+ * Every recorded file of media attachments with cover-copy filenames, regardless of MIME type.
+ *
+ * @param int $book_id Book, or 0 for all books.
+ * @return string[]
+ */
+function protected_attachment_paths( int $book_id ): array {
+	$paths = array();
+	$query = array(
+		'post_type'      => 'attachment',
+		'post_status'    => 'any',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		// phpcs:ignore WordPress.DB.SlowDBQuery -- Protect media uploads with cover-copy filenames.
+		'meta_query'     => array(
+			array(
+				'key'     => '_wp_attached_file',
+				'value'   => 'publileaf-cover-' . ( $book_id ? $book_id . '-' : '' ),
+				'compare' => 'LIKE',
+			),
+		),
+	);
+	foreach ( get_posts( $query ) as $id ) {
+		$main = (string) get_attached_file( $id );
+		if ( '' === $main ) {
+			continue;
+		}
+		$paths[] = $main;
+		$meta    = (array) wp_get_attachment_metadata( $id );
+		$dir     = dirname( $main );
+		foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
+			if ( ! empty( $size['file'] ) ) {
+				$paths[] = $dir . '/' . $size['file'];
+			}
+		}
+		if ( ! empty( $meta['original_image'] ) ) {
+			$paths[] = $dir . '/' . $meta['original_image'];
+		}
+		foreach ( (array) get_post_meta( $id, '_wp_attachment_backup_sizes', true ) as $backup ) {
+			if ( ! empty( $backup['file'] ) ) {
+				$paths[] = $dir . '/' . $backup['file'];
+			}
+		}
+	}
+	return array_values( array_unique( $paths ) );
+}
+
+/**
+ * Remove files of copies that never got a media library entry. All attachments keep their files.
  *
  * @param int $book_id Book, or 0 for all books.
  */
 function delete_unlisted_cover_files( int $book_id ): void {
-	$uploads = wp_get_upload_dir();
-	if ( ! empty( $uploads['error'] ) ) {
-		return;
-	}
-	$listed = array();
-	foreach ( cover_copies( $book_id ) as $id ) {
-		$listed[] = (string) preg_replace( '/(?:-scaled|-rotated)?\.jpg$/', '', wp_basename( (string) get_attached_file( $id ) ) );
-	}
-	// The book number is followed by a dash, so that book 12 never matches the files of book 123.
-	$prefix = 'publileaf-cover-' . ( $book_id ? $book_id . '-' : '' );
-	$ours   = '/^publileaf-cover-' . ( $book_id ? $book_id : '[0-9]+' ) . '-[0-9a-f]{16}(?![0-9a-f])/';
-	$paths  = array_merge(
-		(array) glob( $uploads['basedir'] . '/' . $prefix . '*' ),
-		(array) glob( $uploads['basedir'] . '/[0-9][0-9][0-9][0-9]/[0-9][0-9]/' . $prefix . '*' )
-	);
-	foreach ( $paths as $path ) {
+	$protected = array_flip( protected_attachment_paths( $book_id ) );
+	$ours      = '/^publileaf-cover-' . ( $book_id ? $book_id : '[0-9]+' ) . '-[0-9a-f]{16}(?![0-9a-f])/';
+	foreach ( cover_copy_paths( $book_id ) as $path ) {
 		$name = wp_basename( $path );
-		if ( ! preg_match( $ours, $name ) ) {
+		if ( ! preg_match( $ours, $name ) || isset( $protected[ $path ] ) ) {
 			continue;
-		}
-		foreach ( $listed as $stem ) {
-			if ( '' !== $stem && ( str_starts_with( $name, $stem . '.' ) || str_starts_with( $name, $stem . '-' ) ) ) {
-				continue 2;
-			}
 		}
 		wp_delete_file( $path );
 	}
@@ -244,7 +401,9 @@ function delete_unlisted_cover_files( int $book_id ): void {
  * For the deactivation hook, which passes its own argument.
  */
 function drop_all_cover_copies(): void {
-	drop_cover_copies();
+	wp_clear_scheduled_hook( 'publileaf_cover_cleanup_pending' );
+	delete_option( COVER_CLEANUP_PENDING_OPTION );
+	drop_cover_copies( 0, false );
 }
 
 /**
@@ -257,14 +416,14 @@ function drop_all_cover_copies(): void {
  */
 function cover_attachment( int $book_id ): int {
 	static $known = array();
-	if ( isset( $known[ $book_id ] ) && get_post( $known[ $book_id ] ) ) {
-		return $known[ $book_id ];
-	}
-	$cover = $book_id ? Catalogue\public_cover( $book_id ) : null;
-	if ( ! $cover ) {
+	$cover        = $book_id ? Catalogue\public_cover( $book_id ) : null;
+	if ( ! $cover || ! get_option( PRODUCT_COVER_OPTION ) ) {
 		return 0;
 	}
 	$source = hash( 'sha256', $cover['digest'] . '|' . ( $cover['revision'] ?? '' ) . '|' . $cover['alt'] );
+	if ( isset( $known[ $book_id ] ) && get_post( $known[ $book_id ] ) && get_post_meta( $known[ $book_id ], COVER_SOURCE_META, true ) === $source ) {
+		return $known[ $book_id ];
+	}
 	foreach ( cover_copies( $book_id ) as $id ) {
 		if ( get_post_meta( $id, COVER_SOURCE_META, true ) === $source && is_file( (string) get_attached_file( $id ) ) ) {
 			$known[ $book_id ] = $id;
@@ -281,14 +440,17 @@ function cover_attachment( int $book_id ): int {
 	if ( '' === $image || $made >= (int) apply_filters( 'publileaf_cover_copies_per_request', 2 ) ) {
 		return 0;
 	}
-	$lock = 'publileaf_cover_lock_' . $book_id;
-	if ( ! add_option( $lock, time(), '', false ) && ! take_over_stale_lock( $lock ) ) {
+	$lock  = 'publileaf_cover_lock_' . $book_id;
+	$token = '';
+	if ( ! take_cover_lock( $lock, $token ) ) {
 		return 0;
 	}
+	$id = 0;
 	try {
 		++$made;
-		drop_cover_copies( $book_id );
-		$upload = wp_upload_bits( 'publileaf-cover-' . $book_id . '-' . substr( $source, 0, 16 ) . '.jpg', null, $image );
+		_drop_cover_copies_unlocked( $book_id );
+		$run_id = substr( uniqid( '', true ), -8 );
+		$upload = wp_upload_bits( 'publileaf-cover-' . $book_id . '-' . substr( $source, 0, 16 ) . '-' . $run_id . '.jpg', null, $image );
 		if ( ! empty( $upload['error'] ) ) {
 			return 0;
 		}
@@ -313,36 +475,111 @@ function cover_attachment( int $book_id ): int {
 		// Withdrawn, replaced or removed while the sizes were made: none of its files may stay.
 		clean_post_cache( $id );
 		clean_post_cache( $book_id );
-		if ( ! get_post( $id ) || ( Catalogue\public_cover( $book_id )['file'] ?? '' ) !== $cover['file'] ) {
+		if ( ! get_post( $id ) || ! get_option( PRODUCT_COVER_OPTION ) || ( Catalogue\public_cover( $book_id )['file'] ?? '' ) !== $cover['file'] ) {
 			wp_delete_attachment( $id, true );
 			delete_cover_files( $upload['file'] );
 			return 0;
 		}
 		// Last, so that a copy cut off halfway is never taken for a finished one.
 		update_post_meta( $id, COVER_SOURCE_META, $source );
-		$known[ $book_id ] = $id;
-		return $id;
 	} finally {
-		delete_option( $lock );
+		release_cover_lock( $lock, $token );
+		drop_copies_if_no_longer_valid( $book_id, $id ? $id : null );
 	}
+	if ( ! get_post( $id ) ) {
+		unset( $known[ $book_id ] );
+		return 0;
+	}
+	$known[ $book_id ] = $id;
+	return $id;
+}
+
+/**
+ * Recheck approval and the switch after releasing the copy lock.
+ *
+ * @param int      $book_id       Book.
+ * @param int|null $attachment_id Copy made by this run, or null before insertion.
+ */
+function drop_copies_if_no_longer_valid( int $book_id, ?int $attachment_id ): void {
+	if ( null === $attachment_id ) {
+		return;
+	}
+	clean_post_cache( $attachment_id );
+	if ( ! get_post( $attachment_id ) ) {
+		return;
+	}
+	clean_post_cache( $book_id );
+	wp_cache_delete( PRODUCT_COVER_OPTION, 'options' );
+	wp_cache_delete( 'alloptions', 'options' );
+	$cover  = Catalogue\public_cover( $book_id );
+	$source = $cover ? hash( 'sha256', $cover['digest'] . '|' . ( $cover['revision'] ?? '' ) . '|' . $cover['alt'] ) : '';
+	if ( ! $cover || ! get_option( PRODUCT_COVER_OPTION ) || get_post_meta( $attachment_id, COVER_SOURCE_META, true ) !== $source ) {
+		drop_cover_copies( $book_id );
+	}
+}
+
+/**
+ * Atomically release only the lock still owned by this run.
+ *
+ * @param string $lock  Lock option.
+ * @param string $token Owner token.
+ */
+function release_cover_lock( string $lock, string $token ): void {
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Compare and delete in a single statement.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s",
+			$lock,
+			$token
+		)
+	);
+	wp_cache_delete( $lock, 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
+}
+
+/**
+ * Acquire a cover lock without replacing a concurrent request's option.
+ *
+ * @param string $lock  Lock option.
+ * @param string $token Receives the unique owner token.
+ */
+function take_cover_lock( string $lock, string &$token ): bool {
+	global $wpdb;
+	$token = time() . ':' . uniqid( '', true );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- INSERT IGNORE preserves a concurrent owner.
+	$wpdb->query(
+		$wpdb->prepare(
+			"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+			$lock,
+			$token
+		)
+	);
+	wp_cache_delete( $lock, 'options' );
+	// A previous release may have cached this option as missing.
+	wp_cache_delete( 'notoptions', 'options' );
+	return get_option( $lock ) === $token || take_over_stale_lock( $lock, $token );
 }
 
 /**
  * Take the lock of a run that was cut off. Only one of several requests gets it.
  *
- * @param string $lock Option that holds the time the lock was taken.
+ * @param string $lock      Option that holds the timestamp and unique owner token.
+ * @param string $new_token Receives the new owner token.
  */
-function take_over_stale_lock( string $lock ): bool {
+function take_over_stale_lock( string $lock, string &$new_token ): bool {
 	global $wpdb;
-	$held = (int) get_option( $lock );
-	if ( $held >= time() - 2 * MINUTE_IN_SECONDS ) {
+	$held      = (string) get_option( $lock );
+	$held_time = (int) $held;
+	if ( $held_time >= time() - 2 * MINUTE_IN_SECONDS ) {
 		return false;
 	}
-	// Changes the row only while it still holds the old time.
+	$new_token = time() . ':' . uniqid( '', true );
+	// Changes the row only while it still holds the full old token, including legacy timestamps.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$taken = $wpdb->update(
 		$wpdb->options,
-		array( 'option_value' => time() ),
+		array( 'option_value' => $new_token ),
 		array(
 			'option_name'  => $lock,
 			'option_value' => $held,
@@ -358,10 +595,21 @@ function take_over_stale_lock( string $lock ): bool {
  * @param string $file The copy.
  */
 function delete_cover_files( string $file ): void {
-	$stem = substr( $file, 0, -strlen( '.jpg' ) );
+	$protected = array_flip( protected_attachment_paths( 0 ) );
+	$paths     = array( $file, $file . '.webp' );
+	$dir       = dirname( $file );
+	$name      = wp_basename( $file, '.jpg' );
 	// Also temporary names such as "….jpg.Ab12.tmp.webp", under which a theme may write first.
-	foreach ( (array) glob( $stem . '[-.]*' ) as $path ) {
-		wp_delete_file( $path );
+	foreach ( list_cover_files_in_dir( $dir, $name ) as $path ) {
+		$entry = wp_basename( $path );
+		if ( str_starts_with( $entry, $name . '.' ) || str_starts_with( $entry, $name . '-' ) ) {
+			$paths[] = $path;
+		}
+	}
+	foreach ( array_unique( $paths ) as $path ) {
+		if ( ! isset( $protected[ $path ] ) ) {
+			wp_delete_file( $path );
+		}
 	}
 }
 

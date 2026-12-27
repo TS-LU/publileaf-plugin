@@ -17,7 +17,9 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a limited reading sample and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.7.2** (2026-12-26): incomplete cover copies are cleaned up, and
+> **Version 1.7.3** (2026-12-27): cover-copy cleanup retries busy books,
+> checks approval and the switch after releasing the lock, and protects media files.
+> Since 1.7.2: incomplete cover copies are cleaned up, and
 > after an interrupted run the next request makes the cover copy at once. The
 > additions for the `avarello-creative` theme are no longer part of the plugin;
 > that theme brings them itself since 1.48.0.
@@ -37,7 +39,8 @@ downloadable WooCommerce product. Everything runs on your own server.
 > Since 1.5.0: variants of a book in several languages, sold as the variations
 > of one WooCommerce product, each with its own file, reading sample and release
 > day. Printed editions can stand beside them as not published yet.
-> See the [changelog](CHANGELOG.md) and the
+> [Acceptance status](docs/ACCEPTANCE_STATUS.md) lists what is verified and
+> what is still open. See also the [changelog](CHANGELOG.md) and the
 > [roadmap](docs/ROADMAP.md).
 
 ![A catalogue page with two books, each with cover, description and a link to the reading sample](docs/images/catalogue.png)
@@ -223,12 +226,16 @@ The step-by-step guide is the [installation guide](docs/INSTALLATION.md).
 | Project | [Product](docs/PRODUCT.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [License policy](docs/LICENSE_POLICY.md) |
 
 Design notes for developers: how the screens were planned
-([UX](docs/UX.md), [assistant steps](docs/WIZARD_SPEC.md)).
+([UX](docs/UX.md), [assistant steps](docs/WIZARD_SPEC.md)), what was looked at
+beforehand ([research on publishing tools](docs/RESEARCH.md),
+[comparison with other products](docs/COMPETITIVE_ANALYSIS.md)) and how the result
+is judged against them ([market quality checks](docs/MARKET_QA.md)).
 
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. Please read
-[CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as described in
+[CONTRIBUTING.md](CONTRIBUTING.md) first; the [introduction for maintainers](START_HERE.md)
+describes where the project stands and where to continue. Report security problems as described in
 [SECURITY.md](SECURITY.md), not in public issues. Use only fictional books in
 issues and tests.
 
