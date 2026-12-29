@@ -3,7 +3,7 @@
  * Plugin Name: PubliLeaf
  * Plugin URI: https://github.com/TS-LU/publileaf-plugin
  * Description: A WordPress publishing workspace for independent creators.
- * Version: 1.7.3
+ * Version: 1.8.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Tom Schockmel
@@ -20,8 +20,9 @@ namespace PubliLeaf;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.7.3';
+const VERSION = '1.8.0';
 
+require_once __DIR__ . '/src/request.php';
 require_once __DIR__ . '/src/localization.php';
 require_once __DIR__ . '/src/Catalogue/books.php';
 require_once __DIR__ . '/src/Storage/preflight.php';
@@ -39,6 +40,7 @@ require_once __DIR__ . '/src/Import/pdf-process.php';
 require_once __DIR__ . '/src/Import/pdf-inspector.php';
 require_once __DIR__ . '/src/Import/class-browser-pdf.php';
 require_once __DIR__ . '/src/Import/editions.php';
+require_once __DIR__ . '/src/Import/staged-sample.php';
 require_once __DIR__ . '/src/Import/jobs.php';
 require_once __DIR__ . '/src/Import/watermark.php';
 require_once __DIR__ . '/src/Import/watermarked-export.php';
@@ -54,6 +56,7 @@ require_once __DIR__ . '/src/Assistant/sell.php';
 require_once __DIR__ . '/src/Assistant/request.php';
 require_once __DIR__ . '/src/Assistant/previews.php';
 require_once __DIR__ . '/src/Admin/edition.php';
+require_once __DIR__ . '/src/Admin/staged-sample.php';
 require_once __DIR__ . '/src/Admin/edition-history.php';
 require_once __DIR__ . '/src/Admin/library.php';
 require_once __DIR__ . '/src/Admin/messages.php';
@@ -178,7 +181,11 @@ add_action( 'admin_post_publileaf_confirm_storage', __NAMESPACE__ . '\\Admin\\co
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), __NAMESPACE__ . '\\Admin\\plugin_links' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Localization\\register_site_setting' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\register_account_limit_setting' );
+add_action( 'admin_init', __NAMESPACE__ . '\\Admin\\register_copy_link_setting' );
 add_action( 'admin_init', __NAMESPACE__ . '\\Storage\\claim_storage' );
+add_action( 'init', __NAMESPACE__ . '\\Storage\\schedule_probe' );
+add_action( 'publileaf_storage_probe', __NAMESPACE__ . '\\Storage\\run_scheduled_probe' );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\Storage\\clear_probe_schedule' );
 add_action( 'admin_post_publileaf_create_folder', __NAMESPACE__ . '\\Admin\\create_private_folder' );
 add_action( 'admin_post_publileaf_confirm_folder', __NAMESPACE__ . '\\Admin\\confirm_private_folder' );
 add_action( 'admin_post_publileaf_relink', __NAMESPACE__ . '\\Admin\\relink_from_setup' );
@@ -193,6 +200,8 @@ add_filter( 'heartbeat_received', __NAMESPACE__ . '\\Assistant\\refresh_form_non
 
 add_action( 'admin_post_publileaf_import_epub', __NAMESPACE__ . '\\Admin\\import_epub' );
 add_action( 'admin_post_publileaf_make_sample', __NAMESPACE__ . '\\Admin\\make_sample' );
+add_action( 'wp_ajax_publileaf_generate_sample_stage', __NAMESPACE__ . '\\Admin\\generate_sample_stage' );
+add_action( 'admin_post_publileaf_pdf_batch', __NAMESPACE__ . '\\Admin\\receive_pdf_batch' );
 add_action( 'admin_post_publileaf_restore_edition', __NAMESPACE__ . '\\Admin\\restore_edition' );
 
 add_shortcode( 'publileaf_cover', __NAMESPACE__ . '\\Catalogue\\cover_shortcode' );

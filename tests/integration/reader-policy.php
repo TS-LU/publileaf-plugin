@@ -34,6 +34,7 @@ check_policy( 'style-src ' . $hash( $large ) === Catalogue\style_policy( "<style
 ob_start();
 Catalogue\reader_style();
 Catalogue\reader_theme_style();
+wp_print_styles( array( 'publileaf-reader-settings', 'publileaf-reader-variables', 'publileaf-reader-theme', 'publileaf-reader-paper' ) );
 $head   = (string) ob_get_clean();
 $policy = Catalogue\style_policy( $head );
 check_policy( substr_count( $head, '<style' ) >= 3 && ! str_contains( $policy, 'unsafe-inline' ) && substr_count( $policy, 'sha256-' ) >= 3, 'the styles of the reader are named one by one' );

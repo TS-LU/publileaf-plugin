@@ -59,7 +59,7 @@ function step_url( string $base_url, int $book_id, string $step, array $extra = 
  */
 function requested_step(): string {
 	// Presentation only: every step checks the book and what may be saved.
-	$step = filter_input( INPUT_GET, 'publileaf_step' );
+	$step = \PubliLeaf\request_string( INPUT_GET, 'publileaf_step', 'sanitize_text_field' );
 	return in_array( $step, array( ...STEPS, SELL_STEP, 'resume' ), true ) ? $step : '';
 }
 
@@ -67,7 +67,7 @@ function requested_step(): string {
  * The book named in the address, or 0.
  */
 function requested_book(): int {
-	$book = filter_input( INPUT_GET, 'publileaf_book' );
+	$book = \PubliLeaf\request_string( INPUT_GET, 'publileaf_book', 'sanitize_text_field' );
 	return is_string( $book ) ? absint( $book ) : 0;
 }
 
@@ -177,7 +177,7 @@ function shown_step( ?array $state, int $book_id = 0 ): string {
  * The result of the last action named in the address, or an empty string.
  */
 function requested_notice(): string {
-	$notice = filter_input( INPUT_GET, 'publileaf_notice' );
+	$notice = \PubliLeaf\request_string( INPUT_GET, 'publileaf_notice', 'sanitize_text_field' );
 	return is_string( $notice ) ? sanitize_key( $notice ) : '';
 }
 
@@ -363,10 +363,10 @@ function problem_message( string $reason, array $screen ): string {
 		'invalid_isbn'      => __( 'This ISBN does not fit. Copy all 10 or 13 digits exactly as you got them, or leave the field empty.', 'publileaf' ),
 		'invalid_selection' => sprintf(
 			/* translators: %d: Most sections or pages a reading sample may contain. */
-			$text ? __( 'Choose at least one section and at most %d, so that part of the book stays private.', 'publileaf' ) : __( 'Choose at least one page and at most %d, so that part of the book stays private.', 'publileaf' ),
-			Import\sample_limit( $count )
+			$text ? __( 'Choose one or more sections from the %d sections, including the whole book.', 'publileaf' ) : __( 'Choose one or more pages from the %d pages, including the whole book.', 'publileaf' ),
+			$count
 		),
-		'sample_limit'      => $text ? __( 'This selection shows too much of the book. Choose fewer or shorter sections.', 'publileaf' ) : __( 'This selection shows too much of the book. Choose fewer pages.', 'publileaf' ),
+		'sample_limit'      => __( 'This sample exceeds the server resource budget. Choose fewer sections or pages.', 'publileaf' ),
 		'invalid_price'     => __( 'Enter the price with digits only, for example 12.50.', 'publileaf' ),
 		'sale_changed'      => __( 'The sale of this book was changed in the meantime. Nothing was saved. Check the current entries below.', 'publileaf' ),
 		'sold_already'      => __( 'This book already sells through another product of your shop. Nothing was changed.', 'publileaf' ),
@@ -631,18 +631,23 @@ function render_sample_step( array $screen ): void {
 	$sample  = $screen['state']['sample'];
 	$profile = (string) ( $edition['metadata']['profile'] ?? '' );
 	$count   = count( $edition['metadata']['spine'] ?? array() );
-	$limit   = Import\sample_limit( $count );
+	$limit   = $count;
 	$pdf     = 'pdf' === Import\edition_format( $edition );
 	$browser = $pdf && Admin\pdf_renders_in_browser();
 	// A sample of an earlier file may still be online. Going on without a new one keeps it there.
 	$onward = Catalogue\approved_sample( $book_id ) ? __( 'Keep the sample that is online', 'publileaf' ) : __( 'Continue without a sample', 'publileaf' );
 	$skip   = '<button type="submit" class="pla-link" name="publileaf_do" value="skip" formnovalidate data-publileaf-pdf-skip>'
 		. esc_html( $onward ) . '</button>';
+	ob_start();
+	if ( 'cbz' === Import\edition_format( $edition ) ) {
+		Admin\sample_stage_attributes( $book_id );
+	}
+	$staged = (string) ob_get_clean();
 
 	render_form_start(
 		$screen,
 		'sample',
-		$browser ? ' enctype="multipart/form-data"' . pdf_attributes( 'sample', $screen['state']['digest'], $book_id ) : ''
+		$staged . ( $browser ? ' enctype="multipart/form-data"' . pdf_attributes( 'sample', $screen['state']['digest'], $book_id ) : '' )
 	);
 	printf( '<input type="hidden" name="publileaf_edition" value="%s">', esc_attr( $screen['state']['digest'] ) );
 	echo '<button type="submit" class="pla-default" tabindex="-1" aria-hidden="true">' . esc_html__( 'Save sample and continue', 'publileaf' ) . '</button>';
@@ -651,16 +656,16 @@ function render_sample_step( array $screen ): void {
 		__( 'What may people read first?', 'publileaf' ),
 		'reflowable' === $profile ? __( 'Tap the sections that everyone may read for free. The rest stays private.', 'publileaf' ) : __( 'Tap the pages that everyone may read for free. The rest stays private.', 'publileaf' )
 	);
-	// The count alone would promise more than a text book allows.
+	// Selecting a complete publication is an explicit choice.
 	if ( 'reflowable' === $profile ) {
-		echo '<p class="pla-note pla-share">' . esc_html__( 'For a text-based book, the sample may show at most 40 percent of the text.', 'publileaf' ) . '</p>';
-		echo '<p class="pla-note">' . esc_html__( 'The sample leaves out very large and very small pictures, drawings and any picture after the twelfth.', 'publileaf' ) . '</p>';
+		echo '<p class="pla-note pla-share">' . esc_html__( 'You decide how much is free to read, including the whole book.', 'publileaf' ) . '</p>';
+		echo '<p class="pla-note">' . esc_html__( 'The sample leaves out unsupported drawings and pictures that exceed safe image processing limits.', 'publileaf' ) . '</p>';
 		echo '<p class="pla-aside">' . esc_html__( 'The sample shows your text without your own design, such as fonts and colours. Whoever buys the book gets your file unchanged.', 'publileaf' ) . '</p>';
 	}
 	$back = '<a class="pla-button" href="' . esc_url( step_url( $screen['base'], $book_id, 'details' ) ) . '">' . esc_html__( 'Back', 'publileaf' ) . '</a>';
 
-	if ( $count < 2 ) {
-		$too_few = 'reflowable' === $profile ? __( 'This edition has too few sections for a limited sample.', 'publileaf' ) : __( 'This edition has too few pages for a limited sample.', 'publileaf' );
+	if ( $count < 1 ) {
+		$too_few = 'reflowable' === $profile ? __( 'This edition has no sections available for a sample.', 'publileaf' ) : __( 'This edition has no pages available for a sample.', 'publileaf' );
 		echo '<p class="pla-note">' . esc_html( $too_few ) . '</p>';
 		echo '<p class="pla-actions">' . wp_kses_post( $back ) . $skip . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above from escaped text.
 		return;
@@ -669,40 +674,32 @@ function render_sample_step( array $screen ): void {
 	$outline   = Import\section_outline( $book_id, $edition );
 	$sizes     = $outline['sizes'];
 	$language  = Catalogue\language_tag( $edition['metadata']['language'] ?? '' );
-	$budget    = $sizes ? Import\sample_text_limit( array_sum( $sizes ) ) : 0;
+	$budget    = $sizes ? array_sum( $sizes ) : 0;
 	$suggested = Import\suggested_positions( $profile, $count, $sizes, $outline['pictured'] );
-	$oversized = array_filter( $sizes, static fn( int $size ): bool => $size > $budget && $size >= Import\SAMPLE_SHORT_SECTION );
-	// Said only where it is true. An empty suggestion can also mean that the text starts far from
-	// the front, and in a picture book the title alone does not fit while its pages do.
-	$long_text = array_sum( $oversized ) > array_sum( $sizes ) / 2;
-	$suggest   = '1' === filter_input( INPUT_GET, 'publileaf_suggest' );
+	$suggest   = '1' === \PubliLeaf\request_string( INPUT_GET, 'publileaf_suggest', 'sanitize_text_field' );
 	$selected  = $sample && ! $suggest ? array_keys( $sample ) : $suggested;
 	// A refused choice comes back as it was ticked.
 	$chosen = array_filter(
-		array_map( 'absint', explode( ',', (string) filter_input( INPUT_GET, 'publileaf_chosen' ) ) ),
+		array_map( 'absint', explode( ',', (string) \PubliLeaf\request_string( INPUT_GET, 'publileaf_chosen', 'sanitize_text_field' ) ) ),
 		static fn( int $position ): bool => $position >= 1 && $position <= $count
 	);
 	if ( $chosen && ! $suggest ) {
 		$selected = array_values( array_unique( $chosen ) );
 	}
-	$all    = '1' === filter_input( INPUT_GET, 'publileaf_all' ) || ( $selected && max( $selected ) > CARDS_SHOWN );
+	$all    = '1' === \PubliLeaf\request_string( INPUT_GET, 'publileaf_all', 'sanitize_text_field' ) || ( $selected && max( $selected ) > CARDS_SHOWN );
 	$shown  = $all ? $count : min( $count, CARDS_SHOWN );
 	$stored = null !== Storage\verified_directory();
 	$visual = 'reflowable' !== $profile && $stored;
 	$used   = array_sum( array_intersect_key( $sizes, array_flip( $selected ) ) );
 	if ( $budget ) {
 		/* translators: 1: Sections selected, 2: How full the sample is, in percent. */
-		$tally  = __( 'Selected: %1$d. The sample is %2$d percent full.', 'publileaf' );
+		$tally  = __( 'Selected: %1$d. This is %2$d percent of the book.', 'publileaf' );
 		$second = (int) ceil( 100 * $used / $budget );
 	} else {
 		/* translators: 1: Sections selected, 2: Most that a sample may contain. */
 		$tally  = __( '%1$d of %2$d possible selected', 'publileaf' );
 		$second = $limit;
 	}
-	$too_long = __( 'That would show too much of the text. Remove a section first or choose a shorter one.', 'publileaf' );
-	/* translators: 1: Most sections or pages a reading sample may contain, 2: How many the book has. */
-	$most = 'reflowable' === $profile ? __( 'The reading sample may have at most %1$d of the %2$d sections. Remove one first.', 'publileaf' ) : __( 'The reading sample may have at most %1$d of the %2$d pages. Remove one first.', 'publileaf' );
-	$full = sprintf( $most, $limit, $count );
 	$more = __( 'That is more than half of your book. You can still continue.', 'publileaf' );
 	$half = $count / 2;
 	?>
@@ -713,9 +710,6 @@ function render_sample_step( array $screen ): void {
 			<a class="pla-link" data-suggest href="<?php echo esc_url( step_url( $screen['base'], $book_id, 'sample', array( 'publileaf_suggest' => 1 ) ) ); ?>"><?php esc_html_e( 'Take our suggestion', 'publileaf' ); ?></a>
 		<?php endif; ?>
 	</div>
-	<?php if ( $long_text ) : ?>
-		<p class="pla-note"><?php esc_html_e( 'Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.', 'publileaf' ); ?></p>
-	<?php endif; ?>
 	<ul class="pla-sections<?php echo $visual && ! $browser ? ' has-pictures' : ''; ?>" data-limit="<?php echo (int) $limit; ?>"<?php echo $budget ? ' data-budget="' . (int) $budget . '"' : ''; ?>>
 		<?php for ( $position = 1; $position <= $shown; $position++ ) : ?>
 			<li>
@@ -781,7 +775,7 @@ function render_sample_step( array $screen ): void {
 			?>
 		</a></p>
 	<?php endif; ?>
-	<p class="pla-warning pla-limit" role="alert" data-message="<?php echo esc_attr( $full ); ?>" data-too-long="<?php echo esc_attr( $too_long ); ?>"></p>
+	<p class="pla-warning pla-limit" role="alert"></p>
 	<?php
 	if ( $browser ) {
 		echo '<div class="pla-note">';

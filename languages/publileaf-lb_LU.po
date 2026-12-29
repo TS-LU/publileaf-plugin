@@ -7075,3 +7075,100 @@ msgstr "Fir dës Bicher konnt keng Kopie vum Cover gemaach ginn: %s"
 #, php-format
 msgid "Books with their cover ready for the shop: %d"
 msgstr "Bicher, där hire Cover fir de Buttek prett ass: %d"
+
+#. WordPress.org review, December 2026.
+#, php-format
+msgid "Choose at least one section and at most %d, including the whole book."
+msgstr "Wiel op d’mannst een Abschnitt a maximal %d, och dat ganzt Buch."
+
+#. WordPress.org review, December 2026.
+#, php-format
+msgid "Choose at least one page and at most %d, including the whole book."
+msgstr "Wiel op d’mannst eng Säit a maximal %d, och dat ganzt Buch."
+
+#. WordPress.org review, December 2026.
+msgid "This sample exceeds the server resource budget. Choose fewer sections or pages."
+msgstr "Dës Liesprouf iwwerschreit déi technesch Grenze vum Server. Wiel manner Abschnitter oder Säiten."
+
+#. WordPress.org review, December 2026.
+msgid "You decide how much is free to read, including the whole book."
+msgstr "Du entscheeds, wéi vill gratis ze liesen ass, och dat ganzt Buch."
+
+#. WordPress.org review, December 2026.
+msgid "The sample leaves out unsupported drawings and pictures that exceed safe image processing limits."
+msgstr "D’Liesprouf léisst net ënnerstëtzten Zeechnungen a Biller aus, déi déi sécher Grenze vun der Bildveraarbechtung iwwerschreiden."
+
+#. WordPress.org review, December 2026.
+#, php-format
+msgid "Selected: %1$d. This is %2$d percent of the book."
+msgstr "Ausgewielt: %1$d. Dat sinn %2$d Prozent vum Buch."
+
+#. WordPress.org review, December 2026.
+msgid "Protection of the uploads folder could not be verified. Ask your hosting provider to deny web access, or use a folder outside the website."
+msgstr "De Schutz vum Upload-Dossier konnt net bestätegt ginn. Fro däin Hostingubidder, de Webzougrëff ze spären, oder benotz en Dossier ausserhalb vun der Websäit."
+
+#. WordPress.org review, December 2026.
+msgid "Outside the website (recommended)"
+msgstr "Ausserhalb vun der Websäit (recommandéiert)"
+
+#. WordPress.org review, December 2026.
+msgid "Protected folder in WordPress uploads"
+msgstr "Geschützten Dossier an de WordPress-Uploads"
+
+#. WordPress.org review, December 2026.
+msgid "The uploads option requires a successful web protection check. Apache and IIS protection files are added; other servers may need a rule from your hosting provider."
+msgstr "D’Upload-Optioun erfuerdert en erfollegräiche Web-Schutztest. Schutzdateie fir Apache an IIS ginn ugeluecht; aner Servere brauchen eventuell eng Reegel vun dengem Hostingubidder."
+
+#. WordPress.org review, December 2026.
+msgid "This selection does not work. Choose only numbers that exist in the book."
+msgstr "Dës Auswiel funktionéiert net. Wiel nëmmen Nummeren, déi et am Buch gëtt."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+#, php-format
+msgid "Choose one or more sections from the %d sections, including the whole book."
+msgstr "Wiel een oder méi vun den %d Abschnëtter aus, och dat ganzt Buch."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+#, php-format
+msgid "Choose one or more pages from the %d pages, including the whole book."
+msgstr "Wiel eng oder méi vun den %d Säiten aus, och dat ganzt Buch."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+msgid "This edition has no sections available for a sample."
+msgstr "Dës Editioun huet keng Abschnëtter fir eng Liesprouf."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+msgid "This edition has no pages available for a sample."
+msgstr "Dës Editioun huet keng Säite fir eng Liesprouf."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+#, php-format
+msgid "This edition contains %d sections or pages in reading order. You may select the whole book."
+msgstr "Dës Editioun huet %d Abschnëtter oder Säiten an der Liesuerdnung. Du kanns dat ganzt Buch auswielen."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+msgid "The storage check could not reach this website. PubliLeaf will try again. Please check the setup if this message persists."
+msgstr "D’Späicherkontroll konnt dës Websäit net erreechen. PubliLeaf probéiert nach eng Kéier. Kontrolléier d’Ariichtung, wann dëse Message bestoe bleift."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+msgid "PubliLeaf: downloads per review or gift link"
+msgstr "PubliLeaf: Downloads pro Rezensiouns- oder Kaddoslink"
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+msgid "Downloads allowed per file format, from 1 to 255. Applies to existing and new links. Default: 5."
+msgstr "Erlaabt Downloads pro Dateiformat, vun 1 bis 255. Gëllt fir bestoend an nei Linken. Standard: 5."
+
+#: src/Admin/copy-links.php src/Admin/edition.php src/Assistant/screens.php src/Admin/setup.php
+#, php-format
+msgid "Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for %d downloads of each file. The book does not have to be public yet."
+msgstr "Gëff enger Persoun en Exemplar vun engem Buch: Du méchs e Link a verschécks en selwer. All Link gëllt fir ee Buch, eng begrenzten Zäit an %d Downloads pro Fichier. D’Buch muss nach net ëffentlech sinn."
+
+#: src/Admin/messages.php
+msgid "Generating the reading sample took too long. Try again with fewer pages."
+msgstr "D’Erstelle vun der Liesprouf huet ze laang gedauert. Probéier et mat manner Säiten nach eng Kéier."
+
+#: src/Admin/staged-sample.php
+#. translators: 1: Pages generated, 2: Total selected pages.
+#, php-format
+msgid "%1$d of %2$d pages generated"
+msgstr "%1$d vun %2$d Säiten erstallt"

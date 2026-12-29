@@ -183,7 +183,7 @@ function posted_deletion_book( string $action ): int {
 	// The ID is needed to verify the object-bound nonce.
 	// Only digits pass the filter below.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$requested = isset( $_POST['book_id'] ) && is_string( $_POST['book_id'] ) ? wp_unslash( $_POST['book_id'] ) : '';
+	$requested = isset( $_POST['book_id'] ) && is_string( $_POST['book_id'] ) ? sanitize_text_field( wp_unslash( $_POST['book_id'] ) ) : '';
 	$book_id   = filter_var( $requested, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	if ( false === $book_id ) {
 		deny_access();

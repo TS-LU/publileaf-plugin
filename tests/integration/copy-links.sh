@@ -13,7 +13,7 @@ port=$(wp_site eval 'echo wp_parse_url(home_url(), PHP_URL_PORT);')
 [[ "$port" =~ ^[0-9]+$ && "$origin" == "http://127.0.0.1:$port" ]]
 scratch=$(mktemp -d)
 server=
-trap '[[ -z "$server" ]] || kill "$server" 2>/dev/null || true; rm -r -- "$scratch"' EXIT
+trap '[[ -z "$server" ]] || kill "$server" 2>/dev/null || true; rm -f -- "$site/wp-content/mu-plugins/publileaf-copy-head-test.php"; rm -r -- "$scratch"' EXIT
 
 wp_site --user="$admin" eval-file "$repo_dir/tests/integration/copy-links.php" >"$scratch/rules" || { cat "$scratch/rules" >&2; exit 1; }
 grep '^PASS' "$scratch/rules"
@@ -30,8 +30,24 @@ id=$(sed 's/.*publileaf_copy=\([0-9]*\).*/\1/' <<<"$link")
 fetch() { ask --data-urlencode "t=${link##*t=}" --data-urlencode "format=$1" "$origin/?publileaf_copy=$id"; }
 used() { wp_site eval "global \$wpdb; echo \$wpdb->get_var( 'SELECT CONCAT( epub_downloads, pdf_downloads ) FROM ' . PubliLeaf\Copies\table() . ' WHERE id = $id' );"; }
 
+# A normal head hook must run after the address preparation script.
+mkdir -p "$site/wp-content/mu-plugins"
+cat > "$site/wp-content/mu-plugins/publileaf-copy-head-test.php" <<'PHP'
+<?php
+if ( defined( 'PUBLILEAF_INTEGRATION_TEST' ) && PUBLILEAF_INTEGRATION_TEST && 'local' === wp_get_environment_type() ) {
+    add_action( 'wp_print_scripts', static function (): void {
+        echo '<script id="publileaf-copy-head-probe"></script>';
+    }, PHP_INT_MIN );
+}
+PHP
+
 # Opening the link takes nothing. It works although the book has no public page.
 test "$(ask "$link")" = 200
+python3 - "$scratch/body" <<'PYCODE'
+import pathlib,sys
+html=pathlib.Path(sys.argv[1]).read_text()
+assert -1 < html.index('history.replaceState') < html.index('id="publileaf-copy-head-probe"')
+PYCODE
 grep -qi '^Cache-Control:.*no-store' "$scratch/headers"
 grep -qi '^Referrer-Policy: no-referrer' "$scratch/headers"
 grep -qi '^X-Robots-Tag: noindex' "$scratch/headers"

@@ -40,7 +40,7 @@ function handle_request( array $args ): void {
 	}
 	$base      = (string) $args['base_url'];
 	$done      = (string) ( $args['done_url'] ?? $base );
-	$operation = filter_input( INPUT_POST, 'publileaf_do' );
+	$operation = \PubliLeaf\request_string( INPUT_POST, 'publileaf_do', 'sanitize_text_field' );
 	if ( ! is_string( $operation ) ) {
 		// PHP drops the whole request when it is larger than it accepts. Nothing is saved here.
 		if ( in_array( requested_step(), array( 'upload', 'sample' ), true ) && Import\request_too_large() ) {
@@ -65,7 +65,7 @@ function handle_request( array $args ): void {
 		|| ( in_array( $operation, REVIEWS, true ) && ! current_user_can( Catalogue\PUBLISH_BOOKS ) ) ) {
 		wp_die( esc_html__( 'This page or draft is unavailable.', 'publileaf' ), '', array( 'response' => 403 ) );
 	}
-	if ( ! wp_verify_nonce( (string) filter_input( INPUT_POST, 'publileaf_nonce' ), nonce_action( $step, $book_id ) ) ) {
+	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) \PubliLeaf\request_string( INPUT_POST, 'publileaf_nonce', 'sanitize_text_field' ) ) ), nonce_action( $step, $book_id ) ) ) {
 		refuse_expired_form();
 	}
 
@@ -81,13 +81,13 @@ function handle_request( array $args ): void {
 		upload_file( $base, $book_id );
 	}
 
-	$later = null !== filter_input( INPUT_POST, 'publileaf_later' );
+	$later = null !== \PubliLeaf\request_string( INPUT_POST, 'publileaf_later', 'sanitize_text_field' );
 	$event = '';
 	try {
 		if ( 'sample' === $operation ) {
 			save_sample( $book_id, $later );
 		} else {
-			$event = save_step( $book_id, $operation, (string) filter_input( INPUT_POST, 'publileaf_revision' ), posted_input( $operation ) );
+			$event = save_step( $book_id, $operation, (string) \PubliLeaf\request_string( INPUT_POST, 'publileaf_revision', 'sanitize_text_field' ), posted_input( $operation ) );
 		}
 	} catch ( Import\Epub_Error $error ) {
 		$back = array( 'publileaf_notice' => $error->getMessage() );
@@ -194,7 +194,7 @@ function refuse_expired_form(): never {
 	);
 	$typed  = '';
 	foreach ( $fields as $name => $label ) {
-		$value = filter_input( INPUT_POST, $name );
+		$value = \PubliLeaf\request_string( INPUT_POST, $name, 'sanitize_textarea_field' );
 		if ( is_string( $value ) && '' !== trim( $value ) ) {
 			$typed .= '<p><label>' . esc_html( $label ) . '<br><textarea readonly rows="3" style="width:100%">' . esc_textarea( $value ) . '</textarea></label></p>';
 		}
@@ -280,8 +280,8 @@ function upload_file( string $base, int $book_id ): never {
 		} else {
 			list( $book_id, $status ) = Import\start_book(
 				$upload,
-				(string) filter_input( INPUT_POST, 'publileaf_token' ),
-				'1' === filter_input( INPUT_POST, 'publileaf_separate' )
+				(string) \PubliLeaf\request_string( INPUT_POST, 'publileaf_token', 'sanitize_text_field' ),
+				'1' === \PubliLeaf\request_string( INPUT_POST, 'publileaf_separate', 'sanitize_text_field' )
 			);
 		}
 	} catch ( Import\Epub_Error $error ) {
@@ -299,7 +299,15 @@ function upload_file( string $base, int $book_id ): never {
  * @return string[]
  */
 function posted_list( string $name ): array {
-	$list = filter_input( INPUT_POST, $name, FILTER_UNSAFE_RAW, FILTER_REQUIRE_ARRAY );
+	$list = filter_input(
+		INPUT_POST,
+		$name,
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => 'sanitize_text_field',
+		)
+	);
 	return is_array( $list ) ? array_filter( $list, 'is_string' ) : array();
 }
 
@@ -311,21 +319,21 @@ function posted_list( string $name ): array {
 function posted_input( string $operation ): array {
 	if ( 'details' === $operation ) {
 		return array(
-			'title'     => filter_input( INPUT_POST, 'publileaf_title' ),
-			'author'    => filter_input( INPUT_POST, 'publileaf_author' ),
-			'summary'   => filter_input( INPUT_POST, 'publileaf_summary' ),
-			'isbn'      => filter_input( INPUT_POST, 'publileaf_isbn' ),
+			'title'     => \PubliLeaf\request_string( INPUT_POST, 'publileaf_title', 'sanitize_text_field' ),
+			'author'    => \PubliLeaf\request_string( INPUT_POST, 'publileaf_author', 'sanitize_text_field' ),
+			'summary'   => \PubliLeaf\request_string( INPUT_POST, 'publileaf_summary', 'sanitize_textarea_field' ),
+			'isbn'      => \PubliLeaf\request_string( INPUT_POST, 'publileaf_isbn', 'sanitize_text_field' ),
 			// Hidden: what the field showed when the form was filled in.
-			'isbn_seen' => filter_input( INPUT_POST, 'publileaf_isbn_seen' ),
+			'isbn_seen' => \PubliLeaf\request_string( INPUT_POST, 'publileaf_isbn_seen', 'sanitize_text_field' ),
 		);
 	}
 	if ( 'return' === $operation ) {
-		return array( 'reason' => filter_input( INPUT_POST, 'publileaf_reason' ) );
+		return array( 'reason' => \PubliLeaf\request_string( INPUT_POST, 'publileaf_reason', 'sanitize_textarea_field' ) );
 	}
 	if ( 'publish' !== $operation ) {
 		return array();
 	}
-	$input = array( 'alt' => filter_input( INPUT_POST, 'publileaf_alt' ) );
+	$input = array( 'alt' => \PubliLeaf\request_string( INPUT_POST, 'publileaf_alt', 'sanitize_text_field' ) );
 	$shown = posted_list( 'publileaf_shown' );
 	$show  = posted_list( 'publileaf_show' );
 	foreach ( array( 'page', 'cover', 'sample' ) as $part ) {
@@ -350,12 +358,12 @@ function save_sample( int $book_id, bool $later ): void {
 	}
 	$state = read_state( $book_id );
 	if ( array_search( 'sample', STEPS, true ) > array_search( $state['step'], STEPS, true )
-		|| filter_input( INPUT_POST, 'publileaf_edition' ) !== $state['digest'] ) {
+		|| \PubliLeaf\request_string( INPUT_POST, 'publileaf_edition', 'sanitize_text_field' ) !== $state['digest'] ) {
 		throw new Import\Epub_Error( 'stale' );
 	}
 	// Leaving without the script: there are no page images to build a sample from.
 	if ( $later && 'pdf' === Import\edition_format( $state['edition'] ) && \PubliLeaf\Admin\pdf_renders_in_browser()
-		&& null === filter_input( INPUT_POST, 'publileaf_pdf_digest' ) ) {
+		&& null === \PubliLeaf\request_string( INPUT_POST, 'publileaf_pdf_digest', 'sanitize_text_field' ) ) {
 		return;
 	}
 	$count = count( $state['edition']['metadata']['spine'] ?? array() );
@@ -393,7 +401,7 @@ function serve_sample_image(): never {
 		wp_die( esc_html__( 'This page or draft is unavailable.', 'publileaf' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'publileaf_sample_image_' . $book_id );
-	$unit = read_state( $book_id )['sample'][ (int) filter_input( INPUT_GET, 'position' ) ] ?? array();
+	$unit = read_state( $book_id )['sample'][ (int) \PubliLeaf\request_string( INPUT_GET, 'position', 'sanitize_text_field' ) ] ?? array();
 	// A picture inside a text has its number within the section.
 	$figure = filter_input( INPUT_GET, 'figure', FILTER_VALIDATE_INT );
 	if ( null !== $figure ) {

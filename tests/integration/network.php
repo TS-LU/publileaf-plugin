@@ -26,6 +26,19 @@ function check_network( bool $condition, string $test ): void {
 	WP_CLI::log( 'PASS site ' . get_current_blog_id() . ': ' . $test );
 }
 
+// The optional uploads location follows the existing network-wide folder model.
+$before = get_current_blog_id();
+$prepared = Storage\uploads_folder( true );
+check_network( is_dir( dirname( $prepared ) ), 'explicit setup prepares the WordPress upload parent' );
+switch_to_blog( get_main_site_id() );
+$main_uploads = wp_upload_dir();
+restore_current_blog();
+$expected = untrailingslashit( $main_uploads['basedir'] ) . '/' . basename( $prepared );
+check_network( $expected === Storage\uploads_folder(), 'the uploads storage option has one path throughout the network' );
+check_network( Storage\is_uploads_folder( $expected ), 'the shared uploads child is recognized on every site' );
+check_network( in_array( $main_uploads['baseurl'] . '/' . basename( $prepared ) . '/fictional/check.pdf', Storage\probe_urls( $expected, 'fictional/check.pdf' ), true ), 'the network storage URL is included in the protection probe' );
+check_network( $before === get_current_blog_id(), 'looking up uploads storage restores the current site' );
+
 if ( 'create' === $step ) {
 	add_filter( 'pre_http_request', static fn() => new WP_Error( 'http_request_failed', 'No answer' ) );
 	check_network( 'missing' === Storage\configured_directory_status(), 'there is no folder yet' );

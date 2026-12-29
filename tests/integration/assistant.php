@@ -376,8 +376,8 @@ $markup = (string) ob_get_clean();
 check_assistant(
 	str_contains( $markup, esc_html__( 'Tap the pages that everyone may read for free. The rest stays private.', 'publileaf' ) )
 		&& str_contains( $markup, '<strong>' . esc_html( sprintf( __( 'Page %d', 'publileaf' ), 1 ) ) . '</strong>' )
-		/* translators: %d: Most pages a reading sample may contain. */
-		&& sprintf( __( 'Choose at least one page and at most %d, so that part of the book stays private.', 'publileaf' ), Import\sample_limit( count( $screen['state']['edition']['metadata']['spine'] ) ) ) === Assistant\problem_message( 'invalid_selection', $screen ),
+		/* translators: %d: Number of pages in the book. */
+		&& sprintf( __( 'Choose one or more pages from the %d pages, including the whole book.', 'publileaf' ), count( $screen['state']['edition']['metadata']['spine'] ) ) === Assistant\problem_message( 'invalid_selection', $screen ),
 	'a book of pictures speaks of pages where its sample is chosen'
 );
 $_GET['epub_status'] = 'sample_limit';
@@ -386,7 +386,7 @@ PubliLeaf\Admin\render_edition( $comic );
 $markup = (string) ob_get_clean();
 unset( $_GET['epub_status'] );
 check_assistant(
-	str_contains( $markup, esc_html__( 'This selection shows too much of the book. Choose fewer pages.', 'publileaf' ) ),
+	str_contains( $markup, esc_html__( 'This sample exceeds the server resource budget. Choose fewer sections or pages.', 'publileaf' ) ),
 	'the editor names pages when the pictures of a sample are too large'
 );
 Catalogue\approve_cover( $comic, Assistant\read_state( $comic )['digest'], 'Second page', 2 );
@@ -643,11 +643,6 @@ check_assistant( str_contains( $row( $finished ), $assisted ), 'the choice of on
 delete_user_option( $boss, PubliLeaf\Admin\VIEW_OPTION );
 wp_delete_post( $shelved, true );
 
-// A text book limits the sample by its share of the text, so the screen can count it.
-check_assistant(
-	400 === Import\sample_text_limit( 1000 ) && 20000 === Import\sample_text_limit( 100000 ),
-	'a sample may hold 40 percent of the text and no more than 20000 bytes'
-);
 $suggest = static fn( array $sizes ): array => Import\suggested_positions( 'reflowable', count( $sizes ), $sizes );
 check_assistant(
 	array( 2 ) === $suggest( array( 1 => 0, 2 => 900, 3 => 900, 4 => 900, 5 => 900, 6 => 900 ) ),
@@ -728,7 +723,7 @@ check_assistant( str_contains( $html, $plain ), 'the sample step of a text book 
 Catalogue\withdraw_sample( $titled );
 ob_start();
 PubliLeaf\Admin\render_sample( $titled, Import\edition( $titled ), array(), false );
-check_assistant( str_contains( ob_get_clean(), 'id="publileaf-units" name="units" maxlength="100" class="regular-text" aria-describedby="publileaf-units-help" value="2"' ), 'the one-page editor suggests the same sections' );
+check_assistant( str_contains( ob_get_clean(), 'id="publileaf-units" name="units" maxlength="50000" class="regular-text" aria-describedby="publileaf-units-help" value="2"' ), 'the one-page editor suggests the same sections' );
 check_assistant(
 	array( 5, 6, 7 ) === Import\suggested_positions( 'reflowable', 20, array_fill( 1, 20, 0 ), range( 5, 12 ) ),
 	'a book of pictures without any text suggests pages that show one'
@@ -749,6 +744,63 @@ $pdf_screen['state']['edition']['format'] = 'pdf';
 ob_start();
 Assistant\render_details_step( $pdf_screen );
 check_assistant( str_contains( html_entity_decode( ob_get_clean() ), $advice ), 'a PDF gets the advice to use the manuscript' );
+
+// Browser metadata is decoded before its individual fields are sanitized, including less-than signs.
+$pdf_book = Catalogue\save_draft( 0, 'Browser PDF title fixture' );
+$pdf_host = WP_CONTENT_DIR . '/mu-plugins/publileaf-test-pdf-title.php';
+$expires  = time() + HOUR_IN_SECONDS;
+$token    = WP_Session_Tokens::get_instance( $author )->create( $expires );
+$cookies  = $_COOKIE;
+try {
+	if ( file_exists( $pdf_host ) || ! copy( __DIR__ . '/pdf-title-upload.php', $pdf_host ) ) {
+		throw new RuntimeException( 'Could not install the temporary PDF title receiver.' );
+	}
+	$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $author, $expires, 'logged_in', $token );
+	$boundary = 'publileaf-test-' . bin2hex( random_bytes( 12 ) );
+	$fields   = array(
+		'action'                   => 'publileaf_test_pdf_title',
+		'book_id'                  => (string) $pdf_book,
+		'_wpnonce'                 => wp_create_nonce( 'publileaf_test_pdf_title_' . $pdf_book ),
+		Import\Browser_Pdf::INFO_FIELD => wp_json_encode( array( 'pages' => 6, 'title' => 'Tom <3 Book', 'author' => 'Fictional PDF author' ) ),
+	);
+	$body = '';
+	foreach ( $fields as $name => $value ) {
+		$body .= "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n";
+	}
+	$image = imagecreatetruecolor( 320, 480 );
+	ob_start();
+	imagejpeg( $image );
+	$jpeg = ob_get_clean();
+	imagedestroy( $image );
+	foreach ( array( 'epub' => array( 'book.pdf', 'application/pdf', file_get_contents( dirname( $fixture ) . '/book.pdf' ) ), Import\Browser_Pdf::PAGE_FIELD . '[1]' => array( 'cover.jpg', 'image/jpeg', $jpeg ) ) as $name => $file ) {
+		$body .= "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"; filename=\"{$file[0]}\"\r\nContent-Type: {$file[1]}\r\n\r\n{$file[2]}\r\n";
+	}
+	$response = wp_remote_post(
+		admin_url( 'admin-post.php' ),
+		array(
+			'timeout' => 25,
+			'headers' => array(
+				'Content-Type' => 'multipart/form-data; boundary=' . $boundary,
+				'Cookie'       => AUTH_COOKIE . '=' . wp_generate_auth_cookie( $author, $expires, 'auth', $token ) . '; ' . LOGGED_IN_COOKIE . '=' . $_COOKIE[ LOGGED_IN_COOKIE ],
+			),
+			'body' => $body . "--$boundary--\r\n",
+		)
+	);
+	$result = json_decode( wp_remote_retrieve_body( $response ), true );
+	check_assistant(
+		200 === wp_remote_retrieve_response_code( $response ) && ( $result['success'] ?? false )
+			&& 'Tom <3 Book' === html_entity_decode( $result['data']['title'] ?? '', ENT_QUOTES, 'UTF-8' ),
+		'a browser PDF upload preserves the title Tom <3 Book after field sanitization'
+	);
+} finally {
+	$_COOKIE = $cookies;
+	WP_Session_Tokens::get_instance( $author )->destroy( $token );
+	if ( is_file( $pdf_host ) ) {
+		unlink( $pdf_host );
+	}
+	wp_delete_post( $pdf_book, true );
+}
+
 $store( $titled, 'picture-book.epub' );
 $step( $titled, 'details', $details );
 ob_start();
@@ -770,8 +822,8 @@ $step( $titled, 'details', $details );
 ob_start();
 Assistant\render_sample_step( $screen_of( $titled, 'sample' ) );
 check_assistant(
-	str_contains( html_entity_decode( ob_get_clean() ), __( 'Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.', 'publileaf' ) ),
-	'chapters too long for a sample are explained although a title page is suggested'
+	! str_contains( html_entity_decode( ob_get_clean() ), __( 'Most of your text is in sections longer than a reading sample may be. Split your book into shorter chapters and upload it again.', 'publileaf' ) ),
+	'long chapters can be selected without a message requiring the book to be split'
 );
 $store( $titled, 'small-pictures.epub' );
 check_assistant(
@@ -979,6 +1031,7 @@ $finished   = static function () use ( $shown, $editor_url ): string {
 	Assistant\render_done(
 		array(
 			'book'   => $shown,
+			'state'  => Assistant\read_state( $shown ),
 			'title'  => 'Finished fixture',
 			'done'   => admin_url( 'admin.php?page=publileaf' ),
 			'editor' => $editor_url,
@@ -1026,9 +1079,7 @@ Import\generate_sample( $many, Assistant\read_state( $many )['digest'], array( 1
 $html = $sample_screen( $many );
 check_assistant( str_contains( $html, $hint ) && str_contains( $html, 'name="publileaf_sections[]"' ), 'more than half is pointed out, and can still be saved' );
 check_assistant( str_contains( $html, 'data-busy="' . __( 'Please wait …', 'publileaf' ) . '"' ), 'a step form says what to show while it is sent' );
-/* translators: 1: Most sections or pages a reading sample may contain, 2: How many the book has. */
-$at_most = sprintf( __( 'The reading sample may have at most %1$d of the %2$d pages. Remove one first.', 'publileaf' ), 5, 6 );
-check_assistant( str_contains( $html, 'data-message="' . $at_most . '"' ), 'the message at the limit names both numbers' );
+check_assistant( str_contains( $html, 'data-message="' . esc_attr__( 'That is more than half of your book. You can still continue.', 'publileaf' ) . '"' ), 'the half-warning carries the right message' );
 $store( $many, basename( $fixture ) );
 $step( $many, 'details', $details );
 check_assistant( ! str_contains( $sample_screen( $many ), 'pla-share-hint' ), 'a text book is limited by its text instead' );

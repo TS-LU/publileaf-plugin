@@ -167,7 +167,7 @@ function render_book_choice( string $page, string $button ): void {
  */
 function render_reservations_of_book( int $book_id ): void {
 	$count    = Reservations\counts( array( $book_id ) )[ $book_id ];
-	$status   = (string) filter_input( INPUT_GET, 'notify_status' );
+	$status   = (string) \PubliLeaf\request_string( INPUT_GET, 'notify_status', 'sanitize_text_field' );
 	$messages = array(
 		'started'    => __( 'The messages are on their way. You can close this page.', 'publileaf' ),
 		'nobody'     => __( 'Nothing was sent, because nobody is waiting for a message.', 'publileaf' ),
@@ -335,7 +335,7 @@ function notify_readers(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_notify_readers_' . $book_id );
-	$again  = (string) filter_input( INPUT_POST, 'unclear' );
+	$again  = (string) \PubliLeaf\request_string( INPUT_POST, 'unclear', 'sanitize_text_field' );
 	$result = Reservations\start_notification( $book_id, '1' === $again );
 	wp_safe_redirect(
 		reservation_url(

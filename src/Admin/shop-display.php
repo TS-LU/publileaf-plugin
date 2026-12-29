@@ -195,7 +195,7 @@ function save_product_book( \WC_Product $product ): void {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by WooCommerce before this hook.
 	if ( isset( $_POST['publileaf_shown_book'] ) ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
-		set_shown_book( $product, wp_unslash( $_POST['publileaf_shown_book'] ) );
+		set_shown_book( $product, is_string( $_POST['publileaf_shown_book'] ) ? sanitize_text_field( wp_unslash( $_POST['publileaf_shown_book'] ) ) : '' );
 	}
 }
 
@@ -209,7 +209,7 @@ function save_variation_book( \WC_Product_Variation $variation, int $loop ): voi
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by WooCommerce before this hook.
 	if ( isset( $_POST['publileaf_variation_book'][ $loop ] ) ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
-		set_shown_book( $variation, wp_unslash( $_POST['publileaf_variation_book'][ $loop ] ) );
+		set_shown_book( $variation, is_string( $_POST['publileaf_variation_book'][ $loop ] ) ? sanitize_text_field( wp_unslash( $_POST['publileaf_variation_book'][ $loop ] ) ) : '' );
 	}
 }
 

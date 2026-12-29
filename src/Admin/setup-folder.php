@@ -37,7 +37,10 @@ function create_private_folder(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_create_folder' );
-	$result = Storage\create_folder( setup_folder( 'missing' ), '1' === filter_input( INPUT_POST, 'folder_lost' ) );
+	$uploads = 'uploads' === \PubliLeaf\request_string( INPUT_POST, 'folder_location', 'sanitize_key' );
+	$path    = $uploads ? Storage\uploads_folder( true ) : setup_folder( 'missing' );
+	$lost    = '1' === \PubliLeaf\request_string( INPUT_POST, 'folder_lost', 'sanitize_text_field' );
+	$result  = Storage\create_folder( $path, $lost );
 	wp_safe_redirect( 'created' === $result ? setup_url() : add_query_arg( 'publileaf_folder', $result, setup_url() ), 303 );
 	exit;
 }
@@ -50,7 +53,7 @@ function confirm_private_folder(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_confirm_folder' );
-	if ( Storage\uses_stored_folder() && '1' === filter_input( INPUT_POST, 'folder_checked' ) ) {
+	if ( Storage\uses_stored_folder() && '1' === \PubliLeaf\request_string( INPUT_POST, 'folder_checked', 'sanitize_text_field' ) ) {
 		// Tried once more: what the check finds counts for more than what a person says.
 		run_probe();
 		$directory = Storage\checkable_directory();
@@ -74,6 +77,7 @@ function render_create_folder(): void {
 	$reason = match ( $result ) {
 		'taken'   => __( 'There is already something else at this place, so PubliLeaf left it alone. Please follow the steps below.', 'publileaf' ),
 		'exposed' => __( 'The website showed files from the new folder to everybody, so PubliLeaf does not use it. Please follow the steps below and choose another place.', 'publileaf' ),
+		'unprotected' => __( 'Protection of the uploads folder could not be verified. Ask your hosting provider to deny web access, or use a folder outside the website.', 'publileaf' ),
 		'failed'  => __( 'WordPress may not create a protected folder at this place. Please follow the steps below or pass them on.', 'publileaf' ),
 		default   => '',
 	};
@@ -91,6 +95,9 @@ function render_create_folder(): void {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="publileaf_create_folder">
 		<?php wp_nonce_field( 'publileaf_create_folder' ); ?>
+		<p><label><input type="radio" name="folder_location" value="outside" checked> <?php esc_html_e( 'Outside the website (recommended)', 'publileaf' ); ?></label></p>
+		<p><label><input type="radio" name="folder_location" value="uploads"> <?php esc_html_e( 'Protected folder in WordPress uploads', 'publileaf' ); ?> <code><?php echo esc_html( Storage\uploads_folder() ); ?></code></label></p>
+		<p><?php esc_html_e( 'The uploads option requires a successful web protection check. Apache and IIS protection files are added; other servers may need a rule from your hosting provider.', 'publileaf' ); ?></p>
 		<?php if ( $lost ) : ?>
 			<p><label><input type="checkbox" name="folder_lost" value="1" required> <?php esc_html_e( 'The missing folder held no books, or they cannot be restored.', 'publileaf' ); ?></label></p>
 		<?php endif; ?>

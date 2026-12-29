@@ -28,9 +28,9 @@ function render_snippets(): void {
 	}
 	$id     = (int) filter_input( INPUT_GET, 'template', FILTER_VALIDATE_INT );
 	$record = Embeds\snippet_record( $id );
-	$kind   = filter_input( INPUT_GET, 'kind' );
+	$kind   = \PubliLeaf\request_string( INPUT_GET, 'kind', 'sanitize_text_field' );
 	$types  = Embeds\snippet_types();
-	$status = filter_input( INPUT_GET, 'template_status' );
+	$status = \PubliLeaf\request_string( INPUT_GET, 'template_status', 'sanitize_text_field' );
 	?>
 	<div class="wrap publileaf-form-screen">
 		<h1><?php esc_html_e( 'Embed templates', 'publileaf' ); ?></h1>
@@ -112,8 +112,8 @@ function render_snippet_list( array $types ): void {
 }
 
 function render_snippet_editor( int $id, ?array $record, string $kind ): void {
-	$config  = $record['draft']['config'] ?? array();
-	$source  = filter_input( INPUT_GET, 'source_book', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+	$config = $record['draft']['config'] ?? array();
+	$source = filter_input( INPUT_GET, 'source_book', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	if ( ! $id && 'book' === $kind && is_int( $source ) && Catalogue\public_listing( $source ) ) {
 		$config['book_id'] = $source;
 	}
@@ -196,7 +196,7 @@ function render_snippet_editor( int $id, ?array $record, string $kind ): void {
 }
 
 function snippet_book_search(): string {
-	$search = filter_input( INPUT_GET, 'book_search' );
+	$search = \PubliLeaf\request_string( INPUT_GET, 'book_search', 'sanitize_text_field' );
 	return is_string( $search ) ? wp_html_excerpt( sanitize_text_field( $search ), 200 ) : '';
 }
 
@@ -229,29 +229,38 @@ function save_snippet(): never {
 	check_admin_referer( 'publileaf_save_snippet_' . $id );
 	$record    = Embeds\snippet_record( $id );
 	$revision  = filter_input( INPUT_POST, 'revision', FILTER_VALIDATE_INT );
-	$operation = filter_input( INPUT_POST, 'operation' );
+	$operation = \PubliLeaf\request_string( INPUT_POST, 'operation', 'sanitize_text_field' );
 	$status    = 'failed';
 
 	if ( $id && ( ! $record || $revision !== $record['revision'] ) ) {
 		$status = 'stale';
 	} elseif ( 'save' === $operation ) {
-		$kind   = $record['draft']['config']['type'] ?? filter_input( INPUT_POST, 'kind' );
-		$name   = sanitize_text_field( filter_input( INPUT_POST, 'template_name' ) ?: '' );
+		$kind   = $record['draft']['config']['type'] ?? \PubliLeaf\request_string( INPUT_POST, 'kind', 'sanitize_text_field' );
+		$name   = sanitize_text_field( \PubliLeaf\request_string( INPUT_POST, 'template_name', 'sanitize_text_field' ) ?: '' );
 		$config = Embeds\snippet_config(
 			array(
 				'type'             => $kind,
-				'book_id'          => filter_input( INPUT_POST, 'book_id' ),
-				'view'             => filter_input( INPUT_POST, 'view' ),
-				'style'            => filter_input( INPUT_POST, 'style' ),
-				'columns'          => filter_input( INPUT_POST, 'columns' ),
-				'show_description' => 'yes' === filter_input( INPUT_POST, 'show_description' ),
-				'show_sample'      => 'yes' === filter_input( INPUT_POST, 'show_sample' ),
+				'book_id'          => \PubliLeaf\request_string( INPUT_POST, 'book_id', 'sanitize_text_field' ),
+				'view'             => \PubliLeaf\request_string( INPUT_POST, 'view', 'sanitize_text_field' ),
+				'style'            => \PubliLeaf\request_string( INPUT_POST, 'style', 'sanitize_text_field' ),
+				'columns'          => \PubliLeaf\request_string( INPUT_POST, 'columns', 'sanitize_text_field' ),
+				'show_description' => 'yes' === \PubliLeaf\request_string( INPUT_POST, 'show_description', 'sanitize_text_field' ),
+				'show_sample'      => 'yes' === \PubliLeaf\request_string( INPUT_POST, 'show_sample', 'sanitize_text_field' ),
 			)
 		);
 		if ( preg_match( '/\A.{1,200}\z/us', $name ) && $config
 			&& ( ! $config['book_id'] || $config['book_id'] === ( $record['draft']['config']['book_id'] ?? 0 ) || Catalogue\public_listing( $config['book_id'] ) ) ) {
 			if ( $record ) {
-				$status = Embeds\update_snippet( $id, $record, array( 'draft' => array( 'name' => $name, 'config' => $config ) ) ) ? 'saved' : 'stale';
+				$status = Embeds\update_snippet(
+					$id,
+					$record,
+					array(
+						'draft' => array(
+							'name'   => $name,
+							'config' => $config,
+						),
+					)
+				) ? 'saved' : 'stale';
 			} else {
 				$new_id = Embeds\create_snippet( $name, $config );
 				if ( is_int( $new_id ) ) {
@@ -264,10 +273,24 @@ function save_snippet(): never {
 		if ( 'activate' === $operation ) {
 			$config = Embeds\snippet_config( $record['draft']['config'] );
 			if ( $config && ( ! $config['book_id'] || Catalogue\public_listing( $config['book_id'] ) ) ) {
-				$status = Embeds\update_snippet( $id, $record, array( 'active' => $record['draft'], 'archived' => false ) ) ? 'activated' : 'stale';
+				$status = Embeds\update_snippet(
+					$id,
+					$record,
+					array(
+						'active'   => $record['draft'],
+						'archived' => false,
+					)
+				) ? 'activated' : 'stale';
 			}
 		} elseif ( 'archive' === $operation ) {
-			$status = Embeds\update_snippet( $id, $record, array( 'active' => null, 'archived' => true ) ) ? 'archived' : 'stale';
+			$status = Embeds\update_snippet(
+				$id,
+				$record,
+				array(
+					'active'   => null,
+					'archived' => true,
+				)
+			) ? 'archived' : 'stale';
 		} elseif ( 'duplicate' === $operation ) {
 			/* translators: %s: Template name. */
 			$name   = wp_html_excerpt( sprintf( __( 'Copy of %s', 'publileaf' ), $record['draft']['name'] ), 200 );
@@ -279,7 +302,10 @@ function save_snippet(): never {
 		}
 	}
 
-	$args = array( 'template' => $id, 'template_status' => $status );
+	$args = array(
+		'template'        => $id,
+		'template_status' => $status,
+	);
 	if ( ! $id && isset( $kind ) && is_string( $kind ) && isset( Embeds\snippet_types()[ $kind ] ) ) {
 		$args['kind'] = $kind;
 	}

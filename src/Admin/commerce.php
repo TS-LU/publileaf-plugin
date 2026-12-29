@@ -60,7 +60,7 @@ function render_book_commerce( int $book_id ): void {
 	}
 	$edition = Import\edition( $book_id );
 	$digest  = $edition['digest'] ?? '';
-	$status  = filter_input( INPUT_GET, 'commerce_status' );
+	$status  = \PubliLeaf\request_string( INPUT_GET, 'commerce_status', 'sanitize_text_field' );
 	?>
 	<h2 id="publileaf-shop"><?php esc_html_e( 'WooCommerce book sale', 'publileaf' ); ?></h2>
 	<?php render_linked_product( $book_id ); ?>
@@ -299,19 +299,27 @@ function save_book_product(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_save_product_' . $id );
-	$digest    = filter_input( INPUT_POST, 'sale_edition' );
-	$operation = filter_input( INPUT_POST, 'product_operation' );
+	$digest    = \PubliLeaf\request_string( INPUT_POST, 'sale_edition', 'sanitize_text_field' );
+	$operation = \PubliLeaf\request_string( INPUT_POST, 'product_operation', 'sanitize_text_field' );
 	$selected  = (int) filter_input( INPUT_POST, 'sale_product', FILTER_VALIDATE_INT );
-	$formats   = filter_input( INPUT_POST, 'sale_formats', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY ) ?? array();
+	$formats   = filter_input(
+		INPUT_POST,
+		'sale_formats',
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => 'sanitize_text_field',
+		)
+	) ?? array();
 	$product   = 0;
 	$status    = 'failed';
 	if ( is_string( $digest ) && is_array( $formats ) && in_array( $operation, array( 'create', 'publish', 'settings' ), true ) ) {
-		$confirmed = '1' === filter_input( INPUT_POST, 'sale_unchecked' );
+		$confirmed = '1' === \PubliLeaf\request_string( INPUT_POST, 'sale_unchecked', 'sanitize_text_field' );
 		$settings  = array(
-			'limit'  => filter_input( INPUT_POST, 'sale_limit' ),
-			'expiry' => filter_input( INPUT_POST, 'sale_expiry' ),
-			'mark'   => '1' === filter_input( INPUT_POST, 'sale_mark' ),
-			'name'   => '1' === filter_input( INPUT_POST, 'sale_name' ),
+			'limit'  => \PubliLeaf\request_string( INPUT_POST, 'sale_limit', 'sanitize_text_field' ),
+			'expiry' => \PubliLeaf\request_string( INPUT_POST, 'sale_expiry', 'sanitize_text_field' ),
+			'mark'   => '1' === \PubliLeaf\request_string( INPUT_POST, 'sale_mark', 'sanitize_text_field' ),
+			'name'   => '1' === \PubliLeaf\request_string( INPUT_POST, 'sale_name', 'sanitize_text_field' ),
 		);
 		try {
 			if ( 'settings' === $operation ) {

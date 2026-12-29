@@ -115,7 +115,8 @@ function note_place( string $directory, string $state ): void {
 function check_due( string $directory ): bool {
 	$note = place_note( $directory );
 	return null === $note || 'checking' === $note['state']
-		|| ( 'unknown' === $note['state'] && (int) $note['time'] < time() - HOUR_IN_SECONDS )
+		|| ( ( 'unknown' === $note['state'] || ! empty( $note['retry'] ) ) && (int) $note['time'] < time() - HOUR_IN_SECONDS )
+		|| (int) $note['time'] < time() - DAY_IN_SECONDS
 		// Another site of the network took the finding back without trying the addresses of this one.
 		|| ( 'exposed' === $note['state'] && null === exposed_url( $directory ) );
 }
@@ -159,8 +160,13 @@ function record_probe( string $directory, array $result ): void {
 	} elseif ( 'not_found' === $result['state'] && null !== exposed_url( $directory ) ) {
 		delete_site_option( EXPOSED_OPTION );
 	}
-	// A later check without a result does not take back what is known about the same place.
-	if ( 'unknown' !== $result['state'] || in_array( place_result( $directory ), array( null, 'unknown', 'checking' ), true ) ) {
+	$previous = place_note( $directory );
+	if ( 'unknown' === $result['state'] && in_array( $previous['state'] ?? null, array( 'not_found', 'confirmed' ), true ) ) {
+		// Retain the completed result while scheduling another attempt and warning the administrator.
+		$previous['retry'] = true;
+		$previous['time']  = time();
+		update_option( CHECKED_OPTION, $previous, false );
+	} else {
 		note_place( $directory, $result['state'] );
 	}
 }
@@ -193,6 +199,10 @@ function probe_urls( string $directory, string $file ): array {
 		foreach ( $paths as $path ) {
 			$urls[] = trailingslashit( $base ) . $path;
 		}
+	}
+	if ( is_uploads_folder( $directory ) ) {
+		$uploads = storage_uploads();
+		$urls[]  = trailingslashit( $uploads['baseurl'] ) . basename( $directory ) . '/' . $file;
 	}
 	return array_values( array_unique( $urls ) );
 }
@@ -482,4 +492,32 @@ function probe( string $directory ): array {
 	} finally {
 		remove_probe( $folder );
 	}
+}
+
+
+/**
+ * Schedule lightweight hourly maintenance; completed checks are due once a day.
+ */
+function schedule_probe(): void {
+	if ( ! wp_next_scheduled( 'publileaf_storage_probe' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'publileaf_storage_probe' );
+	}
+}
+
+/**
+ * Repeat due checks independently of uploads and downloads.
+ */
+function run_scheduled_probe(): void {
+	$directory = checkable_directory();
+	if ( null !== $directory ) {
+		check_new_place( $directory );
+	}
+}
+
+
+/**
+ * Stop maintenance when the plugin is deactivated.
+ */
+function clear_probe_schedule(): void {
+	wp_clear_scheduled_hook( 'publileaf_storage_probe' );
 }

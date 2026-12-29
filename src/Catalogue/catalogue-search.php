@@ -52,7 +52,7 @@ function catalogue_index(): array {
 function catalogue_query(): array {
 	$query = array();
 	foreach ( array( 'q', 'language', 'series', 'category', 'sort' ) as $key ) {
-		$value         = filter_input( INPUT_GET, 'publileaf_' . $key );
+		$value         = \PubliLeaf\request_string( INPUT_GET, 'publileaf_' . $key, 'sanitize_text_field' );
 		$value         = is_string( $value ) ? sanitize_text_field( $value ) : '';
 		$query[ $key ] = preg_match( '/\A.{1,200}\z/us', $value ) ? $value : '';
 	}

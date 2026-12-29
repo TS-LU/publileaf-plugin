@@ -48,7 +48,7 @@ python3 "$repo_dir/tests/fixtures/generate-epubs.py" "$scratch/fixtures"
 password=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
 wp_site user create pdf_author pdf-author@example.invalid --role=administrator --user_pass="$password" --quiet >/dev/null
 
-PHP_CLI_SERVER_WORKERS=4 php -S "127.0.0.1:$port" -t "$site" >"$scratch/http.log" 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php -d max_file_uploads=20 -S "127.0.0.1:$port" -t "$site" >"$scratch/http.log" 2>&1 &
 server=$!
 curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "$origin/wp-login.php" > /dev/null
 

@@ -10,11 +10,24 @@ namespace PubliLeaf\Catalogue;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Queue CSS for one isolated document without printing the site's unrelated asset queue.
+ *
+ * @param string $handle Reader-specific handle.
+ * @param string $css    Trusted CSS; dynamic values must be checked before this call.
+ */
+function reader_inline_style( string $handle, string $css ): void {
+	wp_register_style( $handle, false, array(), \PubliLeaf\VERSION );
+	wp_enqueue_style( $handle );
+	wp_add_inline_style( $handle, $css );
+}
+
+/**
  * Colors, scaling and the layout of the settings panel.
  */
 function reader_style(): void {
-	?>
-	<style>
+	reader_inline_style(
+		'publileaf-reader-settings',
+		<<<'CSS'
 		[hidden] { display:none !important; }
 		:root[data-scheme="light"] { color-scheme:light; }
 		:root[data-scheme="dark"] { color-scheme:dark; }
@@ -40,8 +53,8 @@ function reader_style(): void {
 			body h1 { font-size:1.5rem; margin-block:.5rem; }
 			body main > p { margin-block:.5rem; }
 		}
-	</style>
-	<?php
+CSS
+	);
 }
 
 /**
@@ -91,17 +104,18 @@ function reader_theme_style(): void {
 		unset( $look['paper'], $look['ink'], $look['title'], $look['accent'] );
 	}
 	wp_print_font_faces();
-	echo '<style>' . wp_strip_all_tags( wp_get_global_stylesheet( array( 'variables' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Styles of the theme, tags removed.
+	// Themes using the existing CSS hook are collected into the WordPress inline-style API.
+	ob_start();
 	do_action( 'publileaf_reader_styles' );
+	$theme_css  = wp_strip_all_tags( (string) ob_get_clean() );
 	$properties = '';
 	foreach ( $look as $name => $value ) {
 		$properties .= '--publileaf-' . sanitize_key( $name ) . ':' . $value . ';';
 	}
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Checked by theme_value().
-	echo ':root{' . $properties . '}';
-	echo '</style>';
-	?>
-	<style>
+	reader_inline_style( 'publileaf-reader-variables', wp_strip_all_tags( wp_get_global_stylesheet( array( 'variables' ) ) ) . $theme_css . ':root{' . $properties . '}' );
+	reader_inline_style(
+		'publileaf-reader-theme',
+		<<<'CSS'
 		body { font-family:var(--publileaf-text, system-ui, sans-serif); }
 		h1, h2, h3 { font-family:var(--publileaf-heading, inherit); line-height:1.2; }
 		h1 { text-align:center; font-weight:400; }
@@ -109,20 +123,21 @@ function reader_theme_style(): void {
 		button, select { border:1px solid; border-radius:999px; background:transparent; color:inherit; padding:.25rem 1rem; }
 		.publileaf-mark { border-radius:999px; opacity:.75; }
 		option { background:Canvas; color:CanvasText; }
-	</style>
-	<?php
+CSS
+	);
 	if ( ! isset( $look['paper'] ) ) {
 		return;
 	}
-	?>
-	<style>
+	reader_inline_style(
+		'publileaf-reader-paper',
+		<<<'CSS'
 		:root:not([data-scheme="light"]):not([data-scheme="sepia"]):not([data-scheme="dark"]),
 		:root[data-scheme="auto"] { color-scheme:light; }
 		:root:not([data-scheme="light"]):not([data-scheme="sepia"]):not([data-scheme="dark"]) body { background:var(--publileaf-paper, Canvas); color:var(--publileaf-ink, CanvasText); }
 		:root:not([data-scheme="light"]):not([data-scheme="sepia"]):not([data-scheme="dark"]) :is(h1, h2, h3) { color:var(--publileaf-title, inherit); }
 		:root:not([data-scheme="light"]):not([data-scheme="sepia"]):not([data-scheme="dark"]) a { color:var(--publileaf-accent, LinkText); }
-	</style>
-	<?php
+CSS
+	);
 }
 
 /**
@@ -199,11 +214,15 @@ function reader_script_policy(): string {
  * The only script of the standalone reader.
  */
 function reader_script(): void {
-	wp_print_script_tag(
+	wp_enqueue_script(
+		'publileaf-reader',
+		plugins_url( 'reader.js', __FILE__ ),
+		array(),
+		\PubliLeaf\VERSION . '-' . filemtime( __DIR__ . '/reader.js' ),
 		array(
-			// The file's time, so that a browser cache never pairs an old script with a new page.
-			'src'   => add_query_arg( 'ver', \PubliLeaf\VERSION . '-' . filemtime( __DIR__ . '/reader.js' ), plugins_url( 'reader.js', __FILE__ ) ),
-			'defer' => true,
+			'strategy'  => 'defer',
+			'in_footer' => true,
 		)
 	);
+	wp_print_scripts( array( 'publileaf-reader' ) );
 }

@@ -54,11 +54,11 @@ function serve_page_preview(): never {
 	$record   = Import\edition( $book_id );
 	$digest   = (string) ( $record['digest'] ?? '' );
 	$profile  = (string) ( $record['metadata']['profile'] ?? '' );
-	$position = (int) filter_input( INPUT_GET, 'position' );
+	$position = (int) \PubliLeaf\request_string( INPUT_GET, 'position', 'sanitize_text_field' );
 	// A single picture is named by the outline, so that the whole book is not read again for it.
-	$single = 'fixed-layout' === $profile || '1' === filter_input( INPUT_GET, 'thumbnail' );
+	$single = 'fixed-layout' === $profile || '1' === \PubliLeaf\request_string( INPUT_GET, 'thumbnail', 'sanitize_text_field' );
 	try {
-		if ( '' === $digest || filter_input( INPUT_GET, 'edition' ) !== $digest || 'epub' !== Import\edition_format( $record )
+		if ( '' === $digest || \PubliLeaf\request_string( INPUT_GET, 'edition', 'sanitize_text_field' ) !== $digest || 'epub' !== Import\edition_format( $record )
 			|| $position < 1 || $position > count( $record['metadata']['spine'] ?? array() ) ) {
 			throw new Import\Epub_Error( 'invalid_selection' );
 		}
@@ -102,7 +102,10 @@ function render_section_preview( array $record, int $position, array $unit ): ne
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	header( 'X-Content-Type-Options: nosniff' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
-	$style = '<style>body{margin:0;padding:16px 20px;font:17px/1.6 system-ui,sans-serif;color:#172c27;background:#fff;overflow-wrap:anywhere}h1{font-size:20px;line-height:1.3}img{max-width:100%;height:auto}table{display:block;overflow-x:auto}pre{white-space:pre-wrap}</style>';
+	Catalogue\reader_inline_style( 'publileaf-section-preview', 'body{margin:0;padding:16px 20px;font:17px/1.6 system-ui,sans-serif;color:#172c27;background:#fff;overflow-wrap:anywhere}h1{font-size:20px;line-height:1.3}img{max-width:100%;height:auto}table{display:block;overflow-x:auto}pre{white-space:pre-wrap}' );
+	ob_start();
+	wp_print_styles( array( 'publileaf-section-preview' ) );
+	$style = (string) ob_get_clean();
 	header( "Content-Security-Policy: default-src 'none'; img-src data:; " . Catalogue\style_policy( $style ) . "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" );
 	printf(
 		'<!doctype html><html %1$s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%2$s</title>%5$s</head><body><main data-publileaf-preview%3$s dir="auto"><h1>%2$s</h1>%4$s</main></body></html>',

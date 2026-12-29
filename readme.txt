@@ -4,7 +4,7 @@ Tags: books, ebooks, publishing, comics, woocommerce
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.7.3
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -56,11 +56,13 @@ PubliLeaf needs the PHP extensions ZIP, DOM and GD with FreeType.
 
 PDF pages are prepared in the author's browser, or on a Linux server with Poppler, Bubblewrap and prlimit.
 
+With JavaScript enabled, large CBZ samples generate across requests with page progress, at most 25 pages per stage and a proactive 10-second wall-clock budget, below the archive's 25-second limit. The final sample is limited to 64 MiB (approx. 48 MiB of image data). If a single page takes too long, choose fewer or smaller pages.
+
 == Frequently Asked Questions ==
 
 = Can visitors download my whole book? =
 
-No. Only the approved sample and cover are public. Buyers download the file through WooCommerce.
+Visitors can read and save the approved sample, which may include the whole book if you select it. Only approved samples and covers are public. Buyers download the original file through WooCommerce.
 
 = Does uninstalling delete my books? =
 
@@ -76,6 +78,9 @@ No. Drafts, settings and private files stay. Single books can be deleted under M
 6. Your books: what is left to do, and what readers see.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Back up first. Existing sample selections and storage paths stay in place; full-book samples and protected uploads storage are optional.
 
 = 1.7.3 =
 Small fixes for cover-copy cleanup reliability.
@@ -123,6 +128,13 @@ Recommended update, back up first. Book files are checked more strictly, also th
 Back up first. Afterwards open PubliLeaf, Setup, and confirm the private folder. Check shop products made by an earlier version for square brackets in their texts.
 
 == Changelog ==
+
+= 1.8.0 =
+
+* Choose any reading sample up to the whole book; existing selections stay in place.
+* WordPress-managed reader assets and sanitized inputs and stored metadata.
+* Bundled translations are omitted only from WordPress.org packages.
+* Optional protected storage in WordPress uploads with mandatory HTTP verification.
 
 = 1.7.3 =
 

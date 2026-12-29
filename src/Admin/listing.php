@@ -20,7 +20,7 @@ function render_public_listing( int $book_id ): void {
 	}
 
 	$listing  = Catalogue\public_listing( $book_id );
-	$status   = filter_input( INPUT_GET, 'listing_status' );
+	$status   = \PubliLeaf\request_string( INPUT_GET, 'listing_status', 'sanitize_text_field' );
 	$open     = Assistant\unpublished_details( $book_id );
 	$earlier  = Assistant\earlier_details( $book_id );
 	$outdated = Assistant\is_outdated_copy( $book_id );
@@ -212,7 +212,7 @@ function keep_typed_entry( int $book_id ): void {
 	// The caller checked the nonce. Every value is escaped where it is shown.
 	$typed = array();
 	foreach ( array_merge( array( 'title', 'author', 'summary' ), Catalogue\DETAIL_KEYS ) as $key ) {
-		$value = filter_input( INPUT_POST, 'listing_' . $key );
+		$value = \PubliLeaf\request_string( INPUT_POST, 'listing_' . $key, 'summary' === $key ? 'sanitize_textarea_field' : 'sanitize_text_field' );
 		if ( is_string( $value ) ) {
 			$typed[ $key ] = $value;
 		}
@@ -220,12 +220,12 @@ function keep_typed_entry( int $book_id ): void {
 	if ( isset( $typed['categories'] ) ) {
 		$typed['categories'] = array( $typed['categories'] );
 	}
-	$retailers = posted_retailers();
+	$retailers = posted_retailers( true );
 	if ( null !== $retailers ) {
 		$typed['retailers'] = $retailers;
 	}
 	foreach ( array( 'draft', 'public', 'file' ) as $key ) {
-		$value = filter_input( INPUT_POST, 'listing_' . $key );
+		$value = \PubliLeaf\request_string( INPUT_POST, 'listing_' . $key, 'summary' === $key ? 'sanitize_textarea_field' : 'sanitize_text_field' );
 		if ( is_string( $value ) ) {
 			$typed[ 'seen_' . $key ] = $value;
 		}
@@ -234,11 +234,47 @@ function keep_typed_entry( int $book_id ): void {
 }
 
 /**
- * The shop rows of the posted form, or null for a form without them.
+ * Sanitize a URL only after strict domain validation, without repairing invalid input.
+ *
+ * @param mixed $url Posted scalar URL.
+ * @return string Clean URL, or a scheme-less marker that the form validator rejects.
  */
-function posted_retailers(): ?array {
-	$names = filter_input( INPUT_POST, 'listing_retailer_name', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
-	$urls  = filter_input( INPUT_POST, 'listing_retailer_url', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+function sanitize_retailer_url( mixed $url ): string {
+	$rows = is_string( $url ) ? Catalogue\retailer_fields(
+		array(
+			array(
+				'name' => '',
+				'url'  => $url,
+			),
+		)
+	) : null;
+	return null === $rows ? 'publileaf-invalid-url' : ( $rows[0]['url'] ?? '' );
+}
+
+/**
+ * The shop rows of the posted form, or null for a form without them.
+ *
+ * @param bool $typed Preserve invalid addresses for display in a refused form.
+ */
+function posted_retailers( bool $typed = false ): ?array {
+	$names = filter_input(
+		INPUT_POST,
+		'listing_retailer_name',
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => 'sanitize_text_field',
+		)
+	);
+	$urls  = filter_input(
+		INPUT_POST,
+		'listing_retailer_url',
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => $typed ? 'wp_strip_all_tags' : __NAMESPACE__ . '\\sanitize_retailer_url',
+		)
+	);
 	if ( ! is_array( $names ) || ! is_array( $urls ) ) {
 		return null;
 	}
@@ -260,17 +296,17 @@ function posted_retailers(): ?array {
  */
 function change_public_listing( int $book_id ): string {
 	$status = 'failed';
-	switch ( filter_input( INPUT_POST, 'listing_operation' ) ) {
+	switch ( \PubliLeaf\request_string( INPUT_POST, 'listing_operation', 'sanitize_text_field' ) ) {
 		case 'approve':
-			$title   = filter_input( INPUT_POST, 'listing_title' );
-			$author  = filter_input( INPUT_POST, 'listing_author' );
-			$summary = filter_input( INPUT_POST, 'listing_summary' );
-			$seen    = filter_input( INPUT_POST, 'listing_draft' );
-			$public  = filter_input( INPUT_POST, 'listing_public' );
+			$title   = \PubliLeaf\request_string( INPUT_POST, 'listing_title', 'sanitize_text_field' );
+			$author  = \PubliLeaf\request_string( INPUT_POST, 'listing_author', 'sanitize_text_field' );
+			$summary = \PubliLeaf\request_string( INPUT_POST, 'listing_summary', 'sanitize_textarea_field' );
+			$seen    = \PubliLeaf\request_string( INPUT_POST, 'listing_draft', 'sanitize_text_field' );
+			$public  = \PubliLeaf\request_string( INPUT_POST, 'listing_public', 'sanitize_text_field' );
 			$texts   = is_string( $title ) && is_string( $author ) && is_string( $summary ) ? Catalogue\listing_fields( $title, $author, $summary ) : null;
 			$input   = array();
 			foreach ( Catalogue\DETAIL_KEYS as $key ) {
-				$input[ $key ] = filter_input( INPUT_POST, 'listing_' . $key );
+				$input[ $key ] = \PubliLeaf\request_string( INPUT_POST, 'listing_' . $key, 'summary' === $key ? 'sanitize_textarea_field' : 'sanitize_text_field' );
 			}
 			// A form without the detail fields keeps the approved details.
 			$sent      = array_filter( $input, 'is_string' );
@@ -298,7 +334,7 @@ function change_public_listing( int $book_id ): string {
 			if ( $sent && null === $details ) {
 				$status = null === Catalogue\read_isbn( $sent['isbn'] ?? '' ) ? 'invalid_isbn' : 'invalid_details';
 			} elseif ( is_string( $title ) && is_string( $author ) && is_string( $summary )
-				&& Catalogue\approve_listing( $book_id, $title, $author, $summary, $details, (string) filter_input( INPUT_POST, 'listing_file' ) ) ) {
+				&& Catalogue\approve_listing( $book_id, $title, $author, $summary, $details, (string) \PubliLeaf\request_string( INPUT_POST, 'listing_file', 'sanitize_text_field' ) ) ) {
 				Assistant\remember_details( $book_id );
 				$status = 'approved';
 			}

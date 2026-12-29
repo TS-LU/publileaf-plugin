@@ -261,9 +261,9 @@ function deleted_books( int $limit = 50 ): array {
 			$data = (array) json_decode( $note->post_content, true );
 			return array(
 				'time'  => (int) get_post_timestamp( $note ),
-				'user'  => (int) ( $data['user'] ?? 0 ),
-				'book'  => (int) ( $data['book'] ?? 0 ),
-				'title' => (string) ( $data['title'] ?? '' ),
+				'user'  => is_int( $data['user'] ?? null ) ? max( 0, $data['user'] ) : 0,
+				'book'  => is_int( $data['book'] ?? null ) ? max( 0, $data['book'] ) : 0,
+				'title' => is_string( $data['title'] ?? null ) ? sanitize_text_field( $data['title'] ) : '',
 			);
 		},
 		$notes

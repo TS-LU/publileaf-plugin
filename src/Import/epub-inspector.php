@@ -116,9 +116,7 @@ final class Epub_Inspector {
 	private const INLINE_TAGS     = array( 'em', 'strong', 'i', 'b', 'u', 's', 'sub', 'sup', 'small', 'code' );
 	private const MAX_UNIT_MARKUP = 100000;
 	// Figures of a text sample. Smaller pictures cannot carry a legible mark.
-	private const MAX_FIGURES      = 12;
-	private const MAX_FIGURE_FILES = 40;
-	private const MAX_FIGURE_BYTES = 5000000;
+	private const MAX_FIGURE_BYTES = 32 * 1024 * 1024;
 	private const MIN_FIGURE_SIDE  = 64;
 
 	public static function inspect( string $file, int $max_bytes = Book_Archive::MAX_ARCHIVE_BYTES, bool $stored = false ): array {
@@ -352,7 +350,7 @@ final class Epub_Inspector {
 
 		$selected = array();
 		if ( $positions ) {
-			if ( count( $positions ) > sample_limit( count( $units ) ) ) {
+			if ( count( $positions ) > count( $units ) ) {
 				throw new Epub_Error( 'invalid_selection' );
 			}
 			sort( $positions, SORT_NUMERIC );
@@ -378,14 +376,11 @@ final class Epub_Inspector {
 		}
 
 		// Books that are stored already stay usable: rules added later hold only for a file that is taken in.
-		$taking_in    = ! $stored && ! $positions && ! $cover_only && ! $watermark_edition && ! $measure && ! $preview;
-		$sample       = array();
-		$text_total   = 0;
-		$sample_bytes = 0;
-		$linear       = array_fill_keys( $units, true );
+		$taking_in = ! $stored && ! $positions && ! $cover_only && ! $watermark_edition && ! $measure && ! $preview;
+		$sample    = array();
+		$linear    = array_fill_keys( $units, true );
 		// Marked pictures by path, how many the sample holds and their size.
 		$made         = array();
-		$figure_count = 0;
 		$figure_bytes = 0;
 		$styles       = array();
 		$order        = array_flip( $units );
@@ -454,34 +449,12 @@ final class Epub_Inspector {
 
 			if ( ! $fixed ) {
 				$figures               = array();
-				$figure                = static function ( \DOMElement $image ) use ( $archive, $resource, $by_path, $mark, &$figures, &$made, &$figure_count, &$figure_bytes ): string {
-					if ( $figure_count >= self::MAX_FIGURES || ! $image->hasAttribute( 'src' ) ) {
-						return '';
-					}
-					$source = Book_Archive::resolve( $resource['path'], $image->getAttribute( 'src' ) );
-					// A picture that is used again is not read and marked again.
-					if ( ! array_key_exists( $source, $made ) ) {
-						if ( count( $made ) >= self::MAX_FIGURE_FILES ) {
-							return '';
-						}
-						$made[ $source ] = self::figure( $archive, $source, $by_path[ $source ]['type'] ?? '', $mark );
-					}
-					if ( null === $made[ $source ] || $figure_bytes + strlen( $made[ $source ] ) > self::MAX_FIGURE_BYTES ) {
-						return '';
-					}
-					$figure_bytes += strlen( $made[ $source ] );
-					++$figure_count;
-					$figures[] = array(
-						'jpeg' => $made[ $source ],
-						'alt'  => Book_Archive::clip( $image->getAttribute( 'alt' ), 1000 ),
-					);
-					// XML cannot contain this control character, so book text cannot forge a placeholder.
-					return "\x01" . ( count( $figures ) - 1 ) . "\x01";
+				$figure                = static function ( \DOMElement $image ) use ( $archive, $resource, $by_path, $mark, &$figures, &$made, &$figure_bytes ): string {
+					return self::sample_figure( $image, $archive, $resource, $by_path, $mark, $figures, $made, $figure_bytes );
 				};
 				$emphasis              = isset( $selected[ $id ] ) ? self::emphasis( $body, $resource['path'], $sheets, $styles ) : array();
 				list( $markup, $text ) = self::reading_content( $body, isset( $selected[ $id ] ) ? $figure : null, $emphasis );
 				$text                  = self::collapsed( $text );
-				$text_total           += strlen( $text );
 				// A selected page without text, such as a wrapped cover, is left out.
 				// Markup that cannot be kept takes its pictures with it, and then nothing may be left.
 				$html = null;
@@ -507,7 +480,6 @@ final class Epub_Inspector {
 							$unit['images'] = $figures;
 						}
 					}
-					$sample_bytes              += strlen( $text );
 					$sample[ $selected[ $id ] ] = $unit;
 				}
 			} elseif ( isset( $selected[ $id ] ) ) {
@@ -536,9 +508,6 @@ final class Epub_Inspector {
 			);
 		}
 
-		if ( ! $preview && $sample_bytes > sample_text_limit( $text_total ) ) {
-			throw new Epub_Error( 'sample_limit' );
-		}
 		if ( $positions ) {
 			if ( ! $sample && ! $preview ) {
 				throw new Epub_Error( 'empty_sample' );
@@ -868,6 +837,45 @@ final class Epub_Inspector {
 			$around[ $tag ] = $rule[3];
 		}
 		return $around;
+	}
+
+	/**
+	 * Add one picture while the text sample has room, stopping before reading later images.
+	 *
+	 * @param \DOMElement  $image        Picture element.
+	 * @param Book_Archive $archive      Open book.
+	 * @param array        $section      Current section.
+	 * @param array        $by_path      Manifest resources.
+	 * @param string       $mark         Visible sample mark.
+	 * @param array        $figures      Pictures in this section.
+	 * @param array        $made         Encoded pictures already made.
+	 * @param int          $figure_bytes Combined encoded picture bytes.
+	 */
+	private static function sample_figure( \DOMElement $image, Book_Archive $archive, array $section, array $by_path, string $mark, array &$figures, array &$made, int &$figure_bytes ): string {
+		Book_Archive::check_time();
+		if ( $figure_bytes >= self::MAX_FIGURE_BYTES || ! $image->hasAttribute( 'src' ) ) {
+			return '';
+		}
+		$source = Book_Archive::resolve( $section['path'], $image->getAttribute( 'src' ) );
+		// A picture that is used again is not read and marked again.
+		if ( ! array_key_exists( $source, $made ) ) {
+			$made[ $source ] = self::figure( $archive, $source, $by_path[ $source ]['type'] ?? '', $mark );
+		}
+		if ( null === $made[ $source ] ) {
+			return '';
+		}
+		if ( $figure_bytes + strlen( $made[ $source ] ) > self::MAX_FIGURE_BYTES ) {
+			unset( $made[ $source ] );
+			$figure_bytes = self::MAX_FIGURE_BYTES;
+			return '';
+		}
+		$figure_bytes += strlen( $made[ $source ] );
+		$figures[]     = array(
+			'jpeg' => $made[ $source ],
+			'alt'  => Book_Archive::clip( $image->getAttribute( 'alt' ), 1000 ),
+		);
+		// XML cannot contain this control character, so book text cannot forge a placeholder.
+		return "\x01" . ( count( $figures ) - 1 ) . "\x01";
 	}
 
 	/**

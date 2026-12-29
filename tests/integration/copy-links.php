@@ -92,6 +92,17 @@ assert_copy( ! Copies\revoke( (int) $link->id ) && ! Copies\forget( (int) $link-
 wp_set_current_user( $admin );
 echo "PASS only publishers make links, and each is shown once\n";
 
+// The site setting governs existing links too; malformed values use the default.
+foreach ( array( array(), '0', '-1', '256', '3x' ) as $invalid ) {
+	assert_copy( 5 === Copies\normalize_download_limit( $invalid ), 'An invalid download setting was accepted.' );
+}
+update_option( Copies\DOWNLOAD_LIMIT_OPTION, 2 );
+assert_copy( 2 === Copies\download_limit() && Copies\take_download( $link, 'epub' ) && Copies\take_download( $link, 'epub' ) && ! Copies\take_download( $link, 'epub' ), 'The configured allowance was ignored.' );
+Copies\return_download( $link, 'epub' );
+Copies\return_download( $link, 'epub' );
+delete_option( Copies\DOWNLOAD_LIMIT_OPTION );
+assert_copy( 5 === Copies\download_limit(), 'The default allowance changed.' );
+
 // Five downloads for each file, then none. The original stays as it is.
 for ( $i = 0; $i < Copies\MOST_DOWNLOADS; $i++ ) {
 	assert_copy( Copies\take_download( $link, 'epub' ), 'A download was refused too early.' );

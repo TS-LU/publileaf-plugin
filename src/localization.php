@@ -203,7 +203,7 @@ function profile_field( \WP_User $user ): void {
 function save_profile_language( int $user_id ): void {
 	// WordPress verifies the profile form nonce before firing personal_options_update.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing
-	$value = $_POST[ LANGUAGE_OPTION ] ?? null;
+	$value = isset( $_POST[ LANGUAGE_OPTION ] ) && is_string( $_POST[ LANGUAGE_OPTION ] ) ? sanitize_text_field( wp_unslash( $_POST[ LANGUAGE_OPTION ] ) ) : null;
 	if ( get_current_user_id() === $user_id && current_user_can( 'edit_user', $user_id ) && is_string( $value ) ) {
 		update_user_option( $user_id, LANGUAGE_OPTION, normalize_language( $value ) );
 	}

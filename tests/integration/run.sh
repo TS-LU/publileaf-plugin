@@ -64,6 +64,7 @@ fi
 : >"$record"
 wp_site eval-file "$repo_dir/tests/integration/foundation.php"
 python3 "$repo_dir/tests/fixtures/generate-epubs.py" "$work/fixtures"
+PUBLILEAF_REVIEW_FIXTURES="$work/fixtures" wp_site eval-file "$repo_dir/tests/integration/wordpress-org-review.php"
 PUBLILEAF_NAMES_FIXTURE="$work/fixtures/reflowable.epub" wp_site eval-file "$repo_dir/tests/integration/section-names.php"
 "$repo_dir/tests/integration/inspect-epubs.sh" "$site" "$work/fixtures"
 draft=$(wp_site option get publileaf_test_draft)
@@ -91,10 +92,14 @@ server_pid=$!
 wp_site --user=reader_one eval-file "$repo_dir/tests/integration/kept-files.php"
 wp_site eval-file "$repo_dir/tests/integration/file-checksum.php"
 wp_site eval-file "$repo_dir/tests/integration/reader-policy.php"
+wp_site eval-file "$repo_dir/tests/integration/epub-figure-budget.php"
+wp_site --user=admin_test eval-file "$repo_dir/tests/integration/sample-index.php"
+wp_site --user=admin_test eval-file "$repo_dir/tests/integration/staged-cbz-sample.php"
 if ! curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "$origin/wp-login.php" > /dev/null 2>"$work/start-error"; then
     cat "$work/start-error" "$work/http.log" >&2
     exit 1
 fi
+"$repo_dir/tests/integration/large-comic.sh" "$site"
 
 login() {
     local username=$1 jar=$2
@@ -132,6 +137,7 @@ library="$origin/wp-admin/admin.php?page=publileaf"
 assert_status 404 "$origin/?post_type=publileaf_book&p=$draft"
 assert_status 302 "$library"
 echo 'PASS anonymous HTTP access cannot load the book or the library'
+"$repo_dir/tests/integration/wordpress-org-http.sh" "$site" "$work/fixtures"
 
 login reader_one "$work/creator.cookies"
 assert_status 200 -b "$work/creator.cookies" "$library"
@@ -1334,7 +1340,7 @@ if ($first === $unmarked) {
 	WP_CLI::error("The sample page carries no visible mark.");
 }
 '
-# A range of pages is allowed; the whole publication and unreadable selections are not.
+# Ranges and the whole publication are allowed; unreadable selections are not.
 generate_sample '1-3, 6'
 assert_status 200 -b "$work/creator.cookies" "$draft_url"
 test "$(grep -c 'data:image/jpeg;base64,' "$work/body")" = 4
@@ -1349,19 +1355,22 @@ if (array_keys(PubliLeaf\Catalogue\approved_sample($id)) !== [1, 2, 3, 6]) {
 }
 PubliLeaf\Catalogue\withdraw_sample($id);
 '
-for selection in '1-6' '3-1' '1,1' '0' '7' 'all'; do
+generate_sample '1-6'
+assert_status 200 -b "$work/creator.cookies" "$draft_url"
+test "$(grep -c 'data:image/jpeg;base64,' "$work/body")" = 6
+for selection in '3-1' '1,1' '0' '7' 'all'; do
     generate_sample "$selection" invalid_selection
 done
 assert_status 200 -b "$work/creator.cookies" "$draft_url"
-test "$(grep -c 'data:image/jpeg;base64,' "$work/body")" = 4
+test "$(grep -c 'data:image/jpeg;base64,' "$work/body")" = 6
 wp_site eval '
-use function PubliLeaf\Import\{sample_limit, sample_suggestion};
-$actual = [sample_limit(1), sample_limit(6), sample_limit(400), sample_suggestion("reflowable", 100), sample_suggestion("comic-archive", 31), sample_suggestion("page-document", 400), sample_suggestion("fixed-layout", 2)];
-if ($actual !== [0, 5, 12, 2, 4, 12, 1]) {
-	WP_CLI::error("Sample limits do not follow the product default: " . implode(",", $actual));
+use function PubliLeaf\Import\sample_suggestion;
+$actual = [sample_suggestion("reflowable", 100), sample_suggestion("comic-archive", 31), sample_suggestion("page-document", 400), sample_suggestion("fixed-layout", 2)];
+if ($actual !== [2, 4, 12, 1]) {
+	WP_CLI::error("Sample suggestion is incorrect: " . implode(",", $actual));
 }
 '
-echo 'PASS flexible sample ranges stay partial, marked and bounded'
+echo 'PASS selected ranges and full-book samples stay marked and validated'
 generate_sample
 cover_action approve
 assert_status 200 "$cover_url"

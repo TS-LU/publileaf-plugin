@@ -38,3 +38,7 @@ The WordPress integration suite verifies the packaged PHP and editor catalogs, a
 ## Evidence
 
 [WordPress internationalization handbook](https://developer.wordpress.org/plugins/internationalization/), [internationalize a plugin](https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/), [get_user_locale](https://developer.wordpress.org/reference/functions/get_user_locale/), [JavaScript i18n](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-i18n/), [wp_set_script_translations](https://developer.wordpress.org/reference/functions/wp_set_script_translations/).
+
+## WordPress.org packaging (1.8.0)
+
+`PUBLILEAF_DIRECTORY_BUILD=1` omits all bundled language files; the directory installation uses WordPress.org language packs. Normal GitHub ZIPs retain PO, compiled MO and editor JSON. The new review-related UI copy is present in German, French and Luxembourgish catalogues and in `UX_COPY.csv`; fluent-speaker review remains part of language acceptance.

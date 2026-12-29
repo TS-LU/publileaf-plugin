@@ -12,7 +12,6 @@ const busy = new WeakSet();
 const skipped = new WeakSet();
 // The button pressed last decides where the form leads, also when it was pressed meanwhile.
 const buttons = new WeakMap();
-const MAX_SAMPLE_PAGES = 12;
 // Twice the height of a section card, for sharp pictures on phones.
 const PICTURE_SIDE = 360;
 const LONGER_SIDE = 960;
@@ -36,14 +35,14 @@ function selectedPages(text, pageCount) {
 		}
 		const from = Number(match[1]);
 		const to = Number(match[2] ?? from);
-		if (from < 1 || to < from || to > pageCount || to - from >= MAX_SAMPLE_PAGES) {
+		if (from < 1 || to < from || to > pageCount) {
 			return [];
 		}
 		for (let page = from; page <= to; page++) {
 			pages.add(page);
 		}
 	}
-	return pages.size <= MAX_SAMPLE_PAGES ? [...pages] : [];
+	return [...pages];
 }
 
 function selection(form) {
@@ -222,14 +221,31 @@ function addValue(form, name, value) {
 	add(form, input);
 }
 
-function addImage(form, page, blob) {
+// A length-prefixed bundle uses one PHP upload slot.
+// Each page is rendered once and retained as a Blob rather than a JavaScript byte array.
+function addImages(form, parts) {
 	const input = document.createElement('input');
 	input.type = 'file';
-	input.name = `publileaf_pdf_page[${page}]`;
+	input.name = 'publileaf_pdf_bundle';
 	const transfer = new DataTransfer();
-	transfer.items.add(new File([blob], `page-${page}.jpg`, { type: 'image/jpeg' }));
+	transfer.items.add(new File(parts, 'pages.bin', { type: 'application/octet-stream' }));
 	input.files = transfer.files;
 	add(form, input);
+}
+
+// Samples upload at most fifteen pages per request and respect the host's byte allowance.
+async function sendBatch(form, token, number, parts) {
+	const data = new FormData();
+	data.set('batch_token', token);
+	data.set('batch_number', String(number));
+	data.set('publileaf_pdf_bundle', new Blob(parts), 'pages.bin');
+	const response = await fetch(form.dataset.publileafPdfBatch, {
+		method: 'POST', credentials: 'same-origin', body: data, signal: AbortSignal.timeout(LOAD_MILLISECONDS),
+	});
+	const result = await response.json();
+	if (!response.ok || !result.success) {
+		throw Object.assign(new Error('batch_failed'), { code: result.data?.code });
+	}
 }
 
 // Without a chosen file the stored edition is prepared.
@@ -245,8 +261,43 @@ async function prepare(form, file) {
 			// An unusable selection sends no more images; the server explains what is wrong with it.
 			selectedPages(selection(form), book.pageCount).forEach((page) => pages.add(page));
 		}
+		const sample = form.dataset.publileafPdf === 'sample';
+		const tokenBytes = new Uint8Array(16);
+		crypto.getRandomValues(tokenBytes);
+		const token = Array.from(tokenBytes, (b) => b.toString(16).padStart(2, '0')).join('');
+		const allowance = Number(form.dataset.publileafPdfBatchBytes || 0);
+		let parts = ['PLPDF001'];
+		let bytes = 8;
+		let count = 0;
+		let batch = 0;
+		const flush = async () => {
+			await sendBatch(form, token, batch++, parts);
+			parts = ['PLPDF001'];
+			bytes = 8;
+			count = 0;
+		};
 		for (const page of pages) {
-			addImage(form, page, await inTime(book.renderPage(page), LOAD_MILLISECONDS));
+			const blob = await inTime(book.renderPage(page), LOAD_MILLISECONDS);
+			if (sample && blob.size + 16 > allowance) {
+				throw new Error('page_too_large');
+			}
+			if (sample && count && (count === 15 || bytes + 8 + blob.size > allowance)) {
+				await flush();
+			}
+			const header = new ArrayBuffer(8);
+			const view = new DataView(header);
+			view.setUint32(0, page);
+			view.setUint32(4, blob.size);
+			parts.push(header, blob);
+			bytes += 8 + blob.size;
+			count++;
+		}
+		if (sample) {
+			await flush();
+			addValue(form, 'publileaf_pdf_batch_token', token);
+			addValue(form, 'publileaf_pdf_batch_count', String(batch));
+		} else {
+			addImages(form, parts);
 		}
 	} finally {
 		// The stored copy stays open for the pictures on the cards.

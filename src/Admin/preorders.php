@@ -62,7 +62,7 @@ function render_preorder_page(): void {
 		deny_access();
 	}
 	$settings = Commerce\preorder_settings();
-	$status   = (string) filter_input( INPUT_GET, 'preorder_status' );
+	$status   = (string) \PubliLeaf\request_string( INPUT_GET, 'preorder_status', 'sanitize_text_field' );
 	$problems = array(
 		'terms'    => __( 'Nobody can preorder yet. Enter the text of the box first.', 'publileaf' ),
 		'page'     => __( 'Nobody can preorder yet. Publish your terms and conditions and choose the page under WooCommerce, Settings, Advanced.', 'publileaf' ),
@@ -262,8 +262,8 @@ function save_preorder_settings(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_preorder_settings' );
-	$text  = static fn( string $name ): string => mb_substr( sanitize_text_field( wp_unslash( (string) filter_input( INPUT_POST, $name ) ) ), 0, 1000 );
-	$sales = (string) filter_input( INPUT_POST, 'preorder_sales' );
+	$text  = static fn( string $name ): string => mb_substr( (string) \PubliLeaf\request_string( INPUT_POST, $name, 'sanitize_text_field' ), 0, 1000 );
+	$sales = (string) \PubliLeaf\request_string( INPUT_POST, 'preorder_sales', 'sanitize_text_field' );
 	$value = array(
 		'sales' => in_array( $sales, array( 'test', 'yes' ), true ) ? $sales : 'no',
 		'terms' => $text( 'preorder_terms' ),
@@ -284,8 +284,8 @@ function save_preorder_books(): never {
 	check_admin_referer( 'publileaf_preorder_books' );
 	$books  = filter_input( INPUT_POST, 'books', FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY );
 	$books  = array_slice( array_unique( array_filter( is_array( $books ) ? $books : array(), static fn( $id ): bool => is_int( $id ) && $id > 0 ) ), 0, PREORDERS_PER_PAGE );
-	$step   = (string) filter_input( INPUT_POST, 'preorder_step' );
-	$day    = Reservations\read_day( (string) filter_input( INPUT_POST, 'preorder_day' ) );
+	$step   = (string) \PubliLeaf\request_string( INPUT_POST, 'preorder_step', 'sanitize_text_field' );
+	$day    = Reservations\read_day( (string) \PubliLeaf\request_string( INPUT_POST, 'preorder_day', 'sanitize_text_field' ) );
 	$status = $books ? 'saved' : 'no_books';
 	if ( 'day' === $step && ! $day ) {
 		$status = 'invalid_day';

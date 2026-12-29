@@ -10,3 +10,5 @@ Run `python3 tests/fixtures/generate-epubs.py tests/fixtures/generated` to creat
 - PDF: six fictional fixed pages (different dimensions where supported), unique page marker and noncritical visible sample area; verify selected rendered page images and marking. Exercise host-capability unavailable state and supported static PDF profiles.
 - CBZ: six synthetic page images, filenames chosen to verify deterministic natural numeric ordering; no real artwork. Optional supported metadata fixture. Verify selected page markers only.
 - Multi-format title: synthetic EPUB and PDF editions derived from the same fictional material; verify explicit sample source and allowed purchase delivery. For optional personalised copies use fictional orders and opaque identifiers; assert no direct private customer details embedded.
+
+`php tests/fixtures/generate-review-comic.php /tmp/fictional-comic.cbz` creates the full-resolution review regression: 400 synthetic gray JPEG pages of 1988 × 3056 pixels, with fictional page labels. `tests/integration/large-comic.sh` creates and removes this fixture automatically; no Pillow or ImageMagick dependency is needed.

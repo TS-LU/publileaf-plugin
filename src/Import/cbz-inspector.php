@@ -43,26 +43,49 @@ final class Cbz_Inspector {
 		);
 	}
 
-	public static function sample( string $file, array $positions, string $mark ): array {
+	/**
+	 * Render selected pages, optionally persisting and yielding one page at a time.
+	 *
+	 * @param string        $file      Private archive.
+	 * @param int[]         $positions Selected positions.
+	 * @param string        $mark      Mandatory visible sample watermark.
+	 * @param callable|null $keep      Optional page sink; no images accumulate when provided.
+	 * @param callable|null $stop      Whether to yield before rendering the next page.
+	 * @throws Epub_Error When the selection, archive or image is invalid.
+	 */
+	public static function sample( string $file, array $positions, string $mark, ?callable $keep = null, ?callable $stop = null ): array {
 		return Book_Archive::read(
 			$file,
-			static function ( Book_Archive $archive ) use ( $positions, $mark ): array {
+			static function ( Book_Archive $archive ) use ( $positions, $mark, $keep, $stop ): array {
 				$pages = self::pages( $archive );
-				if ( ! $positions || count( $positions ) > sample_limit( count( $pages ) ) ) {
+				if ( ! $positions || count( $positions ) > count( $pages ) || count( array_filter( $positions, 'is_int' ) ) !== count( $positions ) ) {
 					throw new Epub_Error( 'invalid_selection' );
 				}
 				sort( $positions, SORT_NUMERIC );
+				if ( count( array_unique( $positions ) ) !== count( $positions ) ) {
+					throw new Epub_Error( 'invalid_selection' );
+				}
 				$sample = array();
 				foreach ( $positions as $position ) {
-					if ( ! is_int( $position ) || $position < 1 || ! isset( $pages[ $position - 1 ] ) || isset( $sample[ $position ] ) ) {
+					if ( $position < 1 || ! isset( $pages[ $position - 1 ] ) ) {
 						throw new Epub_Error( 'invalid_selection' );
+					}
+				}
+				foreach ( $positions as $position ) {
+					if ( null !== $stop && $stop() ) {
+						break;
 					}
 					Book_Archive::check_time();
 					$path = $pages[ $position - 1 ];
-					$sample[ $position ] = array(
+					$unit = array(
 						'jpeg'      => Sample_Image::make( $archive->image( $path ), self::type( $path ), $mark ),
 						'page_type' => 'cbz',
 					);
+					if ( null !== $keep ) {
+						$keep( $position, $unit );
+					} else {
+						$sample[ $position ] = $unit;
+					}
 				}
 				return $sample;
 			},

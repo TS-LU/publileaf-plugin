@@ -1,6 +1,6 @@
 <?php
 /**
- * Books that lack the usual parts: no author, right-to-left text, too short for a sample.
+ * Books that lack the usual parts: no author, right-to-left text, one-unit editions.
  *
  * Usage: wp --user=<administrator> eval-file tests/integration/unusual-books.php <fixtures>
  *
@@ -79,23 +79,25 @@ foreach ( array( '<h2 dir="auto">', '<p class="publileaf-book-author" dir="auto"
 }
 WP_CLI::log( 'PASS a right-to-left book keeps its text, title and direction' );
 
-// One section or page: nothing can be left out, so there is no sample.
+// A one-unit edition can be selected and approved in full.
 foreach ( array( array( 'single-section.epub', 'epub' ), array( 'single-page.cbz', 'cbz' ) ) as list( $name, $format ) ) {
 	list( $book, $edition ) = unusual_book( "$fixtures/$name", $format );
-	try {
-		Import\generate_sample( $book, $edition['digest'], array( 1 ) );
-		$refused = '';
-	} catch ( Import\Epub_Error $error ) {
-		$refused = $error->getMessage();
-	}
-	check_book( 'invalid_selection' === $refused, "$name: a sample of the whole book was not refused as a selection, got '$refused'" );
+	ob_start();
+	Admin\render_sample( $book, $edition, array(), false );
+	$empty_screen = ob_get_clean();
+	check_book( (bool) preg_match( '/name="units"[^>]*value=""/', $empty_screen ), "$name: the classic editor preselected a whole one-unit edition" );
+	Import\generate_sample( $book, $edition['digest'], array( 1 ) );
+	$sample = Import\read_sample( $book, $edition );
+	check_book( array( 1 ) === array_keys( $sample ), "$name: the entire one-unit sample was not generated" );
+	Catalogue\approve_sample( $book, $edition['digest'], hash( 'sha256', Catalogue\sample_snapshot( $sample ) ) );
+	check_book( array( 1 ) === array_keys( Catalogue\approved_sample( $book ) ), "$name: the entire sample could not be approved" );
 	// A comic is told in pages, a text book in sections.
 	$few = 'cbz' === $format ? esc_html__( 'This edition has too few pages for a limited sample.', 'publileaf' ) : esc_html__( 'This edition has too few sections for a limited sample.', 'publileaf' );
 	ob_start();
-	Admin\render_sample( $book, $edition, array(), false );
+	Admin\render_sample( $book, $edition, $sample, false );
 	$screen = ob_get_clean();
-	check_book( str_contains( $screen, $few ), "$name has no explanation" );
-	check_book( ! str_contains( $screen, 'publileaf_make_sample' ), "$name still offers to make a sample" );
+	check_book( ! str_contains( $screen, $few ), "$name still reports an obsolete sample restriction" );
+	check_book( str_contains( $screen, 'publileaf_make_sample' ), "$name has no sample form" );
 	// The sample step of the assistant, which an author sees first.
 	ob_start();
 	Assistant\render_sample_step(
@@ -112,10 +114,10 @@ foreach ( array( array( 'single-section.epub', 'epub' ), array( 'single-page.cbz
 		)
 	);
 	$screen = ob_get_clean();
-	check_book( str_contains( $screen, $few ), "$name has no explanation in the assistant" );
-	check_book( str_contains( $screen, 'value="skip"' ) && ! str_contains( $screen, 'publileaf_sections' ), "$name: the assistant does not lead on without a sample" );
+	check_book( ! str_contains( $screen, $few ), "$name still reports an obsolete assistant restriction" );
+	check_book( str_contains( $screen, 'name="publileaf_sections[]" value="1" checked' ), "$name: the assistant does not offer the selected unit" );
 }
-WP_CLI::log( 'PASS a one-section book and a one-page comic explain why they have no sample' );
+WP_CLI::log( 'PASS a one-section book and a one-page comic support complete samples in both editors' );
 
 foreach ( $made as $id ) {
 	wp_delete_post( $id, true );

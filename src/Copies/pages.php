@@ -72,7 +72,7 @@ function show_link( object $link, string $message ): never {
 		$content .= '<p class="publileaf-notify-error" role="alert">' . esc_html( $message ) . '</p>';
 	}
 	foreach ( array_keys( link_files( $link ) ) as $format ) {
-		$left = MOST_DOWNLOADS - (int) $link->{ $format . '_downloads' };
+		$left = download_limit() - (int) $link->{ $format . '_downloads' };
 		if ( $left < 1 ) {
 			/* translators: %s: File format, such as EPUB. */
 			$content .= '<p>' . esc_html( sprintf( __( '%s: downloaded as often as this link allows. Ask the person who sent it to you for a new one.', 'publileaf' ), strtoupper( $format ) ) ) . '</p>';
@@ -164,7 +164,12 @@ function show_page( string $title, string $content, int $status = 200 ): never {
 	// The secret leaves the address bar before other scripts of the website can read it. The form keeps it.
 	add_action(
 		'wp_head',
-		static fn() => wp_print_inline_script_tag( "history.replaceState( null, '', location.pathname );" ),
+		static function (): void {
+			wp_register_script( 'publileaf-copy-address', false, array(), \PubliLeaf\VERSION, false );
+			wp_enqueue_script( 'publileaf-copy-address' );
+			wp_add_inline_script( 'publileaf-copy-address', "history.replaceState( null, '', location.pathname );", 'before' );
+			wp_scripts()->do_items( array( 'publileaf-copy-address' ) );
+		},
 		PHP_INT_MIN
 	);
 	Catalogue\show_private_page(

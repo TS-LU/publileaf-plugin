@@ -24,9 +24,28 @@ const FORMATS        = array( 'epub', 'cbz', 'pdf' );
 const VALID_DAYS     = array( 7, 30, 90 );
 const DEFAULT_DAYS   = 30;
 const MOST_DOWNLOADS = 5;
+
+const DOWNLOAD_LIMIT_OPTION = 'publileaf_copy_link_downloads';
 // How often one visitor may ask for a file or a page, so that nobody keeps the server busy.
 const VISITOR_LIMIT  = 60;
 const VISITOR_WINDOW = 15 * MINUTE_IN_SECONDS;
+
+/**
+ * Normalize the per-format allowance to the range supported by the counters.
+ *
+ * @param mixed $value Setting value.
+ */
+function normalize_download_limit( mixed $value ): int {
+	$limit = is_string( $value ) || is_int( $value ) ? filter_var( $value, FILTER_VALIDATE_INT ) : false;
+	return false !== $limit && $limit >= 1 && $limit <= 255 ? $limit : MOST_DOWNLOADS;
+}
+
+/**
+ * Current site allowance, applied to existing and new review and gift links.
+ */
+function download_limit(): int {
+	return normalize_download_limit( get_option( DOWNLOAD_LIMIT_OPTION, MOST_DOWNLOADS ) );
+}
 
 /**
  * Name of the table with the links.
@@ -209,7 +228,10 @@ function file_path( int $book_id, string $format, string $digest, bool $verify =
  */
 function link_files( object $link ): array {
 	$files = json_decode( (string) $link->files, true );
-	return is_array( $files ) ? array_intersect_key( $files, array_flip( FORMATS ) ) : array();
+	return is_array( $files ) ? array_filter(
+		array_intersect_key( $files, array_flip( FORMATS ) ),
+		static fn( mixed $digest ): bool => is_string( $digest ) && 1 === preg_match( '/\A[a-f0-9]{64}\z/', $digest )
+	) : array();
 }
 
 /**
@@ -269,7 +291,7 @@ function take_download( object $link, string $format ): bool {
 	}
 	// One statement decides, so that requests sent together cannot all pass.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	return 1 === $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %i + 1 WHERE id = %d AND %i < %d AND revoked IS NULL AND expires > %s', table(), $format . '_downloads', $format . '_downloads', $link->id, $format . '_downloads', MOST_DOWNLOADS, gmdate( 'Y-m-d H:i:s' ) ) );
+	return 1 === $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %i + 1 WHERE id = %d AND %i < %d AND revoked IS NULL AND expires > %s', table(), $format . '_downloads', $format . '_downloads', $link->id, $format . '_downloads', download_limit(), gmdate( 'Y-m-d H:i:s' ) ) );
 }
 
 /**

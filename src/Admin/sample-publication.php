@@ -23,7 +23,7 @@ function render_sample_publication( int $book_id, array $edition, array $sample 
 	}
 
 	$revision = $sample ? hash( 'sha256', Catalogue\sample_snapshot( $sample ) ) : '';
-	$status   = filter_input( INPUT_GET, 'sample_publication' );
+	$status   = \PubliLeaf\request_string( INPUT_GET, 'sample_publication', 'sanitize_text_field' );
 	?>
 	<h2><?php esc_html_e( 'Public reading sample', 'publileaf' ); ?></h2>
 	<?php if ( 'approved' === $status || 'withdrawn' === $status ) : ?>
@@ -70,10 +70,10 @@ function save_public_sample(): never {
 
 	$status = 'failed';
 	try {
-		$operation = filter_input( INPUT_POST, 'sample_operation' );
+		$operation = \PubliLeaf\request_string( INPUT_POST, 'sample_operation', 'sanitize_text_field' );
 		if ( 'approve' === $operation ) {
-			$edition  = filter_input( INPUT_POST, 'sample_edition' );
-			$revision = filter_input( INPUT_POST, 'sample_revision' );
+			$edition  = \PubliLeaf\request_string( INPUT_POST, 'sample_edition', 'sanitize_text_field' );
+			$revision = \PubliLeaf\request_string( INPUT_POST, 'sample_revision', 'sanitize_text_field' );
 			Catalogue\approve_sample( $book_id, is_string( $edition ) ? $edition : '', is_string( $revision ) ? $revision : '' );
 			$status = 'approved';
 		} elseif ( 'withdraw' === $operation ) {

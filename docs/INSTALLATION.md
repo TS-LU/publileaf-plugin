@@ -1,6 +1,6 @@
 # PubliLeaf installation guide
 
-For the person who runs the WordPress site. Applies to version `1.7.3`.
+For the person who runs the WordPress site. Applies to version `1.8.0`.
 
 > Install PubliLeaf on a test site first and back up the database and files beforehand.
 
@@ -50,6 +50,8 @@ You can also build the ZIP yourself with `bin/build.sh` (needs Bash, Info-ZIP, G
 The original files of your books must never be reachable over the web. Without this step nobody can upload a book file.
 
 **Without a command line:** open **PubliLeaf → Setup** and choose **Create the folder**. PubliLeaf creates the folder it names there, outside the website and readable only by the account that runs PHP, and tries it through the addresses of the website. Then confirm that neither this website nor another domain shows it. PubliLeaf cannot know which folders other domains on the same account serve, so look at that before you confirm. Websites that run under the same system account can read the folder. Include it in your backups, and in a container put it on a permanent volume. That is all; skip to the [upload limits](#upload-limits). The path is kept in the database (`publileaf_storage_folder`). If the host does not allow WordPress to create a folder there, or something else already lies there, PubliLeaf says so and changes nothing. Then use the steps below.
+
+**Alternative in WordPress uploads:** choose **Protected folder in WordPress uploads** in the same form. This creates only `publileaf-storage` under `wp_upload_dir()`'s base directory, with `.htaccess` and `web.config` deny rules. This option stays disabled unless a complete HTTP protection check succeeds; an unreachable or inconclusive result does not suffice. Nginx and hosts that ignore those files need an equivalent deny rule from the hosting provider. Check every domain and cache that can serve uploads. In a network this uses the main site’s uploads root, matching the network-wide storage configuration; check protection for every site. The WordPress upload parent is created only on explicit selection in Setup. Existing files are never moved. Removing the guard files closes this storage option.
 
 **With a command line**, or to choose the place yourself. These lines in `wp-config.php` always come before the folder that PubliLeaf created:
 

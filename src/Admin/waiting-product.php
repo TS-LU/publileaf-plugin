@@ -172,7 +172,7 @@ function save_waiting_product(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_waiting_product_' . $id );
-	$text   = static fn( string $name ): string => (string) filter_input( INPUT_POST, $name );
+	$text   = static fn( string $name ): string => (string) \PubliLeaf\request_string( INPUT_POST, $name, 'sanitize_text_field' );
 	$status = 'failed';
 	try {
 		switch ( $text( 'waiting_step' ) ) {
@@ -190,7 +190,15 @@ function save_waiting_product(): never {
 				break;
 			case 'give':
 				$product = (int) $text( 'sale_product' );
-				$formats = filter_input( INPUT_POST, 'sale_formats', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+				$formats = filter_input(
+					INPUT_POST,
+					'sale_formats',
+					FILTER_CALLBACK,
+					array(
+						'flags'   => FILTER_REQUIRE_ARRAY,
+						'options' => 'sanitize_text_field',
+					)
+				);
 				// First the limits, because the product may be on sale as soon as it has its file.
 				Commerce\save_sale_settings(
 					$id,

@@ -36,3 +36,22 @@ for file in LICENSE LICENSE-GPL-3.0.txt NOTICE.txt src/Import/fonts/OFL.txt src/
     fi
 done
 echo 'PASS the build carries its license texts'
+
+# Directory builds use WordPress.org language packs; the GitHub ZIP keeps local catalogues.
+directory=$(PUBLILEAF_DIRECTORY_BUILD=1 "$repo_dir/bin/build.sh" "$work/directory")
+python3 - "$first" "$directory" <<'PY'
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    names = archive.namelist()
+    for suffix in ('.po', '.mo', '.json'):
+        assert any(name.startswith('publileaf/languages/') and name.endswith(suffix) for name in names), suffix
+    assert 'Update URI:' in archive.read('publileaf/publileaf.php').decode()
+    assert 'Domain Path:' in archive.read('publileaf/publileaf.php').decode()
+with zipfile.ZipFile(sys.argv[2]) as archive:
+    assert not any(name.startswith('publileaf/languages/') for name in archive.namelist())
+    assert 'Update URI:' not in archive.read('publileaf/publileaf.php').decode()
+    assert 'Domain Path:' not in archive.read('publileaf/publileaf.php').decode()
+print('PASS directory ZIP omits bundled languages, normal ZIP retains catalogues')
+PY

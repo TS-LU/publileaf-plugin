@@ -67,6 +67,16 @@ function pdf_form_attributes( string $mode, string $digest = '', int $book_id = 
 			),
 			admin_url( 'admin-post.php' )
 		);
+		$batch  = add_query_arg(
+			array(
+				'action'   => 'publileaf_pdf_batch',
+				'book_id'  => $book_id,
+				'edition'  => $digest,
+				'_wpnonce' => wp_create_nonce( 'publileaf_pdf_batch_' . $book_id ),
+			),
+			admin_url( 'admin-post.php' )
+		);
+		printf( ' data-publileaf-pdf-batch="%s" data-publileaf-pdf-batch-bytes="%d"', esc_url( $batch ), (int) max( 0, Import\max_upload_bytes() - 16384 ) );
 		printf( ' data-publileaf-pdf-source="%s"', esc_url( $source ) );
 		printf( ' data-publileaf-pdf-bytes="%d"', (int) stored_pdf_bytes( $book_id, $digest ) );
 	}
@@ -111,7 +121,7 @@ function send_pdf_source(): never {
 	$digest = $record['digest'] ?? '';
 	$path   = '';
 	if ( pdf_renders_in_browser() && $digest && 'pdf' === Import\edition_format( $record )
-		&& filter_input( INPUT_GET, 'edition' ) === $digest ) {
+		&& \PubliLeaf\request_string( INPUT_GET, 'edition', 'sanitize_text_field' ) === $digest ) {
 		try {
 			$path = Import\edition_directory( $book_id ) . '/' . $digest . '.pdf';
 		} catch ( Import\Epub_Error ) {
@@ -138,4 +148,35 @@ function send_pdf_source(): never {
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- A checked private file.
 	readfile( $path );
 	exit;
+}
+
+
+/**
+ * Stage a bounded page batch for one editable PDF edition.
+ *
+ * @throws Import\Epub_Error Caught and returned as a neutral JSON error.
+ */
+function receive_pdf_batch(): never {
+	$book_id = filter_input( INPUT_GET, 'book_id', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+	if ( ! is_int( $book_id ) || ! Catalogue\editable_draft( $book_id ) ) {
+		deny_access();
+	}
+	check_admin_referer( 'publileaf_pdf_batch_' . $book_id );
+	try {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The upload envelope and frames are checked by stage_batch().
+		$upload = $_FILES[ Import\Browser_Pdf::BUNDLE_FIELD ] ?? null;
+		if ( ! is_array( $upload ) ) {
+			throw new Import\Epub_Error( 'pdf_pages_missing' );
+		}
+		Import\Browser_Pdf::stage_batch(
+			$book_id,
+			(string) \PubliLeaf\request_string( INPUT_GET, 'edition', 'sanitize_key' ),
+			(string) \PubliLeaf\request_string( INPUT_POST, 'batch_token', 'sanitize_key' ),
+			filter_input( INPUT_POST, 'batch_number', FILTER_VALIDATE_INT ),
+			$upload
+		);
+		wp_send_json_success();
+	} catch ( Import\Epub_Error $error ) {
+		wp_send_json_error( array( 'code' => $error->getMessage() ), 400 );
+	}
 }

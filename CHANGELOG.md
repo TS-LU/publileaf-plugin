@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.8.0 (2026-12-28)
+
+Everything merged since 1.7.3. Not deployed or submitted to WordPress.org.
+
+### Changed
+
+- Creators can choose any sections or pages, including the entire book and single-unit editions, or continue without a sample. The 12-unit, all-but-one, 40-percent and 20,000-byte restrictions are removed from the assistant, classic editor, EPUB/CBZ/PDF adapters and PDF browser preparation. Existing saved selections and independent public approvals are preserved. The text suggestion's default 40-percent budget is configurable through `publileaf_sample_suggestion_percent`; it never restricts a manual selection.
+- Reader and private preview CSS and the reader script use WordPress asset queues. Content Security Policy still names inline styles by their actual hashes. Copy-link address cleanup uses the script queue and retains its early execution.
+- Previously raw scalar and array form inputs use WordPress sanitization callbacks. The assistant sanitizes and unslashes its nonce before verification. Decoded sample fields, stored browser PDF facts, copy-link digests and deletion history are checked individually.
+- WordPress.org builds omit bundled translations; normal GitHub ZIPs retain PO, compiled MO and editor JSON translations. The directory ZIP omits the corresponding Domain Path header.
+- Setup offers a dedicated child of `wp_upload_dir()` as an additional storage option with Apache/IIS deny rules and a mandatory successful HTTP isolation probe before first use. Existing external storage remains supported. Network sites share the main site’s uploads root, and the WordPress upload parent is prepared only after explicit selection in Setup.
+- Resource protections remain: format/parser/image/time budgets, upload/POST limits, administrator-controlled storage and download allowances and a 64 MiB serialized sample budget. Text-sample images have a 32 MiB processing budget instead of a fixed picture-count quota.
+
+### Fixed
+
+- CBZ samples in the classic editor and publishing assistant now generate across resumable AJAX stages with page progress, a proactive 10-second deadline and at most 25 pages per request. Individual private JPEGs and a metadata-only descriptor replace repeated large intermediate snapshots. Selection changes, edition replacement, withdrawal, deletion and abandoned working-file cleanup remove pending work. Completion streams the final snapshot; explicit public approval creates reader indexes/images. Approval and authenticated editor previews request WordPress's admin memory allowance. Staging size and account checks include base64 overhead, enforcing the 64 MiB snapshot budget at approximately 48 MiB of image data. Synchronous CBZ sample timeouts also suggest choosing fewer pages.
+
+- Post-review corrections (2026-12-29): missing sample images and missing or corrupt reader indexes recover from the fingerprint-checked original approval snapshot, including 1.8.0 approvals. Legacy index migration locks its writes and retains the original sample when the lock is busy. Replacing or withdrawing approval removes obsolete reader indexes as well as images.
+- Browser PDF metadata is decoded before individual field sanitization, preserving titles containing less-than signs. Upload preparation uses `crypto.getRandomValues()` on HTTP hosts where `crypto.randomUUID()` is unavailable. Reservation form values are sanitized before display, and storage preflight includes the complete configured plugins directory and retains the actual plugin path guard for symlinked installations.
+- Browser PDF samples upload in batches of at most 15 pages, also bounded by the host upload allowance. The server combines the checked batches and removes their temporary files after generation, so selections over 20 pages work with PHP's default upload count.
+- Public samples store page images separately and use a checked metadata index for readers, page counts and book lists. Existing approvals are indexed on first use without changing their approval fingerprints.
+- One-unit books have no suggested selection. The remaining selection-limit helpers, blocking script and obsolete restriction messages are removed. Invalid shop URLs remain visible as entered in refused forms; scalar request fields reject arrays before sanitization.
+- Review and gift links use the site's configurable download allowance under Settings, General (1–255 per format; default 5), including existing links.
+- Improve storage probe reliability, EPUB import memory use and script ordering.
+
 ## 1.7.3 (2026-12-27)
 
 Everything merged since 1.7.2.

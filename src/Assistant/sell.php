@@ -62,8 +62,16 @@ function is_on_sale( int $book_id, string $digest ): bool {
  * @throws Import\Epub_Error Caught here; every reason goes back with the redirect.
  */
 function save_sale( string $base, int $book_id, bool $publish ): never {
-	$files = filter_input( INPUT_POST, 'sale_formats', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
-	$text  = static fn( string $name ): string => mb_substr( (string) filter_input( INPUT_POST, $name ), 0, 100 );
+	$files = filter_input(
+		INPUT_POST,
+		'sale_formats',
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => 'sanitize_text_field',
+		)
+	);
+	$text  = static fn( string $name ): string => mb_substr( (string) \PubliLeaf\request_string( INPUT_POST, $name, 'sanitize_text_field' ), 0, 100 );
 	$typed = array(
 		'price'    => mb_substr( $text( 'publileaf_price' ), 0, 20 ),
 		'formats'  => array_map( static fn( $digest ): string => is_string( $digest ) ? substr( $digest, 0, 64 ) : '', array_intersect_key( is_array( $files ) ? $files : array(), array_flip( array( 'epub', 'cbz', 'pdf' ) ) ) ),

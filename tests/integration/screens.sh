@@ -257,7 +257,7 @@ assistant_page "$creator" "$guided_book" sample
 test "$(grep -c 'name="publileaf_sections\[\]"' "$work/body")" -ge 2
 grep -q 'name="publileaf_sections\[\]" value="1" checked' "$work/body"
 grep -q '<progress' "$work/body"
-# A text book says that the number of sections is not the only limit.
+# A text book explains that its share is freely chosen.
 grep -q 'class="pla-note pla-share"' "$work/body"
 edition=$(field_value publileaf_edition)
 test -n "$edition"
@@ -267,30 +267,31 @@ for position in $(sed -n 's/.*name="publileaf_sections\[\]" value="\([0-9]*\)".*
     all_positions+=(--data-urlencode "publileaf_sections[]=$position")
 done
 assistant_post 303 "$creator" "$guided_book" sample sample "${all_positions[@]}"
-redirect_has 'publileaf_notice=invalid_selection'
+redirect_has 'publileaf_step=publish'
 assistant_page "$creator" "$guided_book" sample
 # Every step has its own page title, and the screen counts the share of the text.
 grep -q "<title>[^<]*3[^<]*4: $(heading 'Reading sample') " "$work/body"
 grep -q 'data-budget="[0-9][0-9]*"' "$work/body"
 test "$(grep -c 'data-size="[0-9][0-9]*"' "$work/body")" -eq 6
-# Too much text is refused. The ticks stay, and the message gets the focus.
+# A selection over the former 40-percent cap succeeds. Restored ticks and errors still render.
 assistant_post 303 "$creator" "$guided_book" sample sample "${positions[@]}" --data-urlencode 'publileaf_sections[]=2' \
     --data-urlencode 'publileaf_sections[]=4' --data-urlencode 'publileaf_sections[]=5'
-redirect_has 'publileaf_notice=sample_limit'
-redirect_has 'publileaf_chosen=2,4,5'
+redirect_has 'publileaf_step=publish'
 assert_status 200 -b "$creator" "$library&publileaf_book=$guided_book&publileaf_step=sample&publileaf_notice=sample_limit&publileaf_chosen=2,4,5"
 for position in 2 4 5; do
     grep -q "name=\"publileaf_sections\[\]\" value=\"$position\"[^>]* checked" "$work/body"
 done
 test "$(grep -c 'name="publileaf_sections\[\]"[^>]* checked' "$work/body")" -eq 3
 grep -q 'class="pla-notice is-problem" role="alert" tabindex="-1" autofocus' "$work/body"
+# The selections above now succeed. Start the skip check without their private sample.
+rm "$private/site-1-book-$guided_book/"*.sample.json
 assistant_page "$creator" "$guided_book" sample
 assistant_post 303 "$creator" "$guided_book" sample skip
 redirect_has 'publileaf_step=publish'
 echo 'PASS the reading sample is picked from a list and can be left out'
 # A picture of a text sample reaches the preview through the site itself, with its description.
 assistant_page "$creator" "$guided_book" sample
-grep -Fq "$(heading 'The sample leaves out very large and very small pictures, drawings and any picture after the twelfth.')" "$work/body"
+grep -Fq "$(heading 'The sample leaves out unsupported drawings and pictures that exceed safe image processing limits.')" "$work/body"
 assistant_post 303 "$creator" "$guided_book" sample sample "${positions[@]}" --data-urlencode 'publileaf_sections[]=1'
 assistant_page "$creator" "$guided_book" publish
 grep -q 'Erfundene Abbildung</span>' "$work/body"

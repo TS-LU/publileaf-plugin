@@ -23,7 +23,7 @@ function render_reservation_settings( int $book_id, bool $listed = false ): void
 		return;
 	}
 	$settings = Reservations\settings( $book_id );
-	$status   = (string) filter_input( INPUT_GET, 'reservation_status' );
+	$status   = (string) \PubliLeaf\request_string( INPUT_GET, 'reservation_status', 'sanitize_text_field' );
 	$messages = array(
 		'saved'        => __( 'Saved.', 'publileaf' ),
 		'preorder_day' => __( 'Nothing was saved. This book is offered for preorder, so it needs a day. Enter one, or take no more preorders first.', 'publileaf' ),
@@ -66,13 +66,13 @@ function save_reservation_settings(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_save_reservations_' . $book_id );
-	$offered = filter_input( INPUT_POST, 'reservations_offered' );
-	$status  = Reservations\save_settings( $book_id, '1' === $offered, (string) filter_input( INPUT_POST, 'reservations_release' ) );
+	$offered = \PubliLeaf\request_string( INPUT_POST, 'reservations_offered', 'sanitize_text_field' );
+	$status  = Reservations\save_settings( $book_id, '1' === $offered, (string) \PubliLeaf\request_string( INPUT_POST, 'reservations_release', 'sanitize_text_field' ) );
 	$back    = array(
 		'book'               => $book_id,
 		'reservation_status' => '' === $status ? 'saved' : $status,
 	);
-	wp_safe_redirect( ( '1' === filter_input( INPUT_POST, 'listed' ) ? reservation_url( $back ) : library_url( $back ) ) . '#publileaf-reservations', 303 );
+	wp_safe_redirect( ( '1' === \PubliLeaf\request_string( INPUT_POST, 'listed', 'sanitize_text_field' ) ? reservation_url( $back ) : library_url( $back ) ) . '#publileaf-reservations', 303 );
 	exit;
 }
 

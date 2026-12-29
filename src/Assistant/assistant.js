@@ -158,7 +158,7 @@
 		} );
 	}
 
-	// Sample cards: keep the tally current and stop at the limit.
+	// Sample cards: keep the tally current.
 	function sample( root, list ) {
 		var boxes = Array.from( list.querySelectorAll( 'input[type="checkbox"]' ) );
 		var limit = Number( list.dataset.limit );
@@ -166,7 +166,7 @@
 		var meter = root.querySelector( 'progress' );
 		var warning = root.querySelector( '.pla-limit' );
 		var hint = root.querySelector( '.pla-share-hint' );
-		// Only a text book has a limit for how much text the sample holds.
+		// Text size is used only to display the selected share.
 		var budget = Number( list.dataset.budget || 0 );
 		function chosen() {
 			return boxes.filter( function ( box ) {
@@ -190,19 +190,7 @@
 				}
 			}
 		}
-		list.addEventListener( 'change', function ( event ) {
-			warning.textContent = '';
-			var over = chosen() > limit ? warning.dataset.message : '';
-			if ( ! over && budget && used() > budget ) {
-				over = warning.dataset.tooLong;
-			}
-			// Removing a tick is always allowed.
-			if ( over && event.target.checked ) {
-				event.target.checked = false;
-				warning.textContent = over;
-			}
-			update();
-		} );
+		list.addEventListener( 'change', update );
 		var suggestion = root.querySelector( '[data-suggest]' );
 		if ( suggestion ) {
 			suggestion.addEventListener( 'click', function ( event ) {
@@ -363,7 +351,7 @@
 			stage.textContent = '';
 			peeks[ at ].focus();
 		} );
-		// The box on the card decides, with its limits.
+		// Keep the preview checkbox and the card in sync.
 		tick.addEventListener( 'change', function () {
 			var original = checkbox();
 			original.checked = tick.checked;

@@ -119,3 +119,8 @@ Deleting a book under **My books** removes all its files. It is refused while th
 A single older edition can only be removed by hand on the server. Do that only when all of this is true: no product delivers the file any more, no order for such a product is still open (for example an unpaid bank transfer) or grants access to it, and it is not the edition the draft currently uses. Otherwise buyers get an error instead of their file, and a product that includes it can no longer be bought.
 
 Working files that a stopped request left behind in a book's folder are removed after a day, the next time that book is saved or published. A file left from the very first upload of a new book stays in the storage root until someone removes it.
+
+
+## Review and gift link allowance (1.8.0)
+
+Under **Settings → General → PubliLeaf: downloads per review or gift link**, the site owner can set 1–255 downloads per file format. The default is 5. Changes apply to existing and new links; earlier download counters stay in place. Link expiry and revocation still apply independently. Purchased WooCommerce downloads keep their own product and order allowances described above.

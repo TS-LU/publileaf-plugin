@@ -14,7 +14,111 @@ namespace PubliLeaf\Storage;
 defined( 'ABSPATH' ) || exit;
 
 // Network-wide, because all sites of a network share the folder.
-const FOLDER_OPTION = 'publileaf_storage_folder';
+const FOLDER_OPTION       = 'publileaf_storage_folder';
+const UPLOADS_NAME_OPTION = 'publileaf_storage_uploads_name';
+
+/**
+ * Uploads of the main site, since the configured private folder is shared network-wide.
+ *
+ * @param bool $create Create the WordPress upload parent only for an explicit setup request.
+ * @return array WordPress upload directory and URL information.
+ */
+function storage_uploads( bool $create = false ): array {
+	$switched = is_multisite() && get_main_site_id() !== get_current_blog_id();
+	if ( $switched ) {
+		switch_to_blog( get_main_site_id() );
+	}
+	try {
+		return wp_upload_dir( null, $create );
+	} finally {
+		if ( $switched ) {
+			restore_current_blog();
+		}
+	}
+}
+
+/**
+ * An optional dedicated folder in WordPress uploads. Existing configured paths always win.
+ *
+ * @param bool $create Create the WordPress upload parent for an explicit setup request.
+ */
+function uploads_folder( bool $create = false ): string {
+	$uploads = storage_uploads( $create );
+	if ( ! empty( $uploads['error'] ) ) {
+		return '';
+	}
+	$base       = untrailingslashit( $uploads['basedir'] );
+	$configured = configured_folder();
+	// Keep an existing installation at its selected location.
+	if ( dirname( $configured ) === $base && preg_match( '/\Apublileaf-storage(-[a-f0-9]{24})?\z/', basename( $configured ) ) ) {
+		return $configured;
+	}
+	$name = get_site_option( UPLOADS_NAME_OPTION );
+	if ( ! is_string( $name ) || ! preg_match( '/\Apublileaf-storage-[a-f0-9]{24}\z/', $name ) ) {
+		add_site_option( UPLOADS_NAME_OPTION, 'publileaf-storage-' . bin2hex( random_bytes( 12 ) ) );
+		$name = get_site_option( UPLOADS_NAME_OPTION );
+	}
+	return is_string( $name ) && preg_match( '/\Apublileaf-storage-[a-f0-9]{24}\z/', $name ) ? $base . '/' . $name : '';
+}
+
+/**
+ * Only this direct child of the resolved uploads directory can use the webroot exception.
+ *
+ * @param string $directory Candidate path.
+ */
+function is_uploads_folder( string $directory ): bool {
+	$uploads = uploads_folder();
+	$parent  = '' !== $uploads ? realpath( dirname( $uploads ) ) : false;
+	return false !== $parent && ! is_link( $directory )
+		&& wp_normalize_path( untrailingslashit( $directory ) ) === wp_normalize_path( $parent . '/' . basename( $uploads ) );
+}
+
+/**
+ * Defense in depth for Apache and IIS; readiness additionally requires a successful HTTP probe.
+ *
+ * @return array<string,string>
+ */
+function uploads_guard_files(): array {
+	return array(
+		'index.php'  => "<?php\n// Silence is golden.\n",
+		'.htaccess'  => "# PubliLeaf private storage\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n",
+		'web.config' => '<?xml version="1.0" encoding="UTF-8"?><configuration><system.webServer><security><authorization><clear/><add accessType="Deny" users="*"/></authorization></security></system.webServer></configuration>',
+	);
+}
+
+/**
+ * Verify the exact guard files without following links or overwriting another configuration.
+ *
+ * @param string $directory Dedicated uploads folder.
+ * @param bool   $create    May create absent guard files in a checked, empty or owned folder.
+ */
+function uploads_protected( string $directory, bool $create = false ): bool {
+	foreach ( uploads_guard_files() as $name => $content ) {
+		$path = $directory . '/' . $name;
+		if ( is_link( $path ) ) {
+			return false;
+		}
+		if ( $create && ! file_exists( $path ) ) {
+			// Exclusive creation: never replace a file another request or administrator wrote.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
+			$file = @fopen( $path, 'x' );
+			if ( $file ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+				$written = fwrite( $file, $content );
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				fclose( $file );
+				if ( strlen( $content ) !== $written || ! owner_only( $path ) ) {
+					return false;
+				}
+			}
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! is_file( $path ) || @file_get_contents( $path, false, null, 0, strlen( $content ) + 1 ) !== $content ) {
+			return false;
+		}
+	}
+	return true;
+}
 
 /**
  * The folder PubliLeaf made, or null if there is none or wp-config.php names one.
@@ -132,14 +236,20 @@ function create_folder( string $path, bool $replace_lost = false ): string {
 	$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared.
 	$directory     = realpath( $path );
 	$result        = 'failed';
-	$new           = false;
+	$in_uploads    = false !== $directory && is_uploads_folder( $directory );
+	if ( $in_uploads && ! uploads_protected( $directory, true ) ) {
+		return 'failed';
+	}
+	$new = false;
 	if ( false !== $directory && 'http_unverified' === check_directory( $path, is_string( $document_root ) ? $document_root : '' ) ) {
 		$new = 'unclaimed' === owner_state( $directory );
 		// First, so that a copy of this website that is made meanwhile does not count as the owner.
 		if ( accepts_files( $directory ) ) {
 			$found = probe( $directory );
 			// Books that are there already need the lasting warning, so such a folder is kept.
-			if ( 'exposed' === $found['state'] && ! has_book_folders( $directory ) ) {
+			if ( $in_uploads && 'not_found' !== $found['state'] ) {
+				$result = 'unprotected';
+			} elseif ( 'exposed' === $found['state'] && ! has_book_folders( $directory ) ) {
 				$result = 'exposed';
 			} elseif ( remember_folder( $directory, $before ) ) {
 				record_probe( $directory, $found );
@@ -154,6 +264,11 @@ function create_folder( string $path, bool $replace_lost = false ): string {
 			@unlink( $directory . '/' . OWNER_FILE );
 		}
 		if ( $made ) {
+			if ( $in_uploads ) {
+				foreach ( uploads_guard_files() as $name => $content ) {
+					@unlink( $path . '/' . $name );
+				}
+			}
 			// Only an empty folder can be removed this way.
 			@rmdir( $path );
 		}

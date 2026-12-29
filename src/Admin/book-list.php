@@ -48,7 +48,7 @@ function touch_edited_book( $meta_id, $book_id, $meta_key ): void {
  */
 function requested_book_filter(): string {
 	// This view selector has no side effects.
-	$show = filter_input( INPUT_GET, 'show' );
+	$show = \PubliLeaf\request_string( INPUT_GET, 'show', 'sanitize_text_field' );
 	return in_array( $show, array( 'online', 'offline', 'archived' ), true ) ? $show : '';
 }
 
@@ -57,7 +57,7 @@ function requested_book_filter(): string {
  */
 function requested_book_search(): string {
 	// Searching has no side effects.
-	$search = filter_input( INPUT_GET, 'find' );
+	$search = \PubliLeaf\request_string( INPUT_GET, 'find', 'sanitize_text_field' );
 	$search = is_string( $search ) ? trim( sanitize_text_field( $search ) ) : '';
 	return mb_substr( $search, 0, 100 );
 }

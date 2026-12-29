@@ -30,7 +30,9 @@ function check_directory( string $configured, string $document_root ): string {
 	}
 
 	$uploads = wp_get_upload_dir();
-	$roots   = array( ABSPATH, WP_CONTENT_DIR, WP_PLUGIN_DIR, $uploads['basedir'], $document_root );
+	$roots   = array( ABSPATH, WP_CONTENT_DIR, WP_PLUGIN_DIR, dirname( plugin_dir_path( __FILE__ ), 2 ), $uploads['basedir'], $document_root );
+	// A dedicated uploads child is an explicit option, guarded locally and verified over HTTP.
+	$guarded = is_uploads_folder( $directory ) && uploads_protected( $directory );
 	$path    = normalized_directory( $directory );
 
 	foreach ( $roots as $root ) {
@@ -40,7 +42,7 @@ function check_directory( string $configured, string $document_root ): string {
 		}
 
 		$root_path = normalized_directory( $resolved );
-		if ( str_starts_with( $path, $root_path ) || str_starts_with( $root_path, $path ) ) {
+		if ( ! $guarded && ( str_starts_with( $path, $root_path ) || str_starts_with( $root_path, $path ) ) ) {
 			return 'overlap';
 		}
 	}
@@ -67,6 +69,9 @@ function local_directory_status(): string {
 	$status        = check_directory( $configured, $document_root );
 	$verified      = confirmed_folder();
 
+	if ( 'http_unverified' === $status && is_uploads_folder( (string) realpath( $configured ) ) && 'not_found' !== place_result( (string) realpath( $configured ) ) ) {
+		return 'http_unverified';
+	}
 	if ( 'http_unverified' === $status && null !== $verified && realpath( $configured ) === $verified ) {
 		return 'ready';
 	}
@@ -134,7 +139,7 @@ function check_new_place( string $directory ): void {
 			// An earlier request was cut off while it checked: that is a check without a result.
 			note_place( $directory, 'unknown' );
 		} elseif ( check_due( $directory ) ) {
-			if ( ! $begun ) {
+			if ( ! $begun && ! in_array( $note['state'] ?? null, array( 'not_found', 'confirmed' ), true ) ) {
 				note_place( $directory, 'checking' );
 			}
 			$known = exposed_url( $directory );

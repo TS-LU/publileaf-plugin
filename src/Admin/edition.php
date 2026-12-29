@@ -15,6 +15,7 @@ use PubliLeaf\Storage;
 defined( 'ABSPATH' ) || exit;
 
 function render_edition( int $book_id ): void {
+	wp_raise_memory_limit( 'admin' );
 	$record   = Import\edition( $book_id );
 	$metadata = $record['metadata'] ?? array();
 	$format   = Import\edition_format( $record );
@@ -32,8 +33,6 @@ function render_edition( int $book_id ): void {
 	}
 	// Only say that nothing changed where that is certain.
 	$kept = $record && ! in_array( $status, array( 'edition_missing', 'edition_integrity_failed', 'edition_changed', 'sample_changed', 'upload_busy' ), true );
-	// A sample that is too large is told in pages for a book of pictures.
-	$pictures = 'sample_limit' === $status && 'reflowable' !== ( $metadata['profile'] ?? '' );
 	?>
 	<h2><?php esc_html_e( 'Book edition', 'publileaf' ); ?></h2>
 	<?php if ( $missed && '' === $reason ) : ?>
@@ -46,7 +45,7 @@ function render_edition( int $book_id ): void {
 	<?php elseif ( 'edition_restored' === $status ) : ?>
 		<div class="notice notice-success"><p><?php esc_html_e( 'Previous edition selected for this draft.', 'publileaf' ); ?></p></div>
 	<?php elseif ( $status && ! in_array( $status, array( 'sample_saved', 'duplicate' ), true ) ) : ?>
-		<div class="notice notice-error" role="alert"><p><?php echo esc_html( ( $pictures ? __( 'This selection shows too much of the book. Choose fewer pages.', 'publileaf' ) : import_error_message( $status ) ) . ( $kept ? ' ' . __( 'Your earlier file and previews are unchanged.', 'publileaf' ) : '' ) ); ?></p></div>
+		<div class="notice notice-error" role="alert"><p><?php echo esc_html( import_error_message( $status ) . ( $kept ? ' ' . __( 'Your earlier file and previews are unchanged.', 'publileaf' ) : '' ) ); ?></p></div>
 	<?php endif; ?>
 	<?php $job = Import\interrupted_job( $book_id ); ?>
 	<?php if ( $job ) : ?>
@@ -185,14 +184,13 @@ function import_epub(): never {
 }
 
 function render_sample( int $book_id, array $record, array $sample, bool $saved ): void {
-	$count  = count( $record['metadata']['spine'] );
-	$limit     = Import\sample_limit( $count );
+	$count     = count( $record['metadata']['spine'] );
 	$suggested = array();
 	if ( ! $sample && $count > 1 ) {
 		$outline   = Import\section_outline( $book_id, $record );
 		$suggested = Import\suggested_positions( (string) ( $record['metadata']['profile'] ?? '' ), $count, $outline['sizes'], $outline['pictured'] );
 	}
-	$selection = Import\format_positions( $sample ? array_keys( $sample ) : ( $suggested ? $suggested : array( 1 ) ) );
+	$selection = Import\format_positions( $sample ? array_keys( $sample ) : $suggested );
 	?>
 	<h2><?php esc_html_e( 'Private reading sample', 'publileaf' ); ?></h2>
 	<?php if ( $saved && $sample ) : ?>
@@ -202,14 +200,14 @@ function render_sample( int $book_id, array $record, array $sample, bool $saved 
 	<?php if ( 'pdf' === Import\edition_format( $record ) ) : ?>
 		<p><?php esc_html_e( 'PDF samples show images of the selected pages. The image descriptions identify the page numbers.', 'publileaf' ); ?></p>
 	<?php endif; ?>
-	<?php if ( $count < 2 ) : ?>
-		<p><?php echo esc_html( 'reflowable' === ( $record['metadata']['profile'] ?? '' ) ? __( 'This edition has too few sections for a limited sample.', 'publileaf' ) : __( 'This edition has too few pages for a limited sample.', 'publileaf' ) ); ?></p>
+	<?php if ( $count < 1 ) : ?>
+		<p><?php echo esc_html( 'reflowable' === ( $record['metadata']['profile'] ?? '' ) ? __( 'This edition has no sections available for a sample.', 'publileaf' ) : __( 'This edition has no pages available for a sample.', 'publileaf' ) ); ?></p>
 		<?php return; ?>
 	<?php endif; ?>
 	<p>
 		<?php
-		/* translators: 1: Number of sections or pages in the edition, 2: Most that a sample may contain. */
-		printf( esc_html__( 'This edition contains %1$d sections or pages in reading order. A sample can include up to %2$d of them.', 'publileaf' ), (int) $count, (int) $limit );
+		/* translators: %d: Number of sections or pages in the edition. */
+		printf( esc_html__( 'This edition contains %d sections or pages in reading order. You may select the whole book.', 'publileaf' ), (int) $count );
 		?>
 	</p>
 	<?php $pdf = 'pdf' === Import\edition_format( $record ); ?>
@@ -223,13 +221,13 @@ function render_sample( int $book_id, array $record, array $sample, bool $saved 
 		admin_url( 'admin-post.php' )
 	);
 	?>
-	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( $sample_address ); ?>"<?php $pdf && pdf_form_attributes( 'sample', $record['digest'], $book_id ); ?>>
+	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( $sample_address ); ?>"<?php $pdf && pdf_form_attributes( 'sample', $record['digest'], $book_id ); ?><?php 'cbz' === Import\edition_format( $record ) && sample_stage_attributes( $book_id ); ?>>
 		<input type="hidden" name="action" value="publileaf_make_sample">
 		<input type="hidden" name="book_id" value="<?php echo esc_attr( (string) $book_id ); ?>">
 		<input type="hidden" name="edition" value="<?php echo esc_attr( $record['digest'] ); ?>">
 		<?php wp_nonce_field( 'publileaf_make_sample_' . $book_id ); ?>
 		<p><label for="publileaf-units"><?php esc_html_e( 'Sections or pages to include', 'publileaf' ); ?></label>
-			<input id="publileaf-units" name="units" maxlength="100" class="regular-text" aria-describedby="publileaf-units-help" value="<?php echo esc_attr( $selection ); ?>" required></p>
+			<input id="publileaf-units" name="units" maxlength="50000" class="regular-text" aria-describedby="publileaf-units-help" value="<?php echo esc_attr( $selection ); ?>" required></p>
 		<p class="description" id="publileaf-units-help"><?php esc_html_e( 'Use numbers and ranges separated by commas, for example 1-4, 7.', 'publileaf' ); ?></p>
 		<?php $pdf && pdf_form_status(); ?>
 		<?php submit_button( __( 'Save private sample', 'publileaf' ) ); ?>
@@ -285,12 +283,15 @@ function make_sample(): never {
 
 	$status = 'sample_saved';
 	$digest = isset( $_POST['edition'] ) && is_string( $_POST['edition'] ) ? sanitize_text_field( wp_unslash( $_POST['edition'] ) ) : '';
-	$units  = filter_input( INPUT_POST, 'units' );
+	$units  = \PubliLeaf\request_string( INPUT_POST, 'units', 'sanitize_text_field' );
 	try {
 		$count = count( Import\edition( $book_id )['metadata']['spine'] ?? array() );
 		Import\generate_sample( $book_id, $digest, Import\parse_positions( is_string( $units ) ? $units : '', $count ) );
 	} catch ( Import\Epub_Error $error ) {
 		$status = $error->getMessage();
+		if ( 'time_limit' === $status && 'cbz' === Import\edition_format( Import\edition( $book_id ) ) ) {
+			$status = 'sample_time_limit';
+		}
 	}
 	$args = array(
 		'book'        => $book_id,
@@ -335,9 +336,9 @@ function export_watermarked_edition(): never {
 	if ( function_exists( 'set_time_limit' ) && $allowed > 0 && ( 0 === $limit || $allowed < $limit ) ) {
 		set_time_limit( $limit ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 	}
-	$edition = filter_input( INPUT_POST, 'export_edition' );
+	$edition = \PubliLeaf\request_string( INPUT_POST, 'export_edition', 'sanitize_text_field' );
 	$edition = is_string( $edition ) ? $edition : '';
-	$mark    = filter_input( INPUT_POST, 'watermark' );
+	$mark    = \PubliLeaf\request_string( INPUT_POST, 'watermark', 'sanitize_text_field' );
 	$format  = Import\edition_format( Import\edition( $book_id ) );
 	// Stays on the book if the server ends this request before the copy is sent.
 	$export  = null;
@@ -348,7 +349,15 @@ function export_watermarked_edition(): never {
 		$file = Import\watermarked_export( $book_id, $edition, is_string( $mark ) ? $mark : '', $format, $started );
 	} catch ( Import\Epub_Error $error ) {
 		Import\fail_export( $book_id, $export, $error->getMessage() );
-		wp_safe_redirect( library_url( array( 'book' => $book_id, 'epub_status' => $error->getMessage() ) ), 303 );
+		wp_safe_redirect(
+			library_url(
+				array(
+					'book'        => $book_id,
+					'epub_status' => $error->getMessage(),
+				)
+			),
+			303
+		);
 		exit;
 	}
 

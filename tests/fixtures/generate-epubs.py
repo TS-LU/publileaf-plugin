@@ -123,6 +123,55 @@ def older_book(title="Fixture EPUB 2"):
     return entries
 
 
+def write_older_fixtures(output):
+    """EPUB 2: one usual book, and the ways in which the older format must not open a gap."""
+    package, ncx, page = "Book/package.opf", "Book/toc.ncx", "Book/seiten/abschnitt-01.xhtml"
+    write_epub(output / "older-epub2.epub", older_book())
+    # Large contents lists: one, and several of the same size. Reading them must not add up.
+    large = ('<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><head>' + '<meta a="" b=""/>' * 230000 + "</head><navMap/></ncx>")
+    for name, count in (("one", 1), ("several", 4)):
+        entries = older_book()
+        add_resources(entries, [(f"large-{i}", f"large-{i}.ncx", "application/x-dtbncx+xml", large) for i in range(count)])
+        write_epub(output / f"older-large-{name}.epub", entries)
+    # A package with very many entries, cover names and used ids: marking a copy must not compare them all.
+    entries = older_book()
+    add_resources(entries, [(f"style-{i}", f"style-{i}.css", "text/css", "p{}") for i in range(3000)])
+    names = "".join(f'<meta name="cover" content="none-{i}"/>' for i in range(30000))
+    used = "".join(f'<x xmlns="" id="publileaf-owner{"-1" * i}"/>' for i in range(300))
+    entries[package] = entries[package].replace('<meta name="cover"', names + '<meta name="cover"').replace("</metadata>", used + "</metadata>")
+    write_epub(output / "older-many-names.epub", entries)
+    # Entries at places where a package has none are not read, and so must not reach a sold copy.
+    nested = '<x xmlns=""><item xmlns="http://www.idpf.org/2007/opf" id="far" href="https://example.invalid/far.css" media-type="text/css" properties="cover-image"/></x></manifest>'
+    for name, entries in (("older", older_book()), ("usual", exporter_book("word"))):
+        entries[package] = entries[package].replace("</manifest>", nested)
+        write_epub(output / f"nested-item-{name}.epub", entries)
+    first = 'src="seiten/abschnitt-03.xhtml#t03"'
+    changes = {
+        "older-script": (page, "</head>", "<script>x</script></head>"),
+        "older-remote-style": (page, "</head>", '<style>p { background: url(https://example.invalid/a.png) }</style></head>'),
+        "older-ncx-script": (ncx, first, 'src="javascript:alert(1)"'),
+        "older-ncx-web": (ncx, first, 'src="https://example.invalid/"'),
+        "older-ncx-missing": (ncx, first, 'src="seiten/fehlt.xhtml"'),
+        "older-ncx-sound": (ncx, "<navLabel>", '<navLabel><audio src="https://example.invalid/a.mp3"/>'),
+        "older-ncx-base": (ncx, "<navMap>", '<navMap xml:base="https://example.invalid/">'),
+        "older-ncx-handler": (ncx, "<navMap>", '<navMap onclick="x()">'),
+        "older-ncx-style": (ncx, "<navMap>", '<navMap style="background: url(https://example.invalid/a.png)">'),
+        "older-ncx-foreign": (ncx, "<navMap>", '<script xmlns="http://www.w3.org/1999/xhtml">x</script><navMap>'),
+        "older-ncx-stylesheet": (ncx, "<ncx ", '<?xml-stylesheet href="https://example.invalid/a.css"?><ncx '),
+        "older-guide-web": (package, 'title="Start" href="seiten/abschnitt-03.xhtml"', 'title="Start" href="https://example.invalid/"'),
+        "older-ncx-root": (ncx, 'xmlns="http://www.daisy.org/z3986/2005/ncx/"', 'xmlns="https://example.invalid/"'),
+        "older-no-contents": (package, '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>', ""),
+        "older-fixed": (package, "</metadata>", '<meta property="rendition:layout">pre-paginated</meta></metadata>'),
+        "older-html": (package, 'abschnitt-01.xhtml" media-type="application/xhtml+xml"', 'abschnitt-01.xhtml" media-type="text/html"'),
+        "older-version": (package, 'version="2.0"', 'version="1.2"'),
+    }
+    for name, (entry, old, new) in changes.items():
+        entries = older_book()
+        assert old in entries[entry], name
+        entries[entry] = entries[entry].replace(old, new, 1)
+        write_epub(output / f"hostile-{name}.epub", entries)
+
+
 def exporter_book(tool):
     """Fictional imitations of the markup common export tools produce; not real exports."""
     entries = book_entries(f"Fixture {tool}")
@@ -306,6 +355,48 @@ def write_exporter_fixtures(output):
         write_epub(output / f"hostile-{name}.epub", entries)
 
     hidden = '@import "https://example.invalid/a.css";'
+    # Markup that reads differently when a reader takes the page for HTML.
+    for name, body in {
+        "upper-case-name": "<SCRIPT>void 0</SCRIPT>",
+        "short-comment": "<!--><p>x</p>-->",
+        "dash-comment": "<!---><p>x</p>-->",
+        "cdata-markup": "<![CDATA[><script>void 0</script>]]>",
+        "instruction-markup": "<?note > <script>void 0</script>?>",
+        "html-drawing-animate": "<svg><a><animate attributeName=\"href\" values=\"javascript:void(0)\"/><text>x</text></a></svg>",
+        "html-drawing-set": "<svg><set attributeName=\"href\" to=\"javascript:void(0)\"/></svg>",
+        "drawing-animate": f"<svg {SVG}><a xmlns=\"http://www.w3.org/1999/xhtml\"><animate attributeName=\"href\" values=\"x\"/></a></svg>",
+        "drawing-desc-title": f"<svg {SVG}><desc><title/><!--</title><script>void 0</script>--></desc></svg>",
+        "drawing-left-early": f"<svg {SVG}><p xmlns=\"http://www.w3.org/1999/xhtml\"/><title/><!--</title><script>void 0</script>--></svg>",
+        "drawing-desc-style": f"<svg {SVG}><desc><style>&#47;&#42; {{}} body{{background:url(https://example.invalid/a)}} &#42;&#47;</style></desc></svg>",
+        "drawing-left-style": f"<svg {SVG}><b xmlns=\"http://www.w3.org/1999/xhtml\"/><style>&#47;&#42; {{}} body{{background:url(https://example.invalid/a)}} &#42;&#47;</style></svg>",
+        "template-title": "<template><col/><title/></template><?x ><script>void 0</script>?>",
+        "template-refresh": "<template><col/><title/></template><p>x</p><meta HTTP-EQUIV=\"refresh\" content=\"0;url=https://example.invalid/\"/>",
+        "title-in-body": "<title/>",
+        "template-upper-title": "<template><col/><TITLE/></template><SCRIPT>void 0</SCRIPT>",
+        "template-upper-textarea": "<template><col/><TEXTAREA/></template><SCRIPT>void 0</SCRIPT>",
+        "template-drawing-title": "<template><col/><title xmlns=\"http://www.w3.org/2000/svg\"/></template><SCRIPT>void 0</SCRIPT>",
+        "template-drawing-refresh": "<template><col/><title xmlns=\"http://www.w3.org/2000/svg\"/></template><meta HTTP-EQUIV=\"refresh\" content=\"0;url=https://example.invalid/\"/>",
+        "cdata-drawing": "<p><![CDATA[ ><svg><p>]]></p><p><![CDATA[ ><script>void 0</script>]]></p>",
+        "comment-drawing": "<style><!--</style><svg><desc><title/>--></style><!--</title><script>void 0</script>-->",
+        "template-col-cdata": "<p><![CDATA[ ><template><col><title></template><script>void 0</script></title> ]]></p>",
+        "template-col-comment": "<style><!--</style><template><col><title></template><script>void 0</script></title>--></style>",
+        "frameset-markup": "<frameset><style><![CDATA[ ><frame src=\"javascript:void 0\"> ]]></style></frameset>",
+        "select-markup": "<select><title/></select><title></title>",
+        "html-drawing-paint": "<svg><rect fill=\"url(https://example.invalid/a.svg#p)\"/></svg>",
+        "style-references": "<style>&#47;&#42; {} body{background:url(https://example.invalid/a)} &#42;&#47;</style>",
+        "style-across-comment": "<style>a{b:\"<!-- /* \"} body{background:url(https://example.invalid/a)} x{y:\"*/ -->\"}</style>",
+        "style-self-closed": "<style/><p>{} body{background:url(https://example.invalid/a)}</p>",
+    }.items():
+        variant(name, body=body)
+    variant("comment-end-tag", head="<title/><!--</title><script>void 0</script>-->")
+    variant("name-case-refresh", head="<meta HTTP-EQUIV=\"refresh\" content=\"0;url=https://example.invalid/\"/>")
+    variant("meta-charset", head='<meta charset="Shift_JIS"/>')
+    # Harmless comments, instructions and CDATA sections stay accepted.
+    entries = exporter_book("vellum")
+    assert "</head>" in entries[page] and "</body>" in entries[page]
+    entries[page] = entries[page].replace("</head>", "<meta charset=\"UTF-8\"/><style>/*<![CDATA[*/ p { margin: 0 } /*]]>*/</style></head>", 1).replace(
+        "</body>", "<!-- <p>earlier wording</p> a -> b --><pre><![CDATA[<p class=\"x\">List<String></p>]]></pre><!-- <title>Old</title> <style>p{}</style> --><!--[if lt IE 9]><script src=\"old.js\"></script><![endif]--><p data-AmznRemoved=\"1\">x</p><?pagebreak number=\"2\"?><p><![CDATA[1 < 2 > 0]]></p></body>", 1)
+    write_epub(output / "benign-markup.epub", entries)
     variant("style-child", head=f"<style><b>/*</b>{hidden}<b>*/</b></style>")
     variant("style-comment", head=f"<style><!-- {hidden} --></style>")
     variant("svg-style-child", body=f'<svg xmlns="http://www.w3.org/2000/svg"><style><g>/*</g>{hidden}<g>*/</g></style></svg>')
@@ -465,6 +556,26 @@ def write_exporter_fixtures(output):
     path.write_bytes(path.read_bytes().replace(hidden, field, 1))
     # Common tools repeat the same name in the Unicode field.
     extended(output / "export-unicode-field.epub", "Book/styles/s.css", second_name(b"Book/styles/s.css", b"Book/styles/s.css"))
+    # A second name that differs from a first one in code page 437.
+    path = output / "hostile-second-name-codepage.epub"
+    raw = b"Book/styles/\x81.css"
+    extended(path, "Book/styles/q.css", second_name(raw, b"Book/styles/u.css"))
+    path.write_bytes(path.read_bytes().replace(b"Book/styles/q.css", raw))
+    # A declared size smaller than the data: the check would read less than an unpacker writes.
+    for label, claimed in (("size-zero", 0), ("size-short", 4)):
+        path = output / f"hostile-{label}.epub"
+        entries = exporter_book("vellum")
+        write_epub(path, entries)
+        with ZipFile(path) as archive:
+            info = next(item for item in archive.infolist() if item.filename.endswith(".css"))
+        data = bytearray(path.read_bytes())
+        sizes = struct.pack("<II", info.compress_size, info.file_size)
+        assert data.count(sizes) == 2
+        with ZipFile(path) as archive:
+            start = archive.read(info.filename)[:claimed]
+        data = data.replace(struct.pack("<I", info.CRC) + sizes,
+                            struct.pack("<III", zlib.crc32(start), info.compress_size, claimed))
+        path.write_bytes(bytes(data))
     # Work spent on the ZIP directory is bounded, and each local header belongs to one entry.
     path = output / "hostile-shared-header.epub"
     write_epub(path, exporter_book("vellum"))
@@ -836,7 +947,7 @@ def main():
     write_epub(args.output / "reflowable.epub", book_entries("Über den Beispielgarten"))
     write_epub(args.output / "fixed-layout.epub", book_entries("Sample Panels", fixed=True))
     write_exporter_fixtures(args.output)
-    write_epub(args.output / "older-epub2.epub", older_book())
+    write_older_fixtures(args.output)
     write_author_fixtures(args.output)
     write_padding_fixtures(args.output)
     write_epub(args.output / "no-cover.epub", book_entries("試験の本", cover=False, language="ja"))
@@ -963,6 +1074,7 @@ def main():
     write_epub(args.output / "single-section.epub", book_entries("Nur ein Abschnitt", units=("01",)))
     write_cbz(args.output / "single-page.cbz", {"page.png": synthetic_image(1)})
     write_pdf(args.output / "book.pdf", 6)
+    write_pdf(args.output / "book-24.pdf", 24)
     write_protected_pdf(args.output / "pdf-password.pdf", "reader")
     write_protected_pdf(args.output / "pdf-restricted.pdf", "")
     write_epub(args.output / "drm.epub", {**book_entries("Protected Stories"), "META-INF/encryption.xml": "<encryption/>"})

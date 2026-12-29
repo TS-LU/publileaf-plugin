@@ -111,7 +111,7 @@ function request_value( string $name ): string {
 	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 	$value = $_POST[ $name ] ?? $_GET[ $name ] ?? '';
 	// phpcs:enable
-	return is_string( $value ) ? wp_unslash( $value ) : '';
+	return is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
 }
 
 /**
@@ -123,7 +123,7 @@ function handle_page(): void {
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$page = is_string( $_GET[ PAGE_VAR ] ) ? wp_unslash( $_GET[ PAGE_VAR ] ) : '';
+	$page = is_string( $_GET[ PAGE_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ PAGE_VAR ] ) ) : '';
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' );
 	if ( 'sent' === $page ) {

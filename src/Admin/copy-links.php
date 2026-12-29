@@ -70,7 +70,12 @@ function render_copy_page(): void {
 		do_action( 'publileaf_new_copy_link' );
 		render_copy_form( $book_id );
 	} else {
-		echo '<h1>' . esc_html__( 'Review copies and gifts', 'publileaf' ) . '</h1><p>' . esc_html__( 'Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for 5 downloads of each file. The book does not have to be public yet.', 'publileaf' ) . '</p>';
+		$description = sprintf(
+			/* translators: %d: Downloads allowed for each file format. */
+			__( 'Give one person a copy of a book: you make a link and send it yourself. Every link works for one book, for a limited time and for %d downloads of each file. The book does not have to be public yet.', 'publileaf' ),
+			Copies\download_limit()
+		);
+		echo '<h1>' . esc_html__( 'Review copies and gifts', 'publileaf' ) . '</h1><p>' . esc_html( $description ) . '</p>';
 		render_book_choice( COPY_PAGE, __( 'Make a link for this book', 'publileaf' ) );
 	}
 	$notices = array(
@@ -78,7 +83,7 @@ function render_copy_page(): void {
 		'deleted' => __( 'The entry was deleted.', 'publileaf' ),
 		'failed'  => __( 'That did not work. Reload the page and try again.', 'publileaf' ),
 	);
-	$status  = (string) filter_input( INPUT_GET, 'copy_status' );
+	$status  = (string) \PubliLeaf\request_string( INPUT_GET, 'copy_status', 'sanitize_text_field' );
 	if ( isset( $notices[ $status ] ) ) {
 		echo '<div class="notice notice-' . ( 'failed' === $status ? 'error' : 'success' ) . '"><p>' . esc_html( $notices[ $status ] ) . '</p></div>';
 	}
@@ -92,14 +97,22 @@ function render_copy_page(): void {
  * @param int $book_id Book.
  */
 function create_copy_link( int $book_id ): array {
-	$formats = filter_input( INPUT_POST, 'sale_formats', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+	$formats = filter_input(
+		INPUT_POST,
+		'sale_formats',
+		FILTER_CALLBACK,
+		array(
+			'flags'   => FILTER_REQUIRE_ARRAY,
+			'options' => 'sanitize_text_field',
+		)
+	);
 	return Copies\create(
 		$book_id,
-		(string) filter_input( INPUT_POST, 'copy_request' ),
-		(string) filter_input( INPUT_POST, 'copy_kind' ),
-		(string) filter_input( INPUT_POST, 'copy_label' ),
+		(string) \PubliLeaf\request_string( INPUT_POST, 'copy_request', 'sanitize_text_field' ),
+		(string) \PubliLeaf\request_string( INPUT_POST, 'copy_kind', 'sanitize_text_field' ),
+		(string) \PubliLeaf\request_string( INPUT_POST, 'copy_label', 'sanitize_text_field' ),
 		(int) filter_input( INPUT_POST, 'copy_days', FILTER_VALIDATE_INT ),
-		(string) filter_input( INPUT_POST, 'copy_edition' ),
+		(string) \PubliLeaf\request_string( INPUT_POST, 'copy_edition', 'sanitize_text_field' ),
 		is_array( $formats ) ? $formats : array()
 	);
 }
@@ -210,7 +223,7 @@ function render_links( int $book_id ): void {
 			$kind  = 'review' === $link->kind ? __( 'Review copy', 'publileaf' ) : __( 'Gift', 'publileaf' );
 			$used  = array();
 			foreach ( array_keys( Copies\link_files( $link ) ) as $format ) {
-				$used[] = strtoupper( $format ) . ': ' . number_format_i18n( (int) $link->{ $format . '_downloads' } ) . '/' . number_format_i18n( Copies\MOST_DOWNLOADS );
+				$used[] = strtoupper( $format ) . ': ' . number_format_i18n( (int) $link->{ $format . '_downloads' } ) . '/' . number_format_i18n( Copies\download_limit() );
 			}
 			?>
 			<tr>
@@ -249,10 +262,41 @@ function end_copy(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_end_copy_' . $id );
-	$delete = 'delete' === filter_input( INPUT_POST, 'step' );
+	$delete = 'delete' === \PubliLeaf\request_string( INPUT_POST, 'step', 'sanitize_text_field' );
 	$done   = $delete ? Copies\forget( $id ) : Copies\revoke( $id );
 	$book   = (int) filter_input( INPUT_POST, 'back', FILTER_VALIDATE_INT );
 	$status = $delete ? 'deleted' : 'revoked';
 	wp_safe_redirect( copy_url( array_filter( array( 'book' => $book ) ) + array( 'copy_status' => $done ? $status : 'failed' ) ), 303 );
 	exit;
+}
+
+
+/**
+ * Allow the website owner to choose the download allowance under Settings, General.
+ */
+function register_copy_link_setting(): void {
+	register_setting(
+		'general',
+		Copies\DOWNLOAD_LIMIT_OPTION,
+		array(
+			'type'              => 'integer',
+			'sanitize_callback' => 'PubliLeaf\\Copies\\normalize_download_limit',
+			'default'           => Copies\MOST_DOWNLOADS,
+		)
+	);
+	add_settings_field(
+		Copies\DOWNLOAD_LIMIT_OPTION,
+		__( 'PubliLeaf: downloads per review or gift link', 'publileaf' ),
+		static function (): void {
+			printf(
+				'<input type="number" id="%1$s" name="%1$s" value="%2$d" min="1" max="255" step="1" class="small-text">',
+				esc_attr( Copies\DOWNLOAD_LIMIT_OPTION ),
+				(int) Copies\download_limit()
+			);
+			echo '<p class="description">' . esc_html__( 'Downloads allowed per file format, from 1 to 255. Applies to existing and new links. Default: 5.', 'publileaf' ) . '</p>';
+		},
+		'general',
+		'default',
+		array( 'label_for' => Copies\DOWNLOAD_LIMIT_OPTION )
+	);
 }

@@ -78,7 +78,7 @@ function sample_jpeg( array $unit ): array {
  */
 function figure_tag( int $id, int $page, string $revision ): \Closure {
 	return static function ( int $number, array $picture ) use ( $id, $page, $revision ): string {
-		$jpeg    = sample_jpeg( $picture );
+		$jpeg    = $picture['image'] ?? sample_jpeg( $picture );
 		$address = add_query_arg(
 			array(
 				'figure' => $number,
@@ -98,13 +98,16 @@ function figure_tag( int $id, int $page, string $revision ): \Closure {
 function unavailable_sample(): never {
 	status_header( 404 );
 	header( 'Content-Type: text/html; charset=UTF-8' );
-	$style = '<style>:root{color-scheme:light dark}body{font:1.125rem/1.6 system-ui,sans-serif;padding:1rem}</style>';
+	reader_inline_style( 'publileaf-reader-unavailable', ':root{color-scheme:light dark}body{font:1.125rem/1.6 system-ui,sans-serif;padding:1rem}' );
+	ob_start();
+	wp_print_styles( array( 'publileaf-reader-unavailable' ) );
+	$style = (string) ob_get_clean();
 	header( "Content-Security-Policy: default-src 'none'; " . style_policy( $style ) . "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" );
 	$switched_locale = switch_to_locale( get_locale() );
 	$message         = __( 'This reading sample is not available.', 'publileaf' );
 
 	// A framed view must not lead anywhere else.
-	$inline = in_array( filter_input( INPUT_GET, 'view' ), array( 'inline', 'overlay' ), true );
+	$inline = in_array( \PubliLeaf\request_string( INPUT_GET, 'view', 'sanitize_text_field' ), array( 'inline', 'overlay' ), true );
 	$link   = $inline ? '' : sprintf( '<p><a href="%s">%s</a></p>', esc_url( home_url( '/' ) ), esc_html__( 'Go to the website', 'publileaf' ) );
 	printf(
 		'<!doctype html><html %s><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title>%s</head><body><main><p>%s</p>%s</main></body></html>',
@@ -140,7 +143,7 @@ function send_sample( mixed $id ): never {
 	$image = filter_input( INPUT_GET, 'image', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 	if ( null !== $image ) {
 		// An address from an earlier approval must not show a page of the current one.
-		$revision = filter_input( INPUT_GET, 'rev' );
+		$revision = \PubliLeaf\request_string( INPUT_GET, 'rev', 'sanitize_text_field' );
 		$current  = is_int( $id ) ? ( sample_approval( $id )['revision'] ?? '' ) : '';
 		$figure   = filter_input( INPUT_GET, 'figure', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) );
 		$bytes    = is_int( $image ) && false !== $figure && '' !== $current && ( ! is_string( $revision ) || str_starts_with( $current, $revision ) )
@@ -157,9 +160,9 @@ function send_sample( mixed $id ): never {
 		unavailable_sample();
 	}
 
-	$inline = 'inline' === filter_input( INPUT_GET, 'view' );
+	$inline = 'inline' === \PubliLeaf\request_string( INPUT_GET, 'view', 'sanitize_text_field' );
 	// The reader over a page of this website: everything of the standalone reader, framed by this site only.
-	$overlay  = 'overlay' === filter_input( INPUT_GET, 'view' );
+	$overlay  = 'overlay' === \PubliLeaf\request_string( INPUT_GET, 'view', 'sanitize_text_field' );
 	$sections = array_keys( $sample );
 	$previous = null;
 	$next     = null;
@@ -176,22 +179,22 @@ function send_sample( mixed $id ): never {
 
 	// The policy names each style by its content, so they are written before the headers.
 	ob_start();
-	?>
-	<style>
+	reader_inline_style(
+		'publileaf-reader-base',
+		<<<'CSS'
 		:root { color-scheme:light dark; }
 		body { background:Canvas; color:CanvasText; font:1.125rem/1.6 system-ui,sans-serif; margin:0; padding:1rem; overflow-wrap:anywhere; }
 		main { max-width:42rem; margin-inline:auto; }
 		img { display:block; max-width:100%; height:auto; }
 		nav { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-block:1rem; }
 		.publileaf-mark { display:inline-block; border:1px solid; margin:0; padding:0 .5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
-	</style>
-	<?php
+CSS
+	);
 	if ( ! $inline ) {
 		reader_style();
 	}
 	reader_theme_style();
-	?>
-	<?php
+	wp_print_styles( array( 'publileaf-reader-base', 'publileaf-reader-settings', 'publileaf-reader-variables', 'publileaf-reader-theme', 'publileaf-reader-paper' ) );
 	$styles = (string) ob_get_clean();
 
 	header( 'Content-Type: text/html; charset=UTF-8' );
@@ -213,12 +216,12 @@ function send_sample( mixed $id ): never {
 	?>
 <!doctype html>
 <html <?php
-	if ( Localization\LUXEMBOURGISH === Localization\public_language() ) {
-		echo 'lang="lb-LU" dir="ltr"';
-	} else {
-		language_attributes();
-	}
-	?>>
+if ( Localization\LUXEMBOURGISH === Localization\public_language() ) {
+	echo 'lang="lb-LU" dir="ltr"';
+} else {
+	language_attributes();
+}
+?>>
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -256,7 +259,7 @@ function send_sample( mixed $id ): never {
 				<?php $name = Import\section_name( $unit, (int) $page ); ?>
 				<h2<?php echo Import\has_book_name( $unit ) ? $lang : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?> dir="auto"><?php echo esc_html( $name ); ?></h2>
 				<?php if ( isset( $unit['jpeg'] ) ) : ?>
-					<?php $jpeg = sample_jpeg( $unit ); ?>
+					<?php $jpeg = $unit['image'] ?? sample_jpeg( $unit ); ?>
 					<?php if ( $jpeg ) : ?>
 						<?php $own_alt = ! in_array( $unit['page_type'] ?? null, array( 'cbz', 'pdf' ), true ) && '' !== ( $unit['alt'] ?? '' ); ?>
 						<img<?php echo $own_alt ? $lang : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?> src="<?php echo esc_url( add_query_arg( 'rev', $revision, reader_url( $id, (int) $page ) ) ); ?>" alt="<?php echo esc_attr( Import\sample_image_alt( $unit, (int) $page ) ); ?>" dir="auto" width="<?php echo (int) $jpeg['width']; ?>" height="<?php echo (int) $jpeg['height']; ?>">

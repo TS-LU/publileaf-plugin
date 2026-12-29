@@ -382,6 +382,7 @@ function remove_derived_pictures( int $book_id ): void {
 	try {
 		$directory = Import\edition_directory( $book_id );
 		if ( is_dir( $directory ) && 'foreign' !== Storage\owner_state( dirname( $directory ) ) ) {
+			Import\with_edition_lock( $book_id, static fn( string $pending_directory ) => Import\remove_pending_samples( $pending_directory ), false );
 			remove_sample_images( $directory );
 			remove_cover_sizes( $directory );
 		}
@@ -511,6 +512,7 @@ function remember_offline( int $book_id, bool $older ): void {
  * @param string $last      File to remove only when everything else is gone.
  */
 function empty_book_directory( string $directory, string $last = '' ): bool {
+	Import\remove_pending_samples( $directory );
 	// A failed removal shows in the listing afterwards.
 	// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
 	try {

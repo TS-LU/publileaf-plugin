@@ -16,7 +16,6 @@ defined( 'ABSPATH' ) || exit;
 const EDITION_META       = '_publileaf_edition';
 const UPLOAD_KEY_META    = '_publileaf_upload_key';
 const UPLOAD_DIGEST_META = '_publileaf_upload_digest';
-const SAMPLE_MAX_UNITS   = 12;
 // Bytes of text below which a section, such as a title page, is not a chapter. So many of those
 // may come along with the suggested chapters.
 const SAMPLE_SHORT_SECTION = 200;
@@ -24,11 +23,11 @@ const SAMPLE_SHORT_EXTRAS  = 3;
 // A suggestion comes from the front of a text book: not from its second half, or in a short book
 // not its last section, and only from the cards the assistant shows at first.
 const SAMPLE_SUGGEST_REACH = 48;
-// Twelve page images of up to 400 kB each, base64 encoded.
-const SAMPLE_MAX_BYTES = 6500000;
+// Resource budget for a serialized derivative, independent of its share of the book.
+const SAMPLE_MAX_BYTES = 64 * 1024 * 1024;
 
 // Files in the folder of a book that exist only while something is being made.
-const WORKING_FILES = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages)-/';
+const WORKING_FILES = '/\A(publication|sample|cover|approved-sample|watermarked|marked-image|pages|\.pending)-/';
 
 // The mark that a book shares with its private folder.
 const FOLDER_META = '_publileaf_folder';
@@ -175,12 +174,12 @@ function remove_abandoned_files( string $directory, string $names = WORKING_FILE
 	}
 }
 
-function with_edition_lock( int $book_id, callable $work ): mixed {
+function with_edition_lock( int $book_id, callable $work, bool $create = true ): mixed {
 	if ( ! Catalogue\editable_draft( $book_id ) ) {
 		throw new Epub_Error( 'forbidden' );
 	}
 
-	$directory = edition_directory( $book_id, true );
+	$directory = edition_directory( $book_id, $create );
 	// A request that holds the lock of this book goes on under it: publishing keeps the book
 	// while each approval asks for it too.
 	static $held = array();
@@ -221,6 +220,38 @@ function with_edition_lock( int $book_id, callable $work ): mixed {
 		// A process started meanwhile may still hold the file for a moment; closing alone keeps the lock then.
 		flock( $lock, LOCK_UN );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- File locks need a stream handle.
+		fclose( $lock );
+	}
+}
+
+/**
+ * Acquire the edition lock without an ownership check.
+ *
+ * Used for read-path cache writes (sample index migration) that run for any
+ * visitor including guests: no .owner file is created. The caller must
+ * re-verify the sample approval inside $work.
+ *
+ * @param int      $book_id Book.
+ * @param callable $work    Work to run with the lock held.
+ * @return mixed Return value of $work.
+ * @throws Epub_Error On lock contention ('upload_busy') or missing storage.
+ */
+function with_migration_lock( int $book_id, callable $work ): mixed {
+	$directory = edition_directory( $book_id );
+	$lock_path = $directory . '/.lock';
+	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen, Squiz.PHP.DiscouragedFunctions.Discouraged -- File locks need a stream handle.
+	$lock = is_link( $lock_path ) ? false : @fopen( $lock_path, 'c' );
+	if ( false === $lock ) {
+		throw new Epub_Error( 'storage_unavailable' );
+	}
+	try {
+		if ( ! flock( $lock, LOCK_EX | LOCK_NB ) ) {
+			throw new Epub_Error( 'upload_busy' );
+		}
+		return $work();
+	} finally {
+		flock( $lock, LOCK_UN );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose, Squiz.PHP.DiscouragedFunctions.Discouraged -- File locks need a stream handle.
 		fclose( $lock );
 	}
 }
@@ -409,6 +440,7 @@ function store_edition( int $book_id, string $directory, string $temporary, stri
 			keep_edition( $book_id, $temporary, $master, $intact, $digest, $format, $checked );
 		}
 	);
+	remove_pending_samples( $directory );
 }
 
 /**
@@ -652,30 +684,12 @@ function read_sample( int $book_id, array $record ): array {
 			// A bounded local read of a private file.
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			$data = file_get_contents( $path, false, null, 0, SAMPLE_MAX_BYTES );
-			return $data ? ( json_decode( $data, true ) ?: array() ) : array();
+			return $data ? clean_sample( json_decode( $data, true ) ) : array();
 		}
 	} catch ( Epub_Error ) {
 		// An unavailable private store exposes no preview.
 	}
 	return array();
-}
-
-/**
- * Most sections or pages a sample may contain: never the whole publication.
- *
- * @param int $count Sections or pages in the reading order.
- */
-function sample_limit( int $count ): int {
-	return max( 0, min( SAMPLE_MAX_UNITS, $count - 1 ) );
-}
-
-/**
- * Most bytes of text a sample of a text book may hold: 40 percent of the book, at most 20000.
- *
- * @param int $total Bytes of text in the reading order.
- */
-function sample_text_limit( int $total ): int {
-	return min( 20000, (int) floor( $total * 0.4 ) );
 }
 
 /**
@@ -732,12 +746,15 @@ function section_outline( int $book_id, array $record ): array {
  * @param int    $count   Sections or pages of the book.
  */
 function sample_suggestion( string $profile, int $count ): int {
+	if ( $count <= 1 ) {
+		return 0;
+	}
 	$tenth = (int) ceil( $count / 10 );
 	if ( 'reflowable' === $profile ) {
-		return min( 2, $tenth, sample_limit( $count ) );
+		return min( 2, $tenth, $count );
 	}
 	// A tenth of a short picture book is only its title page: up to three pages, never more than half.
-	return min( SAMPLE_MAX_UNITS, max( $tenth, min( 3, intdiv( $count, 2 ) ) ), sample_limit( $count ) );
+	return min( 12, max( $tenth, min( 3, intdiv( $count, 2 ) ) ), $count );
 }
 
 /**
@@ -751,12 +768,16 @@ function sample_suggestion( string $profile, int $count ): int {
  * @return int[] Positions in reading order. Empty when no choice of whole sections can be saved.
  */
 function suggested_positions( string $profile, int $count, array $sizes, array $pictured = array() ): array {
+	if ( $count <= 1 ) {
+		return array();
+	}
 	if ( 'reflowable' !== $profile || ( ! array_sum( $sizes ) && ! $pictured ) ) {
 		// A text book without any text or usable picture is offered like pictures.
 		$kind = 'reflowable' === $profile && $sizes ? 'fixed-layout' : $profile;
 		return range( 1, max( 1, sample_suggestion( $kind, $count ) ) );
 	}
-	$budget   = sample_text_limit( array_sum( $sizes ) );
+	$percent  = max( 0, min( 100, (float) apply_filters( 'publileaf_sample_suggestion_percent', 40 ) ) );
+	$budget   = min( max( 0, (int) apply_filters( 'publileaf_sample_suggestion_bytes', 20000 ) ), (int) floor( array_sum( $sizes ) * $percent / 100 ) );
 	$chapters = array_filter( $sizes, static fn( int $size ): bool => $size >= SAMPLE_SHORT_SECTION );
 	// What the suggestion is counted in. A picture book has far more pages of pictures than
 	// chapters: its text is the title, an imprint or an afterword. Where no chapter counts,
@@ -772,7 +793,7 @@ function suggested_positions( string $profile, int $count, array $sizes, array $
 	$counted   = 0;
 	$extras    = 0;
 	foreach ( $sizes as $position => $size ) {
-		if ( $position > $reach || $counted >= $wanted || count( $positions ) >= sample_limit( $count ) ) {
+		if ( $position > $reach || $counted >= $wanted || count( $positions ) >= $count ) {
 			break;
 		}
 		$picture = 'chapter' !== $unit && in_array( $position, $pictured, true );
@@ -814,7 +835,7 @@ function parse_positions( string $selection, int $count ): array {
 		}
 		$from = (int) $matches[1];
 		$to   = (int) ( $matches[2] ?? $from );
-		if ( $from < 1 || $to < $from || $to > $count || count( $positions ) + $to - $from + 1 > sample_limit( $count ) ) {
+		if ( $from < 1 || $to < $from || $to > $count || count( $positions ) + $to - $from + 1 > $count ) {
 			return array();
 		}
 		for ( $position = $from; $position <= $to; $position++ ) {
@@ -866,6 +887,11 @@ function generate_sample( int $book_id, string $expected_digest, array $position
 			if ( $expected_digest !== ( $record['digest'] ?? null ) ) {
 				throw new Epub_Error( 'edition_changed' );
 			}
+			$ordered = array_values( $positions );
+			sort( $ordered, SORT_NUMERIC );
+			if ( 'cbz' === edition_format( $record ) && sample_stage_complete( $directory, $record, sample_generation_digest( $book_id, $ordered, 'cbz' ) ) ) {
+				return;
+			}
 
 			noted(
 				$book_id,
@@ -903,14 +929,7 @@ function write_sample( int $book_id, string $directory, array $record, array $po
 		throw new Epub_Error( 'storage_unavailable' );
 	}
 
-	$language = ( $record['metadata']['language'] ?? '' ) ?: ( Localization\public_language() ?: get_locale() );
-	$primary  = explode( '-', str_replace( '_', '-', strtolower( $language ) ), 2 )[0];
-	$mark     = match ( $primary ) {
-		'de'    => 'LESEPROBE',
-		'fr'    => 'EXTRAIT DE LECTURE',
-		'lb'    => 'LIESPROUF',
-		default => 'READING SAMPLE',
-	};
+	$mark   = sample_mark( $record );
 	$sample = edition_inspector( $format )::sample( $source, $positions, $mark );
 	$json   = wp_json_encode( $sample, JSON_INVALID_UTF8_SUBSTITUTE );
 	if ( ! $json || strlen( $json ) > SAMPLE_MAX_BYTES ) {
@@ -962,7 +981,10 @@ function edition_inventory( int $book_id ): array {
 		$directory = new \FilesystemIterator( edition_directory( $book_id ) );
 		foreach ( $directory as $file ) {
 			if ( ! $file->isLink() && $file->isFile() && preg_match( '/\A([a-f0-9]{64})\.(epub|cbz|pdf)\z/', $file->getFilename(), $matches ) ) {
-				$entries[ $matches[1] ] = array( 'format' => $matches[2], 'modified' => $file->getMTime() );
+				$entries[ $matches[1] ] = array(
+					'format'   => $matches[2],
+					'modified' => $file->getMTime(),
+				);
 			}
 		}
 	} catch ( \RuntimeException ) {
@@ -1002,7 +1024,14 @@ function restore_previous_edition( int $book_id, string $expected_current, strin
 
 			// Kept earlier, so read with the rules it was taken in with.
 			$metadata = edition_inspector( $format )::inspect( $master, Book_Archive::MAX_ARCHIVE_BYTES, true );
-			save_edition( $book_id, array( 'digest' => $digest, 'format' => $format, 'metadata' => $metadata ) );
+			save_edition(
+				$book_id,
+				array(
+					'digest'   => $digest,
+					'format'   => $format,
+					'metadata' => $metadata,
+				)
+			);
 			// An older note would now speak of a file that is not the selected one.
 			delete_post_meta( $book_id, JOB_META );
 		}

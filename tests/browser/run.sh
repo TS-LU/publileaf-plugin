@@ -35,6 +35,8 @@ fresh_site keyboard
 bash "$repo_dir/tests/browser/keyboard.sh" "$work/keyboard" "$plugin"
 fresh_site pdf
 bash "$repo_dir/tests/browser/pdf-upload.sh" "$work/pdf" "$plugin"
+fresh_site cbz
+bash "$repo_dir/tests/browser/staged-sample.sh" "$work/cbz" "$plugin"
 fresh_site shop
 bash "$repo_dir/tests/browser/shop.sh" "$work/shop" "$plugin" "$woo"
 echo 'ALL BROWSER CHECKS PASSED'

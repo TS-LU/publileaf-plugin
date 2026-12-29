@@ -114,11 +114,11 @@ function current_submenu( ?string $submenu_file, ?string $parent_file = '' ): ?s
 	// It is that screen if the request carries what its address carries, and names no book.
 	parse_str( (string) wp_parse_url( new_book_page(), PHP_URL_QUERY ), $wanted );
 	foreach ( $wanted as $key => $value ) {
-		if ( filter_input( INPUT_GET, $key ) !== $value ) {
+		if ( \PubliLeaf\request_string( INPUT_GET, $key, 'sanitize_text_field' ) !== $value ) {
 			return $submenu_file;
 		}
 	}
-	return filter_input( INPUT_GET, 'book' ) || filter_input( INPUT_GET, 'publileaf_book' ) ? $submenu_file : new_book_page();
+	return \PubliLeaf\request_string( INPUT_GET, 'book', 'sanitize_text_field' ) || \PubliLeaf\request_string( INPUT_GET, 'publileaf_book', 'sanitize_text_field' ) ? $submenu_file : new_book_page();
 }
 
 /** Per-account choice between the assistant ('easy') and the one-page editor ('advanced'). */
@@ -214,9 +214,9 @@ function render_library(): void {
 
 	// These query arguments only affect presentation.
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended
-	$page    = isset( $_GET['paged'] ) && is_string( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
-	$saved   = isset( $_GET['saved'] ) && '1' === $_GET['saved'];
-	$error   = isset( $_GET['error'] ) && is_string( $_GET['error'] ) ? sanitize_key( wp_unslash( $_GET['error'] ) ) : '';
+	$page  = isset( $_GET['paged'] ) && is_string( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+	$saved = isset( $_GET['saved'] ) && '1' === $_GET['saved'];
+	$error = isset( $_GET['error'] ) && is_string( $_GET['error'] ) ? sanitize_key( wp_unslash( $_GET['error'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 	$book = $book_id ? Catalogue\editable_draft( $book_id ) : null;
@@ -333,7 +333,7 @@ function save_book(): void {
 
 	// The ID is needed to verify the object-bound nonce.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing
-	$requested_id = isset( $_POST['book_id'] ) && is_string( $_POST['book_id'] ) ? wp_unslash( $_POST['book_id'] ) : '';
+	$requested_id = isset( $_POST['book_id'] ) && is_string( $_POST['book_id'] ) ? sanitize_text_field( wp_unslash( $_POST['book_id'] ) ) : '';
 	$book_id      = filter_var( $requested_id, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) );
 	if ( false === $book_id ) {
 		deny_access();
@@ -342,7 +342,7 @@ function save_book(): void {
 	check_admin_referer( 'publileaf_save_book_' . $book_id );
 	// The catalogue validates and sanitizes the unslashed title.
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$title = isset( $_POST['title'] ) && is_string( $_POST['title'] ) ? wp_unslash( $_POST['title'] ) : '';
+	$title = isset( $_POST['title'] ) && is_string( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 
 	$save = static function () use ( $book_id, $title ) {
 		$result = Catalogue\save_draft( $book_id, $title );
@@ -369,7 +369,10 @@ function save_book(): void {
 		}
 		$args['error'] = 'invalid_title' === $code ? 'invalid_title' : 'save_failed';
 	} else {
-		$args = array( 'book' => $result, 'saved' => '1' );
+		$args = array(
+			'book'  => $result,
+			'saved' => '1',
+		);
 	}
 
 	wp_safe_redirect( library_url( $args ), 303 );

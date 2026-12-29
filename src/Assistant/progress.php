@@ -138,6 +138,7 @@ function book_state( int $book_id ): ?array {
  * @param int $book_id Draft.
  */
 function read_state( int $book_id ): array {
+	wp_raise_memory_limit( 'admin' );
 	$edition  = Import\edition( $book_id );
 	$digest   = $edition['digest'] ?? '';
 	$sample   = $digest ? Import\read_sample( $book_id, $edition ) : array();

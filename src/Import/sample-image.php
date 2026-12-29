@@ -9,6 +9,73 @@ namespace PubliLeaf\Import;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Validate decoded derivatives field by field; originals are never changed.
+ *
+ * @param mixed $sample Decoded private or approved snapshot.
+ * @return array<int,array>
+ */
+function clean_sample( mixed $sample ): array {
+	if ( ! is_array( $sample ) ) {
+		return array();
+	}
+	$clean = array();
+	foreach ( $sample as $position => $unit ) {
+		if ( ! is_int( $position ) || $position < 1 || ! is_array( $unit ) ) {
+			return array();
+		}
+		$next = array();
+		foreach ( array( 'text', 'title', 'alt' ) as $key ) {
+			if ( isset( $unit[ $key ] ) ) {
+				if ( ! is_string( $unit[ $key ] ) ) {
+					return array();
+				}
+				// Plain book text is escaped on output; preserve literal brackets and line breaks.
+				$next[ $key ] = wp_check_invalid_utf8( $unit[ $key ], true );
+			}
+		}
+		if ( isset( $unit['jpeg'] ) ) {
+			if ( ! is_string( $unit['jpeg'] ) || ! preg_match( '~\A[A-Za-z0-9+/]*={0,2}\z~D', $unit['jpeg'] ) ) {
+				return array();
+			}
+			$next['jpeg'] = $unit['jpeg'];
+			if ( in_array( $unit['page_type'] ?? null, array( 'pdf', 'cbz' ), true ) ) {
+				$next['page_type'] = $unit['page_type'];
+			}
+		} elseif ( ! isset( $next['text'] ) ) {
+			return array();
+		}
+		if ( isset( $unit['html'] ) ) {
+			if ( ! is_string( $unit['html'] ) ) {
+				return array();
+			}
+			$next['html'] = implode( "\x01", array_map( static fn( string $part ): string => wp_kses( $part, sample_allowed_html() ), explode( "\x01", $unit['html'] ) ) );
+			if ( isset( $unit['closed'] ) ) {
+				$next['closed'] = true === $unit['closed'];
+			}
+		}
+		if ( isset( $unit['images'] ) ) {
+			if ( ! is_array( $unit['images'] ) || ! array_is_list( $unit['images'] ) ) {
+				return array();
+			}
+			$next['images'] = array();
+			foreach ( $unit['images'] as $image ) {
+				if ( ! is_array( $image ) || ! is_string( $image['jpeg'] ?? null )
+					|| ! preg_match( '~\A[A-Za-z0-9+/]*={0,2}\z~D', $image['jpeg'] ) || ! is_string( $image['alt'] ?? null ) ) {
+					return array();
+				}
+				$next['images'][] = array(
+					'jpeg' => $image['jpeg'],
+					'alt'  => sanitize_text_field( $image['alt'] ),
+				);
+			}
+		}
+		// Preserve field order so validation does not change fingerprints of existing approvals.
+		$clean[ $position ] = array_replace( array_intersect_key( $unit, $next ), $next );
+	}
+	return $clean;
+}
+
 function sample_image_alt( array $unit, int $position ): string {
 	return match ( $unit['page_type'] ?? null ) {
 		/* translators: %d: Position of a page in the comic. */
@@ -66,10 +133,10 @@ function sample_text_markup( array $unit, ?callable $picture = null ): string {
 	// Samples saved by an earlier version hold markup that may not be closed, and no pictures. Newer
 	// ones were closed when they were saved: the public page must not parse them again on every view.
 	if ( empty( $unit['closed'] ) ) {
-		return closed_markup( wp_kses( preg_replace( '/\x01\d{1,2}\x01/', '', $unit['html'] ), sample_allowed_html() ) ) ?? $plain;
+		return closed_markup( wp_kses( preg_replace( '/\x01\d{1,6}\x01/', '', $unit['html'] ), sample_allowed_html() ) ) ?? $plain;
 	}
 	$markup = '';
-	foreach ( preg_split( '/\x01(\d{1,2})\x01/', (string) $unit['html'], -1, PREG_SPLIT_DELIM_CAPTURE ) as $index => $part ) {
+	foreach ( preg_split( '/\x01(\d{1,6})\x01/', (string) $unit['html'], -1, PREG_SPLIT_DELIM_CAPTURE ) as $index => $part ) {
 		if ( ! ( $index % 2 ) ) {
 			$markup .= wp_kses( $part, sample_allowed_html() );
 		} elseif ( $picture && isset( $unit['images'][ (int) $part ] ) ) {

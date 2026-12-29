@@ -129,6 +129,7 @@ function archive_comment( string $comment, string $code ): string {
 	if ( '' === $comment ) {
 		return $mark;
 	}
+	// Opaque book metadata is only re-encoded as JSON, never interpreted or rendered.
 	$details = json_decode( $comment );
 	if ( $details instanceof \stdClass ) {
 		$details->{'publileaf-copy'} = $code;

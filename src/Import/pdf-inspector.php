@@ -48,7 +48,7 @@ final class Pdf_Inspector {
 			return Browser_Pdf::sample( $file, $positions, $mark );
 		}
 		$count = count( self::inspect( $file )['spine'] );
-		if ( ! $positions || count( $positions ) > sample_limit( $count ) ) {
+		if ( ! $positions || count( $positions ) > $count ) {
 			throw new Epub_Error( 'invalid_selection' );
 		}
 		sort( $positions, SORT_NUMERIC );

@@ -14,10 +14,18 @@
 
 PubliLeaf is made for independent authors, comic creators and small
 publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
-listing with a limited reading sample and, if you want to sell, a
+listing with a reading sample you choose and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.7.3** (2026-12-27): cover-copy cleanup retries busy books,
+> **Version 1.8.0** (2026-12-28): freely choose reading samples up to
+> the whole book, WordPress-managed reader assets, sanitized inputs and decoded
+> metadata, directory-specific translation packaging, and an optional protected
+> folder in WordPress uploads. CBZ samples generate in resumable stages with page
+> progress; PDF samples upload in small batches. Public readers
+> load image metadata and individual page files, with checked snapshot recovery for
+> missing or damaged derived assets. Review and gift link download
+> allowances are configurable (default 5). Existing selections and storage paths stay in place.
+> Since 1.7.3: cover-copy cleanup retries busy books,
 > checks approval and the switch after releasing the lock, and protects media files.
 > Since 1.7.2: incomplete cover copies are cleaned up, and
 > after an interrupted run the next request makes the cover copy at once. The
@@ -62,7 +70,7 @@ All books and names in the pictures are invented.
 | Pages, blocks, checkout and download permissions | ✓ | ✓ |
 | [Publishing assistant for a finished book file](#an-assistant-instead-of-a-blank-page) | – | ✓ |
 | Title, author and cover read from the book file | – | ✓ |
-| [Limited reading sample made from the file](#a-reading-sample-without-giving-the-book-away) | – | ✓ |
+| [Reading sample made from the file](#a-reading-sample-you-control) | – | ✓ |
 | [Separate approval of catalogue entry, cover and sample](#you-decide-what-is-public) | – | ✓ |
 | [Book files kept outside the web root, with earlier editions](#your-files-stay-private) | – | ✓ |
 | [Book, catalogue and sample blocks with templates](#embeds-for-any-page) | – | ✓ |
@@ -81,13 +89,13 @@ is explained in plain words, and a help page sits in the PubliLeaf menu.
 
 ![The step "Details" with the data read from an EPUB file](docs/images/details.png)
 
-### A reading sample without giving the book away
+### A reading sample you control
 
 **The usual way:** a sample is a second file you make and keep up to date
 yourself.
 
-**With PubliLeaf:** you pick the sections or pages, up to 12 and never the whole book. Readers get exactly
-that excerpt, every section or page with a visible mark, and you see it privately first.
+**With PubliLeaf:** you pick any sections or pages, including the whole book, or continue without a sample. Readers get exactly
+that selection, every section or page with a visible mark, and you see it privately first.
 While you pick, a preview shows what is on each page or in each section.
 In the full sample reader they can change text size or zoom and colors, and
 have their browser remember where they were.
@@ -126,8 +134,9 @@ prepare a catalogue page as a draft.
 
 ### Your files stay private
 
-Original files are stored in a directory outside the web root, which you check
-and confirm yourself. When you open **Setup**, PubliLeaf also asks your own
+Original files are stored in a protected directory, preferably outside the web root,
+which you check and confirm yourself. Setup also offers a dedicated folder in
+WordPress uploads, enabled only after a successful HTTP protection check. When you open **Setup**, PubliLeaf also asks your own
 website for a test file from that folder. If it can be opened, no new book files
 are accepted until a later check no longer finds it. It cannot try other domains
 or aliases. Earlier editions are kept, and buyers keep the edition they bought.
@@ -187,6 +196,7 @@ The screenshots show a test installation with invented books.
 | PHP | 8.3 with ZIP, DOM and GD (FreeType for watermarks) |
 | Storage | A directory outside the web root, mode `0700`, writable by PHP |
 | PDF | On a Linux host with Poppler, Bubblewrap and `prlimit` the server prepares the pages. Elsewhere the author's browser does, which needs JavaScript |
+| CBZ performance | With JavaScript enabled, large samples generate across requests with page progress, at most 25 pages per stage and a proactive 10-second wall-clock budget, below the archive's 25-second limit. The final sample is limited to 64 MiB (approx. 48 MiB of image data). If a single page takes too long, choose fewer or smaller pages. |
 | Sales (optional) | WooCommerce 11.4.1 |
 
 Not every EPUB is accepted: scripts, forms, audio, video, formulas, encrypted

@@ -89,7 +89,7 @@ function render_variants( int $book_id ): void {
 	$shop     = Commerce\can_import();
 	$variable = $shop ? Commerce\work_product( $book_id ) : null;
 	$free     = $variable ? Commerce\free_variations( $variable ) : array();
-	$status   = filter_input( INPUT_GET, 'variant_status' );
+	$status   = \PubliLeaf\request_string( INPUT_GET, 'variant_status', 'sanitize_text_field' );
 	echo '<h2 id="publileaf-variants">' . esc_html__( 'Variants of this book', 'publileaf' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Each language is a variant with its own file, sample, cover and day. All of them can be sold as the variations of one shop product.', 'publileaf' ) . '</p>';
 	if ( is_string( $status ) && '' !== $status ) {
@@ -255,7 +255,7 @@ function save_variants(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_variants_' . $id );
-	$text    = static fn( string $name ): string => (string) filter_input( INPUT_POST, $name );
+	$text    = static fn( string $name ): string => (string) \PubliLeaf\request_string( INPUT_POST, $name, 'sanitize_text_field' );
 	$variant = (int) $text( 'variant_book' );
 	// A form of one variant changes only a variant of this book.
 	$member = in_array( $variant, Catalogue\variant_books( $id ), true );

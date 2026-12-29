@@ -29,21 +29,24 @@ copy_tree() {
     fi
 }
 copy_tree src "$stage/publileaf"
-# The directory delivers its own updates and does not allow an Update URI.
+# The directory supplies updates and language packs; these headers describe the normal ZIP.
 if [[ ${PUBLILEAF_DIRECTORY_BUILD:-} == 1 ]]; then
-    sed -i '/^ \* Update URI: /d' "$stage/publileaf/publileaf.php"
+    sed -i -e '/^ \* Update URI: /d' -e '/^ \* Domain Path: /d' "$stage/publileaf/publileaf.php"
 fi
-mkdir "$stage/publileaf/languages"
-# From copies: WP-CLI 2 takes the script texts out of the files it reads and writes MO files without
-# them, and WP-CLI 3 has no switch against that. The MO files are written from the originals after it.
-mkdir "$stage/tracked"
-copy_tree languages "$stage/tracked"
-cp -R "$stage/tracked/languages" "$stage/po"
-wp i18n make-json "$stage/po" "$stage/publileaf/languages" --domain=publileaf >/dev/null
-for catalog in "$stage"/tracked/languages/publileaf-*.po; do
-    name=$(basename "$catalog" .po)
-    msgfmt --check -o "$stage/publileaf/languages/$name.mo" "$catalog"
-done
+if [[ ${PUBLILEAF_DIRECTORY_BUILD:-} != 1 ]]; then
+    mkdir "$stage/publileaf/languages"
+    # From copies: WP-CLI 2 takes the script texts out of the files it reads and writes MO files without
+    # them, and WP-CLI 3 has no switch against that. The MO files are written from the originals after it.
+    mkdir "$stage/tracked"
+    copy_tree languages "$stage/tracked"
+    cp -R "$stage/tracked/languages" "$stage/po"
+    cp -R "$stage/tracked/languages/." "$stage/publileaf/languages/"
+    wp i18n make-json "$stage/po" "$stage/publileaf/languages" --domain=publileaf >/dev/null
+    for catalog in "$stage"/tracked/languages/publileaf-*.po; do
+        name=$(basename "$catalog" .po)
+        msgfmt --check -o "$stage/publileaf/languages/$name.mo" "$catalog"
+    done
+fi
 
 # The same sources give the same bytes: fixed time, order and permissions.
 # SOURCE_DATE_EPOCH overrides the time of the last commit.

@@ -53,14 +53,22 @@ function restore_edition(): never {
 
 	$status = 'edition_restored';
 	try {
-		$current = filter_input( INPUT_POST, 'current_digest' );
-		$digest  = filter_input( INPUT_POST, 'restore_digest' );
+		$current = \PubliLeaf\request_string( INPUT_POST, 'current_digest', 'sanitize_text_field' );
+		$digest  = \PubliLeaf\request_string( INPUT_POST, 'restore_digest', 'sanitize_text_field' );
 		Import\restore_previous_edition( $book_id, is_string( $current ) ? $current : '', is_string( $digest ) ? $digest : '' );
 	} catch ( Import\Epub_Error $error ) {
 		$status = $error->getMessage();
 		// Also takes away what an earlier refusal said about another file.
 		remember_rejection( $error );
 	}
-	wp_safe_redirect( library_url( array( 'book' => $book_id, 'epub_status' => $status ) ), 303 );
+	wp_safe_redirect(
+		library_url(
+			array(
+				'book'        => $book_id,
+				'epub_status' => $status,
+			)
+		),
+		303
+	);
 	exit;
 }

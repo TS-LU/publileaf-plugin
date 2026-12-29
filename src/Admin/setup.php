@@ -500,6 +500,10 @@ function render_storage_warning(): void {
 	if ( null === $directory ) {
 		return;
 	}
+	$note = Storage\place_note( $directory );
+	if ( 'unknown' === ( $note['state'] ?? '' ) || ! empty( $note['retry'] ) ) {
+		echo '<div class="notice notice-warning" role="alert"><p>' . esc_html__( 'The storage check could not reach this website. PubliLeaf will try again. Please check the setup if this message persists.', 'publileaf' ) . ' <a href="' . esc_url( setup_url() ) . '">' . esc_html__( 'Open the setup', 'publileaf' ) . '</a></p></div>';
+	}
 	$key = Storage\check_key( $directory );
 	$url = Storage\exposed_url( $directory );
 	if ( null !== $url ) {
@@ -551,7 +555,7 @@ function confirm_storage(): never {
 	}
 	check_admin_referer( 'publileaf_confirm_storage' );
 	$directory = Storage\checkable_directory();
-	$release   = '1' === filter_input( INPUT_POST, 'publileaf_release' );
+	$release   = '1' === \PubliLeaf\request_string( INPUT_POST, 'publileaf_release', 'sanitize_text_field' );
 	if ( null !== $directory && $release ) {
 		release_storage( $directory );
 	} elseif ( null !== $directory ) {
@@ -600,7 +604,7 @@ function take_over_storage(): never {
 	}
 	check_admin_referer( 'publileaf_claim_storage' );
 	$directory = Storage\verified_directory();
-	if ( null !== $directory && '1' === filter_input( INPUT_POST, 'storage_mine' ) ) {
+	if ( null !== $directory && '1' === \PubliLeaf\request_string( INPUT_POST, 'storage_mine', 'sanitize_text_field' ) ) {
 		Storage\write_owner( $directory, true );
 	}
 	wp_safe_redirect( setup_url(), 303 );

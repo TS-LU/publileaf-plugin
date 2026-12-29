@@ -31,6 +31,10 @@ const state = () => wpEval(`
 	const browser = await chromium.launch({ executablePath: env.CHROME_EXECUTABLE || undefined });
 	try {
 		const context = await browser.newContext();
+		// HTTP hosts can provide getRandomValues() while randomUUID() is unavailable.
+		await context.addInitScript(() => {
+			Object.defineProperty(Crypto.prototype, 'randomUUID', { configurable: true, value: undefined });
+		});
 		const page = await context.newPage();
 		page.setDefaultTimeout(30000);
 		const errors = [];
@@ -342,6 +346,44 @@ const state = () => wpEval(`
 		assert.match(await forge({ publileaf_pdf_digest: 'DIGEST' }), /pdf_pages_missing/);
 		assert.match(await forge({ publileaf_pdf_digest: '0'.repeat(64), 'publileaf_pdf_page[1]': 'x' }), /edition_changed/);
 		assert.match(await forge({ publileaf_pdf_digest: 'DIGEST', 'publileaf_pdf_page[1]': '<svg onload=alert(1)>' }), /invalid_image/);
+		// The batch route checks the object-bound nonce, edition and envelope before staging.
+		const batchUrl = await form.getAttribute('data-publileaf-pdf-batch');
+		const packet = (positions) => Buffer.concat([Buffer.from('PLPDF001'), ...positions.flatMap((position) => {
+			const header = Buffer.alloc(8);
+			header.writeUInt32BE(position, 0);
+			header.writeUInt32BE(1, 4);
+			return [header, Buffer.from('x')];
+		})]);
+		const batch = (url, buffer, extra = {}) => context.request.post(url, { multipart: {
+			batch_token: 'a'.repeat(32), batch_number: '0',
+			publileaf_pdf_bundle: { name: 'pages.bin', mimeType: 'application/octet-stream', buffer }, ...extra,
+		} });
+		assert.equal((await batch(batchUrl.replace(/_wpnonce=[^&]+/, '_wpnonce=invalid'), packet([1]))).status(), 403);
+		assert.equal((await batch(batchUrl.replace(/edition=[^&]+/, `edition=${'0'.repeat(64)}`), packet([1]))).status(), 400);
+		for (const buffer of [Buffer.from('broken'), packet([1, 1]), packet([401]), packet(Array.from({ length: 16 }, (_, i) => i + 1))]) {
+			assert.equal((await batch(batchUrl, buffer)).status(), 400);
+		}
+		assert.equal((await batch(batchUrl, packet([1]), { batch_token: '../invalid' })).status(), 400);
+		assert.equal((await batch(batchUrl, packet([1]), { batch_number: '1' })).status(), 400);
+		assert.deepEqual(state().sample, [1, 2]);
+
+		// A whole PDF exceeds PHP's default twenty uploaded files; requests carry at most fifteen pages.
+		await page.goto(step('upload', now.id));
+		await Promise.all([page.waitForURL(/publileaf_step=(details|sample|publish)/), page.locator('input[type="file"][name="epub"]').setInputFiles(path.join(env.PDF_FIXTURES, 'book-24.pdf'))]);
+		now = state();
+		assert.equal(now.pages, 24);
+		await page.goto(step('details', now.id));
+		for (const name of ['title', 'author', 'summary']) await page.fill(`[name="publileaf_${name}"]`, 'Synthetic batch detail');
+		await Promise.all([page.waitForURL(/publileaf_step=sample/), page.click('.publileaf-assistant .is-primary[type="submit"]')]);
+		let batchRequests = 0;
+		const countBatches = (request) => { if (request.url().includes('action=publileaf_pdf_batch')) batchRequests++; };
+		page.on('request', countBatches);
+		await tick(...Array.from({ length: 24 }, (_, i) => i + 1));
+		await Promise.all([page.waitForURL(/publileaf_step=publish/), save()]);
+		assert.deepEqual(state().sample, Array.from({ length: 24 }, (_, i) => i + 1));
+		page.off('request', countBatches);
+		assert.equal(batchRequests, 2);
+		console.log('PASS all 24 PDF pages use two bounded upload batches');
 		assert.deepEqual(errors, []);
 		console.log('PASS PDF upload, cover and sample with pages rendered in the browser');
 	} finally {

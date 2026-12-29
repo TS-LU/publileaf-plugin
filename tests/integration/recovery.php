@@ -157,10 +157,11 @@ function recovery_fingerprint(): array {
 			continue;
 		}
 		$name = substr( $item->getPathname(), strlen( $root ) + 1 );
-		// Page images and smaller covers are made from the approved files when a reader asks, and can be made
-		// again at any time. Only that exact name, as a private regular file, is left out.
+		// Page images, smaller covers and the lazily-migrated public index are derived
+		// files; they can be regenerated at any time and are excluded from the state check.
 		if ( $item->isFile() && ! $item->isLink() && 0600 === ( $item->getPerms() & 0777 )
-			&& preg_match( '#\Asite-\d+-book-\d+/[a-f0-9]{64}(\.sample-\d+(-\d+)?|(\.[a-f0-9]{64})?\.cover-\d+)\.jpg\z#', $name ) ) {
+			&& ( preg_match( '#\Asite-\d+-book-\d+/[a-f0-9]{64}(\.sample-\d+(-\d+)?|(\.[a-f0-9]{64})?\.cover-\d+)\.jpg\z#', $name )
+				|| preg_match( '#\Asite-\d+-book-\d+/[a-f0-9]{64}\.public-index\.json\z#', $name ) ) ) {
 			continue;
 		}
 		$state['files'][ $name ] = array( sprintf( '%o', $item->getPerms() & 0777 ), $item->isDir() ? 'directory' : hash_file( 'sha256', $item->getPathname() ) );

@@ -44,7 +44,7 @@ send() { ask --data-urlencode "publileaf_token=$token" "$@" "$form"; }
 # Nothing is taken in without the form, from a program or with a wrong address.
 test "$(ask --data-urlencode 'publileaf_email=reader@example.invalid' "$form")" = 422
 test "$(send --data-urlencode 'publileaf_email=nobody"><b>')" = 422
-grep -q 'value="nobody&quot;&gt;&lt;b&gt;"' "$scratch/body"
+grep -q 'value="nobody&quot;&gt;"' "$scratch/body"
 test "$(send --data-urlencode 'publileaf_email=reader@example.invalid' --data-urlencode 'publileaf_website=x')" = 303
 test "$(entries)" = '' && test ! -s "$scratch/mails"
 test "$(send --data-urlencode 'publileaf_email=reader@example.invalid')" = 303

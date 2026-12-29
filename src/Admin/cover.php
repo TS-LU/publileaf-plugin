@@ -18,24 +18,34 @@ function render_public_cover( int $book_id ): void {
 		return;
 	}
 
-	$edition   = Import\edition( $book_id );
-	$published = get_post_meta( $book_id, Catalogue\PUBLIC_COVER_META, true );
+	$edition     = Import\edition( $book_id );
+	$published   = get_post_meta( $book_id, Catalogue\PUBLIC_COVER_META, true );
 	$has_picture = Catalogue\has_cover_picture( $book_id, $edition );
 
 	if ( ! $has_picture && ! $published ) {
 		return;
 	}
-	$status = filter_input( INPUT_GET, 'cover_status', FILTER_UNSAFE_RAW );
-	$format     = Import\edition_format( $edition );
+	$status = \PubliLeaf\request_string( INPUT_GET, 'cover_status', 'sanitize_text_field' );
+	$format = Import\edition_format( $edition );
 	$digest = Catalogue\cover_digest( $book_id, $edition );
 
 	$can_preview = $has_picture && null !== Storage\verified_directory();
-	$unprepared = $can_preview && 'pdf' === $format && pdf_renders_in_browser()
+	$unprepared  = $can_preview && 'pdf' === $format && pdf_renders_in_browser()
 		&& ! Import\Browser_Pdf::knows( $book_id, $digest );
 	$can_preview = $can_preview && ! $unprepared;
 	// Without a PDF renderer only the first page was kept at upload.
 	$page_count = 'epub' === $format || ( 'pdf' === $format && pdf_renders_in_browser() ) ? 1 : count( $edition['metadata']['spine'] ?? array() );
-	$page       = filter_input( INPUT_GET, 'cover_page', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => $page_count ) ) );
+	$page       = filter_input(
+		INPUT_GET,
+		'cover_page',
+		FILTER_VALIDATE_INT,
+		array(
+			'options' => array(
+				'min_range' => 1,
+				'max_range' => $page_count,
+			),
+		)
+	);
 	if ( ! is_int( $page ) ) {
 		$page = ( $published['digest'] ?? null ) === $digest ? ( $published['page'] ?? 1 ) : 1;
 		$page = min( $page, max( 1, $page_count ) );
@@ -100,15 +110,15 @@ function save_public_cover(): never {
 
 	$status = 'failed';
 	try {
-		$operation = filter_input( INPUT_POST, 'cover_operation' );
+		$operation = \PubliLeaf\request_string( INPUT_POST, 'cover_operation', 'sanitize_text_field' );
 		if ( 'approve' === $operation ) {
-			$digest = filter_input( INPUT_POST, 'edition' );
-			$alt    = filter_input( INPUT_POST, 'cover_alt' );
+			$digest = \PubliLeaf\request_string( INPUT_POST, 'edition', 'sanitize_text_field' );
+			$alt    = \PubliLeaf\request_string( INPUT_POST, 'cover_alt', 'sanitize_text_field' );
 			$page   = filter_input( INPUT_POST, 'cover_page', FILTER_VALIDATE_INT ) ?? 1;
 			if ( ! is_int( $page ) || $page < 1 ) {
 				throw new Import\Epub_Error( 'invalid_selection' );
 			}
-			$seen = filter_input( INPUT_POST, 'cover_seen' );
+			$seen = \PubliLeaf\request_string( INPUT_POST, 'cover_seen', 'sanitize_text_field' );
 			Catalogue\approve_cover( $book_id, is_string( $digest ) ? $digest : '', is_string( $alt ) ? $alt : '', $page, is_string( $seen ) ? $seen : '' );
 			$status = 'approved';
 		} elseif ( 'withdraw' === $operation ) {
@@ -130,7 +140,12 @@ function save_public_cover(): never {
 function private_cover_url( int $book_id, string $digest, int $page ): string {
 	return wp_nonce_url(
 		add_query_arg(
-			array( 'action' => 'publileaf_preview_cover', 'book_id' => $book_id, 'edition' => $digest, 'cover_page' => $page ),
+			array(
+				'action'     => 'publileaf_preview_cover',
+				'book_id'    => $book_id,
+				'edition'    => $digest,
+				'cover_page' => $page,
+			),
 			admin_url( 'admin-post.php' )
 		),
 		'publileaf_preview_cover_' . $book_id
@@ -143,7 +158,7 @@ function preview_cover(): never {
 		deny_access();
 	}
 	check_admin_referer( 'publileaf_preview_cover_' . $book_id );
-	$digest = filter_input( INPUT_GET, 'edition' );
+	$digest = \PubliLeaf\request_string( INPUT_GET, 'edition', 'sanitize_text_field' );
 	try {
 		$page = filter_input( INPUT_GET, 'cover_page', FILTER_VALIDATE_INT ) ?? 1;
 		if ( ! is_int( $page ) || $page < 1 ) {
