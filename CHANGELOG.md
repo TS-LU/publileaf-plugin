@@ -1,6 +1,21 @@
 # Changelog
 
-## 1.8.0 (2026-12-28)
+
+## 1.8.1 (2027-01-02)
+
+Everything merged since 1.8.0.
+
+### Fixed
+
+- When the publishing assistant approves a reading sample, the full sample data is released from memory before the approval step, reducing peak memory use during publication.
+- Restoring an earlier book file now removes any pending reading sample files left by an interrupted generation run.
+- Deactivating the plugin while a cover-copy lock is held no longer discards the pending cleanup list; the activation handler picks up the remaining books on the next activation.
+- Pending cover-copy cleanup is also processed on every non-AJAX admin page load, reducing the delay when WP-Cron runs infrequently. Entries are removed only after their book is processed, preserving pending work after an interruption or while a book is locked.
+- Trashed cover copies are now included in cover-copy cleanup.
+- Media library attachments in the trash with cover-copy filenames are now included when determining which files to protect from deletion.
+- Cover copies are now found regardless of whether their media library entry carries the `inherit` or `private` post status.
+- Dismissing a storage directory warning now saves the directory as confirmed if the warning clears, preventing unnecessary re-confirmation on the next page load.
+
 
 Everything merged since 1.7.3. Not deployed or submitted to WordPress.org.
 
