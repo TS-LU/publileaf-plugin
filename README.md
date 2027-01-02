@@ -17,7 +17,8 @@ publishers. It turns a DRM-free EPUB, CBZ or PDF file into a public book
 listing with a reading sample you choose and, if you want to sell, a
 downloadable WooCommerce product. Everything runs on your own server.
 
-> **Version 1.8.0** (2026-12-28): freely choose reading samples up to
+> **Version 1.8.1** (2027-01-02): cover-copy cleanup and storage
+> confirmation reliability improvements. Since 1.8.0: freely choose reading samples up to
 > the whole book, WordPress-managed reader assets, sanitized inputs and decoded
 > metadata, directory-specific translation packaging, and an optional protected
 > folder in WordPress uploads. CBZ samples generate in resumable stages with page
